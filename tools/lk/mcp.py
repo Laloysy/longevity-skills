@@ -13,7 +13,7 @@ import sys
 import traceback
 from typing import Any, Callable, Dict, List, Optional
 
-from . import assess, cohort, compare, evidence, methods, noise, panel, reference
+from . import assess, cohort, geo, series, compare, evidence, methods, noise, panel, reference
 from .library import Library, LKError
 from .run import run as run_method
 
@@ -118,6 +118,23 @@ TOOLS: List[Dict[str, Any]] = [
          "profile_a": {"type": "object", "additionalProperties": {"type": "number"}},
          "profile_b": {"type": "object", "additionalProperties": {"type": "number"}},
          "modality": {"type": "string", "enum": ["proteomics", "methylation"]}}}},
+    {"name": "fetch_geo_series",
+     "description": "Research use: fetch a public GEO methylation series for cohort analysis into a directory: the sample "
+                    "annotations and the value rows of the CpGs the requested clocks read (NCBI GEO first, then the EBI "
+                    "mirror). Follow with series_clocks, list_annotations and contrast_groups.",
+     "inputSchema": {"type": "object", "required": ["gse", "out_dir"], "properties": {
+         "gse": {"type": "string"}, "out_dir": {"type": "string"},
+         "what": {"type": "string", "enum": ["annotations", "betas", "both"]},
+         "clocks": {"type": "array", "items": {"type": "string"}}}}},
+    {"name": "series_clocks",
+     "description": "Research use: clock readouts for every sample of a methylation matrix (first column CpG id, one column "
+                    "per sample), written as one table with a column per clock (Horvathv1, Horvathv2, Hannum, PhenoAge, Lin; "
+                    "research-only: DunedinPACE, GrimAgeV1, GrimAgeV2, which need per-sample ages and sexes). Use the table "
+                    "as values_file for contrast_groups.",
+     "inputSchema": {"type": "object", "required": ["betas", "out"], "properties": {
+         "betas": {"type": "string"}, "out": {"type": "string"}, "clocks": {"type": "array", "items": {"type": "string"}},
+         "ages": {"type": "object", "additionalProperties": {"type": "number"}},
+         "sexes": {"type": "object", "additionalProperties": {"type": "string"}}}}},
     {"name": "contrast_groups",
      "description": "Research use: is a clock readout higher, lower or not significantly different in the case group than in "
                     "the control group of a study (for example a public GEO methylation series)? Give per-sample readouts as "
@@ -279,6 +296,22 @@ def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         return reference.estimate_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "measurements", "sex", "bands")})
     if name == "compare_age":
         return compare.compare_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "profile_a", "profile_b", "modality")})
+    if name == "fetch_geo_series":
+        gse, out_dir, what = _text(args.get("gse"), "gse"), _text(args.get("out_dir"), "out_dir"), args.get("what") or "both"
+        try:
+            got = {"gse": gse, **lib.stamp()}
+            if what in ("annotations", "both"):
+                got["annotations"] = geo.fetch_annotations(gse, out_dir)
+            if what in ("betas", "both"):
+                got["betas"] = geo.fetch_betas(gse, out_dir, series.needed_cpgs(lib, args.get("clocks") or None))
+        except ValueError as exc:
+            raise LKError(str(exc), "bad_input", 3) from exc
+        parts = [v for k, v in got.items() if k in ("annotations", "betas")]
+        got["status"] = "ok" if parts and all(v.get("status") == "ok" for v in parts) else "not_computed"
+        return got
+    if name == "series_clocks":
+        return series.series_clocks(lib, _text(args.get("betas"), "betas"), _text(args.get("out"), "out"), args.get("clocks") or None,
+                                    args.get("ages"), args.get("sexes"))
     if name == "contrast_groups":
         return cohort.contrast_from_payload(lib, dict(args))
     if name == "list_annotations":

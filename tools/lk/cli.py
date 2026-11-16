@@ -7,7 +7,7 @@ import json
 import sys
 from typing import Any, Dict, List, Optional
 
-from . import assess, cohort, compare, evidence, methods, noise, panel, reference, store
+from . import assess, cohort, compare, evidence, geo, methods, noise, panel, reference, series, store
 from .library import Library, LKError, open_library
 from .run import parse_measurement
 from .run import run as run_method
@@ -31,6 +31,8 @@ longevity: methods, evidence and within-person variation from the longevity-skil
   longevity compare-age --panel-file two.txt           which of two protein/methylation profiles looks older
   longevity contrast --input spec.json                 case vs control for a clock readout in a public dataset (research)
   longevity annotations GSE_series_matrix_header.txt   sample annotations of a GEO series, to pick age and individual fields
+  longevity geo-fetch GSE25395 --out dir               fetch a GEO series' annotations and the CpG rows the clocks need (research)
+  longevity series-clocks --betas m.csv --out v.csv    clock readouts for every sample of a methylation matrix (research)
   longevity evidence NMN [雷帕霉素 ...]                 what the collected papers state, grouped human/animal/cell
   longevity change --marker 收缩压 --before 138 --after 131       is a change beyond normal variation
   longevity trend --marker 空腹血糖 --series 2024-09-03:5.0 2025-09-02:5.3 2026-09-01:5.6
@@ -272,6 +274,46 @@ def main(argv: Optional[List[str]] = None) -> int:
             except json.JSONDecodeError as exc:
                 raise LKError(f"--input is not JSON: {exc}", "bad_input", 3) from exc
             out = cohort.contrast_from_payload(lib, spec)
+        elif cmd == "geo-fetch":
+            p = Parser(prog="longevity geo-fetch",
+                       description="Fetch a public GEO methylation series for cohort analysis: the sample annotations and the value "
+                                   "rows of the CpGs the requested clocks read. Tries NCBI GEO, then the EBI BioStudies mirror.")
+            p.add_argument("gse")
+            p.add_argument("--out", required=True, help="directory to write into")
+            p.add_argument("--what", choices=["annotations", "betas", "both"], default="both")
+            p.add_argument("--clocks", help="comma-separated clock names; default the five published chronological/biological-age clocks")
+            a = p.parse_args(rest)
+            try:
+                out = {"gse": a.gse, **lib.stamp()}
+                if a.what in ("annotations", "both"):
+                    out["annotations"] = geo.fetch_annotations(a.gse, a.out)
+                if a.what in ("betas", "both"):
+                    names = [c for c in (a.clocks or "").split(",") if c.strip()] or None
+                    out["betas"] = geo.fetch_betas(a.gse, a.out, series.needed_cpgs(lib, names))
+            except ValueError as exc:
+                raise LKError(str(exc), "bad_input", 3) from exc
+            parts = [v for k, v in out.items() if k in ("annotations", "betas")]
+            out["status"] = "ok" if parts and all(v.get("status") == "ok" for v in parts) else "not_computed"
+        elif cmd == "series-clocks":
+            p = Parser(prog="longevity series-clocks",
+                       description="Clock readouts for every sample of a methylation matrix (first column CpG id, one column per "
+                                   "sample), written as one table for `longevity contrast`. GrimAge needs each sample's age and sex: "
+                                   "give --annotations with --age-field and --sex-field.")
+            p.add_argument("--betas", required=True)
+            p.add_argument("--out", required=True, help="csv to write: one row per sample, one column per clock")
+            p.add_argument("--clocks", help="comma-separated, e.g. Horvathv1,Hannum,PhenoAge,Horvathv2,Lin,DunedinPACE,GrimAgeV1")
+            p.add_argument("--annotations", help="series-matrix header or sdrf file, for the ages and sexes GrimAge needs")
+            p.add_argument("--age-field")
+            p.add_argument("--sex-field")
+            a = p.parse_args(rest)
+            ages = sexes = None
+            if a.annotations:
+                text = open(a.annotations, encoding="utf-8", errors="replace").read()
+                samples = geo.parse_sdrf(text) if text.lstrip().startswith("Source Name") else geo.parse_series_matrix_header(text)
+                ages = geo.ages_from(samples, a.age_field)["ages"]
+                field = (a.sex_field or next((f for f in ("sex", "gender") if any(f in e["fields"] for e in samples.values())), "")).lower()
+                sexes = {s_: e["fields"][field] for s_, e in samples.items() if field and e["fields"].get(field)}
+            out = series.series_clocks(lib, a.betas, a.out, [c for c in (a.clocks or "").split(",") if c.strip()] or None, ages, sexes)
         elif cmd == "annotations":
             if len(rest) != 1:
                 raise LKError("annotations takes one file (GEO series matrix header or EBI sdrf)", "usage", 2)

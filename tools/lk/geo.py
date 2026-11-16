@@ -156,3 +156,171 @@ def subjects_from(samples: Samples, field: Optional[str] = None) -> Dict[str, An
                 break
     subjects = {s: e["fields"][field.lower()] for s, e in samples.items() if field and e["fields"].get(field.lower())} if field else {}
     return {"field": field, "subjects": subjects, "guessed": guessed}
+
+
+# ---------------------------------------------------------------- fetching a series (network)
+
+NCBI_MATRIX = "https://ftp.ncbi.nlm.nih.gov/geo/series/{stub}/{gse}/matrix/"
+EBI_FILES = "https://ftp.ebi.ac.uk/biostudies/fire/E-GEOD-/{last}/E-GEOD-{n}/Files/"
+_GSE = re.compile(r"^GSE\d+$")
+
+
+def _default_opener(url: str, timeout: float):
+    import urllib.request
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "longevity-skills"}), timeout=timeout)
+
+
+def _number(gse: str) -> str:
+    if not _GSE.match(gse):
+        raise ValueError(f"{gse!r} is not a GEO series accession (GSE followed by digits)")
+    return gse[3:]
+
+
+def _ncbi_dir(gse: str) -> str:
+    n = _number(gse)
+    return NCBI_MATRIX.format(stub="GSE" + (n[:-3] if len(n) > 3 else "") + "nnn", gse=gse)
+
+
+def _ebi_dir(gse: str) -> str:
+    n = _number(gse)
+    return EBI_FILES.format(last=f"{int(n) % 1000:03d}", n=n)
+
+
+def _lines(url: str, opener: Any, timeout: float):
+    """Text lines of a (possibly gzipped) remote file, streamed."""
+    import gzip
+    resp = opener(url, timeout)
+    stream = gzip.GzipFile(fileobj=resp) if url.endswith(".gz") else resp
+    try:
+        for raw in stream:
+            yield raw.decode("utf-8", errors="replace").rstrip("\r\n")
+    finally:
+        try:
+            resp.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _matrix_files(gse: str, opener: Any, timeout: float) -> List[str]:
+    listing = opener(_ncbi_dir(gse), timeout).read().decode("utf-8", errors="replace")
+    return sorted(set(re.findall(re.escape(gse) + r"[-_A-Za-z0-9]*series_matrix\.txt\.gz", listing)))
+
+
+def fetch_annotations(gse: str, out_dir: str, opener: Any = None, timeout: float = 120.0) -> Dict[str, Any]:
+    """Save the series' sample annotations: GEO series-matrix headers, or the EBI sdrf when GEO does not answer."""
+    from pathlib import Path
+    _number(gse)  # a malformed accession is the caller's error, not a network failure
+    opener = opener or _default_opener
+    out = Path(out_dir).expanduser()
+    out.mkdir(parents=True, exist_ok=True)
+    tried: List[str] = []
+    try:
+        files = []
+        for name in _matrix_files(gse, opener, timeout):
+            head: List[str] = []
+            for line in _lines(_ncbi_dir(gse) + name, opener, timeout):
+                if line.startswith("!series_matrix_table_begin"):
+                    break
+                head.append(line)
+            if any(h.startswith("!Sample_geo_accession") for h in head):
+                path = out / (name[:-len(".txt.gz")] + ".header.txt")
+                path.write_text("\n".join(head) + "\n", encoding="utf-8")
+                files.append(str(path))
+        if files:
+            return {"status": "ok", "source": "NCBI GEO series matrix", "files": files}
+        tried.append("NCBI GEO: no series matrix with sample annotations")
+    except Exception as exc:  # noqa: BLE001 - any network failure moves on to the mirror
+        tried.append(f"NCBI GEO: {type(exc).__name__}: {str(exc)[:120]}")
+    try:
+        url = _ebi_dir(gse) + f"E-GEOD-{_number(gse)}.sdrf.txt"
+        text = opener(url, timeout).read().decode("utf-8", errors="replace")
+        if text.lstrip().startswith("Source Name"):
+            path = out / f"{gse}.sdrf.txt"
+            path.write_text(text, encoding="utf-8")
+            return {"status": "ok", "source": "EBI BioStudies E-GEOD mirror", "files": [str(path)], "tried": tried}
+        tried.append("EBI mirror: not an sdrf file")
+    except Exception as exc:  # noqa: BLE001
+        tried.append(f"EBI mirror: {type(exc).__name__}: {str(exc)[:120]}")
+    return {"status": "not_computed", "reason": "source_unreachable", "tried": tried}
+
+
+def fetch_betas(gse: str, out_dir: str, cpgs: Optional[List[str]] = None, opener: Any = None, timeout: float = 1800.0) -> Dict[str, Any]:
+    """Save the series' value table restricted to `cpgs` (all rows when None), one csv per GEO matrix file.
+
+    The GEO series matrix is streamed and filtered row by row, so only the kept rows touch the disk. When GEO does
+    not answer, the per-sample tables of the EBI mirror are joined instead (slower: one request per sample)."""
+    import csv as _csv
+    from pathlib import Path
+    _number(gse)
+    opener = opener or _default_opener
+    keep = set(cpgs) if cpgs else None
+    out = Path(out_dir).expanduser()
+    out.mkdir(parents=True, exist_ok=True)
+    tried: List[str] = []
+    try:
+        files = []
+        for name in _matrix_files(gse, opener, timeout):
+            path, rows, in_table, header = out / (name[:-len(".txt.gz")] + ".betas.csv"), 0, False, None
+            with open(path, "w", newline="", encoding="utf-8") as fh:
+                w = _csv.writer(fh)
+                for line in _lines(_ncbi_dir(gse) + name, opener, timeout):
+                    if line.startswith("!series_matrix_table_begin"):
+                        in_table = True
+                        continue
+                    if line.startswith("!series_matrix_table_end"):
+                        break
+                    if not in_table:
+                        continue
+                    cells = [_unquote(c) for c in line.split("\t")]
+                    if header is None:
+                        header = cells
+                        w.writerow(cells)
+                    elif keep is None or cells[0] in keep:
+                        w.writerow(cells)
+                        rows += 1
+            if rows:
+                files.append({"file": str(path), "rows": rows, "samples": len(header or []) - 1})
+            else:
+                path.unlink(missing_ok=True)
+        if files:
+            return {"status": "ok", "source": "NCBI GEO series matrix", "files": files}
+        tried.append("NCBI GEO: the series matrix holds no value rows (the data may be in supplementary files)")
+    except Exception as exc:  # noqa: BLE001
+        tried.append(f"NCBI GEO: {type(exc).__name__}: {str(exc)[:120]}")
+    try:
+        base = _ebi_dir(gse)
+        sdrf = opener(base + f"E-GEOD-{_number(gse)}.sdrf.txt", timeout).read().decode("utf-8", errors="replace")
+        reader = _csv.reader(io.StringIO(sdrf), delimiter="\t")
+        head = next(reader, [])
+        col = next((i for i, h in enumerate(head) if h.strip().lower() == "derived array data file"), None)
+        per_sample: Dict[str, str] = {}
+        for row in reader:
+            gsm = next((m.group(0) for c in row for m in [_GSM.search(c)] if m), None)
+            if gsm and col is not None and col < len(row) and row[col].strip():
+                per_sample.setdefault(gsm, row[col].strip())
+        if not per_sample:
+            raise ValueError("the mirror lists no per-sample value files")
+        table: Dict[str, Dict[str, str]] = {}
+        for gsm, fname in per_sample.items():
+            first = True
+            for line in _lines(base + fname, opener, timeout):
+                cells = line.split("\t")
+                if first:
+                    first = False
+                    continue
+                if len(cells) >= 2 and (keep is None or cells[0] in keep):
+                    table.setdefault(cells[0], {})[gsm] = cells[1]
+        if not table:
+            raise ValueError("no value rows for the requested CpGs")
+        path = out / f"{gse}.betas.csv"
+        samples = list(per_sample)
+        with open(path, "w", newline="", encoding="utf-8") as fh:
+            w = _csv.writer(fh)
+            w.writerow(["ID_REF"] + samples)
+            for cpg, vals in table.items():
+                w.writerow([cpg] + [vals.get(s, "") for s in samples])
+        return {"status": "ok", "source": "EBI BioStudies E-GEOD mirror (per-sample tables)",
+                "files": [{"file": str(path), "rows": len(table), "samples": len(samples)}], "tried": tried}
+    except Exception as exc:  # noqa: BLE001
+        tried.append(f"EBI mirror: {type(exc).__name__}: {str(exc)[:120]}")
+    return {"status": "not_computed", "reason": "source_unreachable", "tried": tried}
