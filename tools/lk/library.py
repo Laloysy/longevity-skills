@@ -140,13 +140,15 @@ class Library:
         return name if name and name in self._benchmarks() else None
 
     def _benchmarks(self) -> Dict[str, Dict[str, Any]]:
-        path = self.root / "data" / "benchmarks.json"
-        if not path.is_file():
-            return {}
-        try:
-            return {b["id"]: b for b in json.loads(path.read_text(encoding="utf-8")).get("benchmarks", [])}
-        except (ValueError, KeyError, TypeError):
-            return {}
+        cached = getattr(self, "_benchmarks_cache", None)
+        if cached is None:
+            path = self.root / "data" / "benchmarks.json"
+            try:
+                cached = {b["id"]: b for b in json.loads(path.read_text(encoding="utf-8")).get("benchmarks", [])} if path.is_file() else {}
+            except (ValueError, KeyError, TypeError):
+                cached = {}
+            self._benchmarks_cache = cached
+        return cached
 
     def excluded(self) -> List[str]:
         """Skills that hold the answers of the benchmark being run; empty outside evaluation mode."""
