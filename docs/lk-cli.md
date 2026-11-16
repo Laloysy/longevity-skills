@@ -30,14 +30,19 @@ python3 longevity version
 | `longevity find 我的生物年龄是多少` | 把用户的话对到意图和方法 |
 | `longevity methods [--intent ID] [--have 肌酐,白蛋白,年龄,性别] [--all]` | 列出 A 类方法。给了手上有的项目，就标出能不能算（`complete`）、还缺什么、还要问用户什么。`--all` 加上 B 类查表和工具 |
 | `longevity describe ckd-epi-2021-egfr` | 输入（单位、可换算单位、范围，是否项、文件和文本参数）、输出、验证状态、论文和一行运行示例 |
+| `longevity assess labs.txt` | 一次算完：读一段粘贴的化验或组学文本，找出里面的人，对每个人运行数据够用的全部已发表方法；年龄未知时附上参考估计；两份组学并排时判断谁更老。结果里的 `brief` 是给模型看的摘要。`--name-map '{"文本里的名字": "库认识的名字"}'` 让宿主对应写法不同的指标 |
 | `longevity run ckd-epi-2021-egfr --age 62 --sex female -m '肌酐=78 umol/L'` | 运行方法。是否项、文件路径等参数一律用 `--answer 键=值`（例如 `--answer smoker=no`）；也可以 `--input person.json` 或 `--input -` |
 | `longevity evidence NMN 雷帕霉素` | 已收录论文对这些对象的说法，按人群、动物、细胞分组，逐条带 DOI 和原文位置；同时列出试验平均效应 |
+| `longevity advise 热量限制 --age 52 --fact bmi=27.5 --condition gout --no-medications` | 这项干预适不适合这个人：人体证据、逐条核对的注意事项（缺信息的标 `unknown`，并在 `missing_facts` 里列出要问的）、监测项目，以及按四条固定规则得出的倾向。不给剂量 |
 | `longevity change --marker 收缩压 --before 138 --after 131` | 两次结果的变化是否超出个体正常波动 |
 | `longevity trend --marker 空腹血糖 --series 2024-09-03:5.0 2025-09-02:5.3 2026-09-01:5.6` | 多次带日期的结果有没有趋势 |
+| `longevity geo-fetch GSE25395 --out dir` | 研究用途。取一个公开甲基化数据集的样本注释和时钟要用的位点数值（先 NCBI GEO，取不到换 EBI 镜像） |
+| `longevity series-clocks --betas m.csv --out values.csv` | 研究用途。对矩阵里每个样本算时钟，写成一张表（每行一个样本、每列一个时钟），供 `contrast` 使用。GrimAge 要每个样本的年龄和性别 |
 | `longevity annotations GSE_header.txt` | 研究用途。列出一个 GEO 数据集的样本注释（series matrix 文件的表头部分，或 EBI 镜像的 sdrf 文件）：每个字段有多少样本、几种取值、示例，以及本库猜的年龄字段和个体字段 |
 | `longevity contrast --input spec.json` | 研究用途。比较一项研究里两组样本的时钟读数：病例组更高、更低，还是没有显著差别。JSON 里给每个样本的读数（`values` 或 `values_file` 加 `value_column`）、两组样本编号（`case`、`control`）、论文用的度量（`measure`：`age`、`acceleration_residual`、`acceleration_difference`、`rate`），可选年龄和个体（`ages`、`subjects`，或 `annotations_file` 加 `age_field`、`subject_field`）、`design`、`alpha` 或 `threshold_text` |
 | `longevity plan` / `predict` / `markers` | 一个人能不能测出某个干预的效果；哪些指标有波动数据 |
 | `longevity mcp` | 以 stdio MCP 的方式提供上面的功能（`markers` 除外） |
+| `longevity sources` | 引擎用到的每份数据：出处、许可、派生方式；以及参评的基准 |
 | `longevity version` | 发布号、库的位置 |
 
 `--input` 的 JSON（以 China-PAR 为例，`describe` 会列出一个方法要的全部是否项）：
@@ -52,6 +57,8 @@ python3 longevity version
 ```
 
 `contrast` 按研究设计选检验：两组是同一批人的两次测量，用配对 t 检验；一个人在同一组有多份样本，先按人取平均；原始时钟读数且年龄已知，用带年龄的回归检验组别项；其余用 Welch t 检验。残差和差值两种度量必须有每个样本的年龄，没有就返回 `not_computed`，不猜。哪个注释字段是年龄、哪个字段标识个体，由调用方看过 `annotations` 的结果后指定；没指定时本库会猜，并在结果里标 `guessed`。
+
+全局选项 `--eval <基准>`（或环境变量 `LONGEVITY_EVAL`）进入评测模式：握有该基准答案的技能被隐藏并拒绝运行，结果里带 `evaluation` 字段。架构说明见 [architecture.md](architecture.md)。
 
 退出码：0 成功；2 用法错误；3 输入没通过检查，或者运行了但一个读数也没算出（`not_computed`）；4 拒绝运行；5 缺依赖；1 其他错误。除了 `--help`，所有输出都是 JSON。
 
@@ -76,7 +83,7 @@ python3 longevity version
 - 在仓库检出里可以不安装：`{"command": "python3", "args": ["<仓库路径>/longevity", "mcp"]}`。
 - 也可以用 `uvx`（`{"command": "uvx", "args": ["--from", "git+https://github.com/zwbao/longevity-skills", "longevity", "mcp"]}`），但第一次启动要下载整个仓库，可能超过宿主的启动等待时间。
 
-工具名和 LongPi 的原生工具一致：`find_methods`、`read_method`、`run_method`、`query_evidence`、`review_change`、`review_trend`，另有 `plan_experiment`（`plan` 和 `predict`）。研究用途的队列分析是 `list_annotations` 和 `contrast_groups`。服务是单线程的，一次运行最长 180 秒。
+工具名和 LongPi 的原生工具一致：`find_methods`、`read_method`、`run_method`、`query_evidence`、`review_change`、`review_trend`，另有 `plan_experiment`（`plan` 和 `predict`）。一次算完用 `assess`，干预建议用 `advise_intervention`；研究用途的队列分析是 `fetch_geo_series`、`series_clocks`、`list_annotations` 和 `contrast_groups`。服务是单线程的，一次运行最长 180 秒。
 
 ## 精简接入技能
 
