@@ -13,7 +13,7 @@ import sys
 import traceback
 from typing import Any, Callable, Dict, List, Optional
 
-from . import assess, cohort, geo, series, compare, evidence, methods, noise, panel, reference
+from . import advise, assess, cohort, geo, series, compare, evidence, methods, noise, panel, reference
 from .library import Library, LKError
 from .run import run as run_method
 
@@ -161,6 +161,23 @@ TOOLS: List[Dict[str, Any]] = [
                     "counts and examples, and this library's guess of the chronological-age and individual fields. Use it to "
                     "choose age_field and subject_field for contrast_groups.",
      "inputSchema": {"type": "object", "required": ["file"], "properties": {"file": {"type": "string"}}}},
+    {"name": "advise_intervention",
+     "description": "Is a longevity intervention (caloric restriction, intermittent fasting, exercise, rapamycin, metformin, "
+                    "NMN/NR, spermidine, fisetin, epicatechin, omega-3, vitamin D, creatine) suitable for this person? Returns "
+                    "the human evidence with sources, every caution checked against the facts you give (a caution whose facts "
+                    "are missing comes back as unknown, with the facts to ask for in missing_facts), what to monitor, and a "
+                    "lean derived by fixed rules (not_advised, clinician_first, reasonable_to_consider, "
+                    "insufficient_human_evidence). Read the person's conditions and medicines from their words and pass them "
+                    "with the listed values; pass an empty list when they have none. No dose is given and nothing is decided "
+                    "for the person.",
+     "inputSchema": {"type": "object", "required": ["intervention"], "properties": {
+         "intervention": {"type": "string"},
+         "panel_text": {"type": "string"}, "panel_ref": {"type": "string"}, "person": {"type": "string"},
+         "age": {"type": "number"}, "sex": {"type": "string", "enum": ["male", "female"]},
+         **{k: {"type": "number", "description": u} for k, u in advise.NUMERIC.items() if k != "age"},
+         **{k: {"type": "boolean"} for k in advise.BOOLEAN},
+         "conditions": {"type": "array", "items": {"type": "string", "enum": list(advise.CONDITIONS)}},
+         "medications": {"type": "array", "items": {"type": "string", "enum": list(advise.MEDICATIONS)}}}}},
     {"name": "query_evidence",
      "description": "What the papers collected in this library state about drugs, supplements, diets, genes or proteins: "
                     "grouped into human studies, animal and cell experiments, each row with DOI and location; plus "
@@ -316,6 +333,8 @@ def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         return cohort.contrast_from_payload(lib, dict(args))
     if name == "list_annotations":
         return cohort.annotations_from_file(lib, _text(args.get("file"), "file"))
+    if name == "advise_intervention":
+        return advise.advise(lib, {k: v for k, v in args.items() if v is not None})
     if name == "query_evidence":
         limit = _int(args["limit"], "limit") if args.get("limit") is not None else 12
         return evidence.query(lib, _str_list(args.get("entities"), "entities"), limit=limit)

@@ -7,7 +7,7 @@ import json
 import sys
 from typing import Any, Dict, List, Optional
 
-from . import assess, cohort, compare, evidence, geo, methods, noise, panel, reference, series, store
+from . import advise, assess, cohort, compare, evidence, geo, methods, noise, panel, reference, series, store
 from .library import Library, LKError, open_library
 from .run import parse_measurement
 from .run import run as run_method
@@ -34,6 +34,7 @@ longevity: methods, evidence and within-person variation from the longevity-skil
   longevity geo-fetch GSE25395 --out dir               fetch a GEO series' annotations and the CpG rows the clocks need (research)
   longevity series-clocks --betas m.csv --out v.csv    clock readouts for every sample of a methylation matrix (research)
   longevity evidence NMN [雷帕霉素 ...]                 what the collected papers state, grouped human/animal/cell
+  longevity advise 热量限制 --age 52 --bmi 27.5 --condition gout   is an intervention suitable for this person: evidence, checks, monitoring
   longevity change --marker 收缩压 --before 138 --after 131       is a change beyond normal variation
   longevity trend --marker 空腹血糖 --series 2024-09-03:5.0 2025-09-02:5.3 2026-09-01:5.6
   longevity plan --marker 收缩压 --intervention 减盐 --baseline 138 --unit mmHg --repeats 14
@@ -270,6 +271,53 @@ def main(argv: Optional[List[str]] = None) -> int:
             a = p.parse_args(rest)
             text = sys.stdin.read() if a.panel_file == "-" else open(a.panel_file, encoding="utf-8").read()
             out = compare.compare_from_payload(lib, {"panel_text": text, "modality": a.modality})
+        elif cmd == "advise":
+            p = Parser(prog="longevity advise",
+                       description="Is an intervention suitable for this person? Evidence in people, every caution checked against "
+                                   "the facts given, what to monitor, and a lean derived by fixed rules. No dose; no decision for "
+                                   "the person. Conditions: " + ", ".join(advise.CONDITIONS) + ". Medications: " + ", ".join(advise.MEDICATIONS) + ".")
+            p.add_argument("intervention", nargs="?")
+            p.add_argument("--input", help="JSON file with the same fields, or - for stdin")
+            p.add_argument("--panel-file", help="a pasted report: age, sex, BMI and labs are read from it")
+            p.add_argument("--age", type=float)
+            p.add_argument("--sex")
+            p.add_argument("--fact", action="append", default=[], metavar="KEY=VALUE",
+                           help="a number the checks use: " + ", ".join(f"{k} ({u})" for k, u in advise.NUMERIC.items()))
+            p.add_argument("--condition", action="append", default=[])
+            p.add_argument("--medication", action="append", default=[])
+            p.add_argument("--no-conditions", action="store_true", help="the person has none of the listed conditions")
+            p.add_argument("--no-medications", action="store_true", help="the person takes none of the listed medicines")
+            for flag in advise.BOOLEAN:
+                p.add_argument(f"--{flag}", choices=["yes", "no"])
+            a = p.parse_args(rest)
+            if a.input:
+                raw = sys.stdin.read() if a.input == "-" else open(a.input, encoding="utf-8").read()
+                try:
+                    spec = json.loads(raw)
+                except json.JSONDecodeError as exc:
+                    raise LKError(f"--input is not JSON: {exc}", "bad_input", 3) from exc
+            else:
+                spec = {}
+            if a.intervention:
+                spec["intervention"] = a.intervention
+            if a.panel_file:
+                spec["panel_text"] = sys.stdin.read() if a.panel_file == "-" else open(a.panel_file, encoding="utf-8").read()
+            for key in ("age", "sex"):
+                if getattr(a, key) is not None:
+                    spec[key] = getattr(a, key)
+            for item in a.fact:
+                key, sep, value = item.partition("=")
+                if not sep or key.strip() not in advise.NUMERIC:
+                    raise LKError(f"--fact takes KEY=VALUE with KEY one of {', '.join(advise.NUMERIC)}", "usage", 2)
+                spec[key.strip()] = value.strip()
+            if a.condition or a.no_conditions:
+                spec["conditions"] = a.condition
+            if a.medication or a.no_medications:
+                spec["medications"] = a.medication
+            for flag in advise.BOOLEAN:
+                if getattr(a, flag) is not None:
+                    spec[flag] = getattr(a, flag) == "yes"
+            out = advise.advise(lib, spec)
         elif cmd == "contrast":
             p = Parser(prog="longevity contrast",
                        description="Case versus control for one clock readout in a study (research use). The JSON gives values "
