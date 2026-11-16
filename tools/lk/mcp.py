@@ -13,7 +13,7 @@ import sys
 import traceback
 from typing import Any, Callable, Dict, List, Optional
 
-from . import cohort, compare, evidence, methods, noise, panel, reference
+from . import assess, cohort, compare, evidence, methods, noise, panel, reference
 from .library import Library, LKError
 from .run import run as run_method
 
@@ -37,6 +37,23 @@ _MEAS = {"type": "array", "description": "Lab or body measurements from ONE samp
              "required": ["item", "value"]}}
 
 TOOLS: List[Dict[str, Any]] = [
+    {"name": "assess",
+     "description": "Run everything the library can compute from a person's data in one call. Give panel_text (a pasted lab "
+                    "report or panel in any language, or text with two omics profiles) or panel_ref, or measurements with "
+                    "age and sex. For each person it runs every published method the data completes (phenotypic age and "
+                    "mortality, eGFR, cardiovascular risk and others); when age is not given it adds the reference estimate "
+                    "of the age the values look like (this library's model, not a published method); for two omics profiles "
+                    "it says which looks older. Each result names its tier and source. Names no method uses come back as "
+                    "`unmatched`: if one is only spelled differently, call again with name_map. Use this first; use "
+                    "run_method for one method's full detail.",
+     "inputSchema": {"type": "object", "properties": {
+         "panel_text": {"type": "string"},
+         "panel_ref": {"type": "string", "description": "id of the prompt saved by the prompt hook; use instead of copying long data"},
+         "measurements": {"type": "array", "items": {"type": "object"}},
+         "age": {"type": "number"}, "sex": {"type": "string", "enum": ["male", "female"]},
+         "name_map": {"type": "object", "additionalProperties": {"type": "string"}},
+         "include_reference": {"type": "string", "enum": ["auto", "always", "never"]},
+         "bands": {"type": "string", "description": "age bands for the reference estimate, e.g. '18-30, 30-45, 45-60, 60-75, 75+'"}}}},
     {"name": "find_methods",
      "description": "Find methods for a question or for the data a person has. Give `text` (the person's words) to match "
                     "intents, and/or `have` (measurement names they have) to see which tier-A methods are complete and what "
@@ -224,6 +241,9 @@ def _text(value: Any, what: str) -> str:
 
 
 def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    if name == "assess":
+        return assess.assess(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "measurements", "age", "sex", "name_map", "include_reference", "bands")
+                                   if args.get(k) is not None})
     if name == "find_methods":
         out: Dict[str, Any] = {}
         text = args.get("text")

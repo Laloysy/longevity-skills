@@ -7,7 +7,7 @@ import json
 import sys
 from typing import Any, Dict, List, Optional
 
-from . import cohort, compare, evidence, methods, noise, panel, reference, store
+from . import assess, cohort, compare, evidence, methods, noise, panel, reference, store
 from .library import Library, LKError, open_library
 from .run import parse_measurement
 from .run import run as run_method
@@ -25,6 +25,7 @@ longevity: methods, evidence and within-person variation from the longevity-skil
   longevity run ckd-epi-2021-egfr --age 62 --sex female -m '肌酐=78 umol/L'
   longevity run china-par-ascvd-risk --input person.json   (or --input - for stdin)
   longevity run accelerated-biological-aging-risk --panel-file labs.txt   a pasted panel, any language
+  longevity assess labs.txt                            run everything a pasted panel allows, per person, in one call
   longevity detect labs.txt                            which methods a pasted panel completes, per person
   longevity estimate-age --panel-file labs.txt         what age the labs look like (reference model, not a paper)
   longevity compare-age --panel-file two.txt           which of two protein/methylation profiles looks older
@@ -163,8 +164,11 @@ def _globals(argv: List[str]):
     return library, pretty, rest
 
 
-def _hook(lib: Library) -> int:
-    """Prompt hook (Claude Code UserPromptSubmit and similar): never blocks, never fails the prompt."""
+def _hook(lib: Library, compute: bool = True) -> int:
+    """Prompt hook (Claude Code UserPromptSubmit and similar): never blocks, never fails the prompt.
+
+    With `compute` it runs what the data in the prompt allows and puts the results in the context; without it (the
+    earlier behaviour, kept for `detect --hook`) it only says which methods apply."""
     try:
         raw = sys.stdin.read()
         try:
@@ -174,11 +178,19 @@ def _hook(lib: Library) -> int:
             text = raw
         if len(text) > 200_000:
             return 0
-        context = panel.hook_context(panel.detect(lib, text)) if text else None
+        context = None
+        if text and compute:
+            try:
+                context = assess.assess(lib, {"panel_text": text}, budget_seconds=6.0).get("brief")
+            except Exception:  # noqa: BLE001 - fall back to naming the methods
+                context = None
+        if text and not context:
+            context = panel.hook_context(panel.detect(lib, text))
         if context:
             ref = store.save(text)
-            context += (f"\nThe full prompt is saved locally as panel_ref=\"{ref}\": pass panel_ref (and, for one person of "
-                        f"several, person=\"A\") instead of copying panel_text; copying long data loses values.")
+            context += (f"\nThe full prompt is saved locally as panel_ref=\"{ref}\": for more detail or another method pass "
+                        f"panel_ref (and, for one person of several, person=\"A\") instead of copying the data; copying long "
+                        f"data loses values.")
             sys.stdout.write(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
                                                                 "additionalContext": context}}) + "\n")
     except Exception:  # noqa: BLE001 - a hook must never break the host
@@ -264,6 +276,31 @@ def main(argv: Optional[List[str]] = None) -> int:
             if len(rest) != 1:
                 raise LKError("annotations takes one file (GEO series matrix header or EBI sdrf)", "usage", 2)
             out = cohort.annotations_from_file(lib, rest[0])
+        elif cmd == "assess":
+            p = Parser(prog="longevity assess",
+                       description="Run everything the data in a pasted panel allows, per person: published methods the data "
+                                   "completes, the reference age estimate when age is not given, and which of two omics "
+                                   "profiles looks older. The result has a short `brief` for a model's context.")
+            p.add_argument("file", nargs="?", default="-", help="text file, or - for stdin (default)")
+            p.add_argument("--hook", action="store_true", help="read an agent host's prompt-hook JSON on stdin; print context only when something was computed")
+            p.add_argument("--name-map", help="JSON object {name in the text: name the library knows}")
+            p.add_argument("--reference", choices=["auto", "always", "never"], default="auto",
+                           help="reference age estimate: auto = only when the person's age is not given")
+            p.add_argument("--brief", action="store_true", help="print only the plain-text digest")
+            a = p.parse_args(rest)
+            if a.hook:
+                return _hook(lib)
+            text = sys.stdin.read() if a.file == "-" else open(a.file, encoding="utf-8").read()
+            spec: Dict[str, Any] = {"panel_text": text, "include_reference": a.reference}
+            if a.name_map:
+                try:
+                    spec["name_map"] = json.loads(a.name_map)
+                except json.JSONDecodeError as exc:
+                    raise LKError(f"--name-map is not JSON: {exc}", "bad_input", 3) from exc
+            out = assess.assess(lib, spec)
+            if a.brief:
+                sys.stdout.write((out.get("brief") or "") + "\n")
+                return 0
         elif cmd == "detect":
             p = Parser(prog="longevity detect", description="Which methods a pasted panel completes, per person.")
             p.add_argument("file", nargs="?", default="-", help="text file, or - for stdin (default)")
@@ -271,7 +308,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                            help="read an agent host's prompt-hook JSON on stdin; print context only when a method applies")
             a = p.parse_args(rest)
             if a.hook:
-                return _hook(lib)
+                return _hook(lib, compute=False)
             text = sys.stdin.read() if a.file == "-" else open(a.file, encoding="utf-8").read()
             out = panel.detect(lib, text)
         elif cmd in ("describe", "read"):

@@ -1,12 +1,12 @@
 {
-  "description": "When a prompt contains a person's measurements, tell the agent which longevity methods can compute from them. Silent otherwise; never blocks the prompt.",
+  "description": "When a prompt contains a person's measurements, run what the longevity library can compute from them and put the results in the agent's context. Silent otherwise; never blocks the prompt.",
   "hooks": {
     "UserPromptSubmit": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "command -v longevity >/dev/null 2>&1 && longevity detect --hook || true",
+            "command": "command -v longevity >/dev/null 2>&1 && longevity assess --hook || true",
             "timeout": 10
           }
         ]
