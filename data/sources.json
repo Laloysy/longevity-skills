@@ -1,0 +1,140 @@
+{
+ "schema": "longevity-sources/1",
+ "description": "Every data file the engine computes from: what it holds, where it came from, its licence and how it was derived. A static file carries its sha256; files the weekly pipeline rewrites do not.",
+ "sources": [
+  {
+   "id": "nhanes-age-reference",
+   "path": "data/reference/nhanes_age_reference.json",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "化验和体测各项随年龄、性别的均值、标准差和残差相关，用于估计“这些数值像多大年龄”",
+   "source": "US NHANES 2011-2012, 2013-2014, 2015-2016 public files (adults 18+, not pregnant); held out 2017-2018",
+   "licence": "US public domain",
+   "derived_by": "tools/reference/fit_nhanes_age.py",
+   "used_by": [
+    "estimate-age",
+    "assess"
+   ],
+   "sha256": "934faa022d11161fad23bc8fd2334fd0d155631d60739c900c944104b888cfbc"
+  },
+  {
+   "id": "olink-age-direction-ckb",
+   "path": "data/reference/olink_age_direction_ckb.csv.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "2,923 个血浆蛋白随年龄升降的方向和强度",
+   "source": "Iona et al., Eur J Epidemiol 2025, doi 10.1007/s10654-025-01311-z, eTable 5 (China Kadoorie Biobank, n=2,006)",
+   "licence": "CC BY 4.0",
+   "derived_by": "copied (sex All, main model, exposure Age; rounded to 5 significant digits)",
+   "used_by": [
+    "compare-age",
+    "assess"
+   ],
+   "sha256": "d6c85034e9c3c2ba6b462d237e952d855a1eea71da9827a259d4664febc05029"
+  },
+  {
+   "id": "dnam-age-direction-gs",
+   "path": "data/reference/dnam_age_direction_gs.csv.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "228,490 个甲基化位点随年龄升降的方向和强度",
+   "source": "McCartney et al., Genome Med 2020, doi 10.1186/s13073-019-0693-z; data doi 10.7488/ds/2709 (Generation Scotland)",
+   "licence": "CC BY 4.0",
+   "derived_by": "copied (direction replicated in the second wave, discovery P < 1e-5; z = (t1 + t2) / sqrt(2))",
+   "used_by": [
+    "compare-age",
+    "assess"
+   ],
+   "sha256": "185ce69cee06824ab07f65b7a5986c2f60d12886722ffe642a0973aa4ac92d52"
+  },
+  {
+   "id": "biological-variation",
+   "path": "data/biological_variation.json",
+   "kind": "variation",
+   "tier": "published",
+   "what_zh": "各项指标的个体内生物学变异",
+   "source": "see the file's own source fields (published within-person variation estimates)",
+   "licence": "see file",
+   "derived_by": "curated",
+   "used_by": [
+    "change",
+    "trend",
+    "plan",
+    "predict"
+   ],
+   "sha256": "3a43a186c4a366bfd99d65ba51a92c6e8592e8540f0afa13c78d5c58f1f74f32"
+  },
+  {
+   "id": "readout-noise",
+   "path": "data/readout_noise.json",
+   "kind": "variation",
+   "tier": "published",
+   "what_zh": "读数的重测噪声",
+   "source": "see the file's own source fields",
+   "licence": "see file",
+   "derived_by": "curated",
+   "used_by": [
+    "change",
+    "trend"
+   ],
+   "sha256": "3e266dc970f76454a6a7852e6f128ffe0ef365dee27eb8d123511201cf43174a"
+  },
+  {
+   "id": "trial-effects",
+   "path": "data/effects.jsonl",
+   "kind": "knowledge",
+   "tier": "published",
+   "what_zh": "人体试验的平均效应量",
+   "source": "extracted from the cited trials and meta-analyses (doi per row); every row verified against the full text",
+   "licence": "facts; citations per row",
+   "derived_by": "weekly paper pipeline and manual review",
+   "used_by": [
+    "evidence",
+    "plan",
+    "predict",
+    "advise"
+   ]
+  },
+  {
+   "id": "paper-claims",
+   "path": "skills/longevity-evidence/data/claims.jsonl",
+   "kind": "knowledge",
+   "tier": "published",
+   "what_zh": "论文结论，逐条带出处",
+   "source": "papers in registry/papers.jsonl (doi and location per row)",
+   "licence": "facts; citations per row",
+   "derived_by": "weekly paper pipeline",
+   "used_by": [
+    "evidence",
+    "advise"
+   ]
+  },
+  {
+   "id": "paper-registry",
+   "path": "registry/papers.jsonl",
+   "kind": "knowledge",
+   "tier": "published",
+   "what_zh": "已分级的论文登记",
+   "source": "PubMed weekly search",
+   "licence": "bibliographic facts",
+   "derived_by": "weekly paper pipeline",
+   "used_by": [
+    "evidence"
+   ]
+  },
+  {
+   "id": "epiage-clocks",
+   "path": "skills/epiage/data",
+   "kind": "coefficients",
+   "tier": "published",
+   "what_zh": "甲基化时钟的系数和补缺参考（其中 GrimAge、DunedinPACE 等限研究用途）",
+   "source": "gangchen/epiage-skill fcf4e3b; each clock's paper is named in skills/epiage",
+   "licence": "per clock; see THIRD_PARTY_NOTICES.md",
+   "derived_by": "vendored",
+   "used_by": [
+    "epiage",
+    "series-clocks"
+   ]
+  }
+ ]
+}

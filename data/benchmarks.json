@@ -1,0 +1,72 @@
+{
+ "schema": "longevity-benchmarks/1",
+ "description": "Benchmarks this library is evaluated on. `answer_sources` are library skills that hold a benchmark's answers: with LONGEVITY_EVAL=<id> the engine hides and refuses them.",
+ "benchmarks": [
+  {
+   "id": "longevitybench",
+   "name": "LongevityBench",
+   "citation": "Zhavoronkov et al., Cell 2026, doi 10.1016/j.cell.2026.08.026",
+   "where": "https://huggingface.co/datasets/insilicomedicine/longebench (CC BY-NC 4.0; never copied into this repository)",
+   "what": "17 tasks: age, mortality and lifespan effects from one or two people's clinical or omics data",
+   "test_data": [
+    "NHANES 1999-2000 (and per the paper 2001-2002) participants",
+    "16 GEO methylation series: GSE102177, GSE103911, GSE105123, GSE107459, GSE107737, GSE112696, GSE20067, GSE34639, GSE37008, GSE59065, GSE61496, GSE79329, GSE87582, GSE87640, GSE98876, GSE99624",
+    "GTEx (162 donors)",
+    "public Olink Explore cohorts (not UK Biobank)",
+    "OpenGenes",
+    "SynergyAge"
+   ],
+   "answer_sources": [
+    "opengenes",
+    "synergy-age"
+   ],
+   "library_overlap": {
+    "nhanes-age-reference": "none (fitted on 2011-2016)",
+    "olink-age-direction-ckb": "none",
+    "dnam-age-direction-gs": "none",
+    "accelerated-biological-aging-risk": "none (PhenoAge was trained on NHANES III)"
+   }
+  },
+  {
+   "id": "agingagentbench",
+   "name": "AgingAgentBench",
+   "citation": "Ying et al., ClockBase; github.com/albert-ying/AgingAgentBench v0.1.0 (2026-11-13)",
+   "where": "https://github.com/albert-ying/AgingAgentBench (code MIT, data CC BY 4.0)",
+   "what": "580 published clock contrasts on 125 GEO series: higher, lower or not significant",
+   "test_data": [
+    "125 public GEO series"
+   ],
+   "answer_sources": [],
+   "library_overlap": {
+    "epiage-clocks": "the clocks are the ones the papers used; the reference is what each paper reports"
+   }
+  },
+  {
+   "id": "longevity-intervention-advice",
+   "name": "Biomarker-based longevity intervention recommendations",
+   "citation": "Jarchow et al., npj Digit Med 2025, doi 10.1038/s41746-025-01996-2",
+   "where": "https://github.com/biocypher/biochatter benchmark/data/benchmark_longevity_data.yaml (Apache-2.0)",
+   "what": "25 synthetic profiles, 1,000 test cases: should this person start an intervention, judged on five requirements",
+   "test_data": [
+    "synthetic profiles"
+   ],
+   "answer_sources": [],
+   "library_overlap": {}
+  },
+  {
+   "id": "nhanes-mortality",
+   "name": "NHANES all-cause mortality comparison (LinAge2 protocol)",
+   "citation": "Fong et al., npj Aging 2025, doi 10.1038/s41514-025-00221-4",
+   "where": "CDC NHANES public files with linked mortality",
+   "what": "2-, 10- and 20-year all-cause mortality in NHANES 2001-2002",
+   "test_data": [
+    "NHANES 2001-2002"
+   ],
+   "answer_sources": [],
+   "library_overlap": {
+    "accelerated-biological-aging-risk": "none (trained on NHANES III)",
+    "principal-component-clinical-aging": "check before use: LinAge was trained on NHANES 1999-2000"
+   }
+  }
+ ]
+}

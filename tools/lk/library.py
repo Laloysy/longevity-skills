@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 ENV = "LONGEVITY_SKILLS_HOME"
+EVAL_ENV = "LONGEVITY_EVAL"
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,99}$")
 
 
@@ -76,12 +77,15 @@ class Library:
     @property
     def skills(self) -> Dict[str, Dict[str, Any]]:
         if self._by_name is None:
-            self._by_name = {s["name"]: s for s in self.catalog["skills"]}
+            held_out = set(self.excluded())
+            self._by_name = {s["name"]: s for s in self.catalog["skills"] if s["name"] not in held_out}
         return self._by_name
 
     def skill(self, name: str) -> Dict[str, Any]:
         if not isinstance(name, str) or not NAME_RE.match(name):
             raise LKError(f"not a method name: {name!r}", "unknown_method", 2)
+        if name in self.excluded():
+            raise LKError(f"{name} holds answers of the benchmark being run ({self.evaluation}) and is held out", "excluded_for_evaluation", 4)
         if name not in self.skills:
             close = [n for n in self.skills if name in n or n in name][:5]
             hint = f"; did you mean {', '.join(close)}" if close else "; list them with `longevity methods`"
@@ -124,7 +128,30 @@ class Library:
         out: Dict[str, Any] = {"release": self.release}
         if self.commit:
             out["commit"] = self.commit
+        if self.evaluation:
+            out["evaluation"] = self.evaluation
         return out
+
+    # --- evaluation mode: keep a benchmark's answer sources out of reach ---
+    @property
+    def evaluation(self) -> Optional[str]:
+        """The benchmark named in $LONGEVITY_EVAL when data/benchmarks.json lists it, else None."""
+        name = (os.environ.get(EVAL_ENV) or "").strip()
+        return name if name and name in self._benchmarks() else None
+
+    def _benchmarks(self) -> Dict[str, Dict[str, Any]]:
+        path = self.root / "data" / "benchmarks.json"
+        if not path.is_file():
+            return {}
+        try:
+            return {b["id"]: b for b in json.loads(path.read_text(encoding="utf-8")).get("benchmarks", [])}
+        except (ValueError, KeyError, TypeError):
+            return {}
+
+    def excluded(self) -> List[str]:
+        """Skills that hold the answers of the benchmark being run; empty outside evaluation mode."""
+        name = self.evaluation
+        return list(self._benchmarks()[name].get("answer_sources") or []) if name else []
 
     # --- shared helpers ---
     @property

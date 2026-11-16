@@ -39,9 +39,11 @@ longevity: methods, evidence and within-person variation from the longevity-skil
   longevity plan --marker 收缩压 --intervention 减盐 --baseline 138 --unit mmHg --repeats 14
   longevity predict ... | longevity markers
   longevity mcp                                        serve all of this over stdio MCP
+  longevity sources                                    every data file the engine computes from: origin, licence, derivation
   longevity version
 
-Global options: --library PATH (or --library=PATH) before the command, --pretty anywhere.
+Global options: --library PATH and --eval BENCHMARK (hold out that benchmark's answer sources) before the command,
+--pretty anywhere.
 Exit codes: 0 ok, 2 usage, 3 input problem or nothing computed, 4 refused, 5 missing dependency, 1 error.
 """
 
@@ -154,14 +156,18 @@ def _globals(argv: List[str]):
     if "--pretty" in argv:
         pretty = True
         argv = [x for x in argv if x != "--pretty"]
-    while argv and (argv[0] == "--library" or argv[0].startswith("--library=")):
+    while argv and argv[0].split("=", 1)[0] in ("--library", "--eval"):
         flag = argv.pop(0)
-        if flag.startswith("--library="):
-            library = flag.split("=", 1)[1]
-        elif argv:
-            library = argv.pop(0)
-        else:
-            raise LKError("--library needs a path", "usage", 2)
+        name, _, value = flag.partition("=")
+        if not value:
+            if not argv:
+                raise LKError(f"{name} needs a value", "usage", 2)
+            value = argv.pop(0)
+        if name == "--library":
+            library = value
+        else:  # evaluation mode: hold out the skills that carry this benchmark's answers
+            import os
+            os.environ["LONGEVITY_EVAL"] = value
     rest = argv
     return library, pretty, rest
 
@@ -223,6 +229,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         if cmd == "version":
             out: Dict[str, Any] = {"library": str(lib.root), **lib.stamp(), "python": sys.version.split()[0],
                                    "methods": sum(1 for s in lib.skills.values() if methods.status_of(s)[0] == "runnable")}
+        elif cmd == "sources":
+            manifest = lib.read_json("data/sources.json")
+            out = {"sources": manifest["sources"], "benchmarks": [{k: b.get(k) for k in ("id", "name", "citation", "answer_sources")}
+                                                                  for b in lib.read_json("data/benchmarks.json")["benchmarks"]], **lib.stamp()}
         elif cmd == "find":
             if not rest:
                 raise LKError("find needs the person's words", "usage", 2)
