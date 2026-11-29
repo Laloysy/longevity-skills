@@ -295,6 +295,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/bmi-mortality-category/` — 用身高体重计算 BMI，查询从不吸烟且无相关既往慢病人群的分档死亡危险比。
 
+## 体重与代谢
+
+- `skills/mifflin-st-jeor-ree/` — 用体重、身高、年龄和性别估算静息能量消耗，并查看自定体重目标代入方程后的变化。
+
 ## 克隆性造血
 
 - `skills/hotspot-somatic-sweep/` — 用一条血液变异的读段计数计算 VAF，核对是否满足论文热点名单、支持读段和克隆扫荡阈值；不估算个人白血病概率。
@@ -306,6 +310,11 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 吸烟与疾病风险
 
 - `skills/smoking-burden-of-proof/` — 按当前吸烟者的累计包年或每日支数，在论文印出的暴露点查相对风险与不确定区间。
+
+## 心理与社交
+
+- `skills/gad-7/` — 用过去两周七项回答计算GAD-7焦虑症状总分、程度分档和筛查切点状态。
+- `skills/ucla-loneliness-scale-v3/` — 用UCLA第三版完整问卷的原始回答计算孤独感总分，逐题显示反向计分。
 
 ## 心理与认知
 
@@ -365,7 +374,16 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 ## 睡眠
 
+- `skills/insomnia-severity-index/` — 用过去两周七项失眠自评分计算ISI总分及严重程度筛查分档。
 - `skills/sleep-duration-risk-lookup/` — 用通常睡眠时长匹配论文整数小时查表值，查看全因死亡、心血管疾病、冠心病和卒中的人群相对风险。
+
+## 睡眠与呼吸
+
+- `skills/stop-bang/` — 用打鼾、白天疲倦、目击呼吸暂停、高血压及体型年龄信息计算原版STOP和STOP-Bang筛查分档。
+
+## 睡眠与昼夜节律
+
+- `skills/epworth-sleepiness-scale/` — 把已完成ESS问卷的八项分数相加，读出日间容易打瞌睡的程度。
 
 ## 糖代谢
 
@@ -375,6 +393,14 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/new-chinese-diabetes-risk-score/` — 用年龄、性别、腰围、BMI、收缩压和家族史计算糖尿病筛查分数。
 
+## 肌少症与身体功能
+
+- `skills/sarc-f/` — 用提物、走路、起身、爬楼和跌倒问卷计算SARC-F肌少症风险筛查分数。
+
+## 肝脏与代谢
+
+- `skills/fib4-index/` — 用年龄、肝酶和血小板计算脂肪肝成人的 FIB-4 纤维化指数。
+
 ## 肾脏
 
 - `skills/ckd-epi-2021-egfr/` — 血肌酐、年龄和性别算肾小球滤过率估计值（eGFR），有胱抑素 C 时用肌酐加胱抑素 C 方程，按 KDIGO 分 G1–G5；有尿白蛋白/肌酐比时再分 A1–A3。
@@ -382,6 +408,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 营养
 
 - `skills/gbd-dietary-intake-gap/` — 把每日食物、营养素和24小时尿钠记录换算为相对GBD饮食参考值的差值与比例。
+- `skills/healthy-eating-index-2020/` — 见「饮食」。
 
 ## 营养与代谢
 
@@ -400,6 +427,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/share-intrinsic-capacity-domains/` — 用认知测验、行走困难和视听自评，计算 SHARE 内在能力的三个分域分数，并可比较两次变化；不算完整总分。
 
+## 认知与脑
+
+- `skills/mini-mental-state/` — 用施测者记录的 MMSE 各项得分计算两部分小计与总分，不作痴呆诊断。
+
 ## 跌倒与肌肉
 
 - `skills/calf-circumference-decline-falls/` — 用前后两次自己量的小腿围算绝对和相对减少量，按论文切点分档，给出中国老人队列里该档与小腿围没减少者相比的跌倒比值比。
@@ -415,9 +446,18 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/nonoccupational-activity-risk/` — 用每周非职业活动时长查询死亡、心血管病和癌症的人群相对风险，并比较自定目标。
 
+## 静息能量消耗
+
+- `skills/mifflin-st-jeor-ree/` — 见「体重与代谢」。
+
+## 饮酒与健康筛查
+
+- `skills/audit-c/` — 按过去一年饮酒频率、典型杯数和单次至少六杯频率，计算AUDIT-C总分及原研究两个筛查切点。
+
 ## 饮食
 
 - `skills/gbd-dietary-intake-gap/` — 见「营养」。
+- `skills/healthy-eating-index-2020/` — 根据饮食记录的食物密度和供能比例计算HEI-2020总分与分项分，比较自定目标情景。
 
 ## 饮食与代谢
 
@@ -431,8 +471,17 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 饮食与营养
 
 - `skills/alcohol-burden-of-proof/` — 用自己的每日平均纯酒精摄入量，查阅论文中各疾病相对于无饮酒的风险比及不确定性区间；不推算个人患病概率。
+- `skills/chinese-healthy-eating-index/` — 用每日食物标准份数、总能量、烹调油、钠、添加糖和酒精摄入计算中国健康膳食指数 CHEI。
 - `skills/vegetable-tmrel-gap/` — 用饮食记录中的蔬菜日均克数，计算与论文蔬菜摄入参考范围的差距。
 - `skills/whole-grain-dose-response/` — 按每日全谷物食品摄入量匹配论文中的群体相对风险及置信区间。
+
+## 骨折
+
+- `skills/frax-uk-risk-lookup/` — 按年龄、性别和单一危险因素查英国模型的十年骨折概率，仅适用BMI为25的论文已印出年龄点。
+
+## 骨质疏松
+
+- `skills/frax-uk-risk-lookup/` — 见「骨折」。
 
 ## 只收录，不参与个人调度
 
