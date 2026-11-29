@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 120,
+  "reference_covered": 121,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -2962,14 +2962,15 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 2,
+          "papers": 3,
           "skills": [
             "emfra-factor-scores",
+            "gad-7",
             "ucla-loneliness-scale-v3"
           ],
-          "latest": "2026-11-26",
+          "latest": "2026-11-29",
           "reference": 14,
-          "covered": 1,
+          "covered": 2,
           "missing": [
             {
               "id": "mental-social-method-cesd10",
@@ -2981,18 +2982,6 @@
               "by": [],
               "doi": [
                 "10.1002/(sici)1099-1166(199908)14:8<608::aid-gps991>3.0.co;2-z"
-              ]
-            },
-            {
-              "id": "mental-social-method-gad7",
-              "item": "Generalized Anxiety Disorder 7-item scale (GAD-7)",
-              "item_zh": "广泛性焦虑障碍量表（GAD-7）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/archinte.166.10.1092"
               ]
             },
             {
@@ -3134,7 +3123,7 @@
           "effects": 11,
           "papers": 71,
           "skills": [],
-          "latest": "2026-11-27",
+          "latest": "2026-11-29",
           "reference": 13,
           "covered": 3,
           "missing": [
