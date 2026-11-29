@@ -1,0 +1,306 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "nut-intake-risk-lookup",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "review",
+  "domains": [
+    "坚果摄入",
+    "人群相对风险"
+  ],
+  "topic": [
+    "diet_nutrition",
+    "cardiovascular",
+    "organ_aging"
+  ],
+  "blurb_zh": "按日常坚果摄入克数查询论文印出的人群相对风险；点间只展示相邻表值。",
+  "intents": [
+    "intervention_evidence",
+    "frailty_mortality"
+  ],
+  "triage": {
+    "reason_zh": "人体前瞻性研究荟萃分析的补充表 S14/S15 印出摄入克数、RR及置信区间，可用个人摄入量定位原表；仅复现离散查表。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.1186/s12916-016-0730-3",
+    "title": "Nut consumption and risk of cardiovascular disease, total cancer, all-cause and cause-specific mortality: a systematic review and dose-response meta-analysis of prospective studies.",
+    "title_zh": "坚果摄入与心血管病、癌症及死亡风险的剂量反应荟萃分析",
+    "journal": "BMC Medicine",
+    "year": 2016,
+    "authors": "Aune 等",
+    "article_url": "https://link.springer.com/article/10.1186/s12916-016-0730-3",
+    "supplements": [
+      {
+        "label": "Additional file 1：S14/S15，第41页（含全部补充表和图）",
+        "url": "https://static-content.springer.com/esm/art%3A10.1186%2Fs12916-016-0730-3/MediaObjects/12916_2016_730_MOESM1_ESM.pdf"
+      }
+    ],
+    "card_notes": [
+      "补充表 S14/S15 标题写 peanuts（花生），正文却将这两表与总坚果曲线对应。本报告依正文引用关系解释为总坚果表；这是对来源的解释，不是作者更正，不能当作花生、树坚果或花生酱专属结果。",
+      "仅复现印出的查表单元格，未重拟合原荟萃分析；未见公开样条系数或分析代码。总癌症列按 S15 表题解释为死亡结局。"
+    ],
+    "summary_zh": "这项研究汇总人群前瞻性研究，发现较高坚果摄入与较低心血管病、总癌症及全因和部分病因死亡风险相关。个人报告只按摄入量查询已发表的人群相对风险表，并在未印出的摄入点展示相邻表值，不计算个人绝对风险或寿命。",
+    "summary_status": "draft"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "marker",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true,
+    "targets_flag": "--targets",
+    "levers_json": true
+  },
+  "inputs_status": "verified",
+  "inputs": [
+    {
+      "key": "nut_intake_g_d",
+      "label_zh": "坚果摄入量",
+      "aliases": [
+        "总坚果摄入量",
+        "日均坚果摄入量",
+        "Nut consumption",
+        "Nut intake",
+        "Total nuts"
+      ],
+      "unit": "g/d",
+      "accept": {},
+      "range": [
+        0,
+        500
+      ],
+      "unit_required": true,
+      "required": true,
+      "from": "measurements",
+      "note_zh": "习惯性平均每日可食部分克数，含树坚果、巴西坚果及花生；不以花生酱重量替代。范围仅为输入质控；表点只到28 g/d。只接受g/d，不把论文近似的一盎司等同于精确单位换算。"
+    },
+    {
+      "key": "age",
+      "label_zh": "年龄",
+      "aliases": [
+        "Age",
+        "实足年龄"
+      ],
+      "unit": "a",
+      "range": [
+        18,
+        120
+      ],
+      "required": true,
+      "from": "argument",
+      "flag": "--age",
+      "note_zh": "仅成人适用与输入质控门槛，不是论文风险切点；各队列年龄范围不同，不能当作在整个范围均已验证。"
+    },
+    {
+      "key": "sex",
+      "label_zh": "性别上下文",
+      "aliases": [
+        "Sex",
+        "性别"
+      ],
+      "required": false,
+      "from": "argument",
+      "flag": "--sex",
+      "note_zh": "仅上下文，不改变男女合并表值。"
+    },
+    {
+      "key": "endpoint",
+      "label_zh": "结局",
+      "aliases": [
+        "Outcome"
+      ],
+      "required": false,
+      "from": "argument",
+      "flag": "--endpoint",
+      "note_zh": "默认all_cause_mortality；其他14列内选项见SKILL.md，均不增加个人风险校准。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "nut_intake_g_d",
+      "label_zh": "输入的日均坚果摄入量",
+      "unit": "g/d"
+    },
+    {
+      "key": "endpoint",
+      "label_zh": "选择的结局列"
+    },
+    {
+      "key": "lookup_status",
+      "label_zh": "查表状态",
+      "note_zh": "exact / between_printed_points / unreported_cell / outside_published_points；后3类不输出该摄入量RR。"
+    },
+    {
+      "key": "rr",
+      "label_zh": "该已发表摄入点的人群RR",
+      "unit": "1"
+    },
+    {
+      "key": "rr_ci_low",
+      "label_zh": "已发表RR的95%置信下限",
+      "unit": "1"
+    },
+    {
+      "key": "rr_ci_high",
+      "label_zh": "已发表RR的95%置信上限",
+      "unit": "1"
+    },
+    {
+      "key": "lower_intake_g_d",
+      "label_zh": "左侧相邻原表行摄入点",
+      "unit": "g/d",
+      "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+    },
+    {
+      "key": "lower_rr",
+      "label_zh": "左侧相邻原表行人群RR",
+      "unit": "1",
+      "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+    },
+    {
+      "key": "lower_ci_low",
+      "label_zh": "左侧相邻原表行95%置信下限",
+      "unit": "1",
+      "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+    },
+    {
+      "key": "lower_ci_high",
+      "label_zh": "左侧相邻原表行95%置信上限",
+      "unit": "1",
+      "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+    },
+    {
+      "key": "upper_intake_g_d",
+      "label_zh": "右侧相邻原表行摄入点",
+      "unit": "g/d",
+      "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+    },
+    {
+      "key": "upper_rr",
+      "label_zh": "右侧相邻原表行人群RR",
+      "unit": "1",
+      "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+    },
+    {
+      "key": "upper_ci_low",
+      "label_zh": "右侧相邻原表行95%置信下限",
+      "unit": "1",
+      "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+    },
+    {
+      "key": "upper_ci_high",
+      "label_zh": "右侧相邻原表行95%置信上限",
+      "unit": "1",
+      "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+    }
+  ],
+  "validation": {
+    "status": "reproduced",
+    "examples": [
+      {
+        "locator": "Additional file 1, p.41, Table S15, All-cause mortality, 0 g/d",
+        "quote": "0 1.00",
+        "values": [
+          0,
+          1.0
+        ],
+        "tolerance": "Exact equality to printed two-decimal cells; reference CI is not printed and remains null. Only the lookup is reproduced.",
+        "test": "tests/test_manifest.py::test_s15_printed_all_cause"
+      },
+      {
+        "locator": "Additional file 1, p.41, Table S15, All-cause mortality, 5 g/d",
+        "quote": "5 0.89 (0.87-0.91)",
+        "values": [
+          5,
+          0.89,
+          0.87,
+          0.91
+        ],
+        "tolerance": "Exact equality to printed two-decimal cells; reference CI is not printed and remains null. Only the lookup is reproduced.",
+        "test": "tests/test_manifest.py::test_s15_printed_all_cause"
+      },
+      {
+        "locator": "Additional file 1, p.41, Table S15, All-cause mortality, 10 g/d",
+        "quote": "10 0.84 (0.81-0.87)",
+        "values": [
+          10,
+          0.84,
+          0.81,
+          0.87
+        ],
+        "tolerance": "Exact equality to printed two-decimal cells; reference CI is not printed and remains null. Only the lookup is reproduced.",
+        "test": "tests/test_manifest.py::test_s15_printed_all_cause"
+      },
+      {
+        "locator": "Additional file 1, p.41, Table S15, All-cause mortality, 15 g/d",
+        "quote": "15 0.82 (0.79-0.85)",
+        "values": [
+          15,
+          0.82,
+          0.79,
+          0.85
+        ],
+        "tolerance": "Exact equality to printed two-decimal cells; reference CI is not printed and remains null. Only the lookup is reproduced.",
+        "test": "tests/test_manifest.py::test_s15_printed_all_cause"
+      },
+      {
+        "locator": "Additional file 1, p.41, Table S15, All-cause mortality, 20 g/d",
+        "quote": "20 0.82 (0.80-0.84)",
+        "values": [
+          20,
+          0.82,
+          0.8,
+          0.84
+        ],
+        "tolerance": "Exact equality to printed two-decimal cells; reference CI is not printed and remains null. Only the lookup is reproduced.",
+        "test": "tests/test_manifest.py::test_s15_printed_all_cause"
+      },
+      {
+        "locator": "Additional file 1, p.41, Table S15, All-cause mortality, 25 g/d",
+        "quote": "25 0.84 (0.82-0.85)",
+        "values": [
+          25,
+          0.84,
+          0.82,
+          0.85
+        ],
+        "tolerance": "Exact equality to printed two-decimal cells; reference CI is not printed and remains null. Only the lookup is reproduced.",
+        "test": "tests/test_manifest.py::test_s15_printed_all_cause"
+      },
+      {
+        "locator": "Additional file 1, p.41, Table S15, All-cause mortality, 28 g/d",
+        "quote": "28 0.85 (0.83-0.86)",
+        "values": [
+          28,
+          0.85,
+          0.83,
+          0.86
+        ],
+        "tolerance": "Exact equality to printed two-decimal cells; reference CI is not printed and remains null. Only the lookup is reproduced.",
+        "test": "tests/test_manifest.py::test_s15_printed_all_cause"
+      },
+      {
+        "locator": "Additional file 1, p.41, Table S14, Coronary heart disease, Incidence/mortality, 20 g/d",
+        "quote": "20 0.77 (0.74-0.79)",
+        "values": [
+          20,
+          0.77,
+          0.74,
+          0.79
+        ],
+        "tolerance": "Exact equality to printed two-decimal cells; no interpolation or refitting.",
+        "test": "tests/test_manifest.py::test_s14_s15_printed_20g"
+      }
+    ]
+  }
+}
