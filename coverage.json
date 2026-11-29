@@ -2160,8 +2160,9 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 5,
+          "papers": 6,
           "skills": [
+            "apoe-genotype-ad-association",
             "daily-steps-health-lookup",
             "itfnat-face-name-mci-cutoff",
             "mini-mental-state",
@@ -4902,8 +4903,9 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 1,
+          "papers": 2,
           "skills": [
+            "apoe-genotype-ad-association",
             "biomcp",
             "genome-wide-polygenic-score",
             "longevity-evidence",

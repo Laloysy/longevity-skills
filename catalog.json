@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.48.0",
   "counts": {
-    "skills": 247,
+    "skills": 248,
     "tiers": {
-      "A": 83,
+      "A": 84,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -3529,6 +3529,190 @@
         "title": "Refeeding-associated AMPKγ1 complex activity is a hallmark of health and longevity",
         "title_zh": "再喂食时的调节亚基与预后指数",
         "journal": "Nature Aging",
+        "year": 2023
+      }
+    },
+    {
+      "name": "apoe-genotype-ad-association",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "case_control",
+      "domains": [
+        "阿尔茨海默病",
+        "APOE基因型"
+      ],
+      "blurb_zh": "用已确认的 APOE 基因型查询论文印出的族裔、性别或全基因组祖源分层 OR/HR；年龄仅检查适用范围。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Uses a confirmed APOE genotype to look up printed Alzheimer disease association ORs or HRs by study population and sex, or ORs for global ancestry above the published threshold. Triggers on APOE 基因型、ε4、阿尔茨海默病遗传风险 and requests to interpret an APOE report. Returns population associations and confidence intervals; age only checks applicability.",
+      "intents": [
+        "cognition_dementia"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "genotype",
+          "label_zh": "APOE 基因型",
+          "aliases": [
+            "载脂蛋白E基因型",
+            "APOE genotype",
+            "APOE ε genotype"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--genotype",
+          "note_zh": "分类输入无单位或连续范围：22/23/24/33/34/44，也接受 ε3/ε4、E3/E4、APOE*34 及反向排列。需报告已确认的双等位基因型，不从原始 SNP 推断。"
+        },
+        {
+          "key": "age",
+          "label_zh": "当前年龄",
+          "aliases": [
+            "年龄",
+            "Age"
+          ],
+          "required": true,
+          "unit": "a",
+          "range": [
+            55,
+            120
+          ],
+          "from": "argument",
+          "flag": "--age",
+          "note_zh": "岁；实际严格大于55。120是输入质量上限而非论文最大年龄；HR模式保守限制为未满90岁。只核查范围，不按当前年龄校准。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "研究性别分层",
+          "aliases": [
+            "Sex",
+            "性别"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--sex",
+          "note_zh": "分类输入：male/female/pooled。pooled明确请求男女合并，不能把缺失性别默认为女性或男性。祖源与东亚模式仅pooled。"
+        },
+        {
+          "key": "analysis",
+          "label_zh": "分析类型",
+          "aliases": [
+            "Analysis"
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--analysis",
+          "note_zh": "case-control（默认）查询OR；survival查询HR；ancestry查询祖源超过75%分组OR。"
+        },
+        {
+          "key": "group",
+          "label_zh": "研究种族／族裔分组",
+          "aliases": [
+            "Race and ethnicity",
+            "人群分组"
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--group",
+          "note_zh": "case-control/survival模式条件必填：nhw/nhb/hispanic/east_asian。east_asian仅日、韩汇总OR。不能从姓名、语言、国籍或祖源比例自动推断。"
+        },
+        {
+          "key": "ancestry",
+          "label_zh": "全基因组祖源类型",
+          "aliases": [
+            "Global population ancestry",
+            "遗传祖源"
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--ancestry",
+          "note_zh": "ancestry模式条件必填：european/african/amerindian，必须有全基因组祖源估计；不是APOE局部祖源。"
+        },
+        {
+          "key": "ancestry_percent",
+          "label_zh": "全基因组祖源比例",
+          "aliases": [
+            "Global ancestry proportion",
+            "Ancestry percentage",
+            "全基因组祖源百分比"
+          ],
+          "required": false,
+          "unit": "%",
+          "range": [
+            0,
+            100
+          ],
+          "unit_required": true,
+          "from": "measurements",
+          "note_zh": "ancestry模式条件必填：所选祖源的百分比，必须严格超过75%；不支持以种族代替报告。只接受百分数，不猜测0到1比例。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "effect",
+          "label_zh": "该研究分层的相对关联值",
+          "unit": "1"
+        },
+        {
+          "key": "ci_low",
+          "label_zh": "95%置信区间下限",
+          "unit": "1"
+        },
+        {
+          "key": "ci_high",
+          "label_zh": "95%置信区间上限",
+          "unit": "1"
+        },
+        {
+          "key": "effect_type",
+          "label_zh": "关联尺度：OR或HR"
+        },
+        {
+          "key": "genotype_stratum",
+          "label_zh": "实际使用的基因型分组"
+        },
+        {
+          "key": "reference_genotype",
+          "label_zh": "参照基因型"
+        },
+        {
+          "key": "source",
+          "label_zh": "数值来源表"
+        },
+        {
+          "key": "population_stratum",
+          "label_zh": "使用的研究人群或祖源分组"
+        },
+        {
+          "key": "sex_stratum",
+          "label_zh": "使用的性别分层"
+        },
+        {
+          "key": "age_stratum",
+          "label_zh": "年龄未分层标记"
+        }
+      ],
+      "paper": {
+        "doi": "10.1001/jamaneurol.2023.3599",
+        "title": "APOE Genotype and Alzheimer Disease Risk Across Age, Sex, and Population Ancestry.",
+        "title_zh": "APOE 基因型与不同年龄、性别及人群祖源中的阿尔茨海默病风险",
+        "journal": "JAMA Neurology",
         "year": 2023
       }
     },
