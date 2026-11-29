@@ -407,6 +407,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 营养
 
 - `skills/gbd-dietary-intake-gap/` — 把每日食物、营养素和24小时尿钠记录换算为相对GBD饮食参考值的差值与比例。
+- `skills/healthy-eating-index-2020/` — 见「饮食」。
 
 ## 营养与代谢
 
@@ -455,6 +456,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 饮食
 
 - `skills/gbd-dietary-intake-gap/` — 见「营养」。
+- `skills/healthy-eating-index-2020/` — 根据饮食记录的食物密度和供能比例计算HEI-2020总分与分项分，比较自定目标情景。
 
 ## 饮食与代谢
 
