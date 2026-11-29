@@ -89,6 +89,8 @@ def test_exact_cutpoints_remain_unassigned(tmp_path, sex, waist, hip):
     ("waist_cm,92,cm\n", ()),
     ("waist_cm,nan,cm\nhip_cm,100,cm\n", ()),
     ("waist_cm,92,cm\nhip_cm,0,cm\n", ()),
+    ("waist_cm,120,cm\nhip_cm,40,cm\n", ()),
+    ("waist_cm,40,cm\nhip_cm,120,cm\n", ()),
     ("waist_cm,92,cm\nhip_cm,100,cm\n", ("--sex", "unknown")),
     ("waist_cm,92,cm\nhip_cm,100,cm\n", ("--age", "bad")),
 ])

@@ -118,6 +118,12 @@ def main(argv=None):
         issues.extend(target_issues)
         if not targets and not target_issues:
             issues.append(problem("targets", "目标文件须至少包含一项腰围或臀围。", "missing"))
+    # Software plausibility check (not a paper cutpoint): catches swapped or mistyped circumferences.
+    for label, check in (("测量", values), *((("目标情景", {**values, **targets}),) if targets else ())):
+        if all(k in check for k in INPUT_UNITS) and not 0.5 <= check["waist_cm"] / check["hip_cm"] <= 1.5:
+            issues.append(problem("waist_hip_ratio",
+                                  f"{label}的腰臀比为 {check['waist_cm'] / check['hip_cm']:.3g}，超出成人软件合理范围 0.5–1.5；"
+                                  "请检查腰围与臀围是否填反、单位是否一致或数值是否录错。这不是论文切点。"))
     if issues:
         return fail(args.out, manifest, issues)
     result = compute(values, sex)
@@ -140,7 +146,7 @@ def main(argv=None):
         lines += ["", "## 对应的人群关联", "",
                   f"表 3 该档人群 OR：{result['category_or']:.2f}；99% 置信区间：{result['category_or_ci_low']:.2f}–{result['category_or_ci_high']:.2f}。",
                   "参照为第1三分位组；使用男女合并、对全部所列风险因素及匹配因素调整后的关联。置信区间描述人群估计，不是个人风险区间。"]
-    lines += ["", "研究为首次急性心梗病例对照设计，主要来自城市医院及其对照；不能从这张表得到未来某年限的绝对概率。",
+    lines += ["", "研究人群为 52 国 262 个中心的首次急性心梗病例及其对照（12,461 例病例、14,637 例对照，1999–2003 年入组），为病例对照设计，主要来自城市医院；不能从这张表得到未来某年限的绝对概率。",
               "测量应使用不易拉伸的软尺：腰围取肋缘与髂嵴之间最窄处的裸腹周长，臀围取臀部最宽处、薄衣外周长。两项来自同次测量。",
               "原研究排除妊娠及部分严重慢病；相关情境下只能把比值视为体形测量，不能据此推断疾病关联。"]
     if targets:
