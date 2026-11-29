@@ -275,6 +275,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/finnish-diabetes-risk-score/` — 用年龄、腰围、BMI和四项问卷计算原版七项糖尿病风险筛查分数。
 
+## 体力活动问卷
+
+- `skills/ipaq-activity-score/` — 按过去七天的活动天数、时长和步行速度，计算 IPAQ 短表的每周加权活动量。
+
 ## 体能与独立生活
 
 - `skills/senior-fitness-independence/` — 按年龄和性别比较起立、弯举、步行、踏步及起立行走成绩与独立生活体能参考标准。
@@ -318,6 +322,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 多基因评分
 
 - `skills/genome-wide-polygenic-score/` — 用个人基因型剂量计算五种常见病的原始多基因加权分数，要求位点齐全，不换算患病概率。
+
+## 尼古丁依赖与吸烟行为
+
+- `skills/fagerstrom-nicotine-dependence/` — 用六个吸烟习惯问题计算FTND尼古丁依赖总分和逐题得分。
 
 ## 心理与社交
 
