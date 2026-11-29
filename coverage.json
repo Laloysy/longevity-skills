@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 123,
+  "reference_covered": 124,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -16,11 +16,12 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 8,
+          "papers": 9,
           "skills": [
             "accelerometry-mortality-dose-response",
             "age-stratified-step-range",
             "daily-steps-health-lookup",
+            "ipaq-activity-score",
             "modifiable-risk-factor-score",
             "nonoccupational-activity-risk",
             "one-minute-heart-rate-recovery",
@@ -29,7 +30,7 @@
           ],
           "latest": "2026-11-29",
           "reference": 7,
-          "covered": 0,
+          "covered": 1,
           "missing": [
             {
               "id": "physical-activity-method-acsm-preparticipation-screening",
@@ -77,18 +78,6 @@
               "by": [],
               "doi": [
                 "10.1249/mss.0b013e31821d3f6f"
-              ]
-            },
-            {
-              "id": "physical-activity-method-ipaq",
-              "item": "International Physical Activity Questionnaire (IPAQ), 12-country reliability and validity",
-              "item_zh": "国际体力活动问卷（IPAQ）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1249/01.mss.0000078924.61453.fb"
               ]
             },
             {

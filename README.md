@@ -275,6 +275,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/finnish-diabetes-risk-score/` — 用年龄、腰围、BMI和四项问卷计算原版七项糖尿病风险筛查分数。
 
+## 体力活动问卷
+
+- `skills/ipaq-activity-score/` — 按过去七天的活动天数、时长和步行速度，计算 IPAQ 短表的每周加权活动量。
+
 ## 体能与独立生活
 
 - `skills/senior-fitness-independence/` — 按年龄和性别比较起立、弯举、步行、踏步及起立行走成绩与独立生活体能参考标准。
