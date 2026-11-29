@@ -97,7 +97,7 @@ def render(values, result, scenarios):
         lines.append(f"| {LABELS[a]} | {values[f'{a}_days']:g} | {values[f'{a}_min']:g} | {weights(pace)[a]:g} | {result[f'{a}_met_min_week']:g} |")
     sitting = result["sitting_weekday_min"]
     lines += ["", "未提供工作日坐姿时长；这不影响活动量汇总。" if sitting is None else f"工作日平均坐姿时长：{sitting:g} 分钟，单列记录，不加入总活动量。"]
-    lines += ["", "论文没有提供可复现的个人总分算例，因此尚未复现个人总分，验证状态仍为暂定。论文用于成年人群监测，个人自报可能有回忆偏差；本实现限正文讨论的十八至六十五岁范围。",
+    lines += ["", "论文没有提供可复现的个人总分算例，因此尚未复现个人总分，验证状态仍为暂定。论文在 12 个国家 14 个中心的 18–65 岁成年人中验证（多为大城市便利样本），用于人群水平监测；个人自报可能有回忆偏差；本实现限正文讨论的十八至六十五岁范围。",
               "", "作者发现加入步行速度没有明显改善测量表现，并建议后续问卷删除速度问题；本结果对应其按速度计分分析，与后来版本的标准 IPAQ 分数口径不同。"]
     if "targets" in scenarios:
         target = scenarios["targets"]
