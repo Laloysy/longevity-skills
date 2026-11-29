@@ -95,6 +95,7 @@ def test_report_has_printed_item_values_and_sum(tmp_path):
     assert text.index('论文卡片') < text.index('你的结果')
     assert presets.BOUNDARY in text
     assert '边界' in text and '未定义轻、中、重度' in text
+    assert 'Ontario Science Centre' in text and '254' in text
 
 
 @pytest.mark.parametrize('changes,omit,extra,kind', [

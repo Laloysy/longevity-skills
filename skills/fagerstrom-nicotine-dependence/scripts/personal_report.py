@@ -149,7 +149,9 @@ def main(argv=None):
             answer = f"{values[key]:g}" + ('分钟' if key == ITEM_KEYS[0] else '支/日')
         lines.append(f"| {specs[key]['label_zh']} | {answer} | {result[OUTPUT_KEYS[key]]} |")
     lines += ['', '采用原文表3；已核对逐题印刷分值，原文没有完整个人总分算例。',
-              '中文题意为本技能的说明性翻译，未声称是经过验证的中文版量表。']
+              '中文题意为本技能的说明性翻译，未声称是经过验证的中文版量表。',
+              '验证人群：加拿大Ontario Science Centre的254名成年当前吸烟访客（17–77岁），'
+              '以呼出CO和唾液可替宁等生化指标检验；未在非吸烟者、已戒烟者或其他尼古丁产品使用者中验证。']
     if age is None:
         lines.append('未提供年龄；未核对年龄适用性。原研究年龄范围为17–77岁。')
     elif not STUDY_AGE_RANGE[0] <= age <= STUDY_AGE_RANGE[1]:
