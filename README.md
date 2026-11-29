@@ -511,6 +511,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/audit-c/` — 按过去一年饮酒频率、典型杯数和单次至少六杯频率，计算AUDIT-C总分及原研究两个筛查切点。
 
+## 饮酒与心血管
+
+- `skills/alcohol-stroke-loglinear-risk/` — 用两个纯酒精摄入量情景，计算男性卒中相对风险的模型差异。
+
 ## 饮食
 
 - `skills/gbd-dietary-intake-gap/` — 见「营养」。

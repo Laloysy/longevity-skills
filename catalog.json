@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.48.0",
   "counts": {
-    "skills": 246,
+    "skills": 247,
     "tiers": {
-      "A": 82,
+      "A": 83,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -3062,6 +3062,197 @@
         "title_zh": "日均饮酒量与全因死亡风险：系统综述与荟萃分析",
         "journal": "JAMA Network Open",
         "year": 2023
+      }
+    },
+    {
+      "name": "alcohol-stroke-loglinear-risk",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "饮酒与心血管"
+      ],
+      "blurb_zh": "用两个纯酒精摄入量情景，计算男性卒中相对风险的模型差异。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Compares two personal pure-alcohol intake scenarios using the published male stroke log-linear associations from the China Kadoorie Biobank. Use when an adult man asks how different alcohol intake amounts compare for stroke, or provides a target intake. Reports relative risks and coefficient uncertainty, not personal absolute risk or an intervention effect.",
+      "intents": [
+        "before_after",
+        "intervention_evidence"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "population": {
+        "age_years": [
+          30,
+          79
+        ],
+        "note_zh": "中国CKB成人男性；招募目标35–74岁，纳入部分目标范围外成人，附录年龄组30–79岁。疾病分析排除既往冠心病、卒中或短暂性脑缺血。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "alcohol_g_day",
+          "label_zh": "当前纯酒精摄入量",
+          "aliases": [
+            "平均每日纯酒精摄入量",
+            "alcohol intake",
+            "ethanol intake",
+            "current alcohol"
+          ],
+          "unit": "g/d",
+          "accept": {},
+          "range": [
+            0,
+            200
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "平均到所有日历日的纯酒精克数；只接受 g/d。已知每周纯酒精克数时除以 7。不接收酒水毫升、杯数或仅饮酒日摄入量。"
+        },
+        {
+          "key": "reference_alcohol_g_day",
+          "label_zh": "比较纯酒精摄入量",
+          "aliases": [
+            "参照纯酒精摄入量",
+            "reference alcohol intake",
+            "comparison alcohol"
+          ],
+          "unit": "g/d",
+          "accept": {},
+          "range": [
+            0,
+            200
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "平均到所有日历日的纯酒精克数；只接受 g/d。已知每周纯酒精克数时除以 7。不接收酒水毫升、杯数或仅饮酒日摄入量。"
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "unit": "a",
+          "range": [
+            30,
+            79
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "仅检查适用年龄，不参与斜率计算。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "仅接受 male 或男；女性分析是多效性对照，不能用作女性摄入量风险系数。"
+        },
+        {
+          "key": "prior_cvd",
+          "label_zh": "既往冠心病、卒中或短暂性脑缺血病史",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--prior-cvd",
+          "note_zh": "0=三者均无，1=任一有；有病史或未知时不计算。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "weekly_alcohol_difference_g",
+          "label_zh": "当前情景减比较情景的一周纯酒精总量差",
+          "unit": "g"
+        },
+        {
+          "key": "applicability",
+          "label_zh": "摄入量情景是否超出研究类别均值范围"
+        },
+        {
+          "key": "ischaemic_stroke_rr",
+          "label_zh": "缺血性卒中模型相对风险",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "ischaemic_stroke_rr_ci_low",
+          "label_zh": "缺血性卒中模型相对风险区间下限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "ischaemic_stroke_rr_ci_high",
+          "label_zh": "缺血性卒中模型相对风险区间上限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "intracerebral_haemorrhage_rr",
+          "label_zh": "脑内出血模型相对风险",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "intracerebral_haemorrhage_rr_ci_low",
+          "label_zh": "脑内出血模型相对风险区间下限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "intracerebral_haemorrhage_rr_ci_high",
+          "label_zh": "脑内出血模型相对风险区间上限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "total_stroke_rr",
+          "label_zh": "总卒中模型相对风险",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "total_stroke_rr_ci_low",
+          "label_zh": "总卒中模型相对风险区间下限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "total_stroke_rr_ci_high",
+          "label_zh": "总卒中模型相对风险区间上限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/s0140-6736(18)31772-0",
+        "title": "Conventional and genetic evidence on alcohol and vascular disease aetiology: a prospective study of 500 000 men and women in China.",
+        "title_zh": "饮酒与血管疾病的传统及遗传证据：中国前瞻性队列研究",
+        "journal": "Lancet (London, England)",
+        "year": 2019
       }
     },
     {

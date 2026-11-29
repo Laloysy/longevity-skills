@@ -1072,11 +1072,12 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 11,
+          "papers": 12,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-consumption-thresholds",
             "alcohol-mortality-risk-lookup",
+            "alcohol-stroke-loglinear-risk",
             "audit-c",
             "china-tobacco-mortality-lookup",
             "fagerstrom-nicotine-dependence",
@@ -1825,9 +1826,10 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 17,
+          "papers": 18,
           "skills": [
             "alcohol-burden-of-proof",
+            "alcohol-stroke-loglinear-risk",
             "burden-of-proof-sbp-ihd",
             "china-par-ascvd-risk",
             "ctt-ldl-relative-risk",
