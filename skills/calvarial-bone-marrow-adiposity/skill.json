@@ -1,0 +1,157 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "calvarial-bone-marrow-adiposity",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human",
+    "mouse"
+  ],
+  "evidence": "method",
+  "domains": [
+    "影像与骨健康"
+  ],
+  "topic": [
+    "musculoskeletal_frailty",
+    "organ_aging"
+  ],
+  "blurb_zh": "从头颅 T1 MRI 计算颅骨骨髓脂肪的信号代理值，并检查定位质量。",
+  "intents": [
+    "imaging"
+  ],
+  "triage": {
+    "reason_zh": "人体 MRI 方法的预训练权重、强度提取及汇总算法公开，可计算本人颅骨骨髓平均 T1 信号；尚无可复现的印出个人示例。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.7554/elife.101499",
+    "title": "Estimating bone marrow adiposity from head MRI and identifying its genetic architecture",
+    "title_zh": "由头颅 MRI 估计骨髓脂肪并解析其遗传结构",
+    "journal": "eLife",
+    "year": 2026,
+    "authors": "Kaufmann 等",
+    "article_url": "https://elifesciences.org/articles/101499",
+    "code_url": "https://github.com/comgen/boneMarrowLocalisationT1wMRI",
+    "supplements": [
+      {
+        "label": "Appendix 1（图 1–14、表 1–9）",
+        "url": "https://elifesciences.org/articles/101499/figures"
+      },
+      {
+        "label": "MDAR checklist",
+        "url": "https://cdn.elifesciences.org/articles/101499/elife-101499-mdarchecklist1-v1.docx"
+      }
+    ],
+    "summary_zh": "这项研究用人的头颅磁共振影像估计颅骨骨髓脂肪相关信号，发现其随年龄和性别变化，并结合人群遗传资料与小鼠骨髓细胞数据研究相关机制。个人报告只计算颅骨骨髓平均信号及定位质控，不计算脂肪百分比、骨密度或疾病风险。",
+    "summary_status": "draft",
+    "card_notes": [
+      "正式发表版日期为 2026-11-04；期刊 PDF 页脚仍标为 2024;13:RP101499。此处沿用正式版网页与 Crossref 的 2026 年。",
+      "暂定实现：没有可复现的印出个人输入—输出示例；尚未在本环境完成原始 MRI 的 FreeSurfer 全流程验证。"
+    ]
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "runtime": "scientific",
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true
+  },
+  "inputs_status": "draft",
+  "inputs": [
+    {
+      "key": "intensity_au",
+      "label_zh": "归一化 T1 层强度",
+      "aliases": [
+        "T1-weighted intensity",
+        "nu.mgz intensity",
+        "calvarial intensity matrix",
+        "颅骨逐层信号强度"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        255
+      ],
+      "required": true,
+      "from": "argument",
+      "flag": "--layers",
+      "note_zh": "该参数接收本人 MRI 经作者流程提取的数值矩阵文件；每顶点 50 层、0.5 mm 间隔、分号分隔。单位 1 表示无量纲归一化信号，不能换算脂肪百分比。--t1 可先自动生成矩阵。"
+    },
+    {
+      "key": "t1_file",
+      "label_zh": "本人 3T T1 头颅 MRI",
+      "aliases": [
+        "T1w",
+        "T1加权头颅磁共振"
+      ],
+      "required": false,
+      "from": "argument",
+      "flag": "--t1",
+      "note_zh": "NIfTI/MGZ；与 --layers 二选一。需 FreeSurfer 5.3.0、FSL 和 MATLAB 的本地预处理环境。"
+    },
+    {
+      "key": "age",
+      "label_zh": "实足年龄",
+      "unit": "a",
+      "range": [
+        18,
+        110
+      ],
+      "required": false,
+      "from": "profile",
+      "flag": "--age",
+      "note_zh": "仅记录上下文，不参与信号计算；没有年龄百分位或骨龄公式。"
+    },
+    {
+      "key": "sex",
+      "label_zh": "性别",
+      "required": false,
+      "from": "profile",
+      "flag": "--sex",
+      "note_zh": "仅记录上下文，不参与信号计算。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "bma_proxy_au",
+      "label_zh": "颅骨骨髓平均 T1 信号代理值",
+      "unit": "1",
+      "note_zh": "质控失败时为 null；非脂肪百分比。"
+    },
+    {
+      "key": "calvarial_vertices",
+      "label_zh": "有效颅骨顶点数",
+      "unit": "1"
+    },
+    {
+      "key": "outer_table_sd_au",
+      "label_zh": "外板平均强度的顶点间样本标准差",
+      "unit": "1"
+    },
+    {
+      "key": "md_outlier_percent",
+      "label_zh": "平方马氏距离超过阈值的顶点百分比",
+      "unit": "%"
+    },
+    {
+      "key": "qc_status",
+      "label_zh": "定位数值质控状态",
+      "note_zh": "pass 或 fail；通过仍需影像定位复核。"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "gap_zh": "已核查正式版全文、Figure 1–4、Appendix 1 图 1–14 和表 1–9、MDAR、GitHub v1.2 及其 README、训练 notebook、预训练权重和 GWAS 发布文件；未找到配对的个人 50 层强度矩阵与印出的 BMA 结果。附录示例图仅展示定位和汇总，未公开逐点输入。软件测试及与原 SavedModel 的推理核对不能替代论文个人示例复现。"
+  },
+  "data_files": [
+    {
+      "path": "data/weights.npz",
+      "source_url": "https://github.com/comgen/boneMarrowLocalisationT1wMRI/tree/d33e4009afb47dedba73de94fb34d55b4fdb770c/000_simulateAndTrainNN/NNmodels/2021-02-11",
+      "license": "MIT",
+      "sha256": "a35588e86f7e2beaec4b814433ccb744da18f3fe68b3e3a3839afc1ae658666f",
+      "redistributable": "yes"
+    }
+  ]
+}
