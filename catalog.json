@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.48.0",
   "counts": {
-    "skills": 241,
+    "skills": 242,
     "tiers": {
-      "A": 77,
+      "A": 78,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -2921,6 +2921,147 @@
         "title_zh": "每周饮酒量分档与研究人群寿命差",
         "journal": "Lancet (London, England)",
         "year": 2018
+      }
+    },
+    {
+      "name": "alcohol-mortality-risk-lookup",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "review",
+      "domains": [
+        "饮酒",
+        "全因死亡"
+      ],
+      "blurb_zh": "用日均纯酒精摄入量和饮酒史，查阅总体或男女性分层的全因死亡人群相对风险及置信区间。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. 按日均纯乙醇摄入量和饮酒史匹配全因死亡人群相对风险，提供总体或男性、女性分层的完全调整估计及置信区间。用于询问饮酒量与死亡风险关系、低量饮酒是否有保护关联，或比较用户指定的两个饮酒量分档；不估计个人死亡概率或停止饮酒后的风险变化。",
+      "intents": [
+        "frailty_mortality",
+        "intervention_evidence"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "ethanol_g_day",
+          "label_zh": "日均纯酒精摄入量",
+          "aliases": [
+            "日均纯乙醇摄入量",
+            "每日平均酒精摄入量",
+            "纯酒精摄入量",
+            "酒精摄入量",
+            "daily alcohol intake",
+            "mean daily alcohol intake",
+            "ethanol intake",
+            "alcohol consumption"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            300
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "通常的日均纯乙醇克数，包含不饮酒的日子。0–300仅是本工具的宽范围填报检查，不是论文安全范围；最高分档本身无上限。不接收杯、酒液毫升、g/week或单次饮酒量；先核实原始记录口径。规范键名已含单位时可省略单位，别名须写单位。"
+        },
+        {
+          "key": "drinking_status",
+          "label_zh": "饮酒史",
+          "aliases": [
+            "drinking status",
+            "饮酒状态"
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--drinking-status",
+          "note_zh": "current/former/lifetime_abstainer。正值默认current；零摄入必须明确former（既往饮酒、现已完全不饮酒）或lifetime_abstainer（终身未饮酒）。不是可调整目标。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "male/female使用表4同性别参照；省略时用表2总体，不猜测性别。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "仅作成人使用范围检查，18–120为工具限制，不是论文人群年龄界限。个人年龄不参与查表。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "ethanol_g_day",
+          "label_zh": "输入日均纯乙醇量",
+          "unit": "g/d"
+        },
+        {
+          "key": "category",
+          "label_zh": "饮酒分档",
+          "note_zh": "lifetime_abstainer/former/occasional/low/medium/high/higher；定义见报告。"
+        },
+        {
+          "key": "stratum",
+          "label_zh": "所用人群分层",
+          "note_zh": "overall（表2）、male或female（表4）。"
+        },
+        {
+          "key": "rr",
+          "label_zh": "全因死亡人群相对风险",
+          "unit": "1",
+          "note_zh": "完全调整列，相对终身不饮酒者；不是个人概率。"
+        },
+        {
+          "key": "ci_lower",
+          "label_zh": "人群RR的95%置信区间下限",
+          "unit": "1",
+          "note_zh": "参照行未报告区间时为null。"
+        },
+        {
+          "key": "ci_upper",
+          "label_zh": "人群RR的95%置信区间上限",
+          "unit": "1",
+          "note_zh": "参照行未报告区间时为null。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1001/jamanetworkopen.2023.6185",
+        "title": "Association Between Daily Alcohol Intake and Risk of All-Cause Mortality: A Systematic Review and Meta-analyses.",
+        "title_zh": "日均饮酒量与全因死亡风险：系统综述与荟萃分析",
+        "journal": "JAMA Network Open",
+        "year": 2023
       }
     },
     {
