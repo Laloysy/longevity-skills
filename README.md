@@ -353,10 +353,15 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/alcohol-burden-of-proof/` — 见「饮食与营养」。
 - `skills/lifes-essential-8/` — 用饮食、运动、吸烟、睡眠和体检数据计算成人心血管健康八项评分。
 
+## 慢病风险
+
+- `skills/daily-steps-health-lookup/` — 见「运动」。
+
 ## 死亡风险
 
 - `skills/accelerometry-mortality-dose-response/` — 见「身体活动」。
 - `skills/bmi-mortality-category/` — 见「体重」。
+- `skills/daily-steps-health-lookup/` — 见「运动」。
 - `skills/sleep-duration-risk-lookup/` — 见「睡眠」。
 - `skills/whole-grain-dose-response/` — 见「饮食与营养」。
 
@@ -449,6 +454,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 身体活动
 
 - `skills/accelerometry-mortality-dose-response/` — 按符合原文处理定义的加速度计活动或久坐日均值，查全因死亡相对危险比。
+
+## 运动
+
+- `skills/daily-steps-health-lookup/` — 用设备记录的日均步数查论文已印出的九类健康结局人群HR及置信区间，区分主要分析与更正后的事后分析。
 
 ## 运动与慢病风险
 

@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.48.0",
   "counts": {
-    "skills": 238,
+    "skills": 239,
     "tiers": {
-      "A": 74,
+      "A": 75,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -7560,6 +7560,297 @@
         "journal": "Lancet (London, England)",
         "year": 2010
       }
+    },
+    {
+      "name": "daily-steps-health-lookup",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "review",
+      "domains": [
+        "运动",
+        "死亡风险",
+        "慢病风险"
+      ],
+      "blurb_zh": "用设备记录的日均步数查论文已印出的九类健康结局人群HR及置信区间，区分主要分析与更正后的事后分析。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. 根据成人设备记录的日均步数，查询九类健康结局的人群危险比及置信区间。 适用于询问每日步数与死亡、心血管疾病、癌症、糖尿病、痴呆、抑郁症状或跌倒的关系。 区分正文主要分析与更正后的事后分析，仅匹配已印出的步数点，并支持用户指定目标情景。",
+      "intents": [
+        "wearable_sleep",
+        "frailty_mortality",
+        "cognition_dementia"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "daily_steps_per_day",
+          "label_zh": "日均步数",
+          "aliases": [
+            "日均步数",
+            "每日步数",
+            "平均每日步数",
+            "日平均步数",
+            "步数",
+            "daily steps",
+            "daily step count",
+            "steps per day",
+            "average steps/day",
+            "mean daily steps"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            100000
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "固定一日窗口的计数，显示为步/日；机器单位1表示计数，只接受已算好的设备日均数。不能填周总数、步频、距离或万步。防错范围不是研究切点；表2支持2000至12000、补表8支持7000至12000，每1000步一个印出点。其他数值不取整，请保留真实测量。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "可选背景；成人使用范围18–120岁，120为软件防错上限；不参与查表，不做年龄校准。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选male/female背景；不改变查表值。"
+        },
+        {
+          "key": "reference_steps_per_day",
+          "label_zh": "论文参照步数",
+          "unit": "1",
+          "accept": {},
+          "range": [
+            2000,
+            7000
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--reference-steps",
+          "note_zh": "仅接受2000（默认，正文表2）或7000（补表8）；这是查表选择，不是用户的测量或目标。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "daily_steps_per_day",
+          "label_zh": "已匹配的日均步数（步/日）",
+          "unit": "1"
+        },
+        {
+          "key": "reference_steps_per_day",
+          "label_zh": "所选表的参照步数（步/日）",
+          "unit": "1"
+        },
+        {
+          "key": "source_table",
+          "label_zh": "数值来源表"
+        },
+        {
+          "key": "all_cause_mortality_hr",
+          "label_zh": "全因死亡人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "all_cause_mortality_ci_lower",
+          "label_zh": "全因死亡人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "all_cause_mortality_ci_upper",
+          "label_zh": "全因死亡人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_incidence_hr",
+          "label_zh": "心血管疾病发病人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_incidence_ci_lower",
+          "label_zh": "心血管疾病发病人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_incidence_ci_upper",
+          "label_zh": "心血管疾病发病人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_mortality_hr",
+          "label_zh": "心血管疾病死亡人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_mortality_ci_lower",
+          "label_zh": "心血管疾病死亡人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_mortality_ci_upper",
+          "label_zh": "心血管疾病死亡人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_incidence_hr",
+          "label_zh": "癌症发病人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_incidence_ci_lower",
+          "label_zh": "癌症发病人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_incidence_ci_upper",
+          "label_zh": "癌症发病人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_mortality_hr",
+          "label_zh": "癌症死亡人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_mortality_ci_lower",
+          "label_zh": "癌症死亡人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_mortality_ci_upper",
+          "label_zh": "癌症死亡人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "type2_diabetes_hr",
+          "label_zh": "2型糖尿病发病人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "type2_diabetes_ci_lower",
+          "label_zh": "2型糖尿病发病人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "type2_diabetes_ci_upper",
+          "label_zh": "2型糖尿病发病人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "dementia_hr",
+          "label_zh": "痴呆人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "dementia_ci_lower",
+          "label_zh": "痴呆人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "dementia_ci_upper",
+          "label_zh": "痴呆人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "depressive_symptoms_hr",
+          "label_zh": "抑郁症状人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "depressive_symptoms_ci_lower",
+          "label_zh": "抑郁症状人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "depressive_symptoms_ci_upper",
+          "label_zh": "抑郁症状人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "falls_hr",
+          "label_zh": "跌倒人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "falls_ci_lower",
+          "label_zh": "跌倒人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "falls_ci_upper",
+          "label_zh": "跌倒人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/s2468-2667(25)00164-1",
+        "title": "Daily steps and health outcomes in adults: a systematic review and dose-response meta-analysis.",
+        "title_zh": "成人日均步数与健康结局：系统综述及剂量反应荟萃分析",
+        "journal": "The Lancet. Public health",
+        "year": 2025
+      },
+      "related_not_same": [
+        "age-stratified-step-range"
+      ]
     },
     {
       "name": "ddx5-cartilage-fibrosis",

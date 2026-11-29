@@ -16,17 +16,18 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 7,
+          "papers": 8,
           "skills": [
             "accelerometry-mortality-dose-response",
             "age-stratified-step-range",
+            "daily-steps-health-lookup",
             "modifiable-risk-factor-score",
             "nonoccupational-activity-risk",
             "one-minute-heart-rate-recovery",
             "sedentary-dose-response",
             "senior-fitness-independence"
           ],
-          "latest": "2026-11-25",
+          "latest": "2026-11-29",
           "reference": 7,
           "covered": 0,
           "missing": [
@@ -1842,12 +1843,13 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 14,
+          "papers": 15,
           "skills": [
             "alcohol-burden-of-proof",
             "burden-of-proof-sbp-ihd",
             "china-par-ascvd-risk",
             "ctt-ldl-relative-risk",
+            "daily-steps-health-lookup",
             "framingham-general-cvd-risk",
             "fruit-vegetable-risk-lookup",
             "ldl-exposure-risk-reduction",
@@ -2172,14 +2174,15 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 4,
+          "papers": 5,
           "skills": [
+            "daily-steps-health-lookup",
             "itfnat-face-name-mci-cutoff",
             "mini-mental-state",
             "reactive-agility-fall-history",
             "share-intrinsic-capacity-domains"
           ],
-          "latest": "2026-11-26",
+          "latest": "2026-11-29",
           "reference": 9,
           "covered": 1,
           "missing": [
