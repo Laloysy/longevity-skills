@@ -1072,12 +1072,13 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 9,
+          "papers": 10,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-consumption-thresholds",
             "alcohol-mortality-risk-lookup",
             "audit-c",
+            "china-tobacco-mortality-lookup",
             "fagerstrom-nicotine-dependence",
             "frax-uk-risk-lookup",
             "gbd-alcohol-tmrel-nde",
