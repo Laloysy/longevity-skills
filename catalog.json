@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.48.0",
   "counts": {
-    "skills": 244,
+    "skills": 247,
     "tiers": {
-      "A": 80,
+      "A": 83,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -3062,6 +3062,197 @@
         "title_zh": "日均饮酒量与全因死亡风险：系统综述与荟萃分析",
         "journal": "JAMA Network Open",
         "year": 2023
+      }
+    },
+    {
+      "name": "alcohol-stroke-loglinear-risk",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "饮酒与心血管"
+      ],
+      "blurb_zh": "用两个纯酒精摄入量情景，计算男性卒中相对风险的模型差异。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Compares two personal pure-alcohol intake scenarios using the published male stroke log-linear associations from the China Kadoorie Biobank. Use when an adult man asks how different alcohol intake amounts compare for stroke, or provides a target intake. Reports relative risks and coefficient uncertainty, not personal absolute risk or an intervention effect.",
+      "intents": [
+        "before_after",
+        "intervention_evidence"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "population": {
+        "age_years": [
+          30,
+          79
+        ],
+        "note_zh": "中国CKB成人男性；招募目标35–74岁，纳入部分目标范围外成人，附录年龄组30–79岁。疾病分析排除既往冠心病、卒中或短暂性脑缺血。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "alcohol_g_day",
+          "label_zh": "当前纯酒精摄入量",
+          "aliases": [
+            "平均每日纯酒精摄入量",
+            "alcohol intake",
+            "ethanol intake",
+            "current alcohol"
+          ],
+          "unit": "g/d",
+          "accept": {},
+          "range": [
+            0,
+            200
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "平均到所有日历日的纯酒精克数；只接受 g/d。已知每周纯酒精克数时除以 7。不接收酒水毫升、杯数或仅饮酒日摄入量。"
+        },
+        {
+          "key": "reference_alcohol_g_day",
+          "label_zh": "比较纯酒精摄入量",
+          "aliases": [
+            "参照纯酒精摄入量",
+            "reference alcohol intake",
+            "comparison alcohol"
+          ],
+          "unit": "g/d",
+          "accept": {},
+          "range": [
+            0,
+            200
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "平均到所有日历日的纯酒精克数；只接受 g/d。已知每周纯酒精克数时除以 7。不接收酒水毫升、杯数或仅饮酒日摄入量。"
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "unit": "a",
+          "range": [
+            30,
+            79
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "仅检查适用年龄，不参与斜率计算。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "仅接受 male 或男；女性分析是多效性对照，不能用作女性摄入量风险系数。"
+        },
+        {
+          "key": "prior_cvd",
+          "label_zh": "既往冠心病、卒中或短暂性脑缺血病史",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--prior-cvd",
+          "note_zh": "0=三者均无，1=任一有；有病史或未知时不计算。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "weekly_alcohol_difference_g",
+          "label_zh": "当前情景减比较情景的一周纯酒精总量差",
+          "unit": "g"
+        },
+        {
+          "key": "applicability",
+          "label_zh": "摄入量情景是否超出研究类别均值范围"
+        },
+        {
+          "key": "ischaemic_stroke_rr",
+          "label_zh": "缺血性卒中模型相对风险",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "ischaemic_stroke_rr_ci_low",
+          "label_zh": "缺血性卒中模型相对风险区间下限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "ischaemic_stroke_rr_ci_high",
+          "label_zh": "缺血性卒中模型相对风险区间上限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "intracerebral_haemorrhage_rr",
+          "label_zh": "脑内出血模型相对风险",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "intracerebral_haemorrhage_rr_ci_low",
+          "label_zh": "脑内出血模型相对风险区间下限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "intracerebral_haemorrhage_rr_ci_high",
+          "label_zh": "脑内出血模型相对风险区间上限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "total_stroke_rr",
+          "label_zh": "总卒中模型相对风险",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "total_stroke_rr_ci_low",
+          "label_zh": "总卒中模型相对风险区间下限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "total_stroke_rr_ci_high",
+          "label_zh": "总卒中模型相对风险区间上限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/s0140-6736(18)31772-0",
+        "title": "Conventional and genetic evidence on alcohol and vascular disease aetiology: a prospective study of 500 000 men and women in China.",
+        "title_zh": "饮酒与血管疾病的传统及遗传证据：中国前瞻性队列研究",
+        "journal": "Lancet (London, England)",
+        "year": 2019
       }
     },
     {
@@ -6329,6 +6520,228 @@
         "title_zh": "中国人群 10 年动脉粥样硬化性心血管病风险预测（China-PAR）",
         "journal": "Circulation",
         "year": 2016
+      }
+    },
+    {
+      "name": "china-tobacco-mortality-lookup",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "吸烟",
+        "死亡风险"
+      ],
+      "blurb_zh": "按城乡和每日吸烟量查询中国男性队列的分组死亡率比。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Queries published Chinese male cohort mortality rate ratios by urban or rural residence and last daily tobacco amount. Use for an eligible person's smoking-history lookup or comparison of specified amount categories; returns population associations and group-specific intervals, not an individual death probability or cessation benefit.",
+      "intents": [
+        "frailty_mortality"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "population": {
+        "age_years": [
+          40,
+          79
+        ],
+        "note_zh": "CKB中国男性，死亡分析按随访实足年龄40–79岁；本工具以当前周岁作使用范围门槛，不作年龄校准。当前规律吸烟或因病停烟，曾每日≥1支卷烟或≥1g烟草至少6个月；不适用于女性、从未规律吸烟或主动戒烟者。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "tobacco_amount_g_d",
+          "label_zh": "每日烟草当量",
+          "aliases": [
+            "最后吸烟时每日烟草量",
+            "每日烟草量",
+            "烟草当量",
+            "daily amount smoked",
+            "amount last smoked",
+            "tobacco equivalents"
+          ],
+          "unit": "g/d",
+          "accept": {},
+          "range": [
+            1,
+            200
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "按表2定义：每日卷烟支数+每日其他烟草克数；纯卷烟者每日20支填20 g/d当量，不是卷烟实际重量或尼古丁量。因病停烟者填写停烟前最后规律吸烟量。200是工具防误输上限，非论文切点；不接受包年、电子烟或未经定义的制品换算。"
+        },
+        {
+          "key": "age",
+          "label_zh": "当前周岁",
+          "aliases": [
+            "年龄",
+            "age"
+          ],
+          "unit": "a",
+          "range": [
+            40,
+            79
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "整数周岁，仅限制适用范围，不参与风险调整。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "aliases": [
+            "性别",
+            "sex"
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "只接受male；表2没有女性吸烟量分层。"
+        },
+        {
+          "key": "area",
+          "label_zh": "城乡",
+          "aliases": [
+            "居住地类型",
+            "urban or rural"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--area",
+          "note_zh": "urban或rural。按长期居住环境选择；无法判断或城乡迁移史复杂时不要猜。"
+        },
+        {
+          "key": "smoking",
+          "label_zh": "吸烟状态",
+          "aliases": [
+            "smoking status"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--smoking",
+          "note_zh": "current或stopped_ill；后者指因病停止吸烟。主动戒烟或从未规律吸烟不适用。"
+        },
+        {
+          "key": "regular_six_months",
+          "label_zh": "曾规律吸烟至少六个月",
+          "required": true,
+          "from": "argument",
+          "flag": "--regular-six-months",
+          "note_zh": "必须明确yes：曾每日≥1支卷烟或≥1g烟草至少6个月；否则不适用。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "tobacco_amount_g_d",
+          "label_zh": "最后吸烟时每日烟草当量",
+          "unit": "g/d"
+        },
+        {
+          "key": "amount_band",
+          "label_zh": "表2吸烟量分档"
+        },
+        {
+          "key": "area",
+          "label_zh": "匹配的城乡分层"
+        },
+        {
+          "key": "all_cause_mortality_rr",
+          "label_zh": "全因死亡人群死亡率比",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "all_cause_mortality_gsci_lower",
+          "label_zh": "全因死亡组别特异性95%区间下限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "all_cause_mortality_gsci_upper",
+          "label_zh": "全因死亡组别特异性95%区间上限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "lung_cancer_mortality_rr",
+          "label_zh": "肺癌死亡人群死亡率比",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "lung_cancer_mortality_gsci_lower",
+          "label_zh": "肺癌死亡组别特异性95%区间下限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "lung_cancer_mortality_gsci_upper",
+          "label_zh": "肺癌死亡组别特异性95%区间上限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "ischaemic_vascular_mortality_rr",
+          "label_zh": "缺血性卒中或缺血性心脏病死亡人群死亡率比",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "ischaemic_vascular_mortality_gsci_lower",
+          "label_zh": "缺血性卒中或缺血性心脏病死亡组别特异性95%区间下限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "ischaemic_vascular_mortality_gsci_upper",
+          "label_zh": "缺血性卒中或缺血性心脏病死亡组别特异性95%区间上限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "copd_mortality_rr",
+          "label_zh": "论文COPD分组死亡人群死亡率比",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "copd_mortality_gsci_lower",
+          "label_zh": "论文COPD分组死亡组别特异性95%区间下限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "copd_mortality_gsci_upper",
+          "label_zh": "论文COPD分组死亡组别特异性95%区间上限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/s0140-6736(15)00340-2",
+        "title": "Contrasting male and female trends in tobacco-attributed mortality in China: evidence from successive nationwide prospective cohort studies.",
+        "title_zh": "中国男性与女性烟草相关死亡趋势：两次全国性前瞻性队列研究",
+        "journal": "Lancet (London, England)",
+        "year": 2015
       }
     },
     {
@@ -43282,6 +43695,179 @@
         "title_zh": "吸烟相关健康效应的证据负担分析",
         "journal": "Nature Medicine",
         "year": 2022
+      }
+    },
+    {
+      "name": "smoking-cessation-mortality-lookup",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "吸烟",
+        "死亡风险",
+        "戒烟"
+      ],
+      "blurb_zh": "按男性当前年龄、吸烟史及戒烟年龄，查英国医生历史队列的年死亡率和戒烟组近似寿命差。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. 按男性当前年龄、吸烟史和戒烟年龄匹配英国医生队列已发表的死亡率与戒烟组近似寿命差。用于询问吸烟史对应的历史队列死亡率、不同戒烟年龄的研究结果；不预测个人死亡概率或剩余寿命，不用于女性、电子烟或混合烟草模式。",
+      "intents": [
+        "frailty_mortality"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "population": {
+        "age_years": [
+          35,
+          84
+        ],
+        "note_zh": "表5的整岁年龄35–84（运行接受35≤年龄<85）；1900–1930年出生的英国男性医生，1951–2001年观察，仅匹配历史队列，不是现代人群校准。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "smoking_history_code",
+          "label_zh": "吸烟史编码",
+          "aliases": [
+            "吸烟史",
+            "smoking history code",
+            "smoking status code"
+          ],
+          "unit": "1",
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "人工核实问卷后编码：0终生不吸烟；1持续仅吸卷烟；2曾持续仅吸卷烟现已戒烟；3其他/混合/复吸/间歇模式（不支持，会退出3）。不接受小数，不可从笼统的当前吸烟或曾吸烟推断卷烟专用模式。"
+        },
+        {
+          "key": "quit_age_years",
+          "label_zh": "戒烟年龄",
+          "aliases": [
+            "停止吸烟年龄",
+            "age stopped smoking",
+            "age at smoking cessation",
+            "quit age"
+          ],
+          "unit": "a",
+          "accept": {
+            "mo": 0.08333333333333333
+          },
+          "range": [
+            0,
+            120
+          ],
+          "required": false,
+          "from": "measurements",
+          "note_zh": "只在吸烟史编码2时必填，必须≤当前年龄。0–120是录入合理范围；实际查表仅支持25≤戒烟年龄<65。未戒烟者不填，不用0占位。"
+        },
+        {
+          "key": "age",
+          "label_zh": "当前年龄",
+          "aliases": [
+            "年龄",
+            "attained age",
+            "age"
+          ],
+          "unit": "a",
+          "range": [
+            35,
+            85
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "岁；运行另拒绝85岁，上界为85岁生日之前，不按四舍五入分组。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "aliases": [
+            "sex",
+            "性别"
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "仅male可用；female或未知不套用男性队列。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "attained_age_band",
+          "label_zh": "达到年龄分组",
+          "note_zh": "表5年龄行；上界按下一生日之前处理。"
+        },
+        {
+          "key": "smoking_history_group",
+          "label_zh": "吸烟史分组",
+          "note_zh": "仅支持论文中的不吸烟和持续仅吸卷烟模式。"
+        },
+        {
+          "key": "quit_age_band",
+          "label_zh": "戒烟年龄分组",
+          "note_zh": "仅已戒烟者输出，其他为null。"
+        },
+        {
+          "key": "cohort_annual_deaths_per_1000",
+          "label_zh": "匹配组的队列年死亡率",
+          "note_zh": "每千名男性的年死亡率；均值来自两个五岁年龄组，不是个人概率；未印单元为null。",
+          "unit": "deaths/1000 men/year"
+        },
+        {
+          "key": "cohort_observed_deaths",
+          "label_zh": "匹配单元的队列死亡数",
+          "note_zh": "原表括号内队列死亡数；不是个人预测事件数。",
+          "unit": "1"
+        },
+        {
+          "key": "never_smoker_annual_deaths_per_1000",
+          "label_zh": "终生不吸烟参照组年死亡率",
+          "note_zh": "同一表5年龄行的历史队列参考。",
+          "unit": "deaths/1000 men/year"
+        },
+        {
+          "key": "continuing_smoker_annual_deaths_per_1000",
+          "label_zh": "持续吸卷烟参照组年死亡率",
+          "note_zh": "同一表5年龄行的历史队列参考。",
+          "unit": "deaths/1000 men/year"
+        },
+        {
+          "key": "printed_smoker_vs_never_ratio",
+          "label_zh": "原表持续吸卷烟与不吸烟的死亡率比",
+          "note_zh": "直接使用表5最右列，非戒烟者风险比；不对已四舍五入的死亡率相除。",
+          "unit": "1"
+        },
+        {
+          "key": "cohort_approx_life_years_gained",
+          "label_zh": "对应戒烟组的队列近似寿命差",
+          "note_zh": "图4正文相对持续吸烟的终生平均寿命差概括；不是从当前年龄起的寿命增加或个人获益。仅已戒烟者输出。",
+          "unit": "a"
+        }
+      ],
+      "paper": {
+        "doi": "10.1136/bmj.38142.554479.ae",
+        "title": "Mortality in relation to smoking: 50 years' observations on male British doctors.",
+        "title_zh": "吸烟与死亡率：英国男性医生的五十年随访",
+        "journal": "BMJ (Clinical research ed.)",
+        "year": 2004
       }
     },
     {
