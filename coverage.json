@@ -1459,7 +1459,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 10,
+          "papers": 11,
           "skills": [
             "bmi-mortality-category",
             "burden-of-proof-dietary-risk",
@@ -1467,13 +1467,14 @@
             "elsa-hba1c-model-a",
             "fib4-index",
             "finnish-diabetes-risk-score",
+            "ldl-exposure-risk-reduction",
             "mifflin-st-jeor-ree",
             "modifiable-risk-factor-score",
             "navy-circumference-body-fat",
             "new-chinese-diabetes-risk-score",
             "relative-fat-mass"
           ],
-          "latest": "2026-11-26",
+          "latest": "2026-11-29",
           "reference": 11,
           "covered": 3,
           "missing": [
@@ -1841,7 +1842,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 13,
+          "papers": 14,
           "skills": [
             "alcohol-burden-of-proof",
             "burden-of-proof-sbp-ihd",
@@ -1849,6 +1850,7 @@
             "ctt-ldl-relative-risk",
             "framingham-general-cvd-risk",
             "fruit-vegetable-risk-lookup",
+            "ldl-exposure-risk-reduction",
             "lifes-essential-8",
             "nonoccupational-activity-risk",
             "one-minute-heart-rate-recovery",
@@ -1857,7 +1859,7 @@
             "score2-cvd-risk",
             "sleep-duration-risk-lookup"
           ],
-          "latest": "2026-11-26",
+          "latest": "2026-11-29",
           "reference": 13,
           "covered": 6,
           "missing": [

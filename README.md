@@ -340,6 +340,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/score2-cvd-risk/` — 用血压、血脂和吸烟状态估计欧洲成人十年心血管风险。
 
+## 心血管与血脂
+
+- `skills/ldl-exposure-risk-reduction/` — 按 LDL 胆固醇下降量与持续年数估计相对心血管风险下降。
+
 ## 心血管与运动
 
 - `skills/one-minute-heart-rate-recovery/` — 用运动试验的峰值和主动恢复1分钟心率，计算心率下降量并按原文切点分档。

@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.48.0",
   "counts": {
-    "skills": 237,
+    "skills": 238,
     "tiers": {
-      "A": 73,
+      "A": 74,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -16693,6 +16693,104 @@
         "title_zh": "核纤层半胱氨酸与干细胞命运",
         "journal": "Nature Metabolism",
         "year": 2026
+      }
+    },
+    {
+      "name": "ldl-exposure-risk-reduction",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "consensus",
+      "domains": [
+        "心血管与血脂"
+      ],
+      "blurb_zh": "按 LDL 胆固醇下降量与持续年数估计相对心血管风险下降。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Uses the EAS LDL exposure-duration equation to estimate proportional ASCVD risk reduction from a person's absolute LDL-C reduction and years of sustained exposure. Triggers on LDL降幅、降胆固醇持续年数、降低LDL的相对获益、LDL exposure duration and relative cardiovascular risk reduction. Compares user-supplied target scenarios without recommending treatment or estimating absolute event risk.",
+      "intents": [
+        "lab_meaning",
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "ldl_reduction_mmol_l",
+          "label_zh": "LDL-C绝对下降量",
+          "aliases": [
+            "LDL-C reduction",
+            "absolute LDL-C reduction",
+            "LDL cholesterol reduction",
+            "低密度脂蛋白胆固醇下降量",
+            "LDL-C降幅",
+            "ΔLDL-C reduction"
+          ],
+          "unit": "mmol/L",
+          "accept": {
+            "umol/L": 0.001
+          },
+          "range": [
+            0,
+            3.5
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需给出基线减降低后的LDL-C，或明确的假设下降量；不是单次LDL-C浓度，也不是百分比。仅支持摩尔浓度单位，不按论文粗略的mg/dL括号值换算。范围限于表2的最大下降量，0代表没有下降的对照情景。"
+        },
+        {
+          "key": "duration_years",
+          "label_zh": "持续年数",
+          "aliases": [
+            "duration of treatment exposure",
+            "duration",
+            "years of treatment",
+            "LDL降低持续年数"
+          ],
+          "unit": "a",
+          "range": [
+            5,
+            40
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "持续较低LDL-C的总年数，不是实足年龄；限表2展示的5至40年，允许区间内小数年。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "relative_risk_reduction_pct",
+          "label_zh": "相对风险下降（情景估计）",
+          "unit": "%"
+        },
+        {
+          "key": "relative_risk",
+          "label_zh": "相对风险（情景估计）",
+          "unit": "1"
+        }
+      ],
+      "paper": {
+        "doi": "10.1093/eurheartj/ehx144",
+        "title": "Low-density lipoproteins cause atherosclerotic cardiovascular disease. 1. Evidence from genetic, epidemiologic, and clinical studies. A consensus statement from the European Atherosclerosis Society Consensus Panel.",
+        "title_zh": "LDL 暴露时间与心血管相对风险下降",
+        "journal": "European Heart Journal",
+        "year": 2017
       }
     },
     {
