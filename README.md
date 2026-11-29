@@ -311,6 +311,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/smoking-burden-of-proof/` — 按当前吸烟者的累计包年或每日支数，在论文印出的暴露点查相对风险与不确定区间。
 
+## 多基因评分
+
+- `skills/genome-wide-polygenic-score/` — 用个人基因型剂量计算五种常见病的原始多基因加权分数，要求位点齐全，不换算患病概率。
+
 ## 心理与社交
 
 - `skills/gad-7/` — 用过去两周七项回答计算GAD-7焦虑症状总分、程度分档和筛查切点状态。
@@ -327,6 +331,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 心血管
 
 - `skills/china-par-ascvd-risk/` — 收缩压、血脂、腰围、年龄和几个是否项到齐时，按 China-PAR 算中国成人的 10 年心血管病风险，男女都算。
+- `skills/interheart-waist-hip-tertiles/` — 见「腰臀比」。
 - `skills/pooled-cohort-ascvd-risk/` — 用年龄、血脂、血压、吸烟和糖尿病状态，按原始 PCE 方程估计十年首次心血管病风险。
 - `skills/qrisk3-cvd-risk/` — 用血压及重复记录标准差、体质指数、血脂比值和病史估计十年心血管病风险；需英国Townsend评分，仍在验证。
 - `skills/sleep-duration-risk-lookup/` — 见「睡眠」。
@@ -418,6 +423,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/ckd-epi-2021-egfr/` — 血肌酐、年龄和性别算肾小球滤过率估计值（eGFR），有胱抑素 C 时用肌酐加胱抑素 C 方程，按 KDIGO 分 G1–G5；有尿白蛋白/肌酐比时再分 A1–A3。
 
+## 腰臀比
+
+- `skills/interheart-waist-hip-tertiles/` — 用腰围、臀围和性别计算腰臀比及研究三分位组，并查看该组心梗关联。
+
 ## 营养
 
 - `skills/gbd-dietary-intake-gap/` — 把每日食物、营养素和24小时尿钠记录换算为相对GBD饮食参考值的差值与比例。
@@ -462,6 +471,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 运动与慢病风险
 
 - `skills/nonoccupational-activity-risk/` — 用每周非职业活动时长查询死亡、心血管病和癌症的人群相对风险，并比较自定目标。
+
+## 遗传易感性
+
+- `skills/genome-wide-polygenic-score/` — 见「多基因评分」。
 
 ## 静息能量消耗
 

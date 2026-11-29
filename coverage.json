@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 122,
+  "reference_covered": 123,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -1460,7 +1460,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 11,
+          "papers": 12,
           "skills": [
             "bmi-mortality-category",
             "burden-of-proof-dietary-risk",
@@ -1468,6 +1468,7 @@
             "elsa-hba1c-model-a",
             "fib4-index",
             "finnish-diabetes-risk-score",
+            "interheart-waist-hip-tertiles",
             "ldl-exposure-risk-reduction",
             "mifflin-st-jeor-ree",
             "modifiable-risk-factor-score",
@@ -1843,7 +1844,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 15,
+          "papers": 17,
           "skills": [
             "alcohol-burden-of-proof",
             "burden-of-proof-sbp-ihd",
@@ -1852,6 +1853,8 @@
             "daily-steps-health-lookup",
             "framingham-general-cvd-risk",
             "fruit-vegetable-risk-lookup",
+            "genome-wide-polygenic-score",
+            "interheart-waist-hip-tertiles",
             "ldl-exposure-risk-reduction",
             "lifes-essential-8",
             "nonoccupational-activity-risk",
@@ -3333,16 +3336,17 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 6,
+          "papers": 7,
           "skills": [
             "audit-c",
             "fib4-index",
             "finnish-diabetes-risk-score",
+            "genome-wide-polygenic-score",
             "new-chinese-diabetes-risk-score",
             "sarc-f",
             "stop-bang"
           ],
-          "latest": "2026-11-26",
+          "latest": "2026-11-29",
           "reference": 7,
           "covered": 0,
           "missing": [
@@ -4915,16 +4919,17 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 0,
+          "papers": 1,
           "skills": [
             "biomcp",
+            "genome-wide-polygenic-score",
             "longevity-evidence",
             "opengenes",
             "synergy-age"
           ],
-          "latest": null,
+          "latest": "2026-11-29",
           "reference": 7,
-          "covered": 0,
+          "covered": 1,
           "missing": [
             {
               "id": "genetics-method-acmg-amp-variant-classification",
@@ -4960,18 +4965,6 @@
               "by": [],
               "doi": [
                 "10.1016/j.jacc.2018.07.079"
-              ]
-            },
-            {
-              "id": "genetics-method-genome-wide-prs-common-disease",
-              "item": "Genome-wide polygenic scores for common diseases (Khera)",
-              "item_zh": "常见病全基因组多基因评分（Khera）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s41588-018-0183-z"
               ]
             },
             {
