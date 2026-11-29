@@ -315,6 +315,11 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/emfra-factor-scores/` — 用已评定的 EMFRA 九项分数分别计算老年自主性和心理困扰分数。
 
+## 吸烟
+
+- `skills/china-tobacco-mortality-lookup/` — 按城乡和每日吸烟量查询中国男性队列的分组死亡率比。
+- `skills/smoking-cessation-mortality-lookup/` — 按男性当前年龄、吸烟史及戒烟年龄，查英国医生历史队列的年死亡率和戒烟组近似寿命差。
+
 ## 吸烟与疾病风险
 
 - `skills/smoking-burden-of-proof/` — 按当前吸烟者的累计包年或每日支数，在论文印出的暴露点查相对风险与不确定区间。
@@ -322,6 +327,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 多基因评分
 
 - `skills/genome-wide-polygenic-score/` — 用个人基因型剂量计算五种常见病的原始多基因加权分数，要求位点齐全，不换算患病概率。
+
+## 尼古丁依赖与吸烟行为
+
+- `skills/fagerstrom-nicotine-dependence/` — 用六个吸烟习惯问题计算FTND尼古丁依赖总分和逐题得分。
 
 ## 心理与社交
 
@@ -370,12 +379,18 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/daily-steps-health-lookup/` — 见「运动」。
 
+## 戒烟
+
+- `skills/smoking-cessation-mortality-lookup/` — 见「吸烟」。
+
 ## 死亡风险
 
 - `skills/accelerometry-mortality-dose-response/` — 见「身体活动」。
 - `skills/bmi-mortality-category/` — 见「体重」。
+- `skills/china-tobacco-mortality-lookup/` — 见「吸烟」。
 - `skills/daily-steps-health-lookup/` — 见「运动」。
 - `skills/sleep-duration-risk-lookup/` — 见「睡眠」。
+- `skills/smoking-cessation-mortality-lookup/` — 见「吸烟」。
 - `skills/whole-grain-dose-response/` — 见「饮食与营养」。
 
 ## 生活方式与健康风险

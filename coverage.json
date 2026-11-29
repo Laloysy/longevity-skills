@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 124,
+  "reference_covered": 125,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -1072,20 +1072,23 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 8,
+          "papers": 11,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-consumption-thresholds",
             "alcohol-mortality-risk-lookup",
             "audit-c",
+            "china-tobacco-mortality-lookup",
+            "fagerstrom-nicotine-dependence",
             "frax-uk-risk-lookup",
             "gbd-alcohol-tmrel-nde",
             "modifiable-risk-factor-score",
-            "smoking-burden-of-proof"
+            "smoking-burden-of-proof",
+            "smoking-cessation-mortality-lookup"
           ],
           "latest": "2026-11-29",
           "reference": 6,
-          "covered": 1,
+          "covered": 2,
           "missing": [
             {
               "id": "tobacco-alcohol-method-audit",
@@ -1097,18 +1100,6 @@
               "by": [],
               "doi": [
                 "10.1111/j.1360-0443.1993.tb02093.x"
-              ]
-            },
-            {
-              "id": "tobacco-alcohol-method-ftnd",
-              "item": "Fagerström Test for Nicotine Dependence (FTND)",
-              "item_zh": "Fagerström尼古丁依赖量表（FTND）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1111/j.1360-0443.1991.tb01879.x"
               ]
             },
             {
