@@ -320,6 +320,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/emfra-factor-scores/` — 见「功能与衰弱」。
 
+## 心理健康
+
+- `skills/phq-9/` — 用过去两周的九项问卷得分计算PHQ-9总分与抑郁症状严重度分档。
+
 ## 心血管
 
 - `skills/china-par-ascvd-risk/` — 收缩压、血脂、腰围、年龄和几个是否项到齐时，按 China-PAR 算中国成人的 10 年心血管病风险，男女都算。

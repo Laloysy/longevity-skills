@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 121,
+  "reference_covered": 122,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -2962,15 +2962,16 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 3,
+          "papers": 4,
           "skills": [
             "emfra-factor-scores",
             "gad-7",
+            "phq-9",
             "ucla-loneliness-scale-v3"
           ],
           "latest": "2026-11-29",
           "reference": 14,
-          "covered": 2,
+          "covered": 3,
           "missing": [
             {
               "id": "mental-social-method-cesd10",
@@ -3042,18 +3043,6 @@
               "by": [],
               "doi": [
                 "10.1097/01.mlr.0000093487.78664.3c"
-              ]
-            },
-            {
-              "id": "mental-social-method-phq9",
-              "item": "Patient Health Questionnaire-9 (PHQ-9)",
-              "item_zh": "患者健康问卷-9（PHQ-9）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1046/j.1525-1497.2001.016009606.x"
               ]
             },
             {
