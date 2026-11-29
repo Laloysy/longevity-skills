@@ -318,6 +318,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 吸烟
 
 - `skills/china-tobacco-mortality-lookup/` — 按城乡和每日吸烟量查询中国男性队列的分组死亡率比。
+- `skills/smoking-cessation-mortality-lookup/` — 按男性当前年龄、吸烟史及戒烟年龄，查英国医生历史队列的年死亡率和戒烟组近似寿命差。
 
 ## 吸烟与疾病风险
 
@@ -378,6 +379,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/daily-steps-health-lookup/` — 见「运动」。
 
+## 戒烟
+
+- `skills/smoking-cessation-mortality-lookup/` — 见「吸烟」。
+
 ## 死亡风险
 
 - `skills/accelerometry-mortality-dose-response/` — 见「身体活动」。
@@ -385,6 +390,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/china-tobacco-mortality-lookup/` — 见「吸烟」。
 - `skills/daily-steps-health-lookup/` — 见「运动」。
 - `skills/sleep-duration-risk-lookup/` — 见「睡眠」。
+- `skills/smoking-cessation-mortality-lookup/` — 见「吸烟」。
 - `skills/whole-grain-dose-response/` — 见「饮食与营养」。
 
 ## 生活方式与健康风险

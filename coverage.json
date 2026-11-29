@@ -1072,7 +1072,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 10,
+          "papers": 11,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-consumption-thresholds",
@@ -1083,7 +1083,8 @@
             "frax-uk-risk-lookup",
             "gbd-alcohol-tmrel-nde",
             "modifiable-risk-factor-score",
-            "smoking-burden-of-proof"
+            "smoking-burden-of-proof",
+            "smoking-cessation-mortality-lookup"
           ],
           "latest": "2026-11-29",
           "reference": 6,
