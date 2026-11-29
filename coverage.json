@@ -1460,7 +1460,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 11,
+          "papers": 12,
           "skills": [
             "bmi-mortality-category",
             "burden-of-proof-dietary-risk",
@@ -1468,6 +1468,7 @@
             "elsa-hba1c-model-a",
             "fib4-index",
             "finnish-diabetes-risk-score",
+            "interheart-waist-hip-tertiles",
             "ldl-exposure-risk-reduction",
             "mifflin-st-jeor-ree",
             "modifiable-risk-factor-score",
@@ -1843,7 +1844,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 16,
+          "papers": 17,
           "skills": [
             "alcohol-burden-of-proof",
             "burden-of-proof-sbp-ihd",
@@ -1853,6 +1854,7 @@
             "framingham-general-cvd-risk",
             "fruit-vegetable-risk-lookup",
             "genome-wide-polygenic-score",
+            "interheart-waist-hip-tertiles",
             "ldl-exposure-risk-reduction",
             "lifes-essential-8",
             "nonoccupational-activity-risk",
