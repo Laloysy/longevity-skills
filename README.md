@@ -331,6 +331,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 心血管
 
 - `skills/china-par-ascvd-risk/` — 收缩压、血脂、腰围、年龄和几个是否项到齐时，按 China-PAR 算中国成人的 10 年心血管病风险，男女都算。
+- `skills/interheart-waist-hip-tertiles/` — 见「腰臀比」。
 - `skills/pooled-cohort-ascvd-risk/` — 用年龄、血脂、血压、吸烟和糖尿病状态，按原始 PCE 方程估计十年首次心血管病风险。
 - `skills/qrisk3-cvd-risk/` — 用血压及重复记录标准差、体质指数、血脂比值和病史估计十年心血管病风险；需英国Townsend评分，仍在验证。
 - `skills/sleep-duration-risk-lookup/` — 见「睡眠」。
@@ -421,6 +422,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 肾脏
 
 - `skills/ckd-epi-2021-egfr/` — 血肌酐、年龄和性别算肾小球滤过率估计值（eGFR），有胱抑素 C 时用肌酐加胱抑素 C 方程，按 KDIGO 分 G1–G5；有尿白蛋白/肌酐比时再分 A1–A3。
+
+## 腰臀比
+
+- `skills/interheart-waist-hip-tertiles/` — 用腰围、臀围和性别计算腰臀比及研究三分位组，并查看该组心梗关联。
 
 ## 营养
 
