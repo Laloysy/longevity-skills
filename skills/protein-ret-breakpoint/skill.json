@@ -1,0 +1,200 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "protein-ret-breakpoint",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "review",
+  "domains": [
+    "饮食与营养",
+    "抗阻训练"
+  ],
+  "topic": [
+    "diet_nutrition",
+    "physical_activity",
+    "musculoskeletal_frailty"
+  ],
+  "blurb_zh": "用体重和每日总蛋白摄入量，对照抗阻训练研究的探索性摄入断点。",
+  "intents": [
+    "intervention_evidence"
+  ],
+  "triage": {
+    "reason_zh": "人体荟萃分析全文印出总蛋白摄入断点，可按个人总摄入和体重算术比较；九份附件已核对，但未印个人算例，暂为验证中。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.1136/bjsports-2017-097608",
+    "title": "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults.",
+    "title_zh": "蛋白补充与健康成人抗阻训练增肌及力量收益的系统综述与荟萃分析",
+    "journal": "British Journal of Sports Medicine",
+    "year": 2018,
+    "authors": "Morton 等",
+    "article_url": "https://bjsm.bmj.com/content/52/6/376",
+    "supplements": [
+      {
+        "label": "Supplementary Appendix 1：检索策略",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/5867436/bin/bjsports-2017-097608supp001.pdf"
+      },
+      {
+        "label": "Supplementary Appendix 2：偏倚评估",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/5867436/bin/bjsports-2017-097608supp002.pdf"
+      },
+      {
+        "label": "Supplementary Table 1：受试者、训练及结局",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/5867436/bin/bjsports-2017-097608supp003.pdf"
+      },
+      {
+        "label": "Supplementary Table 2：干预与对照",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/5867436/bin/bjsports-2017-097608supp004.pdf"
+      },
+      {
+        "label": "Supplementary Figure 1：漏斗图",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/5867436/bin/bjsports-2017-097608supp005.jpg"
+      },
+      {
+        "label": "Supplementary Figure 2：横截面积森林图",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/5867436/bin/bjsports-2017-097608supp006.jpg"
+      },
+      {
+        "label": "Supplementary Figure 3：基线摄入元回归",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/5867436/bin/bjsports-2017-097608supp007.jpg"
+      },
+      {
+        "label": "Supplementary Table 3：其他单变量元回归",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/5867436/bin/bjsports-2017-097608supp008.pdf"
+      },
+      {
+        "label": "Supplementary Figure 4：训练与蛋白补充的相对贡献",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/5867436/bin/bjsports-2017-097608supp009.jpg"
+      }
+    ],
+    "card_notes": [
+      "已通过 Europe PMC 全文及附件包核对全部九份补充材料；运行时不联网。",
+      "断点为研究组层面的探索性估计，分段模型比较未达到统计显著性；没有个人预测方程。",
+      "已核对 2020 年勘误（10.1136/bjsports-2017-097608corr1）：补充 Schoenfeld 与运动补剂厂商的顾问关系声明；未更改计算数值。"
+    ],
+    "summary_zh": "这项研究汇总健康成人抗阻训练随机试验，发现蛋白补充可小幅增加肌肉与力量收益，并探索总蛋白摄入与去脂体重增益的平台关系。个人报告只将体重和总蛋白摄入换算后与研究断点比较，不预测个人增肌量或寿命。",
+    "summary_status": "draft"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "marker",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true,
+    "targets_flag": "--targets",
+    "levers_json": true
+  },
+  "inputs_status": "draft",
+  "inputs": [
+    {
+      "key": "weight_kg",
+      "label_zh": "体重",
+      "aliases": [
+        "体质量",
+        "Body weight",
+        "Body mass",
+        "Weight"
+      ],
+      "unit": "kg",
+      "accept": {
+        "kg": 1,
+        "g": 0.001,
+        "lb": 0.45359237
+      },
+      "range": [
+        20,
+        400
+      ],
+      "unit_required": true,
+      "required": true,
+      "from": "measurements",
+      "note_zh": "同期实测体重；20–400 kg 为输入排错范围，不是论文纳入切点。"
+    },
+    {
+      "key": "total_protein_g_d",
+      "label_zh": "总蛋白摄入量",
+      "aliases": [
+        "每日总蛋白摄入量",
+        "日均总蛋白质摄入量",
+        "Total protein intake",
+        "Daily protein intake",
+        "Total dietary protein intake"
+      ],
+      "unit": "g/d",
+      "accept": {
+        "g/d": 1
+      },
+      "range": [
+        0,
+        1000
+      ],
+      "unit_required": true,
+      "required": true,
+      "from": "measurements",
+      "note_zh": "同一记录期间食物与补充剂所含蛋白质的日均合计；不是蛋白粉重量、单次补充量、血清总蛋白或 g/kg/日。0–1000 g/日仅为排错范围。"
+    },
+    {
+      "key": "age",
+      "label_zh": "年龄",
+      "aliases": [
+        "年龄（岁）",
+        "Age"
+      ],
+      "unit": "a",
+      "range": [
+        18,
+        120
+      ],
+      "required": true,
+      "from": "argument",
+      "flag": "--age",
+      "note_zh": "仅用于成人范围检查；18–120 为产品成人排错范围，不是试验个体年龄极值，不参与断点调整。"
+    },
+    {
+      "key": "study_context",
+      "label_zh": "研究情境确认",
+      "required": true,
+      "from": "argument",
+      "flag": "--study-context",
+      "note_zh": "eligible：已确认健康成人、未限制能量且抗阻训练至少6周、每周至少2次；outside：不满足；unknown：未确认。后两者返回输入问题，不计算。"
+    },
+    {
+      "key": "sex",
+      "label_zh": "性别上下文",
+      "required": false,
+      "from": "profile",
+      "note_zh": "可通过 --sex 传入男/女/male/female/other/unknown；不参与运算。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "protein_g_kg_d",
+      "label_zh": "按体重归一化的总蛋白摄入量",
+      "unit": "g/kg/d"
+    },
+    {
+      "key": "difference_from_breakpoint_g_kg_d",
+      "label_zh": "摄入量减去研究断点的有符号差",
+      "unit": "g/kg/d",
+      "note_zh": "算术距离，不是补充量或减量建议。"
+    },
+    {
+      "key": "breakpoint_position",
+      "label_zh": "相对研究断点的位置",
+      "note_zh": "below_breakpoint/at_breakpoint/above_breakpoint；超出论文断点分析的0.9–2.4 g/kg/日范围时为outside_studied_range。CI不是分档阈值。"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "gap_zh": "已读取全文（Methods、Results、Discussion、Table 1、Figure 1–5）、Supplementary Appendices 1–2、Tables 1–3、Figures 1–4 及2020年勘误。图5印出1.62及95% CI 1.03–2.20，但没有同时印出某人的体重、每日总摄入和计算后读出；补表2为干预方案，不是这类算例。参照常数核对和合成输入算术测试不算原文示例复现，未重新拟合42组断点或反推截距。"
+  }
+}
