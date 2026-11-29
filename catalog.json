@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.48.0",
   "counts": {
-    "skills": 241,
+    "skills": 243,
     "tiers": {
-      "A": 77,
+      "A": 79,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -2921,6 +2921,147 @@
         "title_zh": "每周饮酒量分档与研究人群寿命差",
         "journal": "Lancet (London, England)",
         "year": 2018
+      }
+    },
+    {
+      "name": "alcohol-mortality-risk-lookup",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "review",
+      "domains": [
+        "饮酒",
+        "全因死亡"
+      ],
+      "blurb_zh": "用日均纯酒精摄入量和饮酒史，查阅总体或男女性分层的全因死亡人群相对风险及置信区间。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. 按日均纯乙醇摄入量和饮酒史匹配全因死亡人群相对风险，提供总体或男性、女性分层的完全调整估计及置信区间。用于询问饮酒量与死亡风险关系、低量饮酒是否有保护关联，或比较用户指定的两个饮酒量分档；不估计个人死亡概率或停止饮酒后的风险变化。",
+      "intents": [
+        "frailty_mortality",
+        "intervention_evidence"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "ethanol_g_day",
+          "label_zh": "日均纯酒精摄入量",
+          "aliases": [
+            "日均纯乙醇摄入量",
+            "每日平均酒精摄入量",
+            "纯酒精摄入量",
+            "酒精摄入量",
+            "daily alcohol intake",
+            "mean daily alcohol intake",
+            "ethanol intake",
+            "alcohol consumption"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            300
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "通常的日均纯乙醇克数，包含不饮酒的日子。0–300仅是本工具的宽范围填报检查，不是论文安全范围；最高分档本身无上限。不接收杯、酒液毫升、g/week或单次饮酒量；先核实原始记录口径。规范键名已含单位时可省略单位，别名须写单位。"
+        },
+        {
+          "key": "drinking_status",
+          "label_zh": "饮酒史",
+          "aliases": [
+            "drinking status",
+            "饮酒状态"
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--drinking-status",
+          "note_zh": "current/former/lifetime_abstainer。正值默认current；零摄入必须明确former（既往饮酒、现已完全不饮酒）或lifetime_abstainer（终身未饮酒）。不是可调整目标。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "male/female使用表4同性别参照；省略时用表2总体，不猜测性别。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "仅作成人使用范围检查，18–120为工具限制，不是论文人群年龄界限。个人年龄不参与查表。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "ethanol_g_day",
+          "label_zh": "输入日均纯乙醇量",
+          "unit": "g/d"
+        },
+        {
+          "key": "category",
+          "label_zh": "饮酒分档",
+          "note_zh": "lifetime_abstainer/former/occasional/low/medium/high/higher；定义见报告。"
+        },
+        {
+          "key": "stratum",
+          "label_zh": "所用人群分层",
+          "note_zh": "overall（表2）、male或female（表4）。"
+        },
+        {
+          "key": "rr",
+          "label_zh": "全因死亡人群相对风险",
+          "unit": "1",
+          "note_zh": "完全调整列，相对终身不饮酒者；不是个人概率。"
+        },
+        {
+          "key": "ci_lower",
+          "label_zh": "人群RR的95%置信区间下限",
+          "unit": "1",
+          "note_zh": "参照行未报告区间时为null。"
+        },
+        {
+          "key": "ci_upper",
+          "label_zh": "人群RR的95%置信区间上限",
+          "unit": "1",
+          "note_zh": "参照行未报告区间时为null。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1001/jamanetworkopen.2023.6185",
+        "title": "Association Between Daily Alcohol Intake and Risk of All-Cause Mortality: A Systematic Review and Meta-analyses.",
+        "title_zh": "日均饮酒量与全因死亡风险：系统综述与荟萃分析",
+        "journal": "JAMA Network Open",
+        "year": 2023
       }
     },
     {
@@ -17104,6 +17245,259 @@
         "title_zh": "可改变因素与心肌梗死的关联：INTERHEART 跨国病例对照研究",
         "journal": "Lancet (London, England)",
         "year": 2004
+      }
+    },
+    {
+      "name": "ipaq-activity-score",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "method",
+      "domains": [
+        "体力活动问卷"
+      ],
+      "blurb_zh": "按过去七天的活动天数、时长和步行速度，计算 IPAQ 短表的每周加权活动量。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Computes the pace-specific short IPAQ weekly activity score from recalled activity days, duration, and walking pace. Use for a personal activity questionnaire readout or comparison of repeated questionnaires using the same recall period and scoring branch. Reports Chinese component scores and a total, with sitting time kept separate.",
+      "intents": [
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "population": {
+        "age_years": [
+          18,
+          65
+        ],
+        "note_zh": "正文用于成年人人群监测，主要为城市便利样本；不外推至儿童或高龄成人。"
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "walking_days",
+          "label_zh": "步行活动天数",
+          "aliases": [
+            "walking days",
+            "WDAY",
+            "步行天数"
+          ],
+          "unit": "d",
+          "range": [
+            0,
+            7
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去七天中的活动天数，必须为整数；8/9 等不知道或拒答编码不能作为天数。此处 d 是一周内的天数，不是每日活动时长。"
+        },
+        {
+          "key": "walking_min",
+          "label_zh": "步行活动日平均时长",
+          "aliases": [
+            "walking minutes",
+            "WDMIN",
+            "步行分钟"
+          ],
+          "unit": "min",
+          "accept": {
+            "h": 60
+          },
+          "unit_required": true,
+          "range": [
+            0,
+            960
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "在有此活动的日子平均花费的分钟数；只计每次持续至少10分钟的活动，不是全周总分钟。零活动须天数和时长均明确为零，不将缺项补零。"
+        },
+        {
+          "key": "moderate_days",
+          "label_zh": "中等强度活动活动天数",
+          "aliases": [
+            "moderate days",
+            "MDAY",
+            "中等强度活动天数"
+          ],
+          "unit": "d",
+          "range": [
+            0,
+            7
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去七天中的活动天数，必须为整数；8/9 等不知道或拒答编码不能作为天数。此处 d 是一周内的天数，不是每日活动时长。"
+        },
+        {
+          "key": "moderate_min",
+          "label_zh": "中等强度活动活动日平均时长",
+          "aliases": [
+            "moderate minutes",
+            "MDMIN",
+            "中等强度活动分钟"
+          ],
+          "unit": "min",
+          "accept": {
+            "h": 60
+          },
+          "unit_required": true,
+          "range": [
+            0,
+            960
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "在有此活动的日子平均花费的分钟数；只计每次持续至少10分钟的活动，不是全周总分钟。零活动须天数和时长均明确为零，不将缺项补零。"
+        },
+        {
+          "key": "vigorous_days",
+          "label_zh": "高强度活动活动天数",
+          "aliases": [
+            "vigorous days",
+            "VDAY",
+            "高强度活动天数"
+          ],
+          "unit": "d",
+          "range": [
+            0,
+            7
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去七天中的活动天数，必须为整数；8/9 等不知道或拒答编码不能作为天数。此处 d 是一周内的天数，不是每日活动时长。"
+        },
+        {
+          "key": "vigorous_min",
+          "label_zh": "高强度活动活动日平均时长",
+          "aliases": [
+            "vigorous minutes",
+            "VDMIN",
+            "高强度活动分钟"
+          ],
+          "unit": "min",
+          "accept": {
+            "h": 60
+          },
+          "unit_required": true,
+          "range": [
+            0,
+            960
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "在有此活动的日子平均花费的分钟数；只计每次持续至少10分钟的活动，不是全周总分钟。零活动须天数和时长均明确为零，不将缺项补零。"
+        },
+        {
+          "key": "sitting_weekday_min",
+          "label_zh": "工作日坐姿时长",
+          "aliases": [
+            "sitting on a weekday",
+            "SDMIN",
+            "工作日久坐分钟"
+          ],
+          "unit": "min",
+          "accept": {
+            "h": 60
+          },
+          "unit_required": true,
+          "range": [
+            0,
+            960
+          ],
+          "required": false,
+          "from": "measurements",
+          "note_zh": "可选的工作日平均坐姿分钟，包含清醒时躺卧；不外推到全周，不进入活动量总分。"
+        },
+        {
+          "key": "walking_pace",
+          "label_zh": "自报步行速度",
+          "aliases": [
+            "walking pace",
+            "步行速度"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--walking-pace",
+          "note_zh": "slow、moderate、vigorous 三种自报速度；不按公里/小时推断。本技能仅实现论文按速度计分分支。"
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "unit": "a",
+          "range": [
+            18,
+            65
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "仅核对正文适用范围，不参与算式；附录封面15–69岁不作为验证范围。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别背景",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选 male/female，不影响计算。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "walking_met_min_week",
+          "label_zh": "步行每周加权活动量",
+          "unit": "MET·min/week"
+        },
+        {
+          "key": "moderate_met_min_week",
+          "label_zh": "中等强度每周加权活动量",
+          "unit": "MET·min/week"
+        },
+        {
+          "key": "vigorous_met_min_week",
+          "label_zh": "高强度每周加权活动量",
+          "unit": "MET·min/week"
+        },
+        {
+          "key": "total_met_min_week",
+          "label_zh": "合计每周加权活动量",
+          "unit": "MET·min/week"
+        },
+        {
+          "key": "walking_pace",
+          "label_zh": "本次采用的步行速度",
+          "note_zh": "slow / moderate / vigorous"
+        },
+        {
+          "key": "sitting_weekday_min",
+          "label_zh": "工作日平均坐姿时长",
+          "unit": "min",
+          "note_zh": "未提供为 null，不进入总分。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1249/01.mss.0000078924.61453.fb",
+        "title": "International physical activity questionnaire: 12-country reliability and validity.",
+        "title_zh": "国际体力活动问卷：十二国信度与效度研究",
+        "journal": "Medicine and Science in Sports and Exercise",
+        "year": 2003
       }
     },
     {

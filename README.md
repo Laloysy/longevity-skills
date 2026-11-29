@@ -275,6 +275,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/finnish-diabetes-risk-score/` — 用年龄、腰围、BMI和四项问卷计算原版七项糖尿病风险筛查分数。
 
+## 体力活动问卷
+
+- `skills/ipaq-activity-score/` — 按过去七天的活动天数、时长和步行速度，计算 IPAQ 短表的每周加权活动量。
+
 ## 体能与独立生活
 
 - `skills/senior-fitness-independence/` — 按年龄和性别比较起立、弯举、步行、踏步及起立行走成绩与独立生活体能参考标准。
@@ -302,6 +306,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 克隆性造血
 
 - `skills/hotspot-somatic-sweep/` — 用一条血液变异的读段计数计算 VAF，核对是否满足论文热点名单、支持读段和克隆扫荡阈值；不估算个人白血病概率。
+
+## 全因死亡
+
+- `skills/alcohol-mortality-risk-lookup/` — 见「饮酒」。
 
 ## 功能与衰弱
 
@@ -479,6 +487,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 静息能量消耗
 
 - `skills/mifflin-st-jeor-ree/` — 见「体重与代谢」。
+
+## 饮酒
+
+- `skills/alcohol-mortality-risk-lookup/` — 用日均纯酒精摄入量和饮酒史，查阅总体或男女性分层的全因死亡人群相对风险及置信区间。
 
 ## 饮酒与健康筛查
 
