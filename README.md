@@ -311,6 +311,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/smoking-burden-of-proof/` — 按当前吸烟者的累计包年或每日支数，在论文印出的暴露点查相对风险与不确定区间。
 
+## 多基因评分
+
+- `skills/genome-wide-polygenic-score/` — 用个人基因型剂量计算五种常见病的原始多基因加权分数，要求位点齐全，不换算患病概率。
+
 ## 心理与社交
 
 - `skills/gad-7/` — 用过去两周七项回答计算GAD-7焦虑症状总分、程度分档和筛查切点状态。
@@ -462,6 +466,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 运动与慢病风险
 
 - `skills/nonoccupational-activity-risk/` — 用每周非职业活动时长查询死亡、心血管病和癌症的人群相对风险，并比较自定目标。
+
+## 遗传易感性
+
+- `skills/genome-wide-polygenic-score/` — 见「多基因评分」。
 
 ## 静息能量消耗
 
