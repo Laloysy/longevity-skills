@@ -119,7 +119,7 @@ def render(values, outputs, scenarios):
             "总能量百分比" if row["unit"] == "%" else "(PUFA + MUFA) / SFA 质量比")
         lines.append(f"| {row['label_zh']} | {values[key]:g} | {basis} | {outputs[row['output'] + '_score']:.2f} / {row['points']} |")
     lines += ["", "食物当量不是杯子的容量或食物净重；豆类须按方法计入蔬菜和蛋白质食物相应分组。",
-              "该方法依据美国指南制定，不能直接等同于中国居民膳食指南的符合程度。"]
+              "该方法依据美国指南制定，评分标准按美国2岁及以上人群（NHANES膳食摄入分布）设定和复核，不能直接等同于中国居民膳食指南的符合程度。"]
     if "targets" in scenarios:
         target = scenarios["targets"]
         lines += ["", "## 你提供的目标情景", "",
