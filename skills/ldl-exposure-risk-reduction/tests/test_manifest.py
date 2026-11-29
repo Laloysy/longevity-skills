@@ -65,6 +65,7 @@ def test_result_report_and_targets(tmp_path):
     assert report.index("论文卡片") < report.index("你的情景")
     assert "边界：" in report and "不能据此开始、停用或调整药物" in report
     assert "长期外推" in report
+    assert "证据人群" in report and "孟德尔随机化" in report
 
 
 @pytest.mark.parametrize("rows", [
