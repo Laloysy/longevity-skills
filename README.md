@@ -323,6 +323,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/genome-wide-polygenic-score/` — 用个人基因型剂量计算五种常见病的原始多基因加权分数，要求位点齐全，不换算患病概率。
 
+## 尼古丁依赖与吸烟行为
+
+- `skills/fagerstrom-nicotine-dependence/` — 用六个吸烟习惯问题计算FTND尼古丁依赖总分和逐题得分。
+
 ## 心理与社交
 
 - `skills/gad-7/` — 用过去两周七项回答计算GAD-7焦虑症状总分、程度分档和筛查切点状态。
