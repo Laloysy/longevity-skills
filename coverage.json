@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 66,
+  "reference_covered": 120,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -11,7 +11,7 @@
     {
       "topic": "physical_activity",
       "label_zh": "运动与体力活动",
-      "background_rows": 108,
+      "background_rows": 162,
       "cells": {
         "method": {
           "rows": 0,
@@ -117,13 +117,13 @@
           ]
         },
         "population": {
-          "rows": 436,
+          "rows": 458,
           "effects": 97,
-          "papers": 84,
+          "papers": 93,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-26",
           "reference": 16,
-          "covered": 3,
+          "covered": 4,
           "missing": [
             {
               "id": "physical-activity-population-acsm-2011-position-stand",
@@ -243,18 +243,6 @@
               "by": [],
               "doi": [
                 "10.1136/bjsports-2021-105061"
-              ]
-            },
-            {
-              "id": "physical-activity-population-pag-americans-2018",
-              "item": "Physical Activity Guidelines for Americans, 2nd edition (2018)",
-              "item_zh": "美国人身体活动指南（第二版，2018）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2018.14854"
               ]
             },
             {
@@ -380,25 +368,28 @@
     {
       "topic": "diet_nutrition",
       "label_zh": "饮食与营养",
-      "background_rows": 124,
+      "background_rows": 308,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 8,
+          "papers": 11,
           "skills": [
             "burden-of-proof-dietary-risk",
+            "chinese-healthy-eating-index",
             "edisea-dietary-index",
             "fruit-vegetable-risk-lookup",
             "gbd-dietary-intake-gap",
+            "healthy-eating-index-2020",
             "medas-mediterranean-diet-adherence",
+            "mifflin-st-jeor-ree",
             "red-meat-burden-of-proof",
             "vegetable-tmrel-gap",
             "whole-grain-dose-response"
           ],
-          "latest": "2026-11-25",
+          "latest": "2026-11-29",
           "reference": 8,
-          "covered": 1,
+          "covered": 4,
           "missing": [
             {
               "id": "diet-nutrition-method-ahei-2010",
@@ -410,42 +401,6 @@
               "by": [],
               "doi": [
                 "10.3945/jn.111.157222"
-              ]
-            },
-            {
-              "id": "diet-nutrition-method-chei",
-              "item": "Chinese Healthy Eating Index (CHEI)",
-              "item_zh": "中国健康膳食指数（CHEI）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.3390/nu9090977"
-              ]
-            },
-            {
-              "id": "diet-nutrition-method-hei-2020",
-              "item": "Healthy Eating Index-2020 (HEI-2020)",
-              "item_zh": "健康饮食指数2020（HEI-2020）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.jand.2023.05.015"
-              ]
-            },
-            {
-              "id": "diet-nutrition-method-mifflin-st-jeor",
-              "item": "Mifflin-St Jeor resting energy expenditure equation",
-              "item_zh": "Mifflin-St Jeor静息能量消耗公式",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1093/ajcn/51.2.241"
               ]
             },
             {
@@ -488,11 +443,11 @@
           ]
         },
         "population": {
-          "rows": 468,
+          "rows": 505,
           "effects": 132,
-          "papers": 79,
+          "papers": 92,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-27",
           "reference": 23,
           "covered": 8,
           "missing": [
@@ -779,19 +734,22 @@
     {
       "topic": "sleep_circadian",
       "label_zh": "睡眠与昼夜节律",
-      "background_rows": 76,
+      "background_rows": 123,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 2,
+          "papers": 5,
           "skills": [
+            "epworth-sleepiness-scale",
+            "insomnia-severity-index",
             "sleep-duration-risk-lookup",
+            "stop-bang",
             "wearable-circadian-aging-biomarker"
           ],
-          "latest": "2026-11-25",
+          "latest": "2026-11-26",
           "reference": 9,
-          "covered": 0,
+          "covered": 3,
           "missing": [
             {
               "id": "sleep-circadian-method-consensus-sleep-diary",
@@ -815,30 +773,6 @@
               "by": [],
               "doi": [
                 "10.1007/s11136-005-4346-x"
-              ]
-            },
-            {
-              "id": "sleep-circadian-method-ess",
-              "item": "Epworth Sleepiness Scale (ESS)",
-              "item_zh": "Epworth嗜睡量表（ESS）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1093/sleep/14.6.540"
-              ]
-            },
-            {
-              "id": "sleep-circadian-method-isi",
-              "item": "Insomnia Severity Index (ISI)",
-              "item_zh": "失眠严重程度指数（ISI）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/s1389-9457(00)00065-4"
               ]
             },
             {
@@ -888,29 +822,17 @@
               "doi": [
                 "10.1038/s41598-017-03171-4"
               ]
-            },
-            {
-              "id": "sleep-circadian-method-stop-bang",
-              "item": "STOP and STOP-Bang questionnaires for obstructive sleep apnea (development paper)",
-              "item_zh": "STOP-Bang阻塞性睡眠呼吸暂停筛查问卷",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1097/aln.0b013e31816d83e4"
-              ]
             }
           ]
         },
         "population": {
-          "rows": 99,
+          "rows": 124,
           "effects": 18,
-          "papers": 32,
+          "papers": 39,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-27",
           "reference": 17,
-          "covered": 2,
+          "covered": 4,
           "missing": [
             {
               "id": "sleep-circadian-population-aasm-2017-pharmacologic-insomnia",
@@ -985,18 +907,6 @@
               ]
             },
             {
-              "id": "sleep-circadian-population-cappuccio-2010-duration-mortality",
-              "item": "Sleep duration and all-cause mortality: systematic review and meta-analysis",
-              "item_zh": "睡眠时长与全因死亡：系统综述和荟萃分析",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1093/sleep/33.5.585"
-              ]
-            },
-            {
               "id": "sleep-circadian-population-china-insomnia-guideline-2017",
               "item": "Guideline for the evaluation and treatment of insomnia in Chinese adults (2017)",
               "item_zh": "中国成人失眠诊断与治疗指南（2017版）",
@@ -1016,18 +926,6 @@
               "by": [],
               "doi": [
                 "10.1212/wnl.0000000000008581"
-              ]
-            },
-            {
-              "id": "sleep-circadian-population-esrs-2023-insomnia",
-              "item": "European Insomnia Guideline 2023 update",
-              "item_zh": "欧洲失眠指南（2023年更新）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1111/jsr.14035"
               ]
             },
             {
@@ -1179,22 +1077,24 @@
     {
       "topic": "tobacco_alcohol",
       "label_zh": "吸烟与饮酒",
-      "background_rows": 20,
+      "background_rows": 77,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 5,
+          "papers": 7,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-consumption-thresholds",
+            "audit-c",
+            "frax-uk-risk-lookup",
             "gbd-alcohol-tmrel-nde",
             "modifiable-risk-factor-score",
             "smoking-burden-of-proof"
           ],
           "latest": "2026-11-26",
           "reference": 6,
-          "covered": 0,
+          "covered": 1,
           "missing": [
             {
               "id": "tobacco-alcohol-method-audit",
@@ -1206,18 +1106,6 @@
               "by": [],
               "doi": [
                 "10.1111/j.1360-0443.1993.tb02093.x"
-              ]
-            },
-            {
-              "id": "tobacco-alcohol-method-audit-c",
-              "item": "AUDIT-C (AUDIT alcohol consumption questions)",
-              "item_zh": "AUDIT-C简版饮酒筛查",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/archinte.158.16.1789"
               ]
             },
             {
@@ -1271,13 +1159,13 @@
           ]
         },
         "population": {
-          "rows": 109,
-          "effects": 3,
-          "papers": 45,
+          "rows": 153,
+          "effects": 67,
+          "papers": 52,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-26",
           "reference": 21,
-          "covered": 1,
+          "covered": 2,
           "missing": [
             {
               "id": "tobacco-alcohol-population-bagnardi-2015-alcohol-cancer",
@@ -1346,18 +1234,6 @@
               "covered": false,
               "by": [],
               "doi": []
-            },
-            {
-              "id": "tobacco-alcohol-population-cochrane-ecig-cessation",
-              "item": "Cochrane living systematic review: electronic cigarettes for smoking cessation",
-              "item_zh": "Cochrane动态系统综述：电子烟用于戒烟",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1002/14651858.cd010216.pub11"
-              ]
             },
             {
               "id": "tobacco-alcohol-population-doll-2004-british-doctors",
@@ -1578,26 +1454,28 @@
     {
       "topic": "body_weight_metabolism",
       "label_zh": "体重与代谢",
-      "background_rows": 180,
+      "background_rows": 570,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 8,
+          "papers": 10,
           "skills": [
             "bmi-mortality-category",
             "burden-of-proof-dietary-risk",
             "ctt-ldl-relative-risk",
             "elsa-hba1c-model-a",
+            "fib4-index",
             "finnish-diabetes-risk-score",
+            "mifflin-st-jeor-ree",
             "modifiable-risk-factor-score",
             "navy-circumference-body-fat",
             "new-chinese-diabetes-risk-score",
             "relative-fat-mass"
           ],
-          "latest": "2026-11-25",
+          "latest": "2026-11-26",
           "reference": 11,
-          "covered": 2,
+          "covered": 3,
           "missing": [
             {
               "id": "body-weight-metabolism-method-adag-estimated-average-glucose",
@@ -1621,19 +1499,6 @@
               "by": [],
               "doi": [
                 "10.1186/1471-230x-6-33"
-              ]
-            },
-            {
-              "id": "body-weight-metabolism-method-fib-4",
-              "item": "Fibrosis-4 index (FIB-4)",
-              "item_zh": "肝纤维化 4 因子指数（FIB-4）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1002/hep.21178",
-                "10.1016/j.cgh.2009.05.033"
               ]
             },
             {
@@ -1711,41 +1576,14 @@
           ]
         },
         "population": {
-          "rows": 867,
-          "effects": 147,
-          "papers": 142,
+          "rows": 974,
+          "effects": 150,
+          "papers": 156,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-27",
           "reference": 22,
-          "covered": 5,
+          "covered": 9,
           "missing": [
-            {
-              "id": "body-weight-metabolism-population-acc-aha-dyslipidemia-2026",
-              "item": "2026 ACC/AHA multisociety guideline on the management of dyslipidemia",
-              "item_zh": "2026 年 ACC/AHA 多学会血脂异常管理指南",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.jacc.2025.11.016",
-                "10.1161/cir.0000000000001423"
-              ]
-            },
-            {
-              "id": "body-weight-metabolism-population-ada-standards-of-care-2026",
-              "item": "ADA Standards of Care in Diabetes—2026 (Sections 2, 3 and 8)",
-              "item_zh": "美国糖尿病协会《糖尿病诊疗标准（2026）》第 2、3、8 章",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.2337/dc26-s002",
-                "10.2337/dc26-s003",
-                "10.2337/dc26-s008"
-              ]
-            },
             {
               "id": "body-weight-metabolism-population-cds-diabetes-guideline-2024",
               "item": "Guideline for the prevention and treatment of diabetes mellitus in China (2024 edition), Chinese Diabetes Society",
@@ -1802,31 +1640,6 @@
               "by": [],
               "doi": [
                 "10.1093/eurheartj/ehac361"
-              ]
-            },
-            {
-              "id": "body-weight-metabolism-population-easl-easd-easo-masld-2024",
-              "item": "EASL-EASD-EASO Clinical Practice Guidelines on MASLD (2024)",
-              "item_zh": "EASL-EASD-EASO 代谢功能障碍相关脂肪性肝病临床实践指南（2024）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.jhep.2024.04.031"
-              ]
-            },
-            {
-              "id": "body-weight-metabolism-population-esc-eas-dyslipidaemia",
-              "item": "2019 ESC/EAS Guidelines for the management of dyslipidaemias and 2025 focused update",
-              "item_zh": "2019 年 ESC/EAS 血脂异常管理指南及 2025 年重点更新",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1093/eurheartj/ehaf190",
-                "10.1093/eurheartj/ehz455"
               ]
             },
             {
@@ -2023,7 +1836,7 @@
     {
       "topic": "cardiovascular",
       "label_zh": "心血管",
-      "background_rows": 82,
+      "background_rows": 708,
       "cells": {
         "method": {
           "rows": 0,
@@ -2135,50 +1948,14 @@
           ]
         },
         "population": {
-          "rows": 565,
-          "effects": 49,
-          "papers": 120,
+          "rows": 919,
+          "effects": 60,
+          "papers": 144,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-27",
           "reference": 24,
-          "covered": 3,
+          "covered": 11,
           "missing": [
-            {
-              "id": "cardiovascular-population-aha-acc-hypertension-2025",
-              "item": "2025 AHA/ACC multisociety guideline for the prevention, detection, evaluation and management of high blood pressure in adults",
-              "item_zh": "2025 年 AHA/ACC 多学会成人高血压预防、检出、评估与管理指南",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1161/cir.0000000000001356"
-              ]
-            },
-            {
-              "id": "cardiovascular-population-aha-asa-stroke-primary-prevention-2024",
-              "item": "2024 AHA/ASA Guideline for the primary prevention of stroke",
-              "item_zh": "2024 年 AHA/ASA 卒中一级预防指南",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1161/str.0000000000000475"
-              ]
-            },
-            {
-              "id": "cardiovascular-population-bplttc-2021",
-              "item": "Blood Pressure Lowering Treatment Trialists' Collaboration: pharmacological BP lowering across baseline BP levels",
-              "item_zh": "降压治疗试验协作组：不同基线血压下药物降压的个体数据荟萃分析",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/s0140-6736(21)00590-0"
-              ]
-            },
             {
               "id": "cardiovascular-population-burden-of-proof-sbp",
               "item": "Burden of Proof study: elevated systolic blood pressure and ischemic heart disease",
@@ -2201,30 +1978,6 @@
               "by": [],
               "doi": [
                 "10.3967/bes2026.073"
-              ]
-            },
-            {
-              "id": "cardiovascular-population-chinese-hypertension-guideline-2024",
-              "item": "Chinese guidelines for the prevention and treatment of hypertension (2024 revision)",
-              "item_zh": "《中国高血压防治指南（2024 年修订版）》",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.26599/1671-5411.2025.01.008"
-              ]
-            },
-            {
-              "id": "cardiovascular-population-chinese-primary-prevention-guideline",
-              "item": "Chinese guideline on the primary prevention of cardiovascular diseases",
-              "item_zh": "《中国心血管病一级预防指南》",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.3760/cma.j.cn112148-20201009-00796"
               ]
             },
             {
@@ -2288,30 +2041,6 @@
               ]
             },
             {
-              "id": "cardiovascular-population-esc-cvd-prevention-2021",
-              "item": "2021 ESC Guidelines on cardiovascular disease prevention in clinical practice",
-              "item_zh": "2021 年 ESC 临床心血管病预防指南",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1093/eurheartj/ehab484"
-              ]
-            },
-            {
-              "id": "cardiovascular-population-esc-hypertension-2024",
-              "item": "2024 ESC Guidelines for the management of elevated blood pressure and hypertension",
-              "item_zh": "2024 年 ESC 血压升高与高血压管理指南",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1093/eurheartj/ehae178"
-              ]
-            },
-            {
               "id": "cardiovascular-population-esprit-trial",
               "item": "ESPRIT trial (intensive blood-pressure lowering in Chinese adults at high cardiovascular risk)",
               "item_zh": "ESPRIT 试验（中国心血管高危成人强化降压）",
@@ -2369,18 +2098,6 @@
               "by": [],
               "doi": [
                 "10.1016/s0140-6736(02)11911-8"
-              ]
-            },
-            {
-              "id": "cardiovascular-population-step-trial-china",
-              "item": "STEP trial (intensive blood-pressure control in older Chinese patients with hypertension)",
-              "item_zh": "STEP 试验（中国老年高血压患者强化降压）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1056/nejmoa2111437"
               ]
             },
             {
@@ -2448,20 +2165,21 @@
     {
       "topic": "brain_cognition",
       "label_zh": "认知与脑",
-      "background_rows": 533,
+      "background_rows": 581,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 3,
+          "papers": 4,
           "skills": [
             "itfnat-face-name-mci-cutoff",
+            "mini-mental-state",
             "reactive-agility-fall-history",
             "share-intrinsic-capacity-domains"
           ],
-          "latest": "2026-11-25",
+          "latest": "2026-11-26",
           "reference": 9,
-          "covered": 0,
+          "covered": 1,
           "missing": [
             {
               "id": "brain-cognition-method-ad8",
@@ -2537,18 +2255,6 @@
               ]
             },
             {
-              "id": "brain-cognition-method-mmse",
-              "item": "Mini-Mental State Examination (MMSE)",
-              "item_zh": "简易精神状态检查（MMSE）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/0022-3956(75)90026-6"
-              ]
-            },
-            {
               "id": "brain-cognition-method-moca",
               "item": "Montreal Cognitive Assessment (MoCA)",
               "item_zh": "蒙特利尔认知评估（MoCA）",
@@ -2575,11 +2281,11 @@
           ]
         },
         "population": {
-          "rows": 1982,
+          "rows": 2058,
           "effects": 41,
-          "papers": 138,
+          "papers": 146,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-27",
           "reference": 18,
           "covered": 4,
           "missing": [
@@ -2850,12 +2556,12 @@
     {
       "topic": "musculoskeletal_frailty",
       "label_zh": "肌骨与衰弱",
-      "background_rows": 177,
+      "background_rows": 236,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 14,
+          "papers": 16,
           "skills": [
             "calf-circumference-decline-falls",
             "clinical-frailty-scale-7",
@@ -2864,9 +2570,11 @@
             "epigenetic-frailty-risk-score",
             "fnih-sarcopenia-cutpoints",
             "frail-scale",
+            "frax-uk-risk-lookup",
             "genome-wide-proteomics-frailty",
             "lee-mortality-index",
             "reactive-agility-fall-history",
+            "sarc-f",
             "schonberg-mortality-index",
             "senior-fitness-independence",
             "share-intrinsic-capacity-domains",
@@ -2874,7 +2582,7 @@
           ],
           "latest": "2026-11-26",
           "reference": 16,
-          "covered": 4,
+          "covered": 6,
           "missing": [
             {
               "id": "musculoskeletal-frailty-method-awgs-2019-2025",
@@ -2899,18 +2607,6 @@
               "by": [],
               "doi": [
                 "10.1093/ageing/afy169"
-              ]
-            },
-            {
-              "id": "musculoskeletal-frailty-method-frax",
-              "item": "FRAX fracture risk assessment tool",
-              "item_zh": "FRAX 骨折风险评估工具",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1007/s00198-007-0543-5"
               ]
             },
             {
@@ -2986,19 +2682,6 @@
               ]
             },
             {
-              "id": "musculoskeletal-frailty-method-sarc-f",
-              "item": "SARC-F sarcopenia screening questionnaire",
-              "item_zh": "SARC-F 肌少症筛查问卷",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1002/jcsm.12048",
-                "10.1016/j.jamda.2013.05.018"
-              ]
-            },
-            {
               "id": "musculoskeletal-frailty-method-timed-up-and-go",
               "item": "Timed Up and Go test (TUG)",
               "item_zh": "计时起立行走测试（TUG）",
@@ -3025,13 +2708,13 @@
           ]
         },
         "population": {
-          "rows": 1017,
-          "effects": 22,
-          "papers": 115,
+          "rows": 1084,
+          "effects": 25,
+          "papers": 127,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-27",
           "reference": 18,
-          "covered": 5,
+          "covered": 6,
           "missing": [
             {
               "id": "musculoskeletal-frailty-population-china-osteoporosis-prevalence",
@@ -3101,18 +2784,6 @@
               "by": [],
               "doi": [
                 "10.1093/ageing/afae052"
-              ]
-            },
-            {
-              "id": "musculoskeletal-frailty-population-icfsr-frailty-guidelines-2019",
-              "item": "ICFSR international clinical practice guidelines for identification and management of physical frailty (2019)",
-              "item_zh": "国际衰弱与肌少症研究会议衰弱识别与管理临床实践指南（2019）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1007/s12603-019-1273-z"
               ]
             },
             {
@@ -3286,18 +2957,19 @@
     {
       "topic": "mental_social",
       "label_zh": "心理与社交",
-      "background_rows": 40,
+      "background_rows": 87,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 1,
+          "papers": 2,
           "skills": [
-            "emfra-factor-scores"
+            "emfra-factor-scores",
+            "ucla-loneliness-scale-v3"
           ],
-          "latest": "2026-11-25",
+          "latest": "2026-11-26",
           "reference": 14,
-          "covered": 0,
+          "covered": 1,
           "missing": [
             {
               "id": "mental-social-method-cesd10",
@@ -3444,18 +3116,6 @@
               ]
             },
             {
-              "id": "mental-social-method-ucla-loneliness-v3",
-              "item": "UCLA Loneliness Scale, Version 3",
-              "item_zh": "UCLA 孤独感量表（第3版）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1207/s15327752jpa6601_2"
-              ]
-            },
-            {
               "id": "mental-social-method-who5",
               "item": "WHO-5 Well-Being Index",
               "item_zh": "世界卫生组织五项幸福感指数（WHO-5）",
@@ -3470,13 +3130,13 @@
           ]
         },
         "population": {
-          "rows": 219,
+          "rows": 247,
           "effects": 11,
-          "papers": 62,
+          "papers": 71,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-27",
           "reference": 13,
-          "covered": 0,
+          "covered": 3,
           "missing": [
             {
               "id": "mental-social-population-exercise-depression-nma-2024",
@@ -3587,42 +3247,6 @@
               ]
             },
             {
-              "id": "mental-social-population-social-relationships-mortality-2010",
-              "item": "Holt-Lunstad 2010 meta-analysis: social relationships and mortality risk",
-              "item_zh": "社会关系与死亡风险荟萃分析（Holt-Lunstad 2010）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1371/journal.pmed.1000316"
-              ]
-            },
-            {
-              "id": "mental-social-population-uspstf-anxiety-2023",
-              "item": "USPSTF 2023: Screening for Anxiety Disorders in Adults",
-              "item_zh": "美国预防服务工作组2023年成人焦虑障碍筛查推荐",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2023.9301"
-              ]
-            },
-            {
-              "id": "mental-social-population-uspstf-depression-2023",
-              "item": "USPSTF 2023: Screening for Depression and Suicide Risk in Adults",
-              "item_zh": "美国预防服务工作组2023年成人抑郁与自杀风险筛查推荐",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2023.9297"
-              ]
-            },
-            {
               "id": "mental-social-population-who-social-connection-2025",
               "item": "WHO Commission on Social Connection report: From loneliness to social connection (2025)",
               "item_zh": "世界卫生组织社会联系委员会报告《从孤独到社会联系》（2025）",
@@ -3721,17 +3345,21 @@
     {
       "topic": "screening_prevention",
       "label_zh": "筛查与疫苗",
-      "background_rows": 16,
+      "background_rows": 163,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 2,
+          "papers": 6,
           "skills": [
+            "audit-c",
+            "fib4-index",
             "finnish-diabetes-risk-score",
-            "new-chinese-diabetes-risk-score"
+            "new-chinese-diabetes-risk-score",
+            "sarc-f",
+            "stop-bang"
           ],
-          "latest": "2026-11-25",
+          "latest": "2026-11-26",
           "reference": 7,
           "covered": 0,
           "missing": [
@@ -3822,13 +3450,13 @@
           ]
         },
         "population": {
-          "rows": 89,
+          "rows": 185,
           "effects": 0,
-          "papers": 22,
+          "papers": 41,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-27",
           "reference": 27,
-          "covered": 1,
+          "covered": 10,
           "missing": [
             {
               "id": "screening-prevention-population-china-breast-screening-2021",
@@ -3840,18 +3468,6 @@
               "by": [],
               "doi": [
                 "10.3760/cma.j.cn112152-20210119-00061"
-              ]
-            },
-            {
-              "id": "screening-prevention-population-china-colorectal-screening-2020",
-              "item": "China guideline for the screening, early detection and early treatment of colorectal cancer (2020, Beijing)",
-              "item_zh": "中国结直肠癌筛查与早诊早治指南（2020，北京）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.3760/cma.j.cn112152-20210105-00010"
               ]
             },
             {
@@ -3867,30 +3483,6 @@
               ]
             },
             {
-              "id": "screening-prevention-population-china-gastric-screening-2022",
-              "item": "China guideline for the screening, early detection and early treatment of gastric cancer (2022, Beijing)",
-              "item_zh": "中国胃癌筛查与早诊早治指南（2022，北京）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.3760/cma.j.cn112152-20220617-00430"
-              ]
-            },
-            {
-              "id": "screening-prevention-population-china-influenza-vaccine-2026-2027",
-              "item": "Technical guidelines for seasonal influenza vaccination in China (2026-2027)",
-              "item_zh": "中国流感疫苗预防接种技术指南（2026—2027）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.3760/cma.j.cn112338-20260728-00579"
-              ]
-            },
-            {
               "id": "screening-prevention-population-china-liver-screening-2020",
               "item": "Guideline for stratified screening and surveillance of primary liver cancer (2020 edition, China)",
               "item_zh": "原发性肝癌的分层筛查与监测指南（2020版）",
@@ -3900,18 +3492,6 @@
               "by": [],
               "doi": [
                 "10.3760/cma.j.cn112152-20201109-00970"
-              ]
-            },
-            {
-              "id": "screening-prevention-population-china-lung-screening-2021",
-              "item": "China guideline for the screening and early detection of lung cancer (2021, Beijing)",
-              "item_zh": "中国肺癌筛查与早诊早治指南（2021，北京）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.3760/cma.j.cn112152-20210119-00060"
               ]
             },
             {
@@ -3976,18 +3556,6 @@
               ]
             },
             {
-              "id": "screening-prevention-population-nlst-2011",
-              "item": "National Lung Screening Trial (NLST)",
-              "item_zh": "美国国家肺癌筛查试验（NLST）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1056/nejmoa1102873"
-              ]
-            },
-            {
               "id": "screening-prevention-population-nordicc-2022",
               "item": "NordICC trial: colonoscopy screening and colorectal cancer risk and death",
               "item_zh": "北欧结肠镜筛查随机试验（NordICC）",
@@ -4024,30 +3592,6 @@
               ]
             },
             {
-              "id": "screening-prevention-population-uspstf-cervical-2018",
-              "item": "USPSTF 2018: Screening for Cervical Cancer",
-              "item_zh": "美国预防服务工作组2018年宫颈癌筛查推荐",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2018.10897"
-              ]
-            },
-            {
-              "id": "screening-prevention-population-uspstf-colorectal-2021",
-              "item": "USPSTF 2021: Screening for Colorectal Cancer",
-              "item_zh": "美国预防服务工作组2021年结直肠癌筛查推荐",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2021.6238"
-              ]
-            },
-            {
               "id": "screening-prevention-population-uspstf-hbv-2020",
               "item": "USPSTF 2020: Screening for Hepatitis B Virus Infection in Adolescents and Adults",
               "item_zh": "美国预防服务工作组2020年乙型肝炎病毒筛查推荐",
@@ -4081,30 +3625,6 @@
               "by": [],
               "doi": [
                 "10.1001/jama.2021.2566"
-              ]
-            },
-            {
-              "id": "screening-prevention-population-uspstf-lung-2021",
-              "item": "USPSTF 2021: Screening for Lung Cancer",
-              "item_zh": "美国预防服务工作组2021年肺癌筛查推荐",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2021.1117"
-              ]
-            },
-            {
-              "id": "screening-prevention-population-uspstf-prostate-2018",
-              "item": "USPSTF 2018: Screening for Prostate Cancer",
-              "item_zh": "美国预防服务工作组2018年前列腺癌筛查推荐",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2018.3710"
               ]
             },
             {
@@ -4185,11 +3705,11 @@
           ]
         },
         "mechanism": {
-          "rows": 0,
+          "rows": 1,
           "effects": 0,
-          "papers": 0,
+          "papers": 1,
           "skills": [],
-          "latest": null,
+          "latest": "2026-11-26",
           "reference": 1,
           "covered": 0,
           "missing": [
@@ -4212,7 +3732,7 @@
     {
       "topic": "drugs_supplements",
       "label_zh": "药物与补充剂",
-      "background_rows": 399,
+      "background_rows": 1070,
       "cells": {
         "method": {
           "rows": 0,
@@ -4293,40 +3813,14 @@
           ]
         },
         "population": {
-          "rows": 800,
-          "effects": 64,
-          "papers": 82,
+          "rows": 1407,
+          "effects": 71,
+          "papers": 111,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-27",
           "reference": 18,
-          "covered": 2,
+          "covered": 8,
           "missing": [
-            {
-              "id": "drugs-supplements-population-ags-beers-2023",
-              "item": "American Geriatrics Society 2023 Updated AGS Beers Criteria",
-              "item_zh": "美国老年医学会2023年版 Beers 标准",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1111/jgs.18372"
-              ]
-            },
-            {
-              "id": "drugs-supplements-population-aspree-trial",
-              "item": "ASPREE trial: low-dose aspirin in healthy older adults",
-              "item_zh": "ASPREE 试验（健康老年人低剂量阿司匹林）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1056/nejmoa1800722",
-                "10.1056/nejmoa1803955",
-                "10.1056/nejmoa1805819"
-              ]
-            },
             {
               "id": "drugs-supplements-population-cochrane-antioxidants-mortality",
               "item": "Cochrane review: antioxidant supplements for prevention of mortality",
@@ -4373,18 +3867,6 @@
               "by": [],
               "doi": [
                 "10.1001/jama.2020.16909"
-              ]
-            },
-            {
-              "id": "drugs-supplements-population-endocrine-society-vitamin-d-2024",
-              "item": "Endocrine Society 2024 guideline: Vitamin D for the Prevention of Disease",
-              "item_zh": "美国内分泌学会2024年维生素 D 预防疾病指南",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1210/clinem/dgae290"
               ]
             },
             {
@@ -4448,18 +3930,6 @@
               ]
             },
             {
-              "id": "drugs-supplements-population-stopp-start-v3",
-              "item": "STOPP/START criteria version 3 (2023)",
-              "item_zh": "STOPP/START 标准第3版（2023）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1007/s41999-023-00777-y"
-              ]
-            },
-            {
               "id": "drugs-supplements-population-tame-design",
               "item": "TAME trial design: metformin as a tool to target aging",
               "item_zh": "TAME 试验设计（以二甲双胍靶向衰老）",
@@ -4469,30 +3939,6 @@
               "by": [],
               "doi": [
                 "10.1016/j.cmet.2016.05.011"
-              ]
-            },
-            {
-              "id": "drugs-supplements-population-uspstf-aspirin-2022",
-              "item": "USPSTF 2022: Aspirin Use to Prevent Cardiovascular Disease",
-              "item_zh": "美国预防服务工作组2022年阿司匹林一级预防推荐",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2022.4983"
-              ]
-            },
-            {
-              "id": "drugs-supplements-population-uspstf-vitamins-2022",
-              "item": "USPSTF 2022: Vitamin, Mineral, and Multivitamin Supplementation to Prevent CVD and Cancer",
-              "item_zh": "美国预防服务工作组2022年维生素与矿物质补充预防心血管病和癌症推荐",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2022.8970"
               ]
             }
           ]
@@ -4664,7 +4110,7 @@
     {
       "topic": "environment",
       "label_zh": "环境暴露",
-      "background_rows": 11,
+      "background_rows": 110,
       "cells": {
         "method": {
           "rows": 0,
@@ -4714,13 +4160,13 @@
           ]
         },
         "population": {
-          "rows": 43,
+          "rows": 52,
           "effects": 0,
-          "papers": 10,
+          "papers": 12,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-27",
           "reference": 23,
-          "covered": 1,
+          "covered": 2,
           "missing": [
             {
               "id": "environment-population-aha-contaminant-metals-2023",
@@ -4804,19 +4250,6 @@
               "by": [],
               "doi": [
                 "10.1016/s2542-5196(19)30215-3"
-              ]
-            },
-            {
-              "id": "environment-population-lancet-commission-pollution",
-              "item": "Lancet Commission on pollution and health (2018) and progress update (2022)",
-              "item_zh": "柳叶刀污染与健康委员会报告（2018）及进展更新（2022）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/s0140-6736(17)32345-0",
-                "10.1016/s2542-5196(22)00090-0"
               ]
             },
             {
@@ -5082,7 +4515,7 @@
     {
       "topic": "biological_age",
       "label_zh": "生物年龄与时钟",
-      "background_rows": 70,
+      "background_rows": 111,
       "cells": {
         "method": {
           "rows": 0,
@@ -5256,13 +4689,13 @@
           ]
         },
         "population": {
-          "rows": 1179,
+          "rows": 1204,
           "effects": 11,
-          "papers": 83,
+          "papers": 84,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-27",
           "reference": 12,
-          "covered": 2,
+          "covered": 3,
           "missing": [
             {
               "id": "biological-age-population-boa-framework",
@@ -5346,18 +4779,6 @@
               "by": [],
               "doi": [
                 "10.1093/aje/kwx346"
-              ]
-            },
-            {
-              "id": "biological-age-population-epiclock-mortality-meta",
-              "item": "Systematic review and meta-analysis of epigenetic clocks and disease and mortality risk",
-              "item_zh": "表观遗传时钟与疾病和死亡风险的系统综述与荟萃分析",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1186/s13148-019-0656-7"
               ]
             },
             {
@@ -5506,7 +4927,7 @@
     {
       "topic": "genetics",
       "label_zh": "遗传",
-      "background_rows": 97,
+      "background_rows": 335,
       "cells": {
         "method": {
           "rows": 0,
@@ -5609,13 +5030,13 @@
           ]
         },
         "population": {
-          "rows": 1073,
+          "rows": 1217,
           "effects": 0,
-          "papers": 64,
+          "papers": 70,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-27",
           "reference": 21,
-          "covered": 0,
+          "covered": 1,
           "missing": [
             {
               "id": "genetics-population-aha-prs-statement",
@@ -5795,18 +5216,6 @@
               "by": [],
               "doi": [
                 "10.1534/genetics.118.301613"
-              ]
-            },
-            {
-              "id": "genetics-population-longevity-gwas-meta",
-              "item": "Meta-analysis of GWAS of longevity (Deelen)",
-              "item_zh": "长寿全基因组关联研究荟萃分析（Deelen）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s41467-019-11558-2"
               ]
             },
             {
@@ -6056,7 +5465,7 @@
     {
       "topic": "aging_biology",
       "label_zh": "衰老机制",
-      "background_rows": 685,
+      "background_rows": 969,
       "cells": {
         "method": {
           "rows": 0,
@@ -6076,11 +5485,11 @@
           "missing": []
         },
         "population": {
-          "rows": 1101,
+          "rows": 1107,
           "effects": 2,
-          "papers": 64,
+          "papers": 65,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-27",
           "reference": 4,
           "covered": 0,
           "missing": [
@@ -6437,7 +5846,7 @@
     {
       "topic": "organ_aging",
       "label_zh": "器官与系统老化",
-      "background_rows": 406,
+      "background_rows": 638,
       "cells": {
         "method": {
           "rows": 0,
@@ -6531,13 +5940,13 @@
           ]
         },
         "population": {
-          "rows": 1518,
+          "rows": 1722,
           "effects": 9,
-          "papers": 129,
+          "papers": 150,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-27",
           "reference": 31,
-          "covered": 0,
+          "covered": 4,
           "missing": [
             {
               "id": "organ-aging-population-aao-amd-ppp",
@@ -6720,18 +6129,6 @@
               ]
             },
             {
-              "id": "organ-aging-population-nams-2022-ht",
-              "item": "The 2022 hormone therapy position statement of The North American Menopause Society",
-              "item_zh": "北美绝经学会 2022 年激素治疗立场声明",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1097/gme.0000000000002028"
-              ]
-            },
-            {
               "id": "organ-aging-population-nice-ng23-menopause",
               "item": "NICE guideline NG23: Menopause: identification and management",
               "item_zh": "英国国家卫生与临床优化研究所绝经指南（NG23）",
@@ -6802,30 +6199,6 @@
               ]
             },
             {
-              "id": "organ-aging-population-sunscreen-skin-aging-rct",
-              "item": "Sunscreen and prevention of skin aging: a randomized trial",
-              "item_zh": "防晒霜预防皮肤衰老的随机试验",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.7326/0003-4819-158-11-201306040-00002"
-              ]
-            },
-            {
-              "id": "organ-aging-population-testosterone-endocrine-society",
-              "item": "Endocrine Society guideline: testosterone therapy in men with hypogonadism",
-              "item_zh": "美国内分泌学会男性性腺功能减退睾酮治疗指南",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1210/jc.2018-00229"
-              ]
-            },
-            {
               "id": "organ-aging-population-traverse-testosterone-cv",
               "item": "TRAVERSE trial: cardiovascular safety of testosterone replacement",
               "item_zh": "TRAVERSE 试验：睾酮替代治疗的心血管安全性",
@@ -6858,18 +6231,6 @@
               "covered": false,
               "by": [],
               "doi": []
-            },
-            {
-              "id": "organ-aging-population-whi-ht-outcomes",
-              "item": "Women's Health Initiative hormone therapy trials: intervention and post-stopping outcomes",
-              "item_zh": "妇女健康倡议激素治疗试验：干预期与停药后结局",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2013.278040"
-              ]
             },
             {
               "id": "organ-aging-population-who-oral-health-report-2022",
