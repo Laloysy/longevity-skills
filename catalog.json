@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.48.0",
   "counts": {
-    "skills": 234,
+    "skills": 239,
     "tiers": {
-      "A": 70,
+      "A": 75,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -7562,6 +7562,297 @@
       }
     },
     {
+      "name": "daily-steps-health-lookup",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "review",
+      "domains": [
+        "运动",
+        "死亡风险",
+        "慢病风险"
+      ],
+      "blurb_zh": "用设备记录的日均步数查论文已印出的九类健康结局人群HR及置信区间，区分主要分析与更正后的事后分析。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. 根据成人设备记录的日均步数，查询九类健康结局的人群危险比及置信区间。 适用于询问每日步数与死亡、心血管疾病、癌症、糖尿病、痴呆、抑郁症状或跌倒的关系。 区分正文主要分析与更正后的事后分析，仅匹配已印出的步数点，并支持用户指定目标情景。",
+      "intents": [
+        "wearable_sleep",
+        "frailty_mortality",
+        "cognition_dementia"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "daily_steps_per_day",
+          "label_zh": "日均步数",
+          "aliases": [
+            "日均步数",
+            "每日步数",
+            "平均每日步数",
+            "日平均步数",
+            "步数",
+            "daily steps",
+            "daily step count",
+            "steps per day",
+            "average steps/day",
+            "mean daily steps"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            100000
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "固定一日窗口的计数，显示为步/日；机器单位1表示计数，只接受已算好的设备日均数。不能填周总数、步频、距离或万步。防错范围不是研究切点；表2支持2000至12000、补表8支持7000至12000，每1000步一个印出点。其他数值不取整，请保留真实测量。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "可选背景；成人使用范围18–120岁，120为软件防错上限；不参与查表，不做年龄校准。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选male/female背景；不改变查表值。"
+        },
+        {
+          "key": "reference_steps_per_day",
+          "label_zh": "论文参照步数",
+          "unit": "1",
+          "accept": {},
+          "range": [
+            2000,
+            7000
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--reference-steps",
+          "note_zh": "仅接受2000（默认，正文表2）或7000（补表8）；这是查表选择，不是用户的测量或目标。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "daily_steps_per_day",
+          "label_zh": "已匹配的日均步数（步/日）",
+          "unit": "1"
+        },
+        {
+          "key": "reference_steps_per_day",
+          "label_zh": "所选表的参照步数（步/日）",
+          "unit": "1"
+        },
+        {
+          "key": "source_table",
+          "label_zh": "数值来源表"
+        },
+        {
+          "key": "all_cause_mortality_hr",
+          "label_zh": "全因死亡人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "all_cause_mortality_ci_lower",
+          "label_zh": "全因死亡人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "all_cause_mortality_ci_upper",
+          "label_zh": "全因死亡人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_incidence_hr",
+          "label_zh": "心血管疾病发病人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_incidence_ci_lower",
+          "label_zh": "心血管疾病发病人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_incidence_ci_upper",
+          "label_zh": "心血管疾病发病人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_mortality_hr",
+          "label_zh": "心血管疾病死亡人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_mortality_ci_lower",
+          "label_zh": "心血管疾病死亡人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_mortality_ci_upper",
+          "label_zh": "心血管疾病死亡人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_incidence_hr",
+          "label_zh": "癌症发病人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_incidence_ci_lower",
+          "label_zh": "癌症发病人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_incidence_ci_upper",
+          "label_zh": "癌症发病人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_mortality_hr",
+          "label_zh": "癌症死亡人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_mortality_ci_lower",
+          "label_zh": "癌症死亡人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_mortality_ci_upper",
+          "label_zh": "癌症死亡人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "type2_diabetes_hr",
+          "label_zh": "2型糖尿病发病人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "type2_diabetes_ci_lower",
+          "label_zh": "2型糖尿病发病人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "type2_diabetes_ci_upper",
+          "label_zh": "2型糖尿病发病人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "dementia_hr",
+          "label_zh": "痴呆人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "dementia_ci_lower",
+          "label_zh": "痴呆人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "dementia_ci_upper",
+          "label_zh": "痴呆人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "depressive_symptoms_hr",
+          "label_zh": "抑郁症状人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "depressive_symptoms_ci_lower",
+          "label_zh": "抑郁症状人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "depressive_symptoms_ci_upper",
+          "label_zh": "抑郁症状人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "falls_hr",
+          "label_zh": "跌倒人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "falls_ci_lower",
+          "label_zh": "跌倒人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "falls_ci_upper",
+          "label_zh": "跌倒人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/s2468-2667(25)00164-1",
+        "title": "Daily steps and health outcomes in adults: a systematic review and dose-response meta-analysis.",
+        "title_zh": "成人日均步数与健康结局：系统综述及剂量反应荟萃分析",
+        "journal": "The Lancet. Public health",
+        "year": 2025
+      },
+      "related_not_same": [
+        "age-stratified-step-range"
+      ]
+    },
+    {
       "name": "ddx5-cartilage-fibrosis",
       "kind": "paper",
       "tier": "C",
@@ -11819,6 +12110,253 @@
       }
     },
     {
+      "name": "gad-7",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "心理与社交"
+      ],
+      "blurb_zh": "用过去两周七项回答计算GAD-7焦虑症状总分、程度分档和筛查切点状态。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Calculates GAD-7 item scores, total, anxiety symptom severity and screening cutoff status from seven personal answers about the past two weeks. Use for GAD-7 scoring, 焦虑自评, 广泛性焦虑筛查 or 焦虑症状程度 when questionnaire responses are available.",
+      "intents": [],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "population": {
+        "age_years": [
+          18,
+          95
+        ],
+        "note_zh": "美国15个基层医疗诊所成年患者；本论文未验证中文译本或未成年人。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "gad7_item_1_score",
+          "label_zh": "感到紧张、焦虑或坐立不安",
+          "aliases": [
+            "GAD-7 第1题",
+            "GAD7_1",
+            "Feeling nervous, anxious or on edge"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半的天数，3几乎每天。必须为整数；不知道时保持缺失，不能用0代替。"
+        },
+        {
+          "key": "gad7_item_2_score",
+          "label_zh": "无法停止或控制担忧",
+          "aliases": [
+            "GAD-7 第2题",
+            "GAD7_2",
+            "Not being able to stop or control worrying"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半的天数，3几乎每天。必须为整数；不知道时保持缺失，不能用0代替。"
+        },
+        {
+          "key": "gad7_item_3_score",
+          "label_zh": "对各种事情担忧过多",
+          "aliases": [
+            "GAD-7 第3题",
+            "GAD7_3",
+            "Worrying too much about different things"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半的天数，3几乎每天。必须为整数；不知道时保持缺失，不能用0代替。"
+        },
+        {
+          "key": "gad7_item_4_score",
+          "label_zh": "难以放松",
+          "aliases": [
+            "GAD-7 第4题",
+            "GAD7_4",
+            "Trouble relaxing"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半的天数，3几乎每天。必须为整数；不知道时保持缺失，不能用0代替。"
+        },
+        {
+          "key": "gad7_item_5_score",
+          "label_zh": "烦躁不安，难以静坐",
+          "aliases": [
+            "GAD-7 第5题",
+            "GAD7_5",
+            "Being so restless that it is hard to sit still"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半的天数，3几乎每天。必须为整数；不知道时保持缺失，不能用0代替。"
+        },
+        {
+          "key": "gad7_item_6_score",
+          "label_zh": "容易烦恼或易怒",
+          "aliases": [
+            "GAD-7 第6题",
+            "GAD7_6",
+            "Becoming easily annoyed or irritable"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半的天数，3几乎每天。必须为整数；不知道时保持缺失，不能用0代替。"
+        },
+        {
+          "key": "gad7_item_7_score",
+          "label_zh": "感到害怕，仿佛会有可怕的事情发生",
+          "aliases": [
+            "GAD-7 第7题",
+            "GAD7_7",
+            "Feeling afraid as if something awful might happen"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半的天数，3几乎每天。必须为整数；不知道时保持缺失，不能用0代替。"
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "unit": "a",
+          "range": [
+            0,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "可选，只提示是否超出原研究18–95岁范围；0–120是输入防错范围。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选上下文，不进入计分；男/女/其他/未知或male/female/other/unknown。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "gad7_item_1_score",
+          "label_zh": "感到紧张、焦虑或坐立不安得分",
+          "unit": "score"
+        },
+        {
+          "key": "gad7_item_2_score",
+          "label_zh": "无法停止或控制担忧得分",
+          "unit": "score"
+        },
+        {
+          "key": "gad7_item_3_score",
+          "label_zh": "对各种事情担忧过多得分",
+          "unit": "score"
+        },
+        {
+          "key": "gad7_item_4_score",
+          "label_zh": "难以放松得分",
+          "unit": "score"
+        },
+        {
+          "key": "gad7_item_5_score",
+          "label_zh": "烦躁不安，难以静坐得分",
+          "unit": "score"
+        },
+        {
+          "key": "gad7_item_6_score",
+          "label_zh": "容易烦恼或易怒得分",
+          "unit": "score"
+        },
+        {
+          "key": "gad7_item_7_score",
+          "label_zh": "感到害怕，仿佛会有可怕的事情发生得分",
+          "unit": "score"
+        },
+        {
+          "key": "gad7_total_score",
+          "label_zh": "GAD-7总分",
+          "unit": "score"
+        },
+        {
+          "key": "anxiety_severity",
+          "label_zh": "焦虑症状程度",
+          "note_zh": "minimal=极轻微，mild=轻度，moderate=中度，severe=重度；是症状分档，不是疾病诊断。"
+        },
+        {
+          "key": "screening_threshold_status",
+          "label_zh": "筛查切点状态",
+          "note_zh": "at_or_above_cutoff=总分至少10分，below_cutoff=低于10分；均不表示确诊或排除疾病。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1001/archinte.166.10.1092",
+        "title": "A brief measure for assessing generalized anxiety disorder: the GAD-7.",
+        "title_zh": "GAD-7：广泛性焦虑症状简短问卷的验证",
+        "journal": "Archives of internal medicine",
+        "year": 2006
+      }
+    },
+    {
       "name": "gbd-alcohol-tmrel-nde",
       "kind": "paper",
       "tier": "A",
@@ -14632,6 +15170,396 @@
       }
     },
     {
+      "name": "healthy-eating-index-2020",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "review",
+      "domains": [
+        "饮食",
+        "营养"
+      ],
+      "blurb_zh": "根据饮食记录的食物密度和供能比例计算HEI-2020总分与分项分，比较自定目标情景。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Computes Healthy Eating Index-2020 total and component scores from a person's prepared dietary densities, fatty-acid ratio, and energy percentages. Use for HEI-2020, 健康饮食指数, 饮食质量评分, or comparisons of recorded diets and user-supplied targets in people aged at least two years.",
+      "intents": [
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "total_fruits_density_ratio",
+          "label_zh": "总水果密度比",
+          "aliases": [
+            "Total Fruits",
+            "Total Fruits density ratio",
+            "总水果摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 cup equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。包括100%果汁。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "whole_fruits_density_ratio",
+          "label_zh": "完整水果密度比",
+          "aliases": [
+            "Whole Fruits",
+            "Whole Fruits density ratio",
+            "完整水果摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 cup equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。不含果汁，包含其他形式水果。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "total_vegetables_density_ratio",
+          "label_zh": "总蔬菜密度比",
+          "aliases": [
+            "Total Vegetables",
+            "Total Vegetables density ratio",
+            "总蔬菜摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 cup equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。包括豆、豌豆和扁豆；与深绿色蔬菜和豆类使用相同分母。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "greens_beans_density_ratio",
+          "label_zh": "深绿色蔬菜和豆类密度比",
+          "aliases": [
+            "Greens and Beans",
+            "Greens and Beans density ratio",
+            "深绿色蔬菜和豆类摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 cup equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。包括深绿色蔬菜及豆、豌豆和扁豆。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "whole_grains_density_ratio",
+          "label_zh": "全谷物密度比",
+          "aliases": [
+            "Whole Grains",
+            "Whole Grains density ratio",
+            "全谷物摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 oz equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。全谷物的盎司当量，不是食物重量盎司。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "dairy_density_ratio",
+          "label_zh": "乳制品密度比",
+          "aliases": [
+            "Dairy",
+            "Dairy density ratio",
+            "乳制品摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 cup equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。包括奶、酸奶、奶酪及强化豆饮料。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "total_protein_density_ratio",
+          "label_zh": "总蛋白质食物密度比",
+          "aliases": [
+            "Total Protein Foods",
+            "Total Protein Foods density ratio",
+            "总蛋白质食物摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 oz equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。包括豆、豌豆和扁豆；是蛋白质食物当量，不是营养素蛋白质克数。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "seafood_plant_density_ratio",
+          "label_zh": "海鲜和植物蛋白质食物密度比",
+          "aliases": [
+            "Seafood and Plant Proteins",
+            "Seafood and Plant Proteins density ratio",
+            "海鲜和植物蛋白质食物摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 oz equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。包括海鲜、坚果、种子、非饮料豆制品以及豆、豌豆、扁豆。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "fatty_acids_ratio",
+          "label_zh": "不饱和与饱和脂肪酸比",
+          "aliases": [
+            "Fatty Acids"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "单位1表示质量比。(多不饱和脂肪酸+单不饱和脂肪酸)/饱和脂肪酸，同期摄入质量比；分母必须大于零。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "refined_grains_density_ratio",
+          "label_zh": "精制谷物密度比",
+          "aliases": [
+            "Refined Grains",
+            "Refined Grains density ratio",
+            "精制谷物摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 oz equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。精制谷物盎司当量，不是食物重量盎司。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "sodium_density_ratio",
+          "label_zh": "钠密度比",
+          "aliases": [
+            "Sodium",
+            "Sodium density ratio",
+            "钠摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 gram per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。钠而非食盐；不是血钠、尿钠或全天钠克数。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "added_sugars_energy_pct",
+          "label_zh": "添加糖供能比例",
+          "aliases": [
+            "Added Sugars"
+          ],
+          "unit": "%",
+          "accept": {
+            "1": 100
+          },
+          "range": [
+            0,
+            100
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "单位%表示总能量百分数；接受1表示0至1的供能分数，乘100精确换算。添加糖占总能量百分比，不是总糖、糖克数或糖占食物重量比例。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "saturated_fats_energy_pct",
+          "label_zh": "饱和脂肪供能比例",
+          "aliases": [
+            "Saturated Fats"
+          ],
+          "unit": "%",
+          "accept": {
+            "1": 100
+          },
+          "range": [
+            0,
+            100
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "单位%表示总能量百分数；接受1表示0至1的供能分数，乘100精确换算。饱和脂肪占总能量百分比，不是占总脂肪比例。分母为同一记录期的全部能量。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "年龄",
+            "age"
+          ],
+          "unit": "a",
+          "accept": {},
+          "range": [
+            2,
+            120
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "至少2周岁；120为工具输入排错上限，非论文适用年龄上限。年龄不参与评分。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选背景，不参与评分；所有性别使用同一组评分标准。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "hei_total_score",
+          "label_zh": "HEI-2020总分",
+          "unit": "score",
+          "note_zh": "13项之和；不赋予未经论文定义的优良差类别。"
+        },
+        {
+          "key": "total_fruits_score",
+          "label_zh": "总水果得分",
+          "unit": "score"
+        },
+        {
+          "key": "whole_fruits_score",
+          "label_zh": "完整水果得分",
+          "unit": "score"
+        },
+        {
+          "key": "total_vegetables_score",
+          "label_zh": "总蔬菜得分",
+          "unit": "score"
+        },
+        {
+          "key": "greens_beans_score",
+          "label_zh": "深绿色蔬菜和豆类得分",
+          "unit": "score"
+        },
+        {
+          "key": "whole_grains_score",
+          "label_zh": "全谷物得分",
+          "unit": "score"
+        },
+        {
+          "key": "dairy_score",
+          "label_zh": "乳制品得分",
+          "unit": "score"
+        },
+        {
+          "key": "total_protein_score",
+          "label_zh": "总蛋白质食物得分",
+          "unit": "score"
+        },
+        {
+          "key": "seafood_plant_score",
+          "label_zh": "海鲜和植物蛋白质食物得分",
+          "unit": "score"
+        },
+        {
+          "key": "fatty_acids_score",
+          "label_zh": "不饱和与饱和脂肪酸比得分",
+          "unit": "score"
+        },
+        {
+          "key": "refined_grains_score",
+          "label_zh": "精制谷物得分",
+          "unit": "score"
+        },
+        {
+          "key": "sodium_score",
+          "label_zh": "钠得分",
+          "unit": "score"
+        },
+        {
+          "key": "added_sugars_score",
+          "label_zh": "添加糖供能比例得分",
+          "unit": "score"
+        },
+        {
+          "key": "saturated_fats_score",
+          "label_zh": "饱和脂肪供能比例得分",
+          "unit": "score"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/j.jand.2023.05.015",
+        "title": "Healthy Eating Index-2020: Review and Update Process to Reflect the Dietary Guidelines for Americans,2020-2025.",
+        "title_zh": "健康饮食指数2020：对应美国膳食指南的复核和更新过程",
+        "journal": "Journal of the Academy of Nutrition and Dietetics",
+        "year": 2023
+      }
+    },
+    {
       "name": "hemispheric-brain-age",
       "kind": "paper",
       "tier": "B",
@@ -16056,6 +16984,104 @@
         "title_zh": "核纤层半胱氨酸与干细胞命运",
         "journal": "Nature Metabolism",
         "year": 2026
+      }
+    },
+    {
+      "name": "ldl-exposure-risk-reduction",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "consensus",
+      "domains": [
+        "心血管与血脂"
+      ],
+      "blurb_zh": "按 LDL 胆固醇下降量与持续年数估计相对心血管风险下降。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Uses the EAS LDL exposure-duration equation to estimate proportional ASCVD risk reduction from a person's absolute LDL-C reduction and years of sustained exposure. Triggers on LDL降幅、降胆固醇持续年数、降低LDL的相对获益、LDL exposure duration and relative cardiovascular risk reduction. Compares user-supplied target scenarios without recommending treatment or estimating absolute event risk.",
+      "intents": [
+        "lab_meaning",
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "ldl_reduction_mmol_l",
+          "label_zh": "LDL-C绝对下降量",
+          "aliases": [
+            "LDL-C reduction",
+            "absolute LDL-C reduction",
+            "LDL cholesterol reduction",
+            "低密度脂蛋白胆固醇下降量",
+            "LDL-C降幅",
+            "ΔLDL-C reduction"
+          ],
+          "unit": "mmol/L",
+          "accept": {
+            "umol/L": 0.001
+          },
+          "range": [
+            0,
+            3.5
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需给出基线减降低后的LDL-C，或明确的假设下降量；不是单次LDL-C浓度，也不是百分比。仅支持摩尔浓度单位，不按论文粗略的mg/dL括号值换算。范围限于表2的最大下降量，0代表没有下降的对照情景。"
+        },
+        {
+          "key": "duration_years",
+          "label_zh": "持续年数",
+          "aliases": [
+            "duration of treatment exposure",
+            "duration",
+            "years of treatment",
+            "LDL降低持续年数"
+          ],
+          "unit": "a",
+          "range": [
+            5,
+            40
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "持续较低LDL-C的总年数，不是实足年龄；限表2展示的5至40年，允许区间内小数年。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "relative_risk_reduction_pct",
+          "label_zh": "相对风险下降（情景估计）",
+          "unit": "%"
+        },
+        {
+          "key": "relative_risk",
+          "label_zh": "相对风险（情景估计）",
+          "unit": "1"
+        }
+      ],
+      "paper": {
+        "doi": "10.1093/eurheartj/ehx144",
+        "title": "Low-density lipoproteins cause atherosclerotic cardiovascular disease. 1. Evidence from genetic, epidemiologic, and clinical studies. A consensus statement from the European Atherosclerosis Society Consensus Panel.",
+        "title_zh": "LDL 暴露时间与心血管相对风险下降",
+        "journal": "European Heart Journal",
+        "year": 2017
       }
     },
     {
@@ -32894,6 +33920,250 @@
         "title_zh": "感染后的旁分泌衰老",
         "journal": "Nature Aging",
         "year": 2022
+      }
+    },
+    {
+      "name": "phq-9",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "心理健康"
+      ],
+      "blurb_zh": "用过去两周的九项问卷得分计算PHQ-9总分与抑郁症状严重度分档。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Calculates PHQ-9 total and depressive symptom severity from one adult's nine item scores for the past two weeks. Use for PHQ-9 scoring, 抑郁筛查, 九项抑郁问卷, or recording repeated symptom assessments. Separately highlights any nonzero response to item nine for timely human support without diagnosing depression or grading suicide risk.",
+      "intents": [
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "phq9_q1_score",
+          "label_zh": "PHQ-9第1题：做事缺乏兴趣或乐趣",
+          "aliases": [
+            "PHQ-9 item 1",
+            "PHQ9 Q1",
+            "PHQ-9第1题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q2_score",
+          "label_zh": "PHQ-9第2题：情绪低落、抑郁或绝望",
+          "aliases": [
+            "PHQ-9 item 2",
+            "PHQ9 Q2",
+            "PHQ-9第2题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q3_score",
+          "label_zh": "PHQ-9第3题：难以入睡、睡眠中断或睡得过多",
+          "aliases": [
+            "PHQ-9 item 3",
+            "PHQ9 Q3",
+            "PHQ-9第3题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q4_score",
+          "label_zh": "PHQ-9第4题：疲倦或缺乏精力",
+          "aliases": [
+            "PHQ-9 item 4",
+            "PHQ9 Q4",
+            "PHQ-9第4题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q5_score",
+          "label_zh": "PHQ-9第5题：食欲差或进食过量",
+          "aliases": [
+            "PHQ-9 item 5",
+            "PHQ9 Q5",
+            "PHQ-9第5题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q6_score",
+          "label_zh": "PHQ-9第6题：对自己失望、觉得失败或让自己或家人失望",
+          "aliases": [
+            "PHQ-9 item 6",
+            "PHQ9 Q6",
+            "PHQ-9第6题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q7_score",
+          "label_zh": "PHQ-9第7题：难以集中注意力",
+          "aliases": [
+            "PHQ-9 item 7",
+            "PHQ9 Q7",
+            "PHQ-9第7题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q8_score",
+          "label_zh": "PHQ-9第8题：别人可察觉的动作或说话迟缓，或比平常明显坐立不安",
+          "aliases": [
+            "PHQ-9 item 8",
+            "PHQ9 Q8",
+            "PHQ-9第8题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q9_score",
+          "label_zh": "PHQ-9第9题：觉得不如死去，或想到以某种方式伤害自己",
+          "aliases": [
+            "PHQ-9 item 9",
+            "PHQ9 Q9",
+            "PHQ-9第9题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "成人使用；18岁为研究纳入下限，120岁仅为输入错误防护上限，不是论文样本最大年龄。未提供时由调用方确认成人。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选男/女/其他/未知或male/female/other/unknown，不参与计分。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "phq9_total_score",
+          "label_zh": "PHQ-9总分",
+          "unit": "score"
+        },
+        {
+          "key": "phq9_severity",
+          "label_zh": "抑郁症状严重度分档",
+          "note_zh": "minimal极少、mild轻度、moderate中度、moderately_severe中重度、severe重度；不代表诊断。"
+        },
+        {
+          "key": "item9_followup_needed",
+          "label_zh": "第九题需进一步了解",
+          "unit": "1",
+          "note_zh": "1表示第九题非零，0表示回答为零；这是支持提示标记，不是自杀风险等级。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1046/j.1525-1497.2001.016009606.x",
+        "title": "The PHQ-9: validity of a brief depression severity measure.",
+        "title_zh": "PHQ-9简短抑郁症状严重度量表的效度验证",
+        "journal": "Journal of General Internal Medicine",
+        "year": 2001
       }
     },
     {

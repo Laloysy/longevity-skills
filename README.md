@@ -313,11 +313,16 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 ## 心理与社交
 
+- `skills/gad-7/` — 用过去两周七项回答计算GAD-7焦虑症状总分、程度分档和筛查切点状态。
 - `skills/ucla-loneliness-scale-v3/` — 用UCLA第三版完整问卷的原始回答计算孤独感总分，逐题显示反向计分。
 
 ## 心理与认知
 
 - `skills/emfra-factor-scores/` — 见「功能与衰弱」。
+
+## 心理健康
+
+- `skills/phq-9/` — 用过去两周的九项问卷得分计算PHQ-9总分与抑郁症状严重度分档。
 
 ## 心血管
 
@@ -335,6 +340,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/score2-cvd-risk/` — 用血压、血脂和吸烟状态估计欧洲成人十年心血管风险。
 
+## 心血管与血脂
+
+- `skills/ldl-exposure-risk-reduction/` — 按 LDL 胆固醇下降量与持续年数估计相对心血管风险下降。
+
 ## 心血管与运动
 
 - `skills/one-minute-heart-rate-recovery/` — 用运动试验的峰值和主动恢复1分钟心率，计算心率下降量并按原文切点分档。
@@ -344,10 +353,15 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/alcohol-burden-of-proof/` — 见「饮食与营养」。
 - `skills/lifes-essential-8/` — 用饮食、运动、吸烟、睡眠和体检数据计算成人心血管健康八项评分。
 
+## 慢病风险
+
+- `skills/daily-steps-health-lookup/` — 见「运动」。
+
 ## 死亡风险
 
 - `skills/accelerometry-mortality-dose-response/` — 见「身体活动」。
 - `skills/bmi-mortality-category/` — 见「体重」。
+- `skills/daily-steps-health-lookup/` — 见「运动」。
 - `skills/sleep-duration-risk-lookup/` — 见「睡眠」。
 - `skills/whole-grain-dose-response/` — 见「饮食与营养」。
 
@@ -407,6 +421,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 营养
 
 - `skills/gbd-dietary-intake-gap/` — 把每日食物、营养素和24小时尿钠记录换算为相对GBD饮食参考值的差值与比例。
+- `skills/healthy-eating-index-2020/` — 见「饮食」。
 
 ## 营养与代谢
 
@@ -440,6 +455,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/accelerometry-mortality-dose-response/` — 按符合原文处理定义的加速度计活动或久坐日均值，查全因死亡相对危险比。
 
+## 运动
+
+- `skills/daily-steps-health-lookup/` — 用设备记录的日均步数查论文已印出的九类健康结局人群HR及置信区间，区分主要分析与更正后的事后分析。
+
 ## 运动与慢病风险
 
 - `skills/nonoccupational-activity-risk/` — 用每周非职业活动时长查询死亡、心血管病和癌症的人群相对风险，并比较自定目标。
@@ -455,6 +474,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 饮食
 
 - `skills/gbd-dietary-intake-gap/` — 见「营养」。
+- `skills/healthy-eating-index-2020/` — 根据饮食记录的食物密度和供能比例计算HEI-2020总分与分项分，比较自定目标情景。
 
 ## 饮食与代谢
 
