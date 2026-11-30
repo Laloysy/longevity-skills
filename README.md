@@ -12,7 +12,7 @@
 | `skills/<name>/skill.json` | 机器可读的清单：分级、物种、证据类型、意图、论文信息、入口脚本、每个输入的 LOINC、单位、可换算单位和合理范围、输出。schema 在 `schema/skill.schema.json`。 |
 | `catalog.json` | 全部技能的索引（由 `skill.json` 生成），加上意图定义和证据库计数。Agent 和 dsh-plugin-longpi 读这一个文件就够。 |
 | `intents.json` | 用户会怎么问（我的生物年龄、甲基化年龄、某个补剂有没有用……）对应到哪些技能。 |
-| `skills/longevity-evidence/data/claims.jsonl` | 从收录论文冻结名单里抽出的实体和论文对它的说法，按人群、动物、细胞标注。`kind` 区分对这个实体的发现（finding）和论文名单里的一项（list_member）；每行都来自全文（`source.access: fulltext`），全文打不开的论文不收。由 `longevity-evidence` 技能查询，查询结果同时列出 `data/effects.jsonl` 里的试验平均效应。 |
+| `skills/longevity-evidence/data/claims.jsonl` | 从收录论文冻结名单里抽出的实体和论文对它的说法，按人群、动物、细胞标注。`kind` 区分对这个实体的发现（finding）和论文名单里的一项（list_member）；每行注明读的是什么：全文（`source.access: fulltext`），或合法途径都打不开全文时的 PubMed 摘要（`source.access: abstract`，出处写“摘要”）；摘要来源的论文全文能打开后会重读。由 `longevity-evidence` 技能查询，查询结果同时列出 `data/effects.jsonl` 里的试验平均效应。 |
 | `registry/papers.jsonl` | 每周流水线看过的每篇论文（DOI 已规范化、唯一），以及它的去向：技能、证据、只收录或拒收。也是文献索引。 |
 | `data/reference/<id>/` | 整表导入的参考数据（MET 值、食物成分、膳食营养素参考摄入量、补充剂说明索引、USPSTF A/B 推荐、成人免疫程序、中国空气质量标准与 AQI 分级、ACMG 次要发现基因、中国成人 BMI 与腰围切点、各国标准杯）。每表的 `meta.json` 写明来源、版本、取得日期、许可和列含义，数值未改动；`lsk check` 核对行数并要求列入 THIRD_PARTY_NOTICES.md。 |
 | `schema/taxonomy.json` | 主题（16 个）、证据等级和知识层的取值。证据行、效应量和技能带 `topic`，证据行另带 `evidence_level`，由 agent 逐条判定，不用关键词规则。 |
