@@ -26,7 +26,14 @@
     "dnam-age-direction-gs": "none",
     "accelerated-biological-aging-risk": "none (PhenoAge was trained on NHANES III)",
     "lab-age-v2": "same source, different individuals and cycles: NHANES 2003-2016 training, 2017-2018 held out; the benchmark's NHANES 1999-2000/2001-2002 participants are never read (their SEQNs are also checked against the exclusion list)",
-    "survival-v2": "same source, different individuals and cycles: NHANES 2003-2018 with linked mortality; 1999-2002 never read"
+    "survival-v2": "same source, different individuals and cycles: NHANES 2003-2018 with linked mortality; 1999-2002 never read",
+    "gtex-tx-age-models": "same source, different individuals: GTEx v10 is the benchmark's GTEx source; every sample of its 146 GTEx test donors was removed before fitting (list kept outside the repository)",
+    "gtex-tx-age-validation": "same as gtex-tx-age-models (cross-validation within the non-test donors)",
+    "tx-age-direction-nongtex": "none (no GTEx study used)",
+    "tx-age-effects-nongtex": "none (no GTEx study used)",
+    "gene-aliases": "none",
+    "olink-age-effects-merged": "none: UK Biobank-PPP (Sun 2023, Eldjarn 2023) and CKB are not LongevityBench sources (its Olink items come from small public non-UKB cohorts); the two UKB papers analyse the same participants and enter once per protein",
+    "olink-organage-goeminne2025": "none: trained on UK Biobank, not a LongevityBench source; never fitted or calibrated on any small Olink cohort"
    }
   },
   {

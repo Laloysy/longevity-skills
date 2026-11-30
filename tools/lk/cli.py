@@ -7,7 +7,7 @@ import json
 import sys
 from typing import Any, Dict, List, Optional
 
-from . import advise, assess, clinical_v2, cohort, compare, evidence, geo, methods, noise, panel, reference, series, store
+from . import advise, assess, clinical_v2, cohort, compare, evidence, geo, methods, noise, panel, proteome, reference, series, store, transcriptome
 from .library import Library, LKError, open_library
 from .run import parse_measurement
 from .run import run as run_method
@@ -28,7 +28,9 @@ longevity: methods, evidence and within-person variation from the longevity-skil
   longevity assess labs.txt                            run everything a pasted panel allows, per person, in one call
   longevity detect labs.txt                            which methods a pasted panel completes, per person
   longevity estimate-age --panel-file labs.txt         what age the labs look like (reference model, not a paper)
-  longevity compare-age --panel-file two.txt           which of two protein/methylation profiles looks older
+  longevity compare-age --panel-file two.txt           which of two protein/methylation/expression profiles looks older
+  longevity expression-age --tissue whole_blood x.txt  age band of an RNA-seq profile (GTEx-trained reference model)
+  longevity protein-age olink.txt                      age from an Olink profile (published OrganAge model, scale gate)
   longevity contrast --input spec.json                 case vs control for a clock readout in a public dataset (research)
   longevity annotations GSE_series_matrix_header.txt   sample annotations of a GEO series, to pick age and individual fields
   longevity geo-fetch GSE25395 --out dir               fetch a GEO series' annotations and the CpG rows the clocks need (research)
@@ -322,11 +324,44 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif cmd == "compare-age":
             p = Parser(prog="longevity compare-age",
                        description="Which of two proteomic or methylation profiles looks older (age-direction vote; no age estimate).")
-            p.add_argument("--panel-file", required=True, help="text with both profiles (GENE (A: x, B: y) ... or Participant A/B blocks); - for stdin")
-            p.add_argument("--modality", choices=["proteomics", "methylation"])
+            p.add_argument("--panel-file", help="text with both profiles (GENE (A: x, B: y) ... or Participant/Sample A/B blocks); - for stdin")
+            p.add_argument("--panel-ref", help="id of a prompt saved by the prompt hook")
+            p.add_argument("--modality", choices=["proteomics", "methylation", "transcriptomics"])
+            p.add_argument("--tissue", help="tissue of expression profiles (given by the caller, never guessed)")
+            p.add_argument("--bands", help="age bands for the GTEx model's estimates, e.g. '20-35,35-50,50-65,65+'")
             a = p.parse_args(rest)
-            text = sys.stdin.read() if a.panel_file == "-" else open(a.panel_file, encoding="utf-8").read()
-            out = compare.compare_from_payload(lib, {"panel_text": text, "modality": a.modality})
+            payload = {"modality": a.modality, "tissue": a.tissue, "bands": a.bands}
+            if a.panel_ref:
+                payload["panel_ref"] = a.panel_ref
+            elif a.panel_file:
+                payload["panel_text"] = sys.stdin.read() if a.panel_file == "-" else open(a.panel_file, encoding="utf-8").read()
+            else:
+                raise LKError("give --panel-file or --panel-ref", "usage", 2)
+            out = compare.compare_from_payload(lib, payload)
+        elif cmd in ("expression-age", "protein-age"):
+            p = Parser(prog=f"longevity {cmd}",
+                       description="Age band of a bulk RNA-seq profile from this library's GTEx-trained model (tissue required)."
+                       if cmd == "expression-age" else "Age from a plasma Olink profile: published OrganAge model after a scale gate.")
+            p.add_argument("file", nargs="?", default="-", help="text file, or - for stdin (default)")
+            p.add_argument("--panel-ref", help="id of a prompt saved by the prompt hook")
+            p.add_argument("--bands", help="e.g. '20-35,35-50,50-65,65+'")
+            if cmd == "expression-age":
+                p.add_argument("--tissue", help="e.g. whole_blood, skin, muscle_skeletal, brain (list: run without it)")
+                p.add_argument("--value-scale", choices=["tpm", "log1p_tpm", "log2_tpm1"])
+            else:
+                p.add_argument("--scale", choices=["npx", "standardised", "offset_levels"], help="override the scale gate")
+            a = p.parse_args(rest)
+            payload = {"bands": a.bands}
+            if a.panel_ref:
+                payload["panel_ref"] = a.panel_ref
+            else:
+                payload["panel_text"] = sys.stdin.read() if a.file == "-" else open(a.file, encoding="utf-8").read()
+            if cmd == "expression-age":
+                payload.update({"tissue": a.tissue, "value_scale": a.value_scale})
+                out = transcriptome.from_payload(lib, payload)
+            else:
+                payload["scale"] = a.scale
+                out = proteome.from_payload(lib, payload)
         elif cmd == "advise":
             p = Parser(prog="longevity advise",
                        description="Is an intervention suitable for this person? Evidence in people, every caution checked against "
@@ -470,11 +505,19 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--activity-limited", action="append", default=[], metavar="[A:]yes|no")
             p.add_argument("--education", action="append", default=[], metavar="[A:]high_school|...")
             p.add_argument("--profile", help="JSON file: {age, sex, background:{...}} for one person or {person_facts: {A: {...}, B: {...}}}")
+            p.add_argument("--panel-ref", help="id of a prompt saved by the prompt hook (instead of a file)")
+            p.add_argument("--tissue", help="tissue of an expression profile in the text (given by the caller, never guessed)")
+            p.add_argument("--value-scale", choices=["tpm", "log1p_tpm", "log2_tpm1"])
+            p.add_argument("--protein-scale", choices=["npx", "standardised", "offset_levels"])
+            p.add_argument("--modality", choices=["transcriptomics", "proteomics"], help="what the omics profile is, if known")
             a = p.parse_args(rest)
             if a.hook:
                 return _hook(lib)
-            text = sys.stdin.read() if a.file == "-" else open(a.file, encoding="utf-8").read()
+            text = store.load(a.panel_ref) if a.panel_ref else (sys.stdin.read() if a.file == "-" else open(a.file, encoding="utf-8").read())
             spec: Dict[str, Any] = {"panel_text": text, "include_reference": a.reference}
+            for k in ("tissue", "bands", "value_scale", "protein_scale", "modality"):
+                if getattr(a, k):
+                    spec[k] = getattr(a, k)
             if a.name_map:
                 try:
                     spec["name_map"] = json.loads(a.name_map)

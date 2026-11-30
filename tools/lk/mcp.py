@@ -13,7 +13,7 @@ import sys
 import traceback
 from typing import Any, Callable, Dict, List, Optional
 
-from . import advise, assess, cohort, geo, series, compare, evidence, methods, noise, panel, reference
+from . import advise, assess, cohort, geo, series, compare, evidence, methods, noise, panel, proteome, reference, transcriptome
 from .library import Library, LKError
 from .run import run as run_method
 
@@ -62,7 +62,15 @@ TOOLS: List[Dict[str, Any]] = [
          "background": {"type": "object", "description": "conditions (list), medications (list; unlisted classes count as not taken), "
                                                           "rx_count, smoking (never|former|current), self_rated_health "
                                                           "(excellent|very_good|good|fair|poor), activity_limited (yes|no), education"},
-         "person_facts": {"type": "object", "description": "{label: {age, sex, background}} for a panel with several people"}}}},
+         "person_facts": {"type": "object", "description": "{label: {age, sex, background}} for a panel with several people"},
+         "tissue": {"type": "string", "description": "tissue of an expression profile in the text (e.g. whole_blood, skin, muscle_skeletal, "
+                                                     "brain); the engine never guesses it"},
+         "value_scale": {"type": "string", "enum": ["tpm", "log1p_tpm", "log2_tpm1"], "description": "scale of expression values, if known"},
+         "protein_scale": {"type": "string", "enum": ["npx", "standardised", "offset_levels"],
+                           "description": "Olink scale if known; otherwise the engine's scale gate decides"},
+         "modality": {"type": "string", "enum": ["transcriptomics", "proteomics"],
+                      "description": "what an omics profile in the text is, when the host knows (otherwise: tissue given -> transcriptomics; "
+                                     "names that are nearly all Olink assays -> proteomics)"}}}},
     {"name": "find_methods",
      "description": "Find methods for a question or for the data a person has. Give `text` (the person's words) to match "
                     "intents, and/or `have` (measurement names they have) to see which tier-A methods are complete and what "
@@ -115,18 +123,43 @@ TOOLS: List[Dict[str, Any]] = [
          "bands": {"type": "string", "description": "age bands to report probabilities for, e.g. '18-30, 30-45, 45-60, 60-75, 75+' "
                                                     "(a shared edge belongs to the higher band); default decades"}}}},
     {"name": "compare_age",
-     "description": "Which of two plasma proteomic (Olink NPX) or blood methylation (CpG beta/M) profiles looks older. "
-                    "Votes over every protein or CpG both profiles have, using its direction of change with age in a "
-                    "published cohort (proteins: China Kadoorie Biobank, Iona 2025; CpGs: Generation Scotland, McCartney "
-                    "2020), weighted by association strength. Needs no reference means; both profiles must come from the "
-                    "same platform. Gives A/B and a weighted share, not an age. Pass panel_text (e.g. 'ELN (A: 0.31, B: -0.12); ...' "
-                    "or two 'Participant A/B' blocks) or profile_a and profile_b.",
+     "description": "Which of two plasma proteomic (Olink NPX), blood methylation (CpG beta/M) or bulk RNA-seq profiles looks "
+                    "older. Votes over every feature both profiles have, using its direction of change with age in published "
+                    "cohorts (proteins: China Kadoorie Biobank + UK Biobank-PPP, inverse-variance merged; CpGs: Generation "
+                    "Scotland; transcripts: non-GTEx studies per tissue, across-tissue fallback flagged low confidence), "
+                    "weighted by association strength. Proteins also get the published OrganAge model applied to the "
+                    "difference; transcripts with a tissue also get the GTEx-trained age-band model's P(A older). Both profiles "
+                    "must come from the same platform. Pass panel_text (e.g. 'ELN (A: 0.31, B: -0.12); ...' or two "
+                    "'Participant/Sample A/B' blocks) or profile_a and profile_b (transcripts: {gene: value}, {ranked: [...]} or {bins: [[...]]}).",
      "inputSchema": {"type": "object", "properties": {
          "panel_text": {"type": "string"},
          "panel_ref": {"type": "string", "description": "id of the prompt saved by the prompt hook; use instead of copying long data"},
-         "profile_a": {"type": "object", "additionalProperties": {"type": "number"}},
-         "profile_b": {"type": "object", "additionalProperties": {"type": "number"}},
-         "modality": {"type": "string", "enum": ["proteomics", "methylation"]}}}},
+         "profile_a": {"type": "object"},
+         "profile_b": {"type": "object"},
+         "modality": {"type": "string", "enum": ["proteomics", "methylation", "transcriptomics"]},
+         "tissue": {"type": "string", "description": "tissue of transcriptome profiles (given by the host)"},
+         "bands": {"type": "string"}}}},
+    {"name": "expression_age",
+     "description": "Age band of one bulk RNA-seq profile (or P(A older) for two) from this library's GTEx-trained model "
+                    "(GTEx v10 public TPM, every sample of the LongevityBench GTEx test donors excluded; same source, different "
+                    "individuals). Takes gene -> expression, expression bins (highest first) or an ordered top-N gene list. "
+                    "The tissue must be given. Returns band probabilities (GTEx decades or `bands`), an estimate, a 90% interval, "
+                    "what was matched, and the model card with donor-grouped cross-validation results.",
+     "inputSchema": {"type": "object", "properties": {
+         "panel_text": {"type": "string"}, "panel_ref": {"type": "string"},
+         "expression": {"type": "object", "description": "{gene: value}, {ranked: [genes, highest first]} or {bins: [[genes], ...] highest first}"},
+         "profile_a": {"type": "object"}, "profile_b": {"type": "object"},
+         "tissue": {"type": "string"}, "bands": {"type": "string"},
+         "value_scale": {"type": "string", "enum": ["tpm", "log1p_tpm", "log2_tpm1"]}}}},
+    {"name": "protein_age",
+     "description": "Age from one plasma Olink profile with the published OrganAge conventional model (Goeminne 2025 Cell Metab, "
+                    "UK Biobank Olink Explore 3072; licence academic/non-commercial). A scale gate first decides whether the "
+                    "values are NPX on the UK Biobank scale, standardised, or on another level scale (then no absolute age). "
+                    "Missing proteins widen the interval; the coverage correction is this library's.",
+     "inputSchema": {"type": "object", "properties": {
+         "panel_text": {"type": "string"}, "panel_ref": {"type": "string"},
+         "proteins": {"type": "object", "additionalProperties": {"type": "number"}},
+         "scale": {"type": "string", "enum": ["npx", "standardised", "offset_levels"]}, "bands": {"type": "string"}}}},
     {"name": "fetch_geo_series",
      "description": "Research use: fetch a public GEO methylation series for cohort analysis into a directory: the sample "
                     "annotations and the value rows of the CpGs the requested clocks read (NCBI GEO first, then the EBI "
@@ -294,7 +327,7 @@ def _text(value: Any, what: str) -> str:
 def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     if name == "assess":
         return assess.assess(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "measurements", "age", "sex", "name_map", "include_reference", "bands",
-                                                         "background", "person_facts")
+                                                         "background", "person_facts", "tissue", "value_scale", "protein_scale", "modality")
                                    if args.get(k) is not None})
     if name == "find_methods":
         out: Dict[str, Any] = {}
@@ -330,7 +363,11 @@ def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     if name == "estimate_age":
         return reference.estimate_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "measurements", "sex", "bands")})
     if name == "compare_age":
-        return compare.compare_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "profile_a", "profile_b", "modality")})
+        return compare.compare_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "profile_a", "profile_b", "modality", "tissue", "bands")})
+    if name == "expression_age":
+        return transcriptome.from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "expression", "profile_a", "profile_b", "tissue", "bands", "value_scale")})
+    if name == "protein_age":
+        return proteome.from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "proteins", "scale", "bands")})
     if name == "fetch_geo_series":
         gse, out_dir, what = _text(args.get("gse"), "gse"), _text(args.get("out_dir"), "out_dir"), args.get("what") or "both"
         try:

@@ -3,8 +3,9 @@ name: longevity
 description: >-
   Longevity and ageing: one entry over the `longevity` engine (published methods, evidence, within-person variation)
   and a long-term coach. Use first when a message holds one or two people's measurements (blood tests, body
-  measurements, DNA methylation cg sites with beta values, plasma protein NPX, gene expression) and asks how old they
-  look, which age band, which of two is older, survival or how long they will live: run `longevity assess`. Also:
+  measurements, DNA methylation cg sites with beta values, plasma protein NPX, gene expression of a named tissue) and
+  asks how old they look, which age band, which of two is older, survival or how long they will live: run
+  `longevity assess`. Also:
   whether an intervention (fasting, caloric restriction, exercise, rapamycin, a supplement) suits this person
   (`longevity advise`); whether a change or a clock retest is beyond normal variation; two groups of a public dataset
   (research); what papers say about a drug or supplement; coaching one member over time.
@@ -18,7 +19,7 @@ description: >-
 
 | 消息里是什么 | 照抄这条命令 |
 |---|---|
-| 一个或两个人的测量值（化验、体测、甲基化 cg 位点与 beta、蛋白 NPX、基因表达），问像多少岁、哪个年龄段、谁更老、能活多久 | 把消息原样存成 `msg.txt`，运行 `longevity assess msg.txt` |
+| 一个或两个人的测量值（化验、体测、甲基化 cg 位点与 beta、蛋白 NPX、基因表达），问像多少岁、哪个年龄段、谁更老、能活多久 | 把消息原样存成 `msg.txt`，运行 `longevity assess msg.txt`；有基因表达时加 `--tissue <组织>`（组织由你从上下文判断） |
 | 某项干预适不适合这个人 | `longevity advise 热量限制 --age 52 --sex male --fact bmi=27.5 --condition gout --no-medications` |
 | 一项指标前后两次的变化是不是真的 | `longevity change --marker 收缩压 --before 138 141 135 --after 131 129 128 --gap-days 30` |
 | 三次及以上带日期的结果，或衰老时钟复测 | `longevity trend --marker 空腹血糖 --series 2024-09-03:5.0 2025-09-02:5.3 2026-09-01:5.6` |
@@ -41,10 +42,11 @@ description: >-
 
 ## 工具与命令细节
 
-有 MCP 工具（`assess`、`run_method`、`find_methods`、`read_method`、`advise_intervention`、`query_evidence`、`review_change`、`review_trend`、`plan_experiment`，研究用途的 `fetch_geo_series`、`series_clocks`、`list_annotations`、`contrast_groups`）就直接用，和命令一一对应。`longevity --help` 列出全部命令。
+有 MCP 工具（`assess`、`expression_age`、`protein_age`、`compare_age`、`run_method`、`find_methods`、`read_method`、`advise_intervention`、`query_evidence`、`review_change`、`review_trend`、`plan_experiment`，研究用途的 `fetch_geo_series`、`series_clocks`、`list_annotations`、`contrast_groups`）就直接用，和命令一一对应。`longevity --help` 列出全部命令。
 
 1. **个人数据**：`assess` 对文本里的每个人运行数据够用的全部已发表方法；年龄未知时附上本库的参考估计；两份组学并排时判断谁更老。
    - `unmatched` 是没有方法用到的名字。只是写法不同的，判断它对应库里的哪一项，用 `--name-map '{"原名":"库里的名字"}'` 再调一次。
+   - 表达谱（基因+数值、按表达量分档的基因、或前 N 基因名单）：组织由你判断后传 `--tissue`，引擎不猜；结果为 `tissue_needed` 时会列出可用组织。蛋白谱的量纲已知时传 `--protein-scale`，否则看结果里的 `scale_gate`。也可单独用 `longevity expression-age`、`longevity protein-age`、`longevity compare-age --modality transcriptomics --tissue …`。
    - 一个方法的全部细节或缺项：`longevity describe <方法>`、`longevity run <方法> …`。
 2. **干预**：从用户的话里读出疾病和用药，按 `longevity advise --help` 的固定取值传 `--condition`、`--medication`；确实没有就传 `--no-conditions`、`--no-medications`。数值用 `--fact 键=值`。结果的 `missing_facts` 是还该问的信息。要填哪些事实见 `docs/intervention-checklist.md`，规则表在 `data/interventions.json`。
 3. **变化**：两次用 `change`，三次及以上用 `trend`；`plan` 算单人实验能不能看出效果，`predict` 算对他有用的概率（统计模型估计）。

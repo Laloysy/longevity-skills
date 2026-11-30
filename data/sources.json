@@ -177,7 +177,112 @@
    "used_by": [
     "advise"
    ],
-   "sha256": "cd59524a33b34c4d499b9b9b238a4ce476243e00cdc807f0ba6385e723cfc191"
+   "sha256": "cd59524a33b34c4d499b9b9b238a4ce476243e00cdc807f0ba6385e723cfc191",
+   "id": "tx-age-effects-nongtex",
+   "path": "data/reference/tx_age_effects_nongtex.csv.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "不含 GTEx 的研究里，各基因在各组织随年龄变化的效应（逐研究一行：效应量、单位、标准误、P、z、样本量）",
+   "source": "Peters 2015 Nat Commun (doi 10.1038/ncomms9570); Glass 2013 Genome Biol (10.1186/gb-2013-14-7-r75); Li 2026 GeroScience (10.1007/s11357-025-02090-x); Xu 2024 Aging Cell (10.1111/acel.14199); Su 2015 Skelet Muscle (10.1186/s13395-015-0059-1, GTEx columns dropped); Zahn 2006 PLoS Genet (10.1371/journal.pgen.0020115); Tumasian 2021 Nat Commun (10.1038/s41467-021-22168-2); Rodwell 2004 PLoS Biol (10.1371/journal.pbio.0020427); Reynolds 2015 BMC Genomics (10.1186/s12864-015-1522-4); An 2025 Aging (10.18632/aging.206270)",
+   "licence": "CC BY (Zahn 2006: CC0); values derived and rounded to 5 significant digits",
+   "derived_by": "tools/reference/build_tx_direction.py (HGNC symbols via tools/reference/hgnc_map.py)",
+   "used_by": [
+    "compare-age"
+   ],
+   "sha256": "e85d07f8e9ffde6ccd2c589dd82ea4bd7d6c1ee72f521f2a02bb66be04f5c954"
+  },
+  {
+   "id": "tx-age-direction-nongtex",
+   "path": "data/reference/tx_age_direction_nongtex.csv.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "逐基因 × 组织的合并年龄方向（Stouffer z，权重为样本量平方根）；tissue=any 为跨组织合并表（无专属表时的低把握退路）",
+   "source": "tx_age_effects_nongtex.csv.gz (same studies, no GTEx)",
+   "licence": "CC BY / CC0 (as the studies)",
+   "derived_by": "tools/reference/build_tx_direction.py",
+   "used_by": [
+    "compare-age",
+    "assess"
+   ],
+   "sha256": "517014a50696e35fa5bbc560dbeaf769821a5dadc04304fd8deb465c4757e5ee"
+  },
+  {
+   "id": "gtex-tx-age-models",
+   "path": "data/reference/gtex_tx_age_models.json.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "按组织的转录组年龄段模型（组织内表达秩特征；完整表达、分档、前 N 基因名单三类输入）",
+   "source": "GTEx v10 public gene TPM by tissue and public subject phenotypes (10-year age bands); every sample of the LongevityBench GTEx test donors removed before fitting",
+   "licence": "GTEx open-access data (dbGaP-free portion; GTEx Portal terms: free use with citation)",
+   "derived_by": "tools/reference/fit_gtex_age.py",
+   "used_by": [
+    "expression-age",
+    "compare-age",
+    "assess"
+   ],
+   "provenance": "same_source_different_individuals",
+   "sha256": "e1109b8fe0bd88c4340024f74882f89bcf46215a3e557a83df9c1e11c5922705"
+  },
+  {
+   "id": "gtex-tx-age-validation",
+   "path": "data/reference/gtex_tx_age_validation.json",
+   "kind": "validation",
+   "tier": "library_reference",
+   "what_zh": "上述模型按供体分折 5 折交叉验证的成绩（每组织、每种输入）",
+   "source": "tools/reference/fit_gtex_age.py on the same training data",
+   "licence": "derived",
+   "derived_by": "tools/reference/fit_gtex_age.py",
+   "used_by": [
+    "expression-age"
+   ],
+   "sha256": "d0624a1a51a4453842fca12dc30c16695e09cdc2af36e05b6329bdbe1d24feaf"
+  },
+  {
+   "id": "gene-aliases",
+   "path": "data/reference/gene_aliases.json.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "转录组参考用到的基因符号及其 HGNC 旧符号、别名、线粒体基因无连字符写法",
+   "source": "HGNC complete set (downloaded 2026-11-30)",
+   "licence": "HGNC data: CC0",
+   "derived_by": "tools/reference/build_gene_aliases.py",
+   "used_by": [
+    "expression-age",
+    "compare-age"
+   ],
+   "sha256": "a368e9066630682113708406eecc66110343f3bf430b36cd3f76761ec06ce919"
+  },
+  {
+   "id": "olink-age-effects-merged",
+   "path": "data/reference/olink_age_effects_merged.csv.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "每个 Olink 蛋白的年龄效应：CKB 与 UKB-PPP 按逆方差合并（SD/年），附 UKB NPX 标准差和 NPX/年",
+   "source": "Iona 2025 Eur J Epidemiol eTable 5 (CKB, doi 10.1007/s10654-025-01311-z); Sun 2023 Nature ST5 (UKB-PPP, doi 10.1038/s41586-023-06592-6); Eldjarn 2023 Nature ST14 (UKB-PPP, doi 10.1038/s41586-023-06563-x; used only where Sun has no row, rescaled by the UKB NPX SD, SE from P); UKB NPX SDs from Goeminne 2025 Table S3",
+   "licence": "CC BY 4.0 (the three papers); NPX SDs from the organAging repository (academic / non-commercial)",
+   "derived_by": "tools/reference/build_olink_refs.py",
+   "used_by": [
+    "compare-age",
+    "protein-age",
+    "assess"
+   ],
+   "sha256": "7338759577c27803ae8f48b9251d14cc99313cc696ceb4b3c262cfe6e0a6e001"
+  },
+  {
+   "id": "olink-organage-goeminne2025",
+   "path": "data/reference/olink_organage_goeminne2025.json.gz",
+   "kind": "coefficients",
+   "tier": "published",
+   "what_zh": "OrganAge 常规（conventional）与全身（organismal）第一代模型的 fold-1 系数和截距，及英国生物银行各蛋白 NPX 标准差",
+   "source": "Goeminne et al., Cell Metab 2025;37:205-222, doi 10.1016/j.cmet.2024.10.005, Table S1A / S3; github.com/ludgergoeminne/organAging commit 5147b0301ec7f4abdb10ef650d04f47454ddc8fd",
+   "licence": "organAging repository: Academic / Non-Commercial licence (commercial use needs a licence from the authors)",
+   "derived_by": "tools/reference/build_olink_refs.py (copied; coefficients rounded to 6 significant digits)",
+   "used_by": [
+    "protein-age",
+    "compare-age",
+    "assess"
+   ],
+   "sha256": "db137212faaac51ef07133d55152611c1f569ab2a20e9e7a48684c3af27ae47b"
   }
  ]
 }

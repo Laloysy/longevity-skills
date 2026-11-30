@@ -12,7 +12,7 @@
            （开头是决策表；coach/ 会员陪伴的话术，deep/ 整套多组学深度分析，按需加载）
 ────────────────────────────────────────────────────────────────────
 引擎层   五种能力（tools/lk/）
-           个人估计   assess、run、estimate-age、compare-age
+           个人估计   assess、run、estimate-age、compare-age、expression-age、protein-age（组学见 docs/omics-v1.md）
            队列分析   geo-fetch、series-clocks、annotations、contrast（研究用途）
            干预建议   advise
            证据问答   evidence
