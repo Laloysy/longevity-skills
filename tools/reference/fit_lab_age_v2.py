@@ -262,7 +262,7 @@ def main() -> None:
            "method": "LightGBM multiclass over 5-year age bins, trained with random masking of inputs (any subset works)",
            "bins": EDGES, "features": FEATS, "units": {**nd.FEATURES, "sex": "1 male, 0 female"},
            "training": {"data": "NHANES 2003-2004 to 2015-2016 (cycles C-I), adults 18+, not pregnant, took part in the blood draw",
-                        "held_out": "NHANES 2017-2018 (J)", "excluded_cycles": "1999-2000 and 2001-2002 never read",
+                        "held_out": "NHANES 2017-2018 (J)", "excluded_cycles": "1999-2000 and 2001-2002 not used for fitting, tuning or feature choice (1999-2000 never loaded; 2001-2002 read only by the final mortality comparison, which does not use this model)",
                         "n_train_people": int(len(tr)), "n_held_out": int(len(te)), "rounds": booster.best_iteration or booster.current_iteration(),
                         "augmentation": f"{copies} masked copies per person; each feature kept with a per-row probability U(0.08,1); blocks dropped with p=0.25; sex hidden with p=0.1",
                         "harmonisation": "see tools/reference/nhanes_v2_data.py docstring", "age_top_code": 80,

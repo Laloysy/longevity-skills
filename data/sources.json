@@ -30,7 +30,7 @@
     "estimate-age",
     "assess"
    ],
-   "sha256": "f9fb71d240c9b92298f019bc0c277e227d80e0dca6c2a6d8c6bb8fae71419955"
+   "sha256": "1a28c7a683a25824871df3b62acabd705d6ed780a3d71d02b4163006c223eee9"
   },
   {
    "id": "survival-v2",
@@ -44,7 +44,7 @@
    "used_by": [
     "assess"
    ],
-   "sha256": "ba270f489e809f04ed2affdbd700a1ea3ad45d1bcd9a9b0cd657e65fcacc6dab"
+   "sha256": "b413e69cbe48f6a1a715f33992e3316bf9fa380b664702fc9ba869dff197110c"
   },
   {
    "id": "olink-age-direction-ckb",
