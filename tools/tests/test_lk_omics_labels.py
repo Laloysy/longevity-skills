@@ -254,10 +254,20 @@ def test_scale_gate_stops_flat_multiplied_and_offset_profiles():
         assert proteome.gate(LIB, _npx(2, age, std=True))["scale"] == "standardised"
         assert abs(proteome.protein_age(LIB, _npx(3, age))["outputs"]["age_estimate"] - age) < 10
     bad = {"all zero": {k: 0.0 for k in _npx(1)}, "times 3": _npx(4, 70, mult=3.0), "z times 3": _npx(5, 70, std=True, mult=3.0),
-           "offsets 0.5": _npx(6, 30, offset_sd=0.5), "offsets 1": _npx(7, 30, offset_sd=1.0), "offsets 2": _npx(8, 80, offset_sd=2.0)}
+           "offsets 2": _npx(8, 80, offset_sd=2.0), "offsets 2 young": _npx(9, 30, offset_sd=2.0),
+           "offsets 1": _npx(7, 30, offset_sd=1.0), "offsets 1 old": _npx(17, 80, offset_sd=1.0)}
     for name, vals in bad.items():
         got = proteome.protein_age(LIB, vals)
         assert got["status"] != "ok" and got["scale_gate"]["scale"] == "inconsistent", (name, got["scale_gate"])
+    # offsets of SD 0.5 NPX look like real data from another cohort: the age is given, from both readings of the scale,
+    # with the interval widened by the estimated offsets, and marked low confidence
+    for sd_off, age, seed in ((0.5, 30, 6), (0.5, 80, 16)):
+        clean = proteome.protein_age(LIB, _npx(seed, age))
+        got = proteome.protein_age(LIB, _npx(seed, age, offset_sd=sd_off))
+        lo, hi = got["outputs"]["interval_90"]
+        assert got["status"] == "ok" and got["outputs"]["scale_confidence"] == "low", (sd_off, age, got["scale_gate"])
+        assert got["scale_gate"]["offset_variance_npx2"] > proteome.OFFSET_WIDEN
+        assert lo <= age <= hi and hi - lo > clean["outputs"]["interval_90"][1] - clean["outputs"]["interval_90"][0]
     assert proteome.protein_age(LIB, bad["all zero"], scale="npx")["status"] != "ok", "no stated scale makes equal values a measurement"
     # two multiplied profiles: the vote still runs, the OrganAge difference in years is withheld
     assert proteome.relative_pair(LIB, _npx(9, 30, mult=3.0), _npx(9, 80, mult=3.0)) is None
