@@ -164,7 +164,7 @@ UNITS: Dict[str, str] = {
     "x10^9/l": "10^9/L", "x10^12/l": "10^12/L",
     # "per hundred millilitres" written out: the same as per decilitre
     "mg%": "mg/dL", "mg/100ml": "mg/dL", "mg/100 ml": "mg/dL", "g%": "g/dL", "g/100ml": "g/dL", "g/100 ml": "g/dL",
-    "gm/dl": "g/dL", "gm%": "g/dL", "mcg/dl": "ug/dL", "µmol/l": "umol/L", "μmol/l": "umol/L",
+    "gm/dl": "g/dL", "gm%": "g/dL", "mcg/dl": "ug/dL", "mcg/l": "ug/L", "mcg/ml": "ug/mL", "µmol/l": "umol/L", "μmol/l": "umol/L",
     "公斤": "kg", "千克": "kg", "厘米": "cm", "毫米汞柱": "mmHg",
 }
 # Units whose reading changes the value, for one analyte: written unit (unit_key) -> (unit to report in, slope, intercept).
@@ -200,7 +200,9 @@ def norm_sex(sex: Any) -> Optional[str]:
 
 
 _SEX = {"male": "male", "m": "male", "man": "male", "men": "male", "男": "male", "男性": "male", "男士": "male",
-        "female": "female", "f": "female", "woman": "female", "women": "female", "女": "female", "女性": "female", "女士": "female"}
+        "female": "female", "f": "female", "woman": "female", "women": "female", "女": "female", "女性": "female", "女士": "female",
+        # spoken forms (2026-11-30 third round, H2)
+        "先生": "male", "男的": "male", "男人": "male", "男子": "male", "女的": "female", "女人": "female", "女子": "female"}
 
 
 # A history or medicine list that says "none": every listed item is absent (not an unknown word)
