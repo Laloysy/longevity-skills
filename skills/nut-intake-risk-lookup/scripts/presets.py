@@ -16,7 +16,7 @@ ENDPOINTS = {
     "cvd_combined": ("心血管病（发病/死亡合并）", "S14"),
     "cvd_incidence": ("心血管病发病", "S14"),
     "cvd_mortality": ("心血管病死亡", "S14"),
-    "cancer_mortality": ("总癌症死亡", "S15"),
+    "cancer_mortality": ("总癌症（正文为发病或死亡；S15 表题写 mortality）", "S15"),
     "all_cause_mortality": ("全因死亡", "S15"),
     "respiratory_mortality": ("呼吸系统疾病死亡", "S15"),
     "diabetes_mortality": ("糖尿病死亡", "S15"),

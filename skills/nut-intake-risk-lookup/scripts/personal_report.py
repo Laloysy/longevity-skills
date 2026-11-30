@@ -133,7 +133,8 @@ def main(argv=None):
         delta = scenarios["targets"]["rr_delta"]
         if delta is not None:
             rows += [f"情景表值减当前表值：{delta:+.2f}（RR 之差，不是风险降低百分比或干预效果）。"]
-    rows += ["", "RR 和置信区间来自观察性研究合并估计，不反映你的绝对风险或个人不确定范围。", "", f"边界: {BOUNDARY}"]
+    rows += ["", "RR 和置信区间来自观察性研究合并估计，不反映你的绝对风险或个人不确定范围。",
+             "研究人群：20 项前瞻性研究、最多 819,448 名以成人为主的参与者（美国 9 项、欧洲 6 项、亚洲 4 项、澳大利亚 1 项）；未在中国人群单独校准。", "", f"边界: {BOUNDARY}"]
     (args.out / "report.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
     skillkit.write_result(args.out, manifest, result)
     (args.out / "levers.json").write_text(json.dumps(scenarios, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")

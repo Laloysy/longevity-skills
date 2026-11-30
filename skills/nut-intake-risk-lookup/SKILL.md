@@ -29,7 +29,7 @@ python3 scripts/personal_report.py --measurements intake.csv --age 50 --out out
 | chd_combined / chd_incidence / chd_mortality | 冠心病：发病与死亡合并 / 发病 / 死亡 |
 | stroke_combined / stroke_incidence / stroke_mortality | 卒中：发病与死亡合并 / 发病 / 死亡 |
 | cvd_combined / cvd_incidence / cvd_mortality | 心血管病：发病与死亡合并 / 发病 / 死亡 |
-| cancer_mortality | 总癌症死亡（遵循 S15 的表题） |
+| cancer_mortality | 总癌症：正文方法按发病或死亡纳入，S15 表题写 mortality；参数名沿用 cancer_mortality，不能当作单纯癌症死亡或癌症发病结果 |
 | respiratory_mortality | 呼吸系统疾病死亡 |
 | diabetes_mortality | 糖尿病死亡 |
 | neurodegenerative_mortality | 神经退行性疾病死亡 |
