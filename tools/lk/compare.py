@@ -432,7 +432,7 @@ def tx_signals(out: Dict[str, Any]) -> Dict[str, Any]:
         if not res["agree"]:
             res["disagree_zh"] = (f"两个信号方向相反：年龄方向投票倾向 {vote['looks_older']} 更老（A 更老的加权占比 "
                                   f"{vote.get('weighted_share_for_A_older')}），GTEx 训练的模型倾向 {gtex['looks_older']} 更老"
-                                  f"（P(A 更老) {gtex.get('p_A_older')}）。两个信号不一致，谁更老不能定论。")
+                                  f"（P(A 更老) {gtex.get('p_A_older')}）。两个信号不一致：按 GTEx 训练模型的方向作答，把握很低。")
     return res
 
 
@@ -465,7 +465,7 @@ def tx_by_label(out: Dict[str, Any], labels: List[str]) -> Dict[str, Any]:
             sig["disagree_zh"] = (f"两个信号方向相反：年龄方向投票倾向 {sig['vote'].get('looks_older_label')} 更老，GTEx 训练的模型倾向 "
                                   f"{sig['gtex_model'].get('looks_older_label')} 更老（P({sig['gtex_model'].get('looks_older_label')} 更老) "
                                   f"{gm['p_older_by_label'][sig['gtex_model'].get('looks_older_label')] if isinstance(gm, dict) and gm.get('p_older_by_label') else '?'}）。"
-                                  "两个信号不一致，谁更老不能定论。")
+                                  "两个信号不一致：按 GTEx 训练模型的方向作答，把握很低。")
             out["caveats_zh"] = [c for c in (out.get("caveats_zh") or []) if not c.startswith("两个信号方向相反")] + [sig["disagree_zh"]]
         out["signals"] = sig
     return out

@@ -33,7 +33,7 @@ python3 longevity version
 | `longevity assess labs.txt` | 一次算完：读一段粘贴的化验或组学文本，找出里面的人，对每个人运行数据够用的全部已发表方法；年龄未知时附上参考估计；两份组学并排时判断谁更老。结果里的 `brief` 是给模型看的摘要。`--name-map '{"文本里的名字": "库认识的名字"}'` 让宿主对应写法不同的指标 |
 | `longevity run ckd-epi-2021-egfr --age 62 --sex female -m '肌酐=78 umol/L'` | 运行方法。是否项、文件路径等参数一律用 `--answer 键=值`（例如 `--answer smoker=no`）；也可以 `--input person.json` 或 `--input -` |
 | `longevity estimate-age --panel-file labs.txt` | 化验和体测像多少岁（本库在 NHANES 上拟合的参考模型，不是已发表方法） |
-| `longevity estimate-age --panel-file cpgs.txt [--prior-age 18-45] [--bands 0-17,18-64,65+]` | 任意一组血液 CpG（cg 编号加 beta、百分比或 M 值，任何排列）的年龄后验：点估计、90% 区间、各年龄段概率、用到的位点数、是否 informative。`--prior-age` 是宿主从文字背景推出的年龄区间，与位点似然相乘。也可 `--panel-ref`。方法见 `docs/dnam-partial-age.md` |
+| `longevity estimate-age --panel-file cpgs.txt [--prior-age 18-110] [--bands 0-17,18-64,65+]` | 任意一组血液 CpG（cg 编号加 beta、百分比或 M 值，任何排列）的年龄后验：点估计、90% 区间、各年龄段概率、用到的位点数、是否 informative。主结果（`outputs`）不含先验；`--prior-age` 只能来自样本所属人群的事实（例如成人队列 18-110），加先验的结果单列在 `with_prior`，与 `--bands` 任一档重合的先验不采用。也可 `--panel-ref`。方法见 `docs/dnam-partial-age.md` |
 | `longevity compare-age --panel-file two.txt` | 两份蛋白组或甲基化谁更老（方向投票）；甲基化另给两份样本各自的年龄后验和 A 更老的概率 |
 | `longevity evidence NMN 雷帕霉素` | 已收录论文对这些对象的说法，按人群、动物、细胞分组，逐条带 DOI 和原文位置；同时列出试验平均效应 |
 | `longevity advise 热量限制 --age 52 --fact bmi=27.5 --condition gout --no-medications` | 这项干预适不适合这个人：人体证据、逐条核对的注意事项（缺信息的标 `unknown`，并在 `missing_facts` 里列出要问的）、监测项目，以及按四条固定规则得出的倾向。不给剂量 |
