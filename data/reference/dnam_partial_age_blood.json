@@ -60,7 +60,7 @@
     97.735
    ]
   ],
-  "how": "per CpG count, the smallest divisor of the summed log likelihood whose 90% intervals cover 90% of people in a training series left out of the fit (each series weighted equally)"
+  "how": "per CpG draw size, the divisor of the summed log likelihood that minimises the mean log score -log P(true age +- 1 year) of people in training series left out of the fit (each series weighted equally; 160 candidates on a log grid from 1 to 3000), interpolated on log CpG count and kept non-decreasing; the 90% coverage reported beside it comes from the same left-out results"
  },
  "fusion": {
   "use": true,
@@ -69,8 +69,13 @@
   "how": "logistic regression without intercept on logit(vote share) and logit(posterior P(A older)), fitted on pairs within left-out training series; used only if it was at least as accurate as the vote at every CpG count"
  },
  "evidence": {
-  "min_cpgs_for_estimate": 29,
-  "rule": "below this many CpGs used, the external MAE was not 2 years better than always guessing the training median, so results are labelled corroborating only"
+  "min_cpgs_for_estimate": 6,
+  "min_info_for_estimate": 0.104,
+  "rule": "chosen on training series left out in turn (no external data): below this many CpGs used, or below this summed information score, the left-out mean error was not 2 years better than always guessing the median age of the other training series in every left-out series with an age spread, so results are labelled corroborating only",
+  "series_used": [
+   "GSE40279",
+   "GSE87571"
+  ]
  },
  "parameters": {
   "file": "data/reference/dnam_partial_age_blood.csv.gz",
@@ -92,7 +97,7 @@
     "n": 365,
     "age_min": 14.0,
     "age_max": 86.0,
-    "what": "Johansson 2013 NSPHS, whole blood, 14-94 y"
+    "what": "Johansson 2013 NSPHS, whole blood, 14-86 y in the part read"
    },
    "GSE36054": {
     "n": 132,
@@ -114,7 +119,225 @@
    }
   },
   "training_median_age": 55.0,
-  "exclusion": "every series and sample of the LongevityBench test list (16 GEO series, 869 samples) excluded by series id and sample id; training series checked for re-submitted samples by title, description, contributor and super-series; no derived table built from those series is used",
+  "exclusion": "every series and sample on an exclusion list of individuals kept out of this library's training (16 GEO series, 869 samples) excluded by series id and sample id, checked again on every fit and validation run; training series checked for re-submitted samples by title, description, contributor and super-series; no derived table built from those series is used",
+  "leak_check": {
+   "fit": {
+    "exclusion_series": 16,
+    "exclusion_samples": 869,
+    "series": {
+     "GSE40279": {
+      "samples": 656,
+      "on_exclusion_list": 0,
+      "metadata_report": "clean"
+     },
+     "GSE87571": {
+      "samples": 365,
+      "on_exclusion_list": 0,
+      "metadata_report": "clean"
+     },
+     "GSE36054": {
+      "samples": 132,
+      "on_exclusion_list": 0,
+      "metadata_report": "clean"
+     },
+     "GSE83334": {
+      "samples": 30,
+      "on_exclusion_list": 0,
+      "metadata_report": "clean"
+     },
+     "GSE62924": {
+      "samples": 38,
+      "on_exclusion_list": 0,
+      "metadata_report": "clean"
+     }
+    }
+   },
+   "validate": {
+    "exclusion_series": 16,
+    "exclusion_samples": 869,
+    "series": {
+     "GSE246337": {
+      "samples": 500,
+      "on_exclusion_list": 0,
+      "metadata_report": "clean"
+     }
+    }
+   }
+  },
+  "run_parameters": {
+   "keep": 120000,
+   "pairs": 300,
+   "seed_fit": 20261130,
+   "seed_validate": 7,
+   "k_list": [
+    20,
+    50,
+    100,
+    200,
+    500,
+    1000,
+    2000,
+    5000,
+    20000,
+    0
+   ],
+   "pair_k": [
+    50,
+    200,
+    1000
+   ],
+   "direction_current": "dnam_age_direction_gs.csv.gz",
+   "direction_variants": [
+    "dir_gs_nsphs.csv.gz",
+    "dir_gs_nsphs_gs23.csv.gz"
+   ],
+   "direction_choice": null,
+   "factors": 12,
+   "knots": [
+    1,
+    4,
+    10,
+    20,
+    35,
+    50,
+    65,
+    80
+   ],
+   "max_cpgs": 5000
+  },
+  "notes": [
+   "The fusion weights and the choice of direction table both use pairs from the left-out training series, GSE87571 (NSPHS) included; the NSPHS cohort is also a source of one direction table, so the two choices share that series.",
+   "Temperature and the reported left-out coverage come from the same left-out results; that coverage is likely optimistic.",
+   "The external check is one series of adult whole blood (18-90 years); children, newborns and other tissues have only the left-out training results."
+  ],
+  "evidence_selection_leave_one_series_out": {
+   "by_draw_size": {
+    "20": {
+     "GSE40279": {
+      "median_cpgs": 3,
+      "mae": 17.24,
+      "baseline_mae": 37.01
+     },
+     "GSE87571": {
+      "median_cpgs": 3,
+      "mae": 16.22,
+      "baseline_mae": 17.06
+     }
+    },
+    "50": {
+     "GSE40279": {
+      "median_cpgs": 6,
+      "mae": 16.45,
+      "baseline_mae": 36.9
+     },
+     "GSE87571": {
+      "median_cpgs": 3,
+      "mae": 16.06,
+      "baseline_mae": 19.57
+     }
+    },
+    "100": {
+     "GSE40279": {
+      "median_cpgs": 13,
+      "mae": 16.63,
+      "baseline_mae": 37.08
+     },
+     "GSE87571": {
+      "median_cpgs": 5,
+      "mae": 14.64,
+      "baseline_mae": 19.67
+     }
+    },
+    "200": {
+     "GSE40279": {
+      "median_cpgs": 26,
+      "mae": 16.91,
+      "baseline_mae": 37.08
+     },
+     "GSE87571": {
+      "median_cpgs": 9,
+      "mae": 13.37,
+      "baseline_mae": 19.57
+     }
+    },
+    "500": {
+     "GSE40279": {
+      "median_cpgs": 65,
+      "mae": 14.96,
+      "baseline_mae": 37.08
+     },
+     "GSE87571": {
+      "median_cpgs": 22,
+      "mae": 11.21,
+      "baseline_mae": 19.58
+     }
+    },
+    "1000": {
+     "GSE40279": {
+      "median_cpgs": 129,
+      "mae": 11.66,
+      "baseline_mae": 37.08
+     },
+     "GSE87571": {
+      "median_cpgs": 45,
+      "mae": 9.37,
+      "baseline_mae": 19.58
+     }
+    },
+    "2000": {
+     "GSE40279": {
+      "median_cpgs": 259,
+      "mae": 9.86,
+      "baseline_mae": 37.08
+     },
+     "GSE87571": {
+      "median_cpgs": 89,
+      "mae": 8.49,
+      "baseline_mae": 19.58
+     }
+    },
+    "5000": {
+     "GSE40279": {
+      "median_cpgs": 656,
+      "mae": 9.21,
+      "baseline_mae": 37.08
+     },
+     "GSE87571": {
+      "median_cpgs": 223,
+      "mae": 8.05,
+      "baseline_mae": 19.58
+     }
+    },
+    "20000": {
+     "GSE40279": {
+      "median_cpgs": 2623,
+      "mae": 8.12,
+      "baseline_mae": 37.08
+     },
+     "GSE87571": {
+      "median_cpgs": 893,
+      "mae": 6.69,
+      "baseline_mae": 19.58
+     }
+    },
+    "0": {
+     "GSE40279": {
+      "median_cpgs": 5000,
+      "mae": 6.8,
+      "baseline_mae": 37.08
+     },
+     "GSE87571": {
+      "median_cpgs": 2712,
+      "mae": 6.36,
+      "baseline_mae": 19.58
+     }
+    }
+   },
+   "info_edge_by_series": {
+    "GSE40279": 0.011367466688430179,
+    "GSE87571": 0.10405540737642542
+   }
+  },
   "calibration_leave_one_series_out": {
    "20": {
     "people": 356,
@@ -252,6 +475,54 @@
      "uninformative_share": 0.906,
      "baseline_mae": 18.41,
      "baseline_decade_accuracy": 0.12
+    }
+   },
+   "by_evidence_level": {
+    "estimate": {
+     "people_draws": 2495,
+     "mae": 13.68,
+     "baseline_mae": 18.39
+    },
+    "corroborating_only": {
+     "people_draws": 5,
+     "mae": 49.02,
+     "baseline_mae": 28.39
+    }
+   },
+   "prior": {
+    "random_100": {
+     "none": {
+      "mae": 15.05,
+      "coverage_90": 0.964,
+      "conflict_flagged": 0.0
+     },
+     "adults_18_plus": {
+      "mae": 14.84,
+      "coverage_90": 0.956,
+      "conflict_flagged": 0.002
+     },
+     "wrong_children_0_17": {
+      "mae": 36.12,
+      "coverage_90": 0.098,
+      "conflict_flagged": 0.598
+     }
+    },
+    "random_500": {
+     "none": {
+      "mae": 11.43,
+      "coverage_90": 0.978,
+      "conflict_flagged": 0.0
+     },
+     "adults_18_plus": {
+      "mae": 11.6,
+      "coverage_90": 0.966,
+      "conflict_flagged": 0.0
+     },
+     "wrong_children_0_17": {
+      "mae": 35.36,
+      "coverage_90": 0.092,
+      "conflict_flagged": 0.726
+     }
     }
    },
    "pairs": {
