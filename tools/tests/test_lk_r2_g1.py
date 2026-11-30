@@ -23,12 +23,32 @@ OLD_LABS = "Albumin 34 g/L\nCreatinine 150 umol/L\nGlucose 6.5 mmol/L\nCRP 9 mg/
 
 
 def _cpgs(n=150, shift=0.05, seed=1):
+    """Young (25) and old (70) blood profiles (beta) from the shipped methylation reference curves, on CpGs that are
+    also in the direction table. Realistic values: the methylation scale gate and fit check accept them (values all
+    near 0.5 are refused as not fitting the blood reference). `shift` is kept for the callers; unused."""
+    import gzip
+    from tools.lk import dnam_age
     tab = compare._load(LIB, "methylation")
-    cpgs = sorted(tab, key=lambda c: -abs(tab[c][0]))[:n]
+    meta = dnam_age.load_meta(LIB)
+    k = len(meta["knots"]) + 2
+    rows = []
+    with gzip.open(ROOT / meta["parameters"]["file"], "rt") as fh:
+        next(fh)
+        for line in fh:
+            c, _, rest = line.partition(",")
+            if c in tab:
+                v = [float(x) for x in rest.split(",")]
+                rows.append((v[-1], c, v[:k], v[k]))
+    rows.sort(reverse=True)
     rnd = random.Random(seed)
-    young = {c: round(0.5 - shift * (tab[c][0] > 0) + rnd.gauss(0, 0.01), 3) for c in cpgs}
-    old = {c: round(0.5 + shift * (tab[c][0] > 0) + rnd.gauss(0, 0.01), 3) for c in cpgs}
-    return young, old
+
+    def prof(age):
+        out = {}
+        for _i, c, b, sd in rows[:n]:
+            m = sum(x * y for x, y in zip(b, dnam_age.basis(age, meta["knots"]))) + rnd.gauss(0, 0.3 * sd)
+            out[c] = round(2 ** m / (1 + 2 ** m), 3)
+        return out
+    return prof(25), prof(70)
 
 
 def _block(vals):

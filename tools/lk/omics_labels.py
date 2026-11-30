@@ -78,7 +78,7 @@ def relabel(out: Dict[str, Any], labels: Sequence[str], where: Any = None) -> Di
     out = dict(out)
     out["labels"] = {"A": labels[0], "B": labels[1], **({"where": where} if where else {})}
     o = out.get("outputs")
-    if isinstance(o, dict) and o.get("looks_older") in ("A", "B"):
+    if isinstance(o, dict) and o.get("looks_older") in ("A", "B", "either"):
         o = dict(o)
         o["looks_older_label"] = {"A": labels[0], "B": labels[1]}.get(o["looks_older"])
         if isinstance(o.get("p_A_older"), (int, float)):
