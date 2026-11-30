@@ -13,6 +13,7 @@ from tools.lk import advise  # noqa: E402
 from tools.lk.library import Library, LKError  # noqa: E402
 
 LIB = Library(ROOT)
+LIB_REAL = LIB
 SRC = {"title": "fixture", "year": 2020, "doi": None, "pmid": None, "url": "https://example.org", "kind": "guideline"}
 FIXTURE = {"interventions": [
     {"id": "caloric_restriction", "names_en": ["caloric restriction", "calorie restriction"], "names_zh": ["热量限制"], "kind": "lifestyle",
@@ -60,7 +61,8 @@ def test_lean_follows_the_fixed_rules():
 
 def test_missing_facts_are_reported_not_assumed():
     out = run(intervention="calorie restriction", age=40)
-    assert out["lean"] == "reasonable_to_consider" and set(out["missing_facts"]) == {"bmi", "pregnant", "medications"}
+    assert out["lean"] == "needs_facts" and set(out["missing_facts"]) == {"bmi", "pregnant", "medications"}
+    assert "可以考虑" not in out["lean_zh"] or "不给出可以考虑" in out["lean_zh"], "missing key facts never read as reasonable"
     unknown = [c for c in out["checks"] if c["applies"] == "unknown"]
     assert len(unknown) == 3 and any("缺少" in c for c in out["caveats_zh"])
     assert "conditions" not in out["missing_facts"], "the sarcopenia rule cannot apply at 40, so its condition is not asked for"
@@ -78,8 +80,9 @@ def test_names_vocabulary_and_unknown_interventions():
     assert run(intervention="16:8 calorie restriction plan", bmi=25)["intervention"]["id"] == "caloric_restriction"
     missing = run(intervention="冷水浴")
     assert missing["status"] == "not_in_table" and "library_evidence" in missing and "rapamycin" in missing["interventions_in_table"]
-    with pytest.raises(LKError):
-        run(intervention="热量限制", conditions=["made_up_condition"])
+    odd = run(intervention="热量限制", age=70, bmi=27.5, pregnant=False, conditions=["made_up_condition"], medications=[])
+    assert odd["lean"] == "needs_facts" and "conditions" in odd["missing_facts"], "an unrecognised word makes the list unknown"
+    assert odd["facts_used"]["conditions_unrecognised"] == ["made_up_condition"] and any("not recognised" in n for n in odd["notes"])
     with pytest.raises(LKError):
         run()
     out = run(intervention="热量限制", bmi=25)
@@ -93,7 +96,7 @@ def test_command_line_and_mcp_entry(capsys):
     assert out["lean"] == "not_advised" and out["missing_facts"] == []
     from tools.lk import mcp
     tool = next(t for t in mcp.TOOLS if t["name"] == "advise_intervention")
-    assert "gout" in tool["inputSchema"]["properties"]["conditions"]["items"]["enum"]
+    assert "stroke" in tool["inputSchema"]["properties"]["conditions"]["items"]["enum"]
 
 
 # ---- the verified table, units, doses and the monitor level -----------------------------------------------------
@@ -179,7 +182,7 @@ def test_sex_specific_threshold(verified):
     assert run(**base, sex="male", hemoglobin=115)["lean"] == "reasonable_to_consider", "the rule names women only"
     assert run(**base, sex="女", hemoglobin={"value": 12.5, "unit": "g/dL"})["lean"] == "reasonable_to_consider"
     unknown = run(**base, hemoglobin=115)
-    assert "sex" in unknown["missing_facts"] and unknown["lean"] == "reasonable_to_consider"
+    assert "sex" in unknown["missing_facts"] and unknown["lean"] == "needs_facts"
     with pytest.raises(LKError):
         run(**base, sex="other")
 
@@ -242,3 +245,82 @@ def test_benefit_in_a_patient_group_counts_only_for_that_group(monkeypatch):
 
 def copy_raw():
     return json.loads(json.dumps(RAW))
+
+
+# ---- 2026-11-30 review: needs_facts, words, numbers that imply conditions, evidence gaps, grading -----------------
+
+def test_needs_facts_whenever_an_avoid_or_caution_is_undecided(verified):
+    base = dict(intervention="vegan diet", age=30, sex="female", ferritin=40, pregnant=False)
+    assert run(**base)["lean"] == "needs_facts", "the anaemia rule needs haemoglobin"
+    assert run(**base, hemoglobin=130)["lean"] == "reasonable_to_consider"
+    assert run(**base, hemoglobin=110)["lean"] == "clinician_first"
+
+
+def test_a_man_is_not_asked_about_pregnancy(verified):
+    out = run(intervention="vegan diet", age=30, sex="male", ferritin=40, hemoglobin=150)
+    assert out["facts_used"]["pregnant"] is False and "pregnant" not in out["missing_facts"]
+    assert any("male" in n for n in out["notes"])
+
+
+def test_words_are_mapped_or_reported():
+    facts, notes = advise.facts_from({"conditions": ["stroke", "肝硬化", "脑梗", "iron deficiency anaemia", "gout"],
+                                      "medications": ["华法林", "diltiazem", "diuretic"]})
+    assert {"stroke_history", "liver_disease", "cirrhosis", "anaemia", "iron_deficiency"} <= set(facts["conditions"])
+    assert "recent_stroke" in facts["conditions_possible"], "a stroke may be recent: rules about recent stroke stay unknown"
+    assert {"anticoagulant", "cyp3a4_inhibitor", "calcium_channel_blocker", "antihypertensive", "diuretic"} <= set(facts["medications"])
+    assert "loop_diuretic" in facts["medications_possible"]
+    assert any("gout" in n for n in notes) and "conditions_unrecognised" not in facts, "gout is recognised and set aside"
+    state = advise._condition_state
+    assert state("recent_stroke", facts) == "unknown" and state("stroke_history", facts) is True and state("epilepsy", facts) is False
+    med_only, _ = advise.facts_from({"medications": ["dpp4_inhibitor", "nitrate"]})
+    assert state("type_2_diabetes", med_only) is True and state("coronary_heart_disease", med_only) is True
+    assert state("epilepsy", med_only) == "unknown", "medicines say nothing about the other conditions"
+
+
+def test_every_vocabulary_term_is_used_by_a_rule_or_mapped():
+    raw = json.loads((ROOT / "data" / "interventions.json").read_text(encoding="utf-8"))
+    used = set()
+    for item in raw["interventions"]:
+        for rule in item["cautions"]:
+            used |= {c["value"] for c in rule["applies_when"] if c["field"] in ("condition", "medication")}
+        for row in item["human_evidence"]:
+            used |= set(row.get("population_condition") or [])
+    used |= {t["condition"] for t in raw.get("thresholds") or []}
+
+    def reaches(term, seen=()):
+        if term in used:
+            return True
+        spec = advise.TERMS.get(term) or {}
+        targets = [t for k in ("is", "may_be", "is_condition", "may_be_condition") for t in spec.get(k, ())]
+        return any(t not in seen and reaches(t, seen + (term,)) for t in targets)
+    dead = [t for t in advise.CONDITIONS + advise.MEDICATIONS if not reaches(t)]
+    assert dead == [], f"vocabulary terms no rule uses and no mapping reaches: {dead}"
+    for key, vocab in (("conditions", advise.CONDITIONS), ("medications", advise.MEDICATIONS)):
+        for term, targets in advise.SYNONYMS[key].items():
+            assert set(targets) <= set(vocab), (term, targets)
+
+
+def test_conditions_follow_from_numbers_by_sourced_thresholds():
+    table = advise.verified_table(json.loads((ROOT / "data" / "interventions.json").read_text(encoding="utf-8")))
+    assert {t["condition"] for t in table["thresholds"]} >= {"child_or_adolescent", "underweight", "anaemia", "iron_deficiency",
+                                                              "hypercalcaemia", "overweight_or_obesity"}
+    assert all(t["quote"] and (t["source"].get("doi") or t["source"].get("url")) for t in table["thresholds"])
+
+    def derived(**facts):
+        return {d["condition"]: d["present"] for d in advise.derive(table, facts)}
+    assert derived(age=15)["child_or_adolescent"] is True and derived(age=18)["child_or_adolescent"] is False
+    assert derived(calcium=2.7) == {"hypercalcaemia": True} and derived(calcium=2.6) == {}
+    assert derived(bmi=17.9, age=40)["underweight"] is True and "underweight" not in derived(bmi=17.9, age=15)
+    assert derived(sex="male", age=40, hemoglobin=125)["anaemia"] is True and "anaemia" not in derived(sex="female", age=40, hemoglobin=125, pregnant=False)
+    assert derived(ferritin=8, age=40)["iron_deficiency"] is True
+
+
+def test_lab_names_from_reports():
+    rows = [{"item": "Fasting glucose", "value": 99, "unit": "mg/dL"}, {"item": "空腹血糖", "value": 7.1, "unit": "mmol/L"},
+            {"item": "PSA", "value": 5.6, "unit": "ng/mL"}, {"item": "eGFR", "value": 52, "unit": "mL/min/1.73m2"},
+            {"item": "25-羟维生素D", "value": 30, "unit": "ng/mL"}, {"item": "血红蛋白", "value": 102, "unit": "g/L"},
+            {"item": "血糖", "value": 9.9, "unit": "mmol/L"}]
+    facts, _ = advise.facts_from({"measurements": rows})
+    assert abs(facts["fasting_glucose"] - 5.495) < 0.01 and facts["psa"] == 5.6 and facts["egfr"] == 52
+    assert abs(facts["vitamin_d_25oh"] - 74.88) < 0.01 and facts["hemoglobin"] == 102
+    assert facts["fasting_glucose"] != 9.9, "a glucose that does not say fasting is not used as fasting glucose"
