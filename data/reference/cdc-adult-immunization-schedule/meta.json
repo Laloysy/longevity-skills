@@ -1,0 +1,40 @@
+{
+  "id": "cdc-adult-immunization-schedule",
+  "title": "CDC Recommended Adult Immunization Schedule by Age Group (Table 1)",
+  "title_zh": "美国疾控中心成人免疫接种程序（按年龄组，表 1）",
+  "source": "Centers for Disease Control and Prevention (CDC), National Center for Immunization and Respiratory Diseases; recommended by ACIP",
+  "url": "https://www.cdc.gov/vaccines/hcp/imz-schedules/adult-age.html",
+  "version": "Recommended Adult Immunization Schedule for ages 19 years or older, United States, 2025 (web page dated July 2, 2025; PDF revised 07/02/2025, amended April 27, 2026 to add the April 2025 ACIP RSV recommendation as adopted by HHS). No 2026 edition was published on cdc.gov as of 2026-11-30.",
+  "retrieved": "2026-11-30",
+  "license": "Public domain (U.S. government work). CDC \"Use of Agency Materials\": \"Most of the information on the CDC and ATSDR websites is not subject to copyright, is in the public domain, and may be freely used or reproduced without obtaining copyright permission.\"",
+  "license_url": "https://www.cdc.gov/other/agencymaterials.html",
+  "file": "cdc_adult_schedule_by_age.csv",
+  "rows": 83,
+  "columns": [
+    {
+      "name": "vaccine",
+      "description_zh": "疫苗（原表行名，含缩写）"
+    },
+    {
+      "name": "age_group",
+      "description_zh": "年龄组：19-26 years、27-49 years、50-64 years、≥65 years"
+    },
+    {
+      "name": "recommendation_category",
+      "description_zh": "原表色块含义（黄=按年龄常规推荐；紫=有额外风险因素或其他指征时推荐；蓝=共同临床决策；灰=无指导/不适用），取原图例英文"
+    },
+    {
+      "name": "notes",
+      "description_zh": "该格内文字原文；空白表示该格无文字"
+    },
+    {
+      "name": "edition",
+      "description_zh": "版本说明"
+    }
+  ],
+  "topic": [
+    "screening_prevention"
+  ],
+  "subset_zh": "只导入表 1（按年龄）；表 2（按疾病或其他指征）、注释（Notes）、禁忌证附录与增补页（Addendum）未导入。",
+  "notes_zh": "原网页表格把每个年龄组再细分为若干小列（共 12 列）。同一疫苗在同一年龄组内若出现两种色块（例如 RSV 在 ≥65 岁组内 65–74 岁为紫、≥75 岁为黄；乙肝在 50–64 岁组内于 60 岁处分界），则拆成两行，因此一个年龄组可能对应两行。分类依据网页单元格的 CSS 色块类，而非 title 属性（RSV 50–64 岁格的 title 写作“No Guidance”，但色块为紫色，与 PDF 一致）。增补页列出 2025-06-25 起的 MenABCWY 与 RSV（50–59 岁高风险）新推荐，并注明自 2025-05-29 起按 HHS 指令调整孕妇新冠疫苗推荐。CDC 网页对常见浏览器标识返回 403，以命令行客户端标识可正常获取。"
+}

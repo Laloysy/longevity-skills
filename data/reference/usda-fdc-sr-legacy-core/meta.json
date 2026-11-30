@@ -1,0 +1,105 @@
+{
+  "id": "usda-fdc-sr-legacy-core",
+  "title": "USDA FoodData Central SR Legacy: core nutrients per 100 g",
+  "title_zh": "美国农业部 FoodData Central 标准参考遗留库：每 100 克核心营养素",
+  "source": "U.S. Department of Agriculture, Agricultural Research Service, FoodData Central",
+  "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+  "version": "SR Legacy, April 2018 release (CSV file FoodData_Central_sr_legacy_food_csv_2018-04; FDC publication date 2019-04-01)",
+  "retrieved": "2026-11-30",
+  "license": "CC0 1.0 Universal. Source statement: \"USDA FoodData Central data are in the public domain and they are not copyrighted. They are published under CC0 1.0 Universal (CC0 1.0)\"; USDA requests that users list FoodData Central as the source.",
+  "license_url": "https://fdc.nal.usda.gov/api-guide/",
+  "file": "sr_legacy_core_nutrients.csv",
+  "rows": 7793,
+  "columns": [
+    {
+      "name": "fdc_id",
+      "description_zh": "FoodData Central 食物编号"
+    },
+    {
+      "name": "ndb_number",
+      "description_zh": "原 SR 数据库 NDB 编号"
+    },
+    {
+      "name": "description",
+      "description_zh": "食物描述（英文原文）"
+    },
+    {
+      "name": "food_category",
+      "description_zh": "食物类别（英文原文）"
+    },
+    {
+      "name": "basis",
+      "description_zh": "数值基准，恒为每 100 克可食部"
+    },
+    {
+      "name": "energy_kcal",
+      "unit": "kcal/100 g",
+      "description_zh": "能量（营养素编号 1008，Energy）"
+    },
+    {
+      "name": "protein_g",
+      "unit": "g/100 g",
+      "description_zh": "蛋白质（1003）"
+    },
+    {
+      "name": "total_fat_g",
+      "unit": "g/100 g",
+      "description_zh": "总脂肪（1004，Total lipid (fat)）"
+    },
+    {
+      "name": "saturated_fat_g",
+      "unit": "g/100 g",
+      "description_zh": "饱和脂肪酸总量（1258）"
+    },
+    {
+      "name": "carbohydrate_g",
+      "unit": "g/100 g",
+      "description_zh": "碳水化合物，差减法（1005）"
+    },
+    {
+      "name": "fiber_g",
+      "unit": "g/100 g",
+      "description_zh": "总膳食纤维（1079）"
+    },
+    {
+      "name": "total_sugars_g",
+      "unit": "g/100 g",
+      "description_zh": "总糖（2000，Sugars, Total）"
+    },
+    {
+      "name": "sodium_mg",
+      "unit": "mg/100 g",
+      "description_zh": "钠（1093）"
+    },
+    {
+      "name": "potassium_mg",
+      "unit": "mg/100 g",
+      "description_zh": "钾（1092）"
+    },
+    {
+      "name": "calcium_mg",
+      "unit": "mg/100 g",
+      "description_zh": "钙（1087）"
+    },
+    {
+      "name": "iron_mg",
+      "unit": "mg/100 g",
+      "description_zh": "铁（1089）"
+    },
+    {
+      "name": "vitamin_d_ug",
+      "unit": "µg/100 g",
+      "description_zh": "维生素 D（D2+D3），微克（1114）"
+    },
+    {
+      "name": "vitamin_d_iu",
+      "unit": "IU/100 g",
+      "description_zh": "维生素 D（D2+D3），国际单位（1110），为源数据原值，并非本库换算"
+    }
+  ],
+  "topic": [
+    "diet_nutrition"
+  ],
+  "subset_zh": "源数据包含 7,793 种食物、约 150 种营养素（food_nutrient 共 644,125 行）。本表保留全部食物，只取用户指定的 12 项核心营养素（维生素 D 同时保留微克与国际单位两列），并转为每种食物一行的宽表，以控制在 5 MB 以内。空白表示源数据未提供该营养素数值，不代表含量为零。",
+  "notes_zh": "数值为 food_nutrient.csv 中 amount 字段原值，未做换算或修约。SR Legacy 自 2018 年起不再更新，较新的分析数据见 FoodData Central 的 Foundation Foods。"
+}

@@ -1,0 +1,85 @@
+category,disease,acmg_sf_list_version,mim_disorder,gene,inheritance,variants_to_report,footnotes
+Genes Related to Cancer Predisposition,Familial adenomatous polyposis (FAP),1.0,175100,APC,AD,All P and LP,
+Genes Related to Cancer Predisposition,Familial medullary thyroid cancer/Multiple endocrine neoplasia 2,1.0,"155240, 171400, 162300",RET,AD,All P and LP,
+Genes Related to Cancer Predisposition,Hereditary breast and/or ovarian cancer,1.0,604370,BRCA1,AD,All P and LP,
+Genes Related to Cancer Predisposition,Hereditary breast and/or ovarian cancer,1.0,612555,BRCA2,AD,All P and LP,
+Genes Related to Cancer Predisposition,Hereditary breast and/or ovarian cancer,3.0,114480,PALB2,AD,All P and LP,
+Genes Related to Cancer Predisposition,Hereditary paragangliomapheochromocytoma syndrome,1.0,168000,SDHD,AD,All P and LP,
+Genes Related to Cancer Predisposition,Hereditary paragangliomapheochromocytoma syndrome,1.0,601650,SDHAF2,AD,All P and LP,
+Genes Related to Cancer Predisposition,Hereditary paragangliomapheochromocytoma syndrome,1.0,605373,SDHC,AD,All P and LP,
+Genes Related to Cancer Predisposition,Hereditary paragangliomapheochromocytoma syndrome,1.0,115310,SDHB,AD,All P and LP,
+Genes Related to Cancer Predisposition,Hereditary paragangliomapheochromocytoma syndrome,3.0,171300,MAX,AD,All P and LP,
+Genes Related to Cancer Predisposition,Hereditary paragangliomapheochromocytoma syndrome,3.0,171300,TMEM127,AD,All P and LP,
+Genes Related to Cancer Predisposition,Juvenile polyposis syndrome (JPS),2.0,174900,BMPR1A,AD,All P and LP,
+Genes Related to Cancer Predisposition,Juvenile polyposis syndrome (JPS)/Hereditary hemorrhagic telangiectasia syndrome,2.0,175050,SMAD4,AD,All P and LP,
+Genes Related to Cancer Predisposition,Li-Fraumeni syndrome,1.0,151623,TP53,AD,All P and LP,
+Genes Related to Cancer Predisposition,Lynch syndrome/Hereditary non-polyposis colorectal cancer (HNPCC),1.0,609310,MLH1,AD,All P and LP,
+Genes Related to Cancer Predisposition,Lynch syndrome/Hereditary non-polyposis colorectal cancer (HNPCC),1.0,120435,MSH2,AD,All P and LP,
+Genes Related to Cancer Predisposition,Lynch syndrome/Hereditary non-polyposis colorectal cancer (HNPCC),1.0,614350,MSH6,AD,All P and LP,
+Genes Related to Cancer Predisposition,Lynch syndrome/Hereditary non-polyposis colorectal cancer (HNPCC),1.0,614337,PMS2,AD,All P and LP,
+Genes Related to Cancer Predisposition,Multiple endocrine neoplasia type 1,1.0,131100,MEN1,AD,All P and LP,
+Genes Related to Cancer Predisposition,MUTYH -associated polyposis (MAP),1.0,608456,MUTYH,AR,P and LP (2 variants),
+Genes Related to Cancer Predisposition,NF2-related schwannomatosis,1.0,101000,NF2,AD,All P and LP,
+Genes Related to Cancer Predisposition,Peutz-Jeghers syndrome (PJS),1.0,175200,STK11,AD,All P and LP,
+Genes Related to Cancer Predisposition,PTEN hamartoma tumor syndrome,1.0,158350,PTEN,AD,All P and LP,
+Genes Related to Cancer Predisposition,Retinoblastoma,1.0,180200,RB1,AD,All P and LP,
+Genes Related to Cancer Predisposition,Tuberous sclerosis complex,1.0,191100,TSC1,AD,All P and LP,
+Genes Related to Cancer Predisposition,Tuberous sclerosis complex,1.0,613254,TSC2,AD,All P and LP,
+Genes Related to Cancer Predisposition,von Hippel-Lindau syndrome,1.0,193300,VHL,AD,All P and LP,
+Genes Related to Cancer Predisposition,WT1 -related Wilms tumor,1.0,194070,WT1,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Aortopathies,1.0,154700,FBN1,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Aortopathies,1.0,609192,TGFBR1,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Aortopathies,1.0,610168,TGFBR2,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Aortopathies,1.0,613795,SMAD3,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Aortopathies,1.0,611788,ACTA2,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Aortopathies,1.0,132900,MYH11,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Arrhythmogenic right ventricular cardiomyopathy (a subcategory of Arrhythmogenic Cardiomyopathy or ACM),1.0,609040,PKP2,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Arrhythmogenic right ventricular cardiomyopathy (a subcategory of Arrhythmogenic Cardiomyopathy or ACM),1.0,607450,DSP,AD,All P and LP,b: Also associated with dilated cardiomyopathy (DCM) as a primary disease.
+Genes Related to Cardiovascular Disease Predisposition,Arrhythmogenic right ventricular cardiomyopathy (a subcategory of Arrhythmogenic Cardiomyopathy or ACM),1.0,610476,DSC2,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Arrhythmogenic right ventricular cardiomyopathy (a subcategory of Arrhythmogenic Cardiomyopathy or ACM),1.0,604400,TMEM43,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Arrhythmogenic right ventricular cardiomyopathy (a subcategory of Arrhythmogenic Cardiomyopathy or ACM),1.0,610193,DSG2,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Catecholaminergic polymorphic ventricular tachycardia,1.0,604772,RYR2,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Catecholaminergic polymorphic ventricular tachycardia,3.0,611938,CASQ2,AR,P and LP (2 variants),
+Genes Related to Cardiovascular Disease Predisposition,Catecholaminergic polymorphic ventricular tachycardia,3.0,615441,TRDN,AR,P and LP (2 variants),c: Also associated with long QT syndrome.
+Genes Related to Cardiovascular Disease Predisposition,Dilated cardiomyopathy,1.0,601494,TNNT2,AD,All P and LP (See text),d: Also associated with hypertrophic cardiomyopathy (HCM).
+Genes Related to Cardiovascular Disease Predisposition,Dilated cardiomyopathy,1.0,115200,LMNA,AD,All P and LP (See text),"e: Pathogenic and Likely Pathogenic (P/LP) LMNA variants that have any case level phenotype evidence of association with cardiac disease (eg, DCM, ARVC, ACM, and/or arrhythmia) should be reported, whereas previously reported P/LP missense variants never associated with cardiac disease should not be reported. Also, for novel pLOF variants that reach LP without case observations, these variants should be reported given the general association of pLOF LMNA variants with cardiac disease and the evidence summary should include mention of the spectrum of phenotypes that may be observed with LMNA pLOF variation."
+Genes Related to Cardiovascular Disease Predisposition,Dilated cardiomyopathy,3.0,617047,FLNC,AD,All P and LP (See text),d: Also associated with hypertrophic cardiomyopathy (HCM).
+Genes Related to Cardiovascular Disease Predisposition,Dilated cardiomyopathy,3.0,604145,TTN,AD,All P and LP (See text),f: Only truncating variants in the Titin gene ( TTN tv) should be reported as a secondary finding.
+Genes Related to Cardiovascular Disease Predisposition,Dilated cardiomyopathy,3.1,613881,BAG3,AD,All P and LP (See text),
+Genes Related to Cardiovascular Disease Predisposition,Dilated cardiomyopathy,3.1,604765,DES,AD,All P and LP (See text),
+Genes Related to Cardiovascular Disease Predisposition,Dilated cardiomyopathy,3.1,613172,RBM20,AD,All P and LP (See text),
+Genes Related to Cardiovascular Disease Predisposition,Dilated cardiomyopathy,3.1,611879,TNNC1,AD,All P and LP (See text),
+Genes Related to Cardiovascular Disease Predisposition,Dilated cardiomyopathy,3.3,609909,PLN,AD,All P and LP (See text),d: Also associated with hypertrophic cardiomyopathy (HCM). | g: Also associated with arrhythmogenic right ventricular cardiomyopathy (ARVC).
+Genes Related to Cardiovascular Disease Predisposition,"Ehlers-Danlos syndrome, vascular type",1.0,130050,COL3A1,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Familial hypercholesterolemia,1.0,143890,LDLR,SD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Familial hypercholesterolemia,1.0,144010,APOB,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Familial hypercholesterolemia,1.0,603776,PCSK9,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Hypertrophic cardiomyopathy,1.0,192600,MYH7,AD,All P and LP,b: Also associated with dilated cardiomyopathy (DCM) as a primary disease.
+Genes Related to Cardiovascular Disease Predisposition,Hypertrophic cardiomyopathy,1.0,115197,MYBPC3,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Hypertrophic cardiomyopathy,1.0,613690,TNNI3,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Hypertrophic cardiomyopathy,1.0,115196,TPM1,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Hypertrophic cardiomyopathy,1.0,608751,MYL3,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Hypertrophic cardiomyopathy,1.0,612098,ACTC1,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Hypertrophic cardiomyopathy,1.0,600858,PRKAG2,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Hypertrophic cardiomyopathy,1.0,608758,MYL2,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Long QT syndrome types 1 and 2,1.0,192500,KCNQ1,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Long QT syndrome types 1 and 2,1.0,613688,KCNH2,AD,All P and LP,
+Genes Related to Cardiovascular Disease Predisposition,Long QT syndrome 3; Brugada syndrome,1.0,"603830, 601144",SCN5A,AD,All P and LP,b: Also associated with dilated cardiomyopathy (DCM) as a primary disease.
+Genes Related to Cardiovascular Disease Predisposition,Long QT syndrome types 14–16,32,616247,CALM1,AD,All P and LP,h: Also associated with catecholaminergic polymorphic ventricular tachycardia
+Genes Related to Cardiovascular Disease Predisposition,Long QT syndrome types 14–16,32,616249,CALM2,AD,All P and LP,h: Also associated with catecholaminergic polymorphic ventricular tachycardia
+Genes Related to Cardiovascular Disease Predisposition,Long QT syndrome types 14–16,32,618782,CALM3,AD,All P and LP,h: Also associated with catecholaminergic polymorphic ventricular tachycardia
+Genes Related to Inborn Errors of Metabolism,Biotinidase deficiency,3.0,253260,BTD,AR,P and LP (2 variants),
+Genes Related to Inborn Errors of Metabolism,Cerebrotendinous xanthomatosis,3.3,213700,CYP27A1,AR,P and LP (2 variants),
+Genes Related to Inborn Errors of Metabolism,Fabry disease,1.0,301500,GLA,XL,"All hemi, het, homozygous P and LP",i: Gene also applies to the cardiovascular category.
+Genes Related to Inborn Errors of Metabolism,Hereditary hemochromatosis,3.0,235200,HFE,AR,HFE p.C282Y homozygotes only,j: Transcript for the HFE gene is NM_000410.3 .
+Genes Related to Inborn Errors of Metabolism,Ornithine transcarbamylase deficiency,2.0,311250,OTC,XL,"All hemi, het, homozygous P and LP",
+Genes Related to Inborn Errors of Metabolism,Pompe disease,3.0,232300,GAA,AR,P and LP (2 variants),
+Genes Related to Inborn Errors of Metabolism,X-linked adrenoleukodystrophy,3.3,300100,ABCD1,XL,"All hemi, homozygous or two het. P and/or LP",k: A single heterozygous P/LP variants should not be reported.
+Genes Related to Other Disease Phenotypes,Hereditary hemorrhagic telangiectasia,3.0,600376,ACVRL1,AD,All P and LP,
+Genes Related to Other Disease Phenotypes,Hereditary hemorrhagic telangiectasia,3.0,187300,ENG,AD,All P and LP,
+Genes Related to Other Disease Phenotypes,Hereditary TTR (transthyretin) amyloidosis,3.1,105210,TTR,AD,All P and LP,
+Genes Related to Other Disease Phenotypes,Malignant hyperthermia,1.0,145600,RYR1,AD,All P and LP,
+Genes Related to Other Disease Phenotypes,Malignant hyperthermia,1.0,601887,CACNA1S,AD,All P and LP,
+Genes Related to Other Disease Phenotypes,Maturity-Onset of Diabetes of the Young,3.0,600496,HNF1A,AD,All P and LP,
+Genes Related to Other Disease Phenotypes,RPE65 -related retinopathy,3.0,"204100, 613794",RPE65,AR,P and LP (2 variants),
+Genes Related to Other Disease Phenotypes,Wilson disease,2.0,277900,ATP7B,AR,P and LP (2 variants),

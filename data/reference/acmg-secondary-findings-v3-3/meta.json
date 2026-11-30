@@ -1,0 +1,52 @@
+{
+  "id": "acmg-secondary-findings-v3-3",
+  "title": "ACMG SF v3.3 list for reporting of secondary findings in clinical exome and genome sequencing (Table 1)",
+  "title_zh": "美国医学遗传学与基因组学学会（ACMG）临床外显子组与基因组测序次要发现报告基因清单 SF v3.3（表 1）",
+  "source": "American College of Medical Genetics and Genomics (ACMG); Lee K et al., Genetics in Medicine 2025;27:101454",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12318660/",
+  "doi": "10.1016/j.gim.2025.101454",
+  "version": "ACMG SF v3.3 (Genet Med 2025, vol 27, 101454; PMID 40568962); table taken from the NIH author manuscript in PMC (PMC12318660, NIHMS2080666)",
+  "retrieved": "2026-11-30",
+  "license": "facts excerpted from a copyrighted article; research use (PMC author manuscript, not open access; publisher Elsevier)",
+  "license_url": "https://pmc.ncbi.nlm.nih.gov/about/copyright/",
+  "file": "acmg_sf_v3_3.csv",
+  "rows": 84,
+  "columns": [
+    {
+      "name": "category",
+      "description_zh": "表中分组（癌症易感、心血管疾病易感、先天性代谢缺陷、其他表型）"
+    },
+    {
+      "name": "disease",
+      "description_zh": "疾病/表型（原文）"
+    },
+    {
+      "name": "acmg_sf_list_version",
+      "description_zh": "该基因首次列入的 ACMG SF 清单版本（原文）"
+    },
+    {
+      "name": "mim_disorder",
+      "description_zh": "OMIM 疾病编号（原文；多个以逗号分隔）"
+    },
+    {
+      "name": "gene",
+      "description_zh": "基因"
+    },
+    {
+      "name": "inheritance",
+      "description_zh": "遗传方式：AD 常染色体显性，AR 常染色体隐性，SD 半显性，XL X 连锁"
+    },
+    {
+      "name": "variants_to_report",
+      "description_zh": "应报告的变异（原文；P 致病，LP 可能致病）"
+    },
+    {
+      "name": "footnotes",
+      "description_zh": "原表注（字母及原文）"
+    }
+  ],
+  "topic": [
+    "genetics"
+  ],
+  "notes_zh": "原表一格内列多个基因时按基因拆为一行（共 84 个基因）。表注 a（通则）：常染色体显性基因报告 P/LP 变异；常染色体隐性基因需两个 P/LP 变异；X 连锁基因报告半合子、复合杂合或纯合 P/LP 变异，法布里病与鸟氨酸氨甲酰转移酶缺乏症的杂合女性亦应报告；任何基因均不报告意义未明变异。CALM1–CALM3 的版本列在作者稿中写作“32”，按原文保留，疑为“3.2”。作者稿中 TNNC1 与 PLN 排在同一格内，已按 9 个基因对应 9 个版本号与 OMIM 编号拆分。v3.3 新增 PLN、ABCD1、CYP27A1；未纳入 ADA2、GCK、RUNX1、SLC4A1。正式出版版本未能直接获取，如有排版差异以期刊版为准。"
+}
