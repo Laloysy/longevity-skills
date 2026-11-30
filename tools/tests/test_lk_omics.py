@@ -20,7 +20,7 @@ def _model(tissue=TISSUE):
     return transcriptome.models(LIB)["models"][tissue]
 
 
-def _profile(direction, tissue=TISSUE, step=0.15):
+def _profile(direction, tissue=TISSUE, step=0.01):
     """Values over the tissue's expressed genes: model mean percentile, shifted along (+1) or against (-1) the weights."""
     m = _model(tissue)
     w = dict(zip(m["full"]["genes"], m["full"]["w"]))
@@ -49,7 +49,7 @@ def test_full_profile_older_and_younger_are_told_apart():
 def test_ranked_list_and_bins_are_read_from_text():
     m = _model()
     top = m["topn"]["400"]
-    order = [g for _, g in sorted(zip(top["w"], top["genes"]), reverse=True)]
+    order = [g for _, g in sorted(zip(top["mean"], top["genes"]), reverse=True)]  # a typical sample's order
     text = "Top expressed genes: " + ", ".join(order[:400])
     prof = transcriptome.parse_profile(LIB, text)
     assert prof["kind"] == "ranked" and len([g for g in prof["ranked"] if g]) >= 300
@@ -60,7 +60,8 @@ def test_ranked_list_and_bins_are_read_from_text():
     text = ("Bin 3 (highest): " + ", ".join(genes[:100]) + "\nBin 2: " + ", ".join(genes[100:200]) + "\nBin 1 (lowest): " + ", ".join(genes[200:300]))
     prof = transcriptome.parse_profile(LIB, text)
     assert prof["kind"] == "bins" and prof["bins"][0][0] == transcriptome.genes(LIB).norm(genes[0])
-    assert transcriptome.estimate(LIB, prof, TISSUE)["model_used"] == "bins3"
+    got = transcriptome.estimate(LIB, prof, TISSUE)
+    assert got["model_used"] == "full" and got["input"]["feature"].startswith("partial rank"), "300 of 13k genes: partial rank"
     unordered = "Group x: " + ", ".join(genes[:10]) + "\nGroup y: " + ", ".join(genes[10:20])
     assert transcriptome.estimate(LIB, transcriptome.parse_profile(LIB, unordered), TISSUE)["status"] == "input_problem"
 
@@ -131,9 +132,9 @@ def test_two_profiles_from_one_batch_offsets_cancel():
            "\nParticipant B: " + "; ".join(f"{k} ({v:.3f})" for k, v in b.items())
     out = assess.assess(LIB, {"panel_text": text})
     kinds = [o["kind"] for o in out["omics"]]
-    assert kinds.count("proteome") == 2 and "proteome_pair" in kinds
-    pair = next(o for o in out["omics"] if o["kind"] == "proteome_pair")
-    assert pair["organage_difference"]["years_a_minus_b"] > 0
+    assert kinds.count("proteome") == 2 and out["pair"]["modality"] == "proteomics"
+    pair = out["pair"]
+    assert pair["organage_difference"]["years_a_minus_b"] > 0 and pair["organage_difference"]["licence_class"] == "non_commercial"
     assert all(o["status"] == "abstain" for o in out["omics"] if o["kind"] == "proteome"), "offset levels: no absolute age"
     assert "uncertain" not in (out["brief"] or "").lower()
 

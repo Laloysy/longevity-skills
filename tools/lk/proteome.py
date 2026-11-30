@@ -195,7 +195,7 @@ def gate(lib: Library, values: Dict[str, float]) -> Dict[str, Any]:
                 "reason_zh": f"各蛋白离散程度相同，但方差是 {b:.2f}（标准化数据约为 1，可接受 {lo}–{hi}）：量纲不明，不给年龄。"}
     return {"scale": "inconsistent", **stats, "relative_ok": True,
             "reason_zh": "偏离里有一部分随各蛋白 NPX 标准差变化、另一部分对每个蛋白都一样：像是每个蛋白各带不同的偏移"
-                         "（不同平台或批次），绝对年龄不可靠，不给数；同一批测得的两份数据仍可比较相对差别。"}
+                         "（不同平台或批次），绝对年龄不可靠，不给数。"}
 
 
 def _score(lib: Library, values: Dict[str, float], scale: str) -> Dict[str, Any]:

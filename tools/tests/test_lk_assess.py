@@ -77,7 +77,7 @@ def test_two_omics_profiles_are_compared():
     if out["pair"] is None:  # the reference table may not hold these names in a future release
         return
     assert out["pair"]["tier"] == "library_reference" and out["pair"]["readouts"]["looks_older"] in ("A", "B")
-    assert "looks older" in out["brief"]
+    assert "looking older" in out["brief"] and out["pair"]["labels"]["A"] == "A"
 
 
 def test_hook_puts_results_in_the_context_and_stays_silent_otherwise(monkeypatch, capsys):

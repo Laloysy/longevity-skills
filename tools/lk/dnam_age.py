@@ -34,7 +34,7 @@ GRID = list(range(0, 111))
 DEFAULT_BANDS = [(f"{a}-{a + 9}", a, a + 9) for a in range(0, 90, 10)] + [("90+", 90, 110)]
 MAX_CPGS = 5000  # above this, the most age-informative CpGs (by the stored score) are used, not the values
 _CACHE: Dict[str, Any] = {}
-_CG = re.compile(r"\bcg\d{8}(?:_[A-Z]{2}\d+)?\b")
+_CG = re.compile(r"\bcg\d{8}(?:_[A-Z]{2}\d+)?\b", re.I)  # Illumina ids, matched whatever the case
 _NUM = re.compile(r"(?<![A-Za-z0-9_.:\-])[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?%?(?![A-Za-z0-9_:])")
 _NOISE = re.compile(r"\bchr(?:[0-9]{1,2}|[XYM])\b[:\s]*\d*|\b(?:chr|position|pos)\s*[:=]?\s*\d+|\b[A-Za-z]+\d+[A-Za-z0-9]*\b"
                     r"|\b[pP]\s*[=<]\s*[\d.eE-]+|\(\s*[pP][^)]*\)")
@@ -146,7 +146,7 @@ def _pick(seg: str, last: bool = False) -> Optional[float]:
 
 
 def _base(cpg: str) -> str:
-    return str(cpg).split("_")[0]  # EPIC v2 ids carry a suffix (cg00000029_TC21)
+    return "cg" + str(cpg).split("_")[0][2:]  # EPIC v2 ids carry a suffix (cg00000029_TC21); 'CG' read as 'cg'
 
 
 def looks_like_methylation(text: str) -> bool:
@@ -484,14 +484,23 @@ def estimate_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, An
             raise LKError(f"cannot read {payload['file']}: {exc}", "bad_input", 3) from exc
     if payload.get("values") and isinstance(payload["values"], dict):
         values = {_base(k): float(v) for k, v in payload["values"].items() if _CG.fullmatch(str(k))}
-    elif text is not None:
-        from .compare import parse_pairs
-        pairs = {k: v for k, v in parse_pairs(text).items() if k.startswith("cg")}
-        if len(pairs) >= 5:  # two samples side by side: estimate each, and compare
-            return {"status": "per_person", "people": [
-                {"label": lab, **estimate(lib, {k: v[i] for k, v in pairs.items()}, payload.get("prior_age"), payload.get("bands"))}
-                for i, lab in enumerate(("A", "B"))]}
+    elif text is not None or payload.get("people") is not None:
+        from .compare import read_two, pairs_of
+        two = read_two(text, payload.get("people"))
+        if two and not two.get("status"):
+            pairs = {k: v for k, v in pairs_of(lib, two, "methylation").items() if k.startswith("cg")}
+            if len(pairs) >= 5 or two["layout"] == "blocks":  # two samples: estimate each with its own CpGs
+                if two["layout"] == "blocks":
+                    from .compare import _single
+                    each = [{k: v for k, v in _single(t).items() if k.startswith("cg")} for t in two["texts"]]
+                else:
+                    each = [{k: v[i] for k, v in pairs.items()} for i in (0, 1)]
+                return {"status": "per_person", "labels": {"A": two["labels"][0], "B": two["labels"][1], "where": two.get("where")},
+                        "people": [{"label": lab, **estimate(lib, vals, payload.get("prior_age"), payload.get("bands"))}
+                                   for lab, vals in zip(two["labels"], each)]}
+        if text is None:
+            raise LKError("people must hold two samples", "bad_input", 3)
         values = parse_values(text)
     else:
-        raise LKError("give panel_text, panel_ref, file or values {cg id: value}", "bad_input", 3)
+        raise LKError("give panel_text, panel_ref, file, people or values {cg id: value}", "bad_input", 3)
     return estimate(lib, values, payload.get("prior_age"), payload.get("bands"))
