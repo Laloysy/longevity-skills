@@ -429,6 +429,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 睡眠与昼夜节律
 
 - `skills/epworth-sleepiness-scale/` — 把已完成ESS问卷的八项分数相加，读出日间容易打瞌睡的程度。
+- `skills/pittsburgh-sleep-quality-index/` — 用过去一个月的睡眠问卷回答计算PSQI七个分量、总分与睡眠质量筛查分组。
 
 ## 糖代谢
 
@@ -444,6 +445,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 ## 肝脏与代谢
 
+- `skills/fib4-hiv-hcv/` — 用年龄、肝酶和血小板计算 HIV/HCV 合并感染原研究的 FIB-4 肝纤维化指数。
 - `skills/fib4-index/` — 用年龄、肝酶和血小板计算脂肪肝成人的 FIB-4 纤维化指数。
 
 ## 肾脏
