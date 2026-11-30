@@ -1356,6 +1356,110 @@
    },
    "text_sha256": "e536d8f3139e2527d4cb06720306e47988e74ef2ae39bd17073116faba0d1b6d",
    "retrieved_on": "2026-11-30"
+  },
+  "cornelissen2013_bp": {
+   "title": "Exercise training for blood pressure: a systematic review and meta-analysis",
+   "publisher": "J Am Heart Assoc",
+   "year": 2013,
+   "kind": "meta-analysis",
+   "doi": "10.1161/JAHA.112.004473",
+   "pmid": "23525435",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3603230/",
+   "fetch": {
+    "pmcid": "PMC3603230"
+   },
+   "text_sha256": "32e2e0573f47644126a2bc3f41de65bff0e29ae66962813bf912a4418b587c9d",
+   "retrieved_on": "2026-11-30"
+  },
+  "cochrane_prt_2009": {
+   "title": "Progressive resistance strength training for improving physical function in older adults (Cochrane review, abstract)",
+   "publisher": "Cochrane Database Syst Rev",
+   "year": 2009,
+   "kind": "meta-analysis",
+   "doi": "10.1002/14651858.CD002759.pub2",
+   "pmid": "19588334",
+   "url": "https://europepmc.org/article/MED/19588334",
+   "fetch": {
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19588334%20AND%20SRC:MED&resultType=core&format=json",
+    "format": "text"
+   },
+   "text_sha256": "c565b5dcb3c7949ca38411661800ed67d51b237ec1c50207d3a0d5f362b80863",
+   "retrieved_on": "2026-11-30"
+  },
+  "msd_hypercalcemia": {
+   "title": "Hypercalcemia (MSD Manual Professional Version)",
+   "publisher": "Merck & Co. MSD Manual",
+   "year": 2026,
+   "kind": "review",
+   "doi": null,
+   "pmid": null,
+   "url": "https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/electrolyte-disorders/hypercalcemia",
+   "fetch": {
+    "url": "https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/electrolyte-disorders/hypercalcemia",
+    "format": "html"
+   },
+   "text_sha256": "a1883ff6296baa06ced0aaa7e70f58fc6f2a41002d13c192d4a19f65c8c7dc2f",
+   "retrieved_on": "2026-11-30"
+  },
+  "unicef_crc": {
+   "title": "Convention on the Rights of the Child (text)",
+   "publisher": "United Nations / UNICEF",
+   "year": 1989,
+   "kind": "guideline",
+   "doi": null,
+   "pmid": null,
+   "url": "https://www.unicef.org/child-rights-convention/convention-text",
+   "fetch": {
+    "url": "https://www.unicef.org/child-rights-convention/convention-text",
+    "format": "html"
+   },
+   "text_sha256": "b583e57fa7849abb13a2fd08037cd823d9fbacdc739d55b85a66acd79de62a10",
+   "retrieved_on": "2026-11-30"
+  },
+  "nhs_cardiomyopathy": {
+   "title": "Cardiomyopathy (NHS)",
+   "publisher": "NHS",
+   "year": 2026,
+   "kind": "fact_sheet",
+   "doi": null,
+   "pmid": null,
+   "url": "https://www.nhs.uk/conditions/cardiomyopathy/",
+   "fetch": {
+    "url": "https://www.nhs.uk/conditions/cardiomyopathy/",
+    "format": "html"
+   },
+   "text_sha256": "d4f351fd1ebda0c22021f30b1139987f19a489429c4caf5a9893b38d770acaaa",
+   "retrieved_on": "2026-11-30"
+  },
+  "nhs_raynauds": {
+   "title": "Raynaud's (NHS)",
+   "publisher": "NHS",
+   "year": 2026,
+   "kind": "fact_sheet",
+   "doi": null,
+   "pmid": null,
+   "url": "https://www.nhs.uk/conditions/raynauds/",
+   "fetch": {
+    "url": "https://www.nhs.uk/conditions/raynauds/",
+    "format": "html"
+   },
+   "text_sha256": "451ceeeec9959ca57bae1a59d778fc40a3e87e59883c79b3116349fc278b9588",
+   "retrieved_on": "2026-11-30"
+  },
+  "eau_hypogonadism": {
+   "title": "EAU Guidelines on Sexual and Reproductive Health: Male Hypogonadism",
+   "publisher": "European Association of Urology",
+   "year": 2025,
+   "kind": "guideline",
+   "doi": null,
+   "pmid": null,
+   "url": "https://uroweb.org/guidelines/sexual-and-reproductive-health/chapter/male-hypogonadism",
+   "fetch": {
+    "url": "https://uroweb.org/guidelines/sexual-and-reproductive-health/chapter/male-hypogonadism",
+    "format": "html"
+   },
+   "text_sha256": "ba0f58e982cc9942276e3683656ae2d0a5e3e76fc7d34700e7ff1af1691d67db",
+   "retrieved_on": "2026-11-30"
   }
  },
  "interventions": [
@@ -1383,14 +1487,15 @@
      "claim_zh": "CALERIE 2：两年约 12% 热量限制使体重维持下降约 10%，心血管代谢危险因素下降更多，生活质量未受不良影响",
      "claim_en": "CALERIE 2: ~12% CR for 2 years kept ~10% weight off and lowered cardiometabolic risk factors more than control, without harming quality of life",
      "design": "RCT",
-     "direction": "surrogate_only",
+     "direction": "benefit",
      "outcome_en": "weight, cardiometabolic risk factors, RMR, T3, quality of life",
      "population_en": "218 non-obese adults aged 21-51",
      "source": "calerie2_results",
      "quote": "CR had larger decreases in cardiometabolic risk factors and in daily energy expenditure adjusted for weight change, without adverse effects on quality of life.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：按证据分级重新核对：CALERIE 2 为人体随机试验，体重下降与心血管代谢危险因素下降都是人体获益终点（不是生物标志物），由 surrogate_only 改为 benefit；寿命与临床结局仍无证据，状态说明不变"
     },
     {
      "claim_zh": "CALERIE 2：热量限制组腰椎和股骨颈骨密度下降显著多于对照组",
@@ -1409,7 +1514,7 @@
    "cautions": [
     {
      "id": "caloric_restriction.bmi_below_22",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "bmi",
@@ -1425,7 +1530,8 @@
      "quote": "Body mass index (BMI) must be greater than or equal to 22 and less than 28",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.underweight",
@@ -1503,7 +1609,7 @@
     },
     {
      "id": "caloric_restriction.breastfeeding",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "breastfeeding",
@@ -1517,11 +1623,12 @@
      "quote": "Breast-feeding or pregnant women or women intending to become pregnant before the scheduled end of the intervention",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.planning_pregnancy",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -1535,11 +1642,12 @@
      "quote": "Breast-feeding or pregnant women or women intending to become pregnant before the scheduled end of the intervention",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.child",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -1555,11 +1663,12 @@
      "quote": "Age must be between 21-50 (inclusive) for men and 21-47 (inclusive) for women",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.age_over_50",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -1575,7 +1684,8 @@
      "quote": "Age must be between 21-50 (inclusive) for men and 21-47 (inclusive) for women",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.older_muscle_loss",
@@ -1640,6 +1750,11 @@
        "field": "condition",
        "op": "has",
        "value": "frailty"
+      },
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "chronic_kidney_disease"
       }
      ],
      "reason_zh": "KDIGO 2024 建议伴衰弱或肌少症的老年人考虑更高的蛋白质与热量目标（与热量限制方向相反）",
@@ -1648,7 +1763,8 @@
      "quote": "Practice Point 3.3.1.5: In older adults with underlying conditions such as frailty and sarcopenia, consider higher protein and calorie dietary targets.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：KDIGO 2024 该实践要点针对慢性肾病成人，收窄为同时患慢性肾病"
     },
     {
      "id": "caloric_restriction.osteoporosis",
@@ -1681,19 +1797,20 @@
        "value": "eating_disorder"
       }
      ],
-     "reason_zh": "CALERIE 2 试验排除了有任何进食障碍史者；NICE 也要求制定减能量饮食时考虑进食障碍等合并症",
-     "reason_en": "CALERIE 2 excluded anyone with a history of eating disorder; NICE also asks that eating disorders be taken into account when tailoring energy-reduced diets",
-     "source": "calerie2_nct",
-     "quote": "History or clinical manifestation of any eating disorder",
+     "reason_zh": "NICE NG246 要求制定减能量饮食时考虑进食障碍等合并症，须个体化（CALERIE 2 亦排除了进食障碍史者）",
+     "reason_en": "NICE NG246 asks that energy-reducing diets take eating disorders into account and be individualised (CALERIE 2 also excluded them)",
+     "source": "nice_ng246_diet",
+     "quote": "any comorbidities (such as eating disorders or disordered eating, type 1 diabetes, inflammatory bowel disease or metabolic dysfunction-associated steatotic liver disease)",
      "also": [
       {
-       "source": "nice_ng246_diet",
-       "quote": "any comorbidities (such as eating disorders or disordered eating, type 1 diabetes, inflammatory bowel disease or metabolic dysfunction-associated steatotic liver disease)",
+       "source": "calerie2_nct",
+       "quote": "History or clinical manifestation of any eating disorder",
        "verified": true,
        "verified_by": "quote_match",
        "verified_on": "2026-11-30"
       }
      ],
+     "change_zh": "2026-11-30：改用指南/说明书原文作为主依据：NICE NG246 1.16.1 要求减能量饮食个体化并考虑进食障碍等合并症；CALERIE 排除标准保留为附带出处",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -1708,26 +1825,27 @@
        "value": "type_1_diabetes"
       }
      ],
-     "reason_zh": "CALERIE 2 试验排除了糖尿病患者，安全性未经研究；NICE 亦将 1 型糖尿病列为制定减能量饮食时需考虑的合并症",
-     "reason_en": "CALERIE 2 excluded people with diabetes; NICE lists type 1 diabetes as a comorbidity to account for in energy-reduced diets",
-     "source": "calerie2_nct",
-     "quote": "History or clinical manifestation of diabetes",
+     "reason_zh": "NICE NG246 要求制定减能量饮食时考虑 1 型糖尿病等合并症（CALERIE 2 亦排除了糖尿病患者）",
+     "reason_en": "NICE NG246 lists type 1 diabetes among comorbidities to take into account for energy-reducing diets",
+     "source": "nice_ng246_diet",
+     "quote": "any comorbidities (such as eating disorders or disordered eating, type 1 diabetes, inflammatory bowel disease or metabolic dysfunction-associated steatotic liver disease)",
      "also": [
       {
-       "source": "nice_ng246_diet",
-       "quote": "any comorbidities (such as eating disorders or disordered eating, type 1 diabetes, inflammatory bowel disease or metabolic dysfunction-associated steatotic liver disease)",
+       "source": "calerie2_nct",
+       "quote": "History or clinical manifestation of diabetes",
        "verified": true,
        "verified_by": "quote_match",
        "verified_on": "2026-11-30"
       }
      ],
+     "change_zh": "2026-11-30：改用指南/说明书原文作为主依据：NICE NG246 1.16.1 把 1 型糖尿病列为减能量饮食须考虑的合并症",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
     },
     {
      "id": "caloric_restriction.type_2_diabetes",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -1741,11 +1859,12 @@
      "quote": "History or clinical manifestation of diabetes",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.insulin",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -1771,11 +1890,12 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.sulfonylurea",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -1801,11 +1921,12 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.gallstones",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -1819,11 +1940,12 @@
      "quote": "History or clinical manifestation of cholelithiasis (the presence or formation of gallstones in the gallbladder or bile ducts)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.systolic_bp",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "systolic_bp",
@@ -1839,11 +1961,12 @@
      "quote": "History or clinical manifestation of cardiovascular disease or an elevated blood pressure (greater than 140/90 mm Hg)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.diastolic_bp",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "diastolic_bp",
@@ -1859,11 +1982,12 @@
      "quote": "History or clinical manifestation of cardiovascular disease or an elevated blood pressure (greater than 140/90 mm Hg)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.cardiovascular_disease",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -1877,11 +2001,12 @@
      "quote": "History or clinical manifestation of cardiovascular disease or an elevated blood pressure (greater than 140/90 mm Hg)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.heart_failure",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -1895,11 +2020,12 @@
      "quote": "History or clinical manifestation of cardiovascular disease or an elevated blood pressure (greater than 140/90 mm Hg)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.liver_disease",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -1913,11 +2039,12 @@
      "quote": "Evidence of active liver disease or ALT levels above 1.5 times the upper limit of normal",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.depression",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -1931,11 +2058,12 @@
      "quote": "BDI (Beck Depression Inventory) score of 20 or higher at screening or baseline",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.glucocorticoid",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -1949,11 +2077,12 @@
      "quote": "Treatment with steroids for more than a month within five years prior to the randomization date, or short-term (less than a month) treatment with steroids within six months prior to the randomization date",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.active_cancer",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -1967,11 +2096,12 @@
      "quote": "History or clinical manifestation of any other significant metabolic, hematologic, pulmonary, cardiovascular, gastrointestinal, neurologic, immune, hepatic, renal, urologic disorders, or cancer that, in opinion of the investigator, would make the candidate ineligible for the study",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.chronic_kidney_disease",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -1985,7 +2115,8 @@
      "quote": "History or clinical manifestation of any other significant metabolic, hematologic, pulmonary, cardiovascular, gastrointestinal, neurologic, immune, hepatic, renal, urologic disorders, or cancer that, in opinion of the investigator, would make the candidate ineligible for the study",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.unexplained_weight_loss",
@@ -2007,7 +2138,7 @@
     },
     {
      "id": "caloric_restriction.iron_deficiency",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -2025,11 +2156,12 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.low_ferritin",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "ferritin",
@@ -2058,7 +2190,8 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "caloric_restriction.anaemia",
@@ -2070,14 +2203,24 @@
        "value": "anaemia"
       }
      ],
-     "reason_zh": "CALERIE 2 排除了血红蛋白、红细胞比容或铁水平低于正常下限者，且有参与者因难治性贫血被暂停热量限制（贫血）",
-     "reason_en": "CALERIE 2 excluded haemoglobin, haematocrit or iron below the lower limit of normal and suspended CR for treatment-resistant anaemia (anaemia)",
-     "source": "calerie2_nct",
-     "quote": "Hemoglobin, hematocrit, RBC, or iron level below the lower limit of normal at the screening visit confirmed by a test repeated within two weeks",
+     "reason_zh": "CALERIE 2 安全性报告中有 4 名参与者因难治性贫血被暂停热量限制；已有贫血者风险更高，需先由医生评估",
+     "reason_en": "In CALERIE 2 four participants were taken off CR for treatment-resistant anaemia; existing anaemia needs a clinician's review first",
+     "source": "calerie2_results",
+     "quote": "Eight CR participants were temporarily discontinued from the intervention for safety concerns: one for a BMI <18.5kg/m2, three for a decrease in bone mineral density >=5% from baseline, and four for treatment-resistant anemia.",
      "monitor": [
       "haemoglobin",
       "ferritin"
      ],
+     "also": [
+      {
+       "source": "calerie2_nct",
+       "quote": "Hemoglobin, hematocrit, RBC, or iron level below the lower limit of normal at the screening visit confirmed by a test repeated within two weeks",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "change_zh": "2026-11-30：改用指南/说明书原文作为主依据：CALERIE 2 安全性报告：4 名热量限制者因难治性贫血被暂停干预（这是试验中观察到的不良事件，不是排除标准）",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -2099,15 +2242,22 @@
        "printed": "<130"
       }
      ],
-     "reason_zh": "CALERIE 2 排除了血红蛋白、红细胞比容或铁水平低于正常下限者，且有参与者因难治性贫血被暂停热量限制；男性血红蛋白低于 130 g/L 达到 WHO 贫血界值",
-     "reason_en": "CALERIE 2 excluded haemoglobin, haematocrit or iron below the lower limit of normal and suspended CR for treatment-resistant anaemia; haemoglobin below 130 g/L in men meets the WHO anaemia cut-off",
-     "source": "calerie2_nct",
-     "quote": "Hemoglobin, hematocrit, RBC, or iron level below the lower limit of normal at the screening visit confirmed by a test repeated within two weeks",
+     "reason_zh": "CALERIE 2 安全性报告中有 4 名参与者因难治性贫血被暂停热量限制；已有贫血者风险更高，需先由医生评估（WHO 贫血界值）",
+     "reason_en": "In CALERIE 2 four participants were taken off CR for treatment-resistant anaemia; existing anaemia needs a clinician's review first",
+     "source": "calerie2_results",
+     "quote": "Eight CR participants were temporarily discontinued from the intervention for safety concerns: one for a BMI <18.5kg/m2, three for a decrease in bone mineral density >=5% from baseline, and four for treatment-resistant anemia.",
      "monitor": [
       "haemoglobin",
       "ferritin"
      ],
      "also": [
+      {
+       "source": "calerie2_nct",
+       "quote": "Hemoglobin, hematocrit, RBC, or iron level below the lower limit of normal at the screening visit confirmed by a test repeated within two weeks",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
       {
        "source": "who2024_hb_cutoffs",
        "quote": "Adults, 15-65 years, nonpregnant women <120 Adults, 15-65 years, men <130",
@@ -2116,6 +2266,7 @@
        "verified_on": "2026-11-30"
       }
      ],
+     "change_zh": "2026-11-30：改用指南/说明书原文作为主依据：CALERIE 2 安全性报告：4 名热量限制者因难治性贫血被暂停干预（这是试验中观察到的不良事件，不是排除标准）",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -2137,15 +2288,22 @@
        "printed": "<120"
       }
      ],
-     "reason_zh": "CALERIE 2 排除了血红蛋白、红细胞比容或铁水平低于正常下限者，且有参与者因难治性贫血被暂停热量限制；非妊娠女性血红蛋白低于 120 g/L 达到 WHO 贫血界值",
-     "reason_en": "CALERIE 2 excluded haemoglobin, haematocrit or iron below the lower limit of normal and suspended CR for treatment-resistant anaemia; haemoglobin below 120 g/L in non-pregnant women meets the WHO anaemia cut-off",
-     "source": "calerie2_nct",
-     "quote": "Hemoglobin, hematocrit, RBC, or iron level below the lower limit of normal at the screening visit confirmed by a test repeated within two weeks",
+     "reason_zh": "CALERIE 2 安全性报告中有 4 名参与者因难治性贫血被暂停热量限制；已有贫血者风险更高，需先由医生评估（WHO 贫血界值）",
+     "reason_en": "In CALERIE 2 four participants were taken off CR for treatment-resistant anaemia; existing anaemia needs a clinician's review first",
+     "source": "calerie2_results",
+     "quote": "Eight CR participants were temporarily discontinued from the intervention for safety concerns: one for a BMI <18.5kg/m2, three for a decrease in bone mineral density >=5% from baseline, and four for treatment-resistant anemia.",
      "monitor": [
       "haemoglobin",
       "ferritin"
      ],
      "also": [
+      {
+       "source": "calerie2_nct",
+       "quote": "Hemoglobin, hematocrit, RBC, or iron level below the lower limit of normal at the screening visit confirmed by a test repeated within two weeks",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
       {
        "source": "who2024_hb_cutoffs",
        "quote": "Adults, 15-65 years, nonpregnant women <120 Adults, 15-65 years, men <130",
@@ -2154,6 +2312,26 @@
        "verified_on": "2026-11-30"
       }
      ],
+     "change_zh": "2026-11-30：改用指南/说明书原文作为主依据：CALERIE 2 安全性报告：4 名热量限制者因难治性贫血被暂停干预（这是试验中观察到的不良事件，不是排除标准）",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "caloric_restriction.inflammatory_bowel_disease",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "inflammatory_bowel_disease"
+      }
+     ],
+     "reason_zh": "NICE NG246 要求制定减能量饮食时考虑炎症性肠病等合并症",
+     "reason_en": "NICE NG246: take inflammatory bowel disease into account in energy-reducing diets",
+     "source": "nice_ng246_diet",
+     "quote": "any comorbidities (such as eating disorders or disordered eating, type 1 diabetes, inflammatory bowel disease or metabolic dysfunction-associated steatotic liver disease)",
+     "change_zh": "2026-11-30：新增。NICE 原文",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -2201,7 +2379,8 @@
     "5:2 diet",
     "time-restricted eating",
     "16:8 fasting",
-    "time-restricted feeding"
+    "time-restricted feeding",
+    "IF"
    ],
    "names_zh": [
     "间歇性禁食",
@@ -2220,14 +2399,15 @@
    },
    "human_evidence": [
     {
-     "claim_zh": "网络荟萃分析：间歇性禁食与持续限能量饮食在减重和心血管代谢危险因素方面获益相近，隔日禁食在短期试验中减重略多",
-     "claim_en": "Network meta-analysis: IF gives similar weight and cardiometabolic benefits to continuous energy restriction, with slightly more weight loss for alternate-day fasting in short trials",
+     "claim_zh": "网络荟萃分析（随机试验）：各种间歇性禁食方式与持续限能量饮食相比随意饮食都使体重下降；间歇性禁食与持续限能量饮食之间获益相近",
+     "claim_en": "Network meta-analysis of RCTs: every intermittent fasting strategy and continuous energy restriction reduced body weight versus ad-libitum diet",
      "design": "meta-analysis",
-     "direction": "surrogate_only",
+     "direction": "benefit",
      "outcome_en": "body weight, lipids, glycaemia, blood pressure",
      "population_en": "adults with or without obesity in RCTs",
      "source": "if_nma_bmj2025",
-     "quote": "The current evidence provides some indication that intermittent fasting diets have similar benefits to continuous energy restriction for weight loss and cardiometabolic risk factors.",
+     "quote": "All intermittent fasting and continuous energy restriction diet strategies reduced body weight when compared with ad-libitum diet.",
+     "change_zh": "2026-11-30：按证据分级重新核对：随机试验荟萃分析显示相对随意饮食体重下降，属人体获益；改用写明对照的原文，由 surrogate_only 改为 benefit",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -2319,14 +2499,24 @@
        "value": "type_1_diabetes"
       }
      ],
-     "reason_zh": "主要间歇性禁食/限时进食随机试验排除了1 型和 2 型糖尿病患者；斋月糖尿病共识强烈建议 1 型糖尿病儿童不要禁食",
-     "reason_en": "Major TRE trials excluded type 1 and type 2 diabetes; the Ramadan consensus strongly advises children with type 1 diabetes not to fast",
-     "source": "liu_tre_nct",
-     "quote": "Diagnosis of type 1 and type 2 diabetes",
+     "reason_zh": "ADA 2026 诊疗标准指出糖尿病患者禁食时低血糖、脱水、高血糖和酮症酸中毒风险增加，须事先评估并调整治疗",
+     "reason_en": "ADA 2026: people with diabetes who fast are at increased risk of hypoglycaemia, dehydration, hyperglycaemia and ketoacidosis",
+     "source": "ada_soc2026_s5",
+     "quote": "Individuals with diabetes who fast have an increased risk for hypoglycemia, dehydration, hyperglycemia, and ketoacidosis",
      "monitor": [
       "blood glucose",
       "ketones"
      ],
+     "also": [
+      {
+       "source": "liu_tre_nct",
+       "quote": "Diagnosis of type 1 and type 2 diabetes",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "change_zh": "2026-11-30：改用指南/说明书原文作为主依据：ADA 2026 诊疗标准：糖尿病患者禁食时低血糖、脱水、高血糖和酮症酸中毒风险增加",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -2364,14 +2554,21 @@
        "value": "type_2_diabetes"
       }
      ],
-     "reason_zh": "主要间歇性禁食/限时进食随机试验排除了糖尿病患者；ADA 建议糖尿病患者禁食前评估并优化治疗方案以降低低血糖、脱水、高血糖和酮症酸中毒风险",
-     "reason_en": "Major TRE trials excluded diabetes; ADA advises optimising the treatment plan before fasting to reduce hypoglycaemia, dehydration, hyperglycaemia and ketoacidosis",
-     "source": "treat_nct",
-     "quote": "Current diagnosis of type or type 2 diabetes",
+     "reason_zh": "ADA 2026 诊疗标准指出糖尿病患者禁食时低血糖、脱水、高血糖和酮症酸中毒风险增加，须事先评估并调整治疗",
+     "reason_en": "ADA 2026: people with diabetes who fast are at increased risk of hypoglycaemia, dehydration, hyperglycaemia and ketoacidosis",
+     "source": "ada_soc2026_s5",
+     "quote": "Individuals with diabetes who fast have an increased risk for hypoglycemia, dehydration, hyperglycemia, and ketoacidosis",
      "monitor": [
       "blood glucose"
      ],
      "also": [
+      {
+       "source": "treat_nct",
+       "quote": "Current diagnosis of type or type 2 diabetes",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
       {
        "source": "ada_soc2026_s5",
        "quote": "5.33 Assess and optimize treatment plan, dose, and timing for people with diabetes well in advance of religious fasting to reduce risk of hypoglycemia, dehydration, hyperglycemia, and/or ketoacidosis.",
@@ -2380,6 +2577,7 @@
        "verified_on": "2026-11-30"
       }
      ],
+     "change_zh": "2026-11-30：改用指南/说明书原文作为主依据：ADA 2026 诊疗标准：糖尿病患者禁食时低血糖、脱水、高血糖和酮症酸中毒风险增加",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -2528,7 +2726,7 @@
     },
     {
      "id": "intermittent_fasting.pregnancy",
-     "level": "caution",
+     "level": "avoid",
      "applies_when": [
       {
        "field": "pregnant",
@@ -2536,19 +2734,20 @@
        "value": true
       }
      ],
-     "reason_zh": "主要间歇性禁食/限时进食随机试验排除了孕妇，安全性未经研究；NICE 指出孕期不建议有意减重，斋月共识建议糖尿病孕妇避免禁食",
-     "reason_en": "Major IF/TRE trials excluded pregnancy; NICE says intentional weight loss in pregnancy is not recommended and the Ramadan consensus advises pregnant women with diabetes to avoid fasting",
-     "source": "treat_nct",
-     "quote": "Pregnant, breastfeeding, or planned pregnancy in next 6 months",
+     "reason_zh": "NICE 母婴营养指南指出孕期不建议有意减重，因可能对胎儿产生不良影响（主要间歇性禁食试验也排除了孕妇）",
+     "reason_en": "NICE NG247: intentional weight loss during pregnancy is not recommended because of potential harm to the baby",
+     "source": "nice_ng247_maternal",
+     "quote": "1.2.15 Advise people that intentional weight loss during pregnancy is not recommended because of potential adverse effects on the baby.",
      "also": [
       {
-       "source": "nice_ng247_maternal",
-       "quote": "1.2.15 Advise people that intentional weight loss during pregnancy is not recommended because of potential adverse effects on the baby.",
+       "source": "treat_nct",
+       "quote": "Pregnant, breastfeeding, or planned pregnancy in next 6 months",
        "verified": true,
        "verified_by": "quote_match",
        "verified_on": "2026-11-30"
       }
      ],
+     "change_zh": "2026-11-30：改用指南/说明书原文作为主依据：等级 caution→avoid；与热量限制下同一句 NICE NG247 原文的等级保持一致（avoid）；间歇性禁食是一种有意减重的饮食方式",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -2586,17 +2785,27 @@
        "value": true
       }
      ],
-     "reason_zh": "主要间歇性禁食/限时进食随机试验排除了哺乳期女性，安全性未经研究",
+     "reason_zh": "间歇性禁食与糖尿病管理综述指出哺乳期女性等人群风险特殊，应劝其不要进行间歇性禁食（主要试验也排除了哺乳期女性）",
      "reason_en": "Major TRE trials excluded breastfeeding women; not studied",
-     "source": "treat_nct",
-     "quote": "Pregnant, breastfeeding, or planned pregnancy in next 6 months",
+     "source": "if_diabetes_mgmt_2019",
+     "quote": "Furthermore, some populations have unique risks and should be dissuaded from engaging in intermittent fasting, especially if they have diabetes. This includes pregnant and lactating women, young children, adults of advanced age, and older adults who are frail.",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；改用综述的建议原文作为主依据，恢复为 caution",
+     "also": [
+      {
+       "source": "treat_nct",
+       "quote": "Pregnant, breastfeeding, or planned pregnancy in next 6 months",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
     },
     {
      "id": "intermittent_fasting.planning_pregnancy",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -2610,11 +2819,12 @@
      "quote": "Are pregnant, or trying to become pregnant",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "intermittent_fasting.child",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -2630,7 +2840,8 @@
      "quote": "We excluded studies of children or pregnant women, had a short follow-up duration (<3 weeks), did not have a suitable control, had a combined intervention where the main association of intermittent fasting strategies could not be separated, or did not report viable endpoint data.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "intermittent_fasting.eating_disorder",
@@ -2642,11 +2853,18 @@
        "value": "eating_disorder"
       }
      ],
-     "reason_zh": "主要间歇性禁食/限时进食随机试验排除了有神经性厌食或贪食史、精神障碍或进食障碍史者，安全性未经研究",
-     "reason_en": "Major IF/TRE trials excluded anorexia, bulimia and eating disorders; not studied",
-     "source": "treat_nct",
-     "quote": "History of anorexia or bulimia",
+     "reason_zh": "NICE NG246 要求减能量饮食（含间歇性能量限制）考虑进食障碍等合并症并个体化（主要试验也排除了进食障碍史者）",
+     "reason_en": "NICE NG246 asks that energy-reducing diets, intermittent ones included, take eating disorders into account",
+     "source": "nice_ng246_diet",
+     "quote": "any comorbidities (such as eating disorders or disordered eating, type 1 diabetes, inflammatory bowel disease or metabolic dysfunction-associated steatotic liver disease)",
      "also": [
+      {
+       "source": "treat_nct",
+       "quote": "History of anorexia or bulimia",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
       {
        "source": "adf_trepanowski_nct",
        "quote": "Have a history of psychiatric disorders and/or eating disorders",
@@ -2655,18 +2873,19 @@
        "verified_on": "2026-11-30"
       }
      ],
+     "change_zh": "2026-11-30：改用指南/说明书原文作为主依据：NICE NG246 1.16.1 对所有减能量饮食方式适用",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
     },
     {
      "id": "intermittent_fasting.depression",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
-       "field": "condition",
+       "field": "medication",
        "op": "has",
-       "value": "depression"
+       "value": "antidepressant"
       }
      ],
      "reason_zh": "隔日禁食关键试验排除了精神障碍史或正在服用抗抑郁/抗焦虑药者，安全性未经研究",
@@ -2675,11 +2894,12 @@
      "quote": "Are taking anti-depressant or anti-anxiety medications",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；引语写的是正在服用抗抑郁/抗焦虑药，条件由抑郁症改为用药 antidepressant"
     },
     {
      "id": "intermittent_fasting.recent_cardiac_event",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -2693,11 +2913,12 @@
      "quote": "History of serious cardiovascular or cerebrovascular disease (angina, myocardial infarction or stroke) in the past 6 months",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "intermittent_fasting.months_since_cardiac_event",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "months_since_cardiac_event",
@@ -2713,11 +2934,12 @@
      "quote": "History of serious cardiovascular or cerebrovascular disease (angina, myocardial infarction or stroke) in the past 6 months",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "intermittent_fasting.coronary_heart_disease",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -2731,11 +2953,12 @@
      "quote": "Have a history cardiovascular disease (prior angina, myocardial infarction or stroke)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "intermittent_fasting.stroke_history",
-     "level": "caution",
+     "level": "monitor",
      "applies_when": [
       {
        "field": "condition",
@@ -2743,18 +2966,22 @@
        "value": "stroke_history"
       }
      ],
-     "reason_zh": "隔日禁食关键试验排除了卒中史者；文献建议对易脱水的情况（如卒中）在禁食期间充分补水",
-     "reason_en": "The ADF trial excluded prior stroke; guidance advises good hydration during fasting where dehydration is a risk, such as stroke",
-     "source": "adf_trepanowski_nct",
-     "quote": "Have a history cardiovascular disease (prior angina, myocardial infarction or stroke)",
+     "reason_zh": "综述建议对易脱水的情况（如卒中）在禁食期间注意补水",
+     "reason_en": "For conditions where dehydration is a risk, such as stroke, hydration during fasting is advised",
+     "source": "if_diabetes_mgmt_2019",
+     "quote": "For conditions where dehydration is a risk, such as stroke [27,28], encouragement to hydrate well during any fasting regimen is recommended.",
      "also": [
       {
-       "source": "if_diabetes_mgmt_2019",
-       "quote": "For conditions where dehydration is a risk, such as stroke [27,28], encouragement to hydrate well during any fasting regimen is recommended.",
+       "source": "adf_trepanowski_nct",
+       "quote": "Have a history cardiovascular disease (prior angina, myocardial infarction or stroke)",
        "verified": true,
        "verified_by": "quote_match",
        "verified_on": "2026-11-30"
       }
+     ],
+     "change_zh": "2026-11-30：改用指南/说明书原文作为主依据：等级 caution→monitor；原依据为试验排除卒中史；综述建议易脱水情况（如卒中）禁食期间注意补水，属于监测项",
+     "monitor": [
+      "禁食期间充分补水"
      ],
      "verified": true,
      "verified_by": "quote_match",
@@ -2762,7 +2989,7 @@
     },
     {
      "id": "intermittent_fasting.egfr_below_30",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "egfr",
@@ -2778,11 +3005,12 @@
      "quote": "Serious liver dysfunction or chronic kidney disease (AST or ALT \\> 3 times the upper limit of normal, or eGFR\\<30 ml/min/1.73 m2)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "intermittent_fasting.liver_disease",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -2796,11 +3024,12 @@
      "quote": "Serious liver dysfunction or chronic kidney disease (AST or ALT \\> 3 times the upper limit of normal, or eGFR\\<30 ml/min/1.73 m2)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "intermittent_fasting.active_cancer",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -2814,11 +3043,12 @@
      "quote": "Current or past cancer diagnosis",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "intermittent_fasting.immunosuppressed",
-     "level": "caution",
+     "level": "avoid",
      "applies_when": [
       {
        "field": "condition",
@@ -2826,17 +3056,27 @@
        "value": "immunosuppressed"
       }
      ],
-     "reason_zh": "主要间歇性禁食/限时进食随机试验排除了HIV 感染或免疫功能低下者，安全性未经研究",
+     "reason_zh": "间歇性禁食与糖尿病管理综述指出免疫缺陷者（含器官移植后服用免疫抑制剂者）不应禁食",
      "reason_en": "The TREAT trial excluded HIV or immunocompromised people; not studied",
-     "source": "treat_nct",
-     "quote": "HIV or immunocompromised",
+     "source": "if_diabetes_mgmt_2019",
+     "quote": "Individuals with immunodeficiencies, including those who have had a solid organ transplant and are on medical immunosuppression, should also refrain from fasting.",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；改用综述原文（should also refrain from fasting）作为主依据，按原文定为 avoid",
+     "also": [
+      {
+       "source": "treat_nct",
+       "quote": "HIV or immunocompromised",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
     },
     {
      "id": "intermittent_fasting.glucocorticoid",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -2850,7 +3090,8 @@
      "quote": "Currently taking glucose-lowering drugs, statins, or oral steroids",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "intermittent_fasting.chronic_dialysis",
@@ -2862,26 +3103,16 @@
        "value": "type_2_diabetes"
       },
       {
-       "field": "egfr",
-       "op": "<",
-       "value": 15,
-       "unit": "mL/min/1.73m2",
-       "printed": "G5 Kidney failure <15"
+       "field": "condition",
+       "op": "has",
+       "value": "on_dialysis"
       }
      ],
      "reason_zh": "斋月糖尿病共识将长期透析列为极高风险、不建议禁食（针对宗教性禁食）；eGFR <15 为 KDIGO G5 肾衰竭",
      "reason_en": "The Ramadan diabetes consensus lists chronic dialysis as very high risk, fasting not recommended; eGFR <15 is KDIGO G5 kidney failure",
      "source": "ramadan_ada_easd_2020",
      "quote": "Acute illness. Performing intense physical labor. Pregnancy. Chronic dialysis.",
-     "also": [
-      {
-       "source": "kdigo2024_ckd",
-       "quote": "G4 Severely decreased 15-29 G5 Kidney failure <15",
-       "verified": true,
-       "verified_by": "quote_match",
-       "verified_on": "2026-11-30"
-      }
-     ],
+     "change_zh": "2026-11-30：条件收窄到引语范围：斋月共识原文为 Chronic dialysis，不再用 eGFR <15 代替正在透析",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -2900,6 +3131,85 @@
      "reason_en": "NICE suspected-cancer guidance lists unexplained weight loss as a finding that needs assessment and consideration of urgent investigation or referral",
      "source": "nice_ng12_symptoms",
      "quote": "Weight loss (unexplained) Several, including colorectal, gastro-oesophageal, lung, prostate, pancreatic or urological cancer Carry out an assessment for additional symptoms, signs or findings that may help to clarify which cancer is most likely Offer urgent investigation, or a suspected cancer pathway referral, or a non-specific symptoms pathway referral [1.13.2]",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.inflammatory_bowel_disease",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "inflammatory_bowel_disease"
+      }
+     ],
+     "reason_zh": "NICE NG246 要求制定减能量饮食时考虑炎症性肠病等合并症",
+     "reason_en": "NICE NG246: take inflammatory bowel disease into account in energy-reducing diets",
+     "source": "nice_ng246_diet",
+     "quote": "any comorbidities (such as eating disorders or disordered eating, type 1 diabetes, inflammatory bowel disease or metabolic dysfunction-associated steatotic liver disease)",
+     "change_zh": "2026-11-30：新增。NICE 原文",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.type_1_diabetes_nice",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "type_1_diabetes"
+      }
+     ],
+     "reason_zh": "NICE NG246 把 1 型糖尿病列为减能量饮食须考虑的合并症",
+     "reason_en": "NICE NG246 lists type 1 diabetes among comorbidities for energy-reducing diets",
+     "source": "nice_ng246_diet",
+     "quote": "any comorbidities (such as eating disorders or disordered eating, type 1 diabetes, inflammatory bowel disease or metabolic dysfunction-associated steatotic liver disease)",
+     "change_zh": "2026-11-30：新增。与热量限制下同一句 NICE 原文的等级一致",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.secretagogue_monitoring",
+     "level": "monitor",
+     "applies_when": [
+      {
+       "field": "medication",
+       "op": "has",
+       "value": "sulfonylurea"
+      }
+     ],
+     "reason_zh": "ADA 2026：使用胰岛素或促泌剂的糖尿病患者在禁食期间应接受医疗监测",
+     "reason_en": "ADA 2026: people on insulin or secretagogues should be medically monitored while fasting",
+     "monitor": [
+      "禁食期间的血糖"
+     ],
+     "source": "ada_soc2026_s5",
+     "quote": "People with diabetes who are taking insulin and/or secretagogues should be medically monitored during the fasting period (219).",
+     "change_zh": "2026-11-30：新增。ADA 原文（监测项）",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.frailty",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "frailty"
+      }
+     ],
+     "reason_zh": "间歇性禁食与糖尿病管理综述指出衰弱老人风险特殊，应劝其不要进行间歇性禁食",
+     "reason_en": "Review: frail older adults should be dissuaded from intermittent fasting",
+     "source": "if_diabetes_mgmt_2019",
+     "quote": "Furthermore, some populations have unique risks and should be dissuaded from engaging in intermittent fasting, especially if they have diabetes. This includes pregnant and lactating women, young children, adults of advanced age, and older adults who are frail.",
+     "change_zh": "2026-11-30：新增。综述原文",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -2946,13 +3256,17 @@
     "low-carbohydrate diet",
     "very-low-carbohydrate diet",
     "low-carb diet",
-    "LCHF"
+    "LCHF",
+    "keto",
+    "low carb",
+    "low-carb"
    ],
    "names_zh": [
     "生酮饮食",
     "低碳水饮食",
     "极低碳水饮食",
-    "低碳饮食"
+    "低碳饮食",
+    "生酮"
    ],
    "kind": "lifestyle",
    "category": "diet",
@@ -3578,6 +3892,11 @@
        "field": "condition",
        "op": "has",
        "value": "sarcopenia"
+      },
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "chronic_kidney_disease"
       }
      ],
      "reason_zh": "KDIGO 2024 建议伴衰弱或肌少症的老年人考虑更高的蛋白质与热量目标；ESPEN 建议老年人至少 1.0–1.2 g/kg/日",
@@ -3586,7 +3905,8 @@
      "quote": "Practice Point 3.3.1.5: In older adults with underlying conditions such as frailty and sarcopenia, consider higher protein and calorie dietary targets.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：KDIGO 2024 该实践要点针对慢性肾病成人，收窄为同时患慢性肾病"
     },
     {
      "id": "low_protein.frailty",
@@ -3596,6 +3916,11 @@
        "field": "condition",
        "op": "has",
        "value": "frailty"
+      },
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "chronic_kidney_disease"
       }
      ],
      "reason_zh": "KDIGO 2024 建议伴衰弱或肌少症的老年人考虑更高的蛋白质与热量目标",
@@ -3604,7 +3929,8 @@
      "quote": "Practice Point 3.3.1.5: In older adults with underlying conditions such as frailty and sarcopenia, consider higher protein and calorie dietary targets.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：KDIGO 2024 该实践要点针对慢性肾病成人，收窄为同时患慢性肾病"
     },
     {
      "id": "low_protein.child_ckd",
@@ -3746,14 +4072,19 @@
      "claim_zh": "荟萃分析（11 项 RCT）：与对照饮食相比，纯素饮食降低体重约 4.1 kg、HbA1c 0.18 个百分点、LDL 0.24 mmol/L",
      "claim_en": "Meta-analysis of 11 RCTs: vegan diets lowered body weight by ~4.1 kg, HbA1c by 0.18 points and LDL by 0.24 mmol/L versus control diets",
      "design": "meta-analysis",
-     "direction": "surrogate_only",
+     "direction": "benefit",
      "outcome_en": "body weight, BMI, HbA1c, total and LDL cholesterol",
      "population_en": "796 adults with overweight or type 2 diabetes",
      "source": "termannsen2022_vegan_ma",
      "quote": "In comparison with control diets, vegan diets reduced body weight (-4.1 kg, 95% confidence interval (CI) -5.9 to -2.4, p < 0.001), body mass index (BMI) (-1.38 kg/m2, 95% CI -1.96 to -0.80, p < 0.001), glycated hemoglobin (HbA1c) (-0.18% points, 95% CI -0.29 to -0.07, p = 0.002), total cholesterol (-0.30 mmol/L, 95% CI -0.52 to -0.08, p = 0.007), and low-density lipoprotein cholesterol (-0.24 mmol/L, 95% CI -0.40 to -0.07, p = 0.005).",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "population_condition": [
+      "overweight_or_obesity",
+      "type_2_diabetes"
+     ],
+     "change_zh": "2026-11-30：按证据分级重新核对：随机试验荟萃分析显示体重、HbA1c、LDL 下降，属心血管代谢危险因素获益；该荟萃分析只纳入超重或 2 型糖尿病成人，获益只对这两类人计入"
     },
     {
      "claim_zh": "同一荟萃分析：纯素饮食对血压、HDL 和甘油三酯无影响",
@@ -4314,7 +4645,7 @@
       {
        "field": "medication",
        "op": "has",
-       "value": "cyp3a4_inhibitor"
+       "value": "strong_cyp3a4_inhibitor"
       }
      ],
      "reason_zh": "说明书要求避免与强效 CYP3A4/P-gp 抑制剂合用（显著升高血药浓度）。",
@@ -4323,7 +4654,8 @@
      "quote": "Avoid concomitant use of sirolimus with strong inhibitors of CYP3A4 and/or P-gp (such as ketoconazole, voriconazole, itraconazole, erythromycin, telithromycin, or clarithromycin) or strong inducers of CYP3A4 and/or P-gp (such as rifampin or rifabutin)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：说明书 5.20 只对强效 CYP3A4/P-gp 抑制剂写 Avoid，条件由任何 CYP3A4 抑制剂收窄为 strong_cyp3a4_inhibitor"
     },
     {
      "id": "rapamycin.cyp3a4_inducer",
@@ -4332,7 +4664,7 @@
       {
        "field": "medication",
        "op": "has",
-       "value": "cyp3a4_inducer"
+       "value": "strong_cyp3a4_inducer"
       }
      ],
      "reason_zh": "说明书要求避免与强效 CYP3A4/P-gp 诱导剂合用（显著降低血药浓度）。",
@@ -4341,7 +4673,8 @@
      "quote": "Avoid concomitant use of sirolimus with strong inhibitors of CYP3A4 and/or P-gp (such as ketoconazole, voriconazole, itraconazole, erythromycin, telithromycin, or clarithromycin) or strong inducers of CYP3A4 and/or P-gp (such as rifampin or rifabutin)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：说明书 5.20 只对强效诱导剂写 Avoid，条件收窄为 strong_cyp3a4_inducer"
     },
     {
      "id": "rapamycin.calcineurin_inhibitor",
@@ -4479,7 +4812,7 @@
     },
     {
      "id": "rapamycin.under_18",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -4494,11 +4827,12 @@
      "quote": "The safety and efficacy of Sirolimus in pediatric patients <18 years have not been established.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "rapamycin.dose_above_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "weekly_dose_mg",
@@ -4514,11 +4848,12 @@
      "quote": "Participants received placebo, 5 mg or 10 mg compounded rapamycin weekly.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "rapamycin.trial_excl_anaemia",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "hemoglobin",
@@ -4534,11 +4869,12 @@
      "quote": "Anemia - Hg \\< 9.0 g/dl, Leukopenia - white blood cells (WBC) \\< 3,500/mm3 , Neutropenia - absolute neutrophil count \\< 2,000/mm3 , or Platelet count - platelet count \\< 125,000/mm3",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "rapamycin.trial_excl_low_platelets",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "platelets",
@@ -4554,11 +4890,12 @@
      "quote": "Anemia - Hg \\< 9.0 g/dl, Leukopenia - white blood cells (WBC) \\< 3,500/mm3 , Neutropenia - absolute neutrophil count \\< 2,000/mm3 , or Platelet count - platelet count \\< 125,000/mm3",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "rapamycin.trial_excl_egfr_30",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "egfr",
@@ -4574,11 +4911,12 @@
      "quote": "Impaired renal function, as defined as glomerular filtration rate (GFR) \\< 30",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "rapamycin.trial_excl_hba1c_7",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "hba1c",
@@ -4594,11 +4932,12 @@
      "quote": "Poorly controlled diabetes, as defined as HbA1c \\> 7%",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "rapamycin.trial_excl_type1",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -4612,11 +4951,12 @@
      "quote": "Type I Diabetes, or Insulin-dependent Type II diabetes",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "rapamycin.trial_excl_insulin",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -4630,11 +4970,12 @@
      "quote": "Type I Diabetes, or Insulin-dependent Type II diabetes",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "rapamycin.trial_excl_heart_failure",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -4648,11 +4989,12 @@
      "quote": "Congestive heart failure: self-assessed functional status of heart failure New York Heart Association (NYHA) classification III or IV",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；引语为 NYHA III–IV 级，适用于任何心衰时仅作为证据未覆盖提示"
     },
     {
      "id": "rapamycin.trial_excl_chemotherapy",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -4666,11 +5008,12 @@
      "quote": "Patients undergoing or scheduled to undergo chemotherapy or any other treatment for malignancy",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "rapamycin.trial_excl_active_cancer",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -4684,11 +5027,12 @@
      "quote": "Patients undergoing or scheduled to undergo chemotherapy or any other treatment for malignancy",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "rapamycin.trial_excl_glucocorticoid",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -4702,11 +5046,12 @@
      "quote": "Chronic oral corticosteroid or immunosuppressive medication use (e.g. Enbrel, Humira, methotrexate).",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "rapamycin.trial_excl_ldl",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "ldl",
@@ -4722,11 +5067,12 @@
      "quote": "Untreated dyslipidemia with LDL-c \\> 190 and family history of dyslipidemia, Total cholesterol \\> 350 mg/dl, or triglycerides \\> 880 mg/dl.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "rapamycin.trial_age_below_50",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -4742,11 +5088,12 @@
      "quote": "Inclusion Criteria: * Age 50-85",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "rapamycin.trial_age_above_85",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -4760,6 +5107,45 @@
      "reason_en": "PEARL enrolled ages 50-85 only; over 85 not studied.",
      "source": "pearl_nct",
      "quote": "Inclusion Criteria: * Age 50-85",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+    },
+    {
+     "id": "rapamycin.moderate_cyp3a4_inhibitor",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "medication",
+       "op": "has",
+       "value": "cyp3a4_inhibitor"
+      }
+     ],
+     "reason_zh": "说明书 7.4 节（弱效和中效 CYP3A4 与 P-gp 抑制剂）：合用时须谨慎，西罗莫司或合用药物可能需要调整剂量",
+     "reason_en": "Label 7.4 (weak and moderate CYP3A4/P-gp inhibitors): exercise caution; doses may need adjusting",
+     "source": "label_sirolimus",
+     "quote": "Exercise caution when using sirolimus with drugs or agents that are modulators of CYP3A4 and P-gp.",
+     "change_zh": "2026-11-30：新增。说明书把中效、弱效 CYP3A4 调节剂定为谨慎合用（Exercise caution），按原文定级为 caution",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "rapamycin.moderate_cyp3a4_inducer",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "medication",
+       "op": "has",
+       "value": "cyp3a4_inducer"
+      }
+     ],
+     "reason_zh": "说明书 7.4 节（弱效和中效 CYP3A4 与 P-gp 诱导剂）：合用时须谨慎，西罗莫司或合用药物可能需要调整剂量",
+     "reason_en": "Label 7.4 (weak and moderate CYP3A4/P-gp inducers): exercise caution; doses may need adjusting",
+     "source": "label_sirolimus",
+     "quote": "Exercise caution when using sirolimus with drugs or agents that are modulators of CYP3A4 and P-gp.",
+     "change_zh": "2026-11-30：新增。说明书把中效、弱效 CYP3A4 调节剂定为谨慎合用（Exercise caution），按原文定级为 caution",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -5103,7 +5489,7 @@
     },
     {
      "id": "metformin.under_10",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -5118,7 +5504,8 @@
      "quote": "Safety and effectiveness of metformin hydrochloride tablets have not been established in pediatric patients less than 10 years old.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "metformin.dose_above_label_max",
@@ -5145,36 +5532,35 @@
      "level": "caution",
      "applies_when": [
       {
+       "field": "age",
+       "op": ">=",
+       "value": 65,
+       "unit": "years",
+       "printed": "65 and older"
+      },
+      {
        "field": "condition",
        "op": "has",
-       "value": "sarcopenia"
+       "value": "regular_resistance_training"
       }
      ],
-     "reason_zh": "MASTERS 随机试验中，健康老年人服用二甲双胍（每日 1,700 mg）削弱了抗阻训练带来的瘦体重和大腿肌量增长。",
+     "reason_zh": "MASTERS 随机试验中，65 岁以上老人在渐进抗阻训练期间服用二甲双胍（每日 1,700 mg）削弱了瘦体重和大腿肌量的增长",
      "reason_en": "In the MASTERS RCT, metformin (1,700 mg/day) blunted lean mass and thigh muscle gains from resistance training in healthy older adults.",
      "source": "masters_2019",
      "quote": "These results underscore the benefits of PRT in older adults, but metformin negatively impacts the hypertrophic response to resistance training in healthy older individuals.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
-    },
-    {
-     "id": "metformin.frailty_resistance_training",
-     "level": "caution",
-     "applies_when": [
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：MASTERS 研究对象为做渐进抗阻训练的 65 岁以上健康老人，由肌少症收窄为 65 岁以上且规律抗阻训练者",
+     "also": [
       {
-       "field": "condition",
-       "op": "has",
-       "value": "frailty"
+       "source": "masters_2019",
+       "quote": "Metformin reduces inflammation, so we hypothesized that metformin would augment the muscle response to PRT in healthy women and men aged 65 and older.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
       }
-     ],
-     "reason_zh": "MASTERS 随机试验中，二甲双胍削弱了老年人抗阻训练的肌肉增长效应。",
-     "reason_en": "In the MASTERS RCT, metformin blunted the muscle hypertrophy response to resistance training in older adults.",
-     "source": "masters_2019",
-     "quote": "These results underscore the benefits of PRT in older adults, but metformin negatively impacts the hypertrophic response to resistance training in healthy older individuals.",
-     "verified": true,
-     "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     ]
     }
    ],
    "monitoring": [
@@ -5222,14 +5608,18 @@
      "claim_zh": "说明书汇总的 2 型糖尿病随机双盲试验：在饮食治疗基础上加用阿卡波糖，HbA1c 下降 0.78%，餐后 1 小时血糖下降 74.4 mg/dL（替代指标）。",
      "claim_en": "Label RCTs in type 2 diabetes: added to diet, HbA1c -0.78% and 1-hour post-meal glucose -74.4 mg/dL (surrogate).",
      "design": "RCT",
-     "direction": "surrogate_only",
+     "direction": "benefit",
      "outcome_en": "HbA1c, 1-hour postprandial glucose",
      "population_en": "adults with type 2 diabetes on diet only (n=109)",
      "source": "label_acarbose",
      "quote": "Study 1 (n=109) involved patients on background treatment with diet only. The mean effect of the addition of acarbose tablets to diet therapy was a change in HbA1c of -0.78%, and an improvement of one-hour postprandial glucose of -74.4 mg/dL.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "population_condition": [
+      "type_2_diabetes"
+     ],
+     "change_zh": "2026-11-30：按证据分级重新核对：随机双盲试验 HbA1c 下降属危险因素获益，只对 2 型糖尿病计入（处方药倾向不变）"
     }
    ],
    "cautions": [
@@ -5263,27 +5653,6 @@
      ],
      "reason_zh": "说明书将肝硬化列为禁忌。",
      "reason_en": "The label lists cirrhosis as a contraindication.",
-     "source": "label_acarbose",
-     "quote": "Acarbose tablets are contraindicated in patients with diabetic ketoacidosis or cirrhosis.",
-     "monitor": [
-      "ALT/AST"
-     ],
-     "verified": true,
-     "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
-    },
-    {
-     "id": "acarbose.liver_disease",
-     "level": "caution",
-     "applies_when": [
-      {
-       "field": "condition",
-       "op": "has",
-       "value": "liver_disease"
-      }
-     ],
-     "reason_zh": "说明书将肝硬化列为禁忌，并报告转氨酶升高及暴发性肝炎；其他慢性肝病须先由医生评估。",
-     "reason_en": "Label contraindicates cirrhosis and reports transaminase elevations and fulminant hepatitis.",
      "source": "label_acarbose",
      "quote": "Acarbose tablets are contraindicated in patients with diabetic ketoacidosis or cirrhosis.",
      "monitor": [
@@ -5450,7 +5819,7 @@
     },
     {
      "id": "acarbose.pregnancy",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "pregnant",
@@ -5464,11 +5833,12 @@
      "quote": "The safety of acarbose tablets in pregnant women has not been established.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "acarbose.under_18",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -5484,7 +5854,8 @@
      "quote": "Safety and effectiveness of acarbose tablets in pediatric patients have not been established.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "acarbose.dose_above_label_max",
@@ -5837,7 +6208,7 @@
       {
        "field": "medication",
        "op": "has",
-       "value": "diuretic"
+       "value": "loop_diuretic"
       }
      ],
      "reason_zh": "说明书：使用袢利尿剂者容量不足或低血压风险增加，用药前须评估容量状态和肾功能。",
@@ -5850,7 +6221,8 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：说明书原文为 patients on loop diuretics，由任何利尿剂收窄为袢利尿剂"
     },
     {
      "id": "sglt2_inhibitor.egfr_below_60",
@@ -5878,7 +6250,7 @@
     },
     {
      "id": "sglt2_inhibitor.egfr_below_20",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "egfr",
@@ -5894,7 +6266,8 @@
      "quote": "Efficacy and safety trials with JARDIANCE did not enroll adult patients with an eGFR less than 20 mL/min/1.73 m 2 or on dialysis.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "sglt2_inhibitor.t2d_egfr_below_30",
@@ -6158,6 +6531,16 @@
      "level": "caution",
      "applies_when": [
       {
+       "field": "sex",
+       "op": "is",
+       "value": "female"
+      },
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "hormone_sensitive_cancer"
+      },
+      {
        "field": "condition",
        "op": "has",
        "value": "breast_cancer"
@@ -6169,7 +6552,8 @@
      "quote": "Caution is recommended for testosterone use in women with hormone-sensitive breast cancer (Expert Opinion).",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：共识原文为 women with hormone-sensitive breast cancer，收窄为女性激素敏感乳腺癌"
     },
     {
      "id": "testosterone.pregnancy",
@@ -6305,7 +6689,7 @@
     },
     {
      "id": "testosterone.hematocrit_above_50",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "hematocrit",
@@ -6324,11 +6708,12 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "testosterone.hemoglobin_above_160",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "hemoglobin",
@@ -6344,11 +6729,12 @@
      "quote": "Hemoglobin \\<10 g/dL or \\>16.0 g/dL",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "testosterone.psa_above_3",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "psa",
@@ -6368,7 +6754,8 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "testosterone.vte",
@@ -6426,7 +6813,7 @@
     },
     {
      "id": "testosterone.recent_cardiac_event",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "months_since_cardiac_event",
@@ -6451,11 +6838,12 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "testosterone.unstable_angina",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -6469,7 +6857,8 @@
      "quote": "Angina not controlled by treatment",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "testosterone.severe_luts",
@@ -6603,7 +6992,7 @@
     },
     {
      "id": "testosterone.egfr_below_30",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "egfr",
@@ -6628,11 +7017,12 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "testosterone.under_18",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -6645,6 +7035,158 @@
      "reason_en": "Label: safety and efficacy not established under 18 years.",
      "source": "label_testosterone",
      "quote": "Safety and efficacy of Testosterone Gel, 1.62% in males less than 18 years old have not been established",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+    },
+    {
+     "id": "testosterone.chronic_lung_disease",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "chronic_lung_disease"
+      }
+     ],
+     "reason_zh": "说明书：睾酮可能加重睡眠呼吸暂停，尤其是肥胖或慢性肺病等有危险因素者",
+     "reason_en": "Label: testosterone may potentiate sleep apnoea, especially with obesity or chronic lung disease",
+     "source": "label_testosterone",
+     "quote": "may potentiate sleep apnea in some patients, especially those with risk factors such as obesity or chronic lung diseases.",
+     "change_zh": "2026-11-30：新增。说明书原文",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "testosterone.opioid_not_studied",
+     "level": "not_studied",
+     "applies_when": [
+      {
+       "field": "medication",
+       "op": "has",
+       "value": "opioid"
+      }
+     ],
+     "reason_zh": "T Trials 排除了近三个月使用阿片类药物者，合用情况未经研究",
+     "reason_en": "The T Trials excluded opiate use in the past three months",
+     "source": "ttrials_nct",
+     "quote": "Opiate use within the past three months",
+     "change_zh": "2026-11-30：新增。试验排除标准，作为证据未覆盖标注",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "testosterone.hematocrit_54",
+     "level": "avoid",
+     "applies_when": [
+      {
+       "field": "hematocrit",
+       "op": ">=",
+       "value": 54,
+       "unit": "%",
+       "printed": "54%"
+      }
+     ],
+     "reason_zh": "EAU 男性性腺功能减退指南把红细胞比容 ≥54% 列为睾酮治疗的绝对禁忌",
+     "reason_en": "EAU guideline: haematocrit >=54% is an absolute contraindication to testosterone therapy",
+     "source": "eau_hypogonadism",
+     "quote": "Absolute contraindications Locally advanced or metastatic prostate cancer Male breast cancer Men with an active desire to have children Haematocrit >= 54% Uncontrolled or poorly controlled congestive heart failure Relative contraindications IPSS score > 19 Baseline haematocrit 48-50% Familial history of venous thromboembolism",
+     "change_zh": "2026-11-30：新增。EAU 指南禁忌表原文，替代 TRAVERSE 排除标准作为红细胞比容的主依据",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "testosterone.hematocrit_48",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "hematocrit",
+       "op": ">=",
+       "value": 48,
+       "unit": "%",
+       "printed": "48-50%"
+      }
+     ],
+     "reason_zh": "EAU 指南把基线红细胞比容 48–50% 列为相对禁忌、≥54% 列为绝对禁忌；48% 起开始前须仔细评估（50–54% 介于两者之间，按相对禁忌处理）",
+     "reason_en": "EAU guideline: baseline haematocrit 48-50% is a relative contraindication (>=54% absolute); 50-54% is treated as relative",
+     "source": "eau_hypogonadism",
+     "quote": "Lower baseline haematocrit (48-50%) should be carefully evaluated before testosterone therapy initiation to avoid pathological increases during treatment",
+     "also": [
+      {
+       "source": "eau_hypogonadism",
+       "quote": "Absolute contraindications Locally advanced or metastatic prostate cancer Male breast cancer Men with an active desire to have children Haematocrit >= 54% Uncontrolled or poorly controlled congestive heart failure Relative contraindications IPSS score > 19 Baseline haematocrit 48-50% Familial history of venous thromboembolism",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "change_zh": "2026-11-30：新增。EAU 指南原文；50–54% 不在原文两档之内，取较轻的一档（caution）并写明",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "testosterone.desire_for_children",
+     "level": "avoid",
+     "applies_when": [
+      {
+       "field": "sex",
+       "op": "is",
+       "value": "male"
+      },
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "planning_pregnancy"
+      }
+     ],
+     "reason_zh": "EAU 指南把有生育愿望的男性列为睾酮治疗的绝对禁忌（外源睾酮抑制精子发生）",
+     "reason_en": "EAU guideline: men with an active desire to have children (absolute contraindication)",
+     "source": "eau_hypogonadism",
+     "quote": "Absolute contraindications Locally advanced or metastatic prostate cancer Male breast cancer Men with an active desire to have children Haematocrit >= 54% Uncontrolled or poorly controlled congestive heart failure Relative contraindications IPSS score > 19 Baseline haematocrit 48-50% Familial history of venous thromboembolism",
+     "change_zh": "2026-11-30：新增。EAU 指南禁忌表原文",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "testosterone.uncontrolled_heart_failure",
+     "level": "avoid",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "decompensated_heart_failure"
+      }
+     ],
+     "reason_zh": "EAU 指南把未控制或控制不佳的充血性心衰列为睾酮治疗的绝对禁忌",
+     "reason_en": "EAU guideline: uncontrolled or poorly controlled congestive heart failure (absolute contraindication)",
+     "source": "eau_hypogonadism",
+     "quote": "Absolute contraindications Locally advanced or metastatic prostate cancer Male breast cancer Men with an active desire to have children Haematocrit >= 54% Uncontrolled or poorly controlled congestive heart failure Relative contraindications IPSS score > 19 Baseline haematocrit 48-50% Familial history of venous thromboembolism",
+     "change_zh": "2026-11-30：新增。EAU 指南禁忌表原文",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "testosterone.cardiovascular_events",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "recent_cardiac_event"
+      }
+     ],
+     "reason_zh": "EAU 指南要求开具睾酮时考虑心血管事件等情况",
+     "reason_en": "EAU guideline: cardiovascular events should be considered when prescribing testosterone",
+     "source": "eau_hypogonadism",
+     "quote": "Similarly, conditions such as cardiovascular (CV) events as well as uncontrolled or poorly controlled congestive heart failure should be considered when prescribing testosterone therapy [85].",
+     "change_zh": "2026-11-30：新增。EAU 指南原文；T Trials 3 个月排除标准另作证据未覆盖标注",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -7158,7 +7700,7 @@
     },
     {
      "id": "menopausal_hormone_therapy.under_18",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -7174,7 +7716,8 @@
      "quote": "Safety and effectiveness in pediatric patients have not been established.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "menopausal_hormone_therapy.male",
@@ -7190,6 +7733,47 @@
      "reason_en": "Label: large estrogen doses in men increased nonfatal MI, PE and thrombophlebitis.",
      "source": "label_estradiol_oral",
      "quote": "treat cancer of the prostate and breast, have been shown in a large prospective clinical trial in men to increase the risks of nonfatal myocardial infarction, pulmonary embolism, and thrombophlebitis.",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "menopausal_hormone_therapy.thyroid_hormone",
+     "level": "monitor",
+     "applies_when": [
+      {
+       "field": "medication",
+       "op": "has",
+       "value": "thyroid_hormone"
+      }
+     ],
+     "reason_zh": "说明书：依赖甲状腺激素替代治疗者用雌激素后可能需要增加剂量，应监测甲状腺功能",
+     "reason_en": "Label: women on thyroid replacement may need higher doses with estrogen; monitor thyroid function",
+     "monitor": [
+      "甲状腺功能（游离 T4）"
+     ],
+     "source": "label_estradiol_oral",
+     "quote": "Patients dependent on thyroid hormone replacement therapy who are also receiving estrogens may require increased doses of their thyroid replacement therapy.",
+     "change_zh": "2026-11-30：新增。说明书原文",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "menopausal_hormone_therapy.epilepsy",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "epilepsy"
+      }
+     ],
+     "reason_zh": "说明书：雌激素可加重癫痫等疾病，此类女性应谨慎使用",
+     "reason_en": "Label: estrogens may exacerbate epilepsy; use with caution",
+     "source": "label_estradiol_oral",
+     "quote": "Estrogens may cause an exacerbation of asthma, diabetes mellitus, epilepsy, migraine or porphyria, systemic lupus erythematosus, and hepatic hemangiomas and should be used with caution in women with these conditions.",
+     "change_zh": "2026-11-30：新增。说明书原文",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -7336,6 +7920,11 @@
        "value": 0.07,
        "unit": "months",
        "printed": "within two days"
+      },
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "recent_cardiac_event"
       }
      ],
      "reason_zh": "ACPICR 2023 标准把两天内的急性心肌梗死列为运动测试与运动训练的绝对禁忌。",
@@ -7344,7 +7933,8 @@
      "quote": "Absolute Contraindications [10] o Acute myocardial infarction (MI) within two days o Ongoing unstable angina o Uncontrolled cardiac arrhythmia with haemodynamic compromise o Active endocarditis o Symptomatic severe aortic stenosis o Decompensated heart failure o Acute pulmonary embolism, pulmonary infarction, or deep venous thrombosis o Acute myocarditis or pericarditis o Acute aortic dissection o Physical disability that precludes safe and adequate testing",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：两天内的急性心梗必然属于近期心脏事件（6 个月内），加上该条件，使已说明没有近期心脏事件的人不再被追问距事件月数"
     },
     {
      "id": "hiit.recent_cardiac_event",
@@ -7420,15 +8010,15 @@
     },
     {
      "id": "hiit.arrhythmia",
-     "level": "caution",
+     "level": "avoid",
      "applies_when": [
       {
        "field": "condition",
        "op": "has",
-       "value": "arrhythmia"
+       "value": "uncontrolled_arrhythmia"
       }
      ],
-     "reason_zh": "ACPICR 2023 把伴血流动力学障碍的未控制心律失常列为绝对禁忌，把高度或完全性心脏传导阻滞列为相对禁忌，须先由医生评估。",
+     "reason_zh": "ACPICR 2023 把伴血流动力学障碍的未控制心律失常列为运动的绝对禁忌",
      "reason_en": "ACPICR 2023 lists uncontrolled arrhythmia with haemodynamic compromise as an absolute and advanced/complete heart block as a relative contraindication.",
      "source": "acpicr2023",
      "quote": "Absolute Contraindications [10] o Acute myocardial infarction (MI) within two days o Ongoing unstable angina o Uncontrolled cardiac arrhythmia with haemodynamic compromise o Active endocarditis o Symptomatic severe aortic stenosis o Decompensated heart failure o Acute pulmonary embolism, pulmonary infarction, or deep venous thrombosis o Acute myocarditis or pericarditis o Acute aortic dissection o Physical disability that precludes safe and adequate testing",
@@ -7443,7 +8033,8 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：ACPICR 原文为伴血流动力学障碍的未控制心律失常（绝对禁忌），收窄为 uncontrolled_arrhythmia 并按原文定为 avoid"
     },
     {
      "id": "hiit.severe_aortic_stenosis",
@@ -7546,34 +8137,36 @@
       {
        "field": "condition",
        "op": "has",
-       "value": "stroke_history"
+       "value": "recent_stroke"
       }
      ],
-     "reason_zh": "ACPICR 2023 把近期卒中或短暂性脑缺血发作列为运动的相对禁忌。",
+     "reason_zh": "ACPICR 2023 把近期卒中或短暂性脑缺血发作列为运动的相对禁忌",
      "reason_en": "ACPICR 2023 lists recent stroke or transient ischaemic attack as a relative contraindication.",
      "source": "acpicr2023",
      "quote": "Relative Contraindications [10] o Known obstructive left main coronary artery stenosis o Moderate-to-severe aortic stenosis with uncertain relationship to symptoms o Acquired, advanced or complete heart block o Recent stroke or transient ischaemic attack o Mental impairment with limited ability to co-operate o Resting hypertension with systolic blood pressure >200mmHg or diastolic >110mmHg o Uncorrected medical conditions (e.g. significant anaemia, electrolyte imbalance or hyperthyroidism)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：ACPICR 原文为 Recent stroke or transient ischaemic attack，由任何卒中史收窄为近期卒中或 TIA"
     },
     {
      "id": "hiit.venous_thromboembolism",
-     "level": "caution",
+     "level": "avoid",
      "applies_when": [
       {
        "field": "condition",
        "op": "has",
-       "value": "venous_thromboembolism"
+       "value": "acute_venous_thromboembolism"
       }
      ],
-     "reason_zh": "ACPICR 2023 把急性肺栓塞或深静脉血栓列为运动的绝对禁忌；既往血栓者需确认已非急性期。",
+     "reason_zh": "ACPICR 2023 把急性肺栓塞、肺梗死或深静脉血栓列为运动的绝对禁忌",
      "reason_en": "ACPICR 2023 lists acute pulmonary embolism or deep venous thrombosis as an absolute contraindication.",
      "source": "acpicr2023",
      "quote": "Absolute Contraindications [10] o Acute myocardial infarction (MI) within two days o Ongoing unstable angina o Uncontrolled cardiac arrhythmia with haemodynamic compromise o Active endocarditis o Symptomatic severe aortic stenosis o Decompensated heart failure o Acute pulmonary embolism, pulmonary infarction, or deep venous thrombosis o Acute myocarditis or pericarditis o Acute aortic dissection o Physical disability that precludes safe and adequate testing",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：ACPICR 原文为急性肺栓塞或深静脉血栓（绝对禁忌），由任何既往血栓收窄为急性期，并按原文定为 avoid"
     },
     {
      "id": "hiit.anaemia",
@@ -7984,6 +8577,120 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
+    },
+    {
+     "id": "hiit.arrhythmia_screening",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "arrhythmia"
+      }
+     ],
+     "reason_zh": "ACPICR 心血管人群运动标准要求开始运动前进行全面筛查和评估（心律失常属于心血管疾病）",
+     "reason_en": "ACPICR standards for people with cardiovascular disease require screening and assessment before exercise",
+     "source": "acpicr2023",
+     "quote": "There should be thorough screening, and an assessment prior to undertaking physical activity and exercise [10].",
+     "change_zh": "2026-11-30：新增。原 arrhythmia 规则引用绝对禁忌条目但适用于任何心律失常；拆为未控制者 avoid，其余心律失常按筛查评估要求 caution",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "hiit.decompensated_heart_failure",
+     "level": "avoid",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "decompensated_heart_failure"
+      }
+     ],
+     "reason_zh": "ACPICR 2023 把失代偿性心力衰竭列为运动的绝对禁忌",
+     "reason_en": "ACPICR 2023: decompensated heart failure is an absolute contraindication to exercise",
+     "source": "acpicr2023",
+     "quote": "Absolute Contraindications [10] o Acute myocardial infarction (MI) within two days o Ongoing unstable angina o Uncontrolled cardiac arrhythmia with haemodynamic compromise o Active endocarditis o Symptomatic severe aortic stenosis o Decompensated heart failure o Acute pulmonary embolism, pulmonary infarction, or deep venous thrombosis o Acute myocarditis or pericarditis o Acute aortic dissection o Physical disability that precludes safe and adequate testing",
+     "change_zh": "2026-11-30：新增。ACPICR 绝对禁忌条目中的失代偿性心衰",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "hiit.peripheral_neuropathy",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "peripheral_neuropathy"
+      }
+     ],
+     "reason_zh": "ADA 2026 要求医务人员评估周围神经病变等可能使某些运动成为禁忌或易致损伤的情况",
+     "reason_en": "ADA 2026: assess peripheral neuropathy and other conditions that might contraindicate some exercise",
+     "source": "ada_soc2026_s5",
+     "quote": "Health care professionals should assess for conditions that might contraindicate certain types of exercise or predispose to injury, such as inadequately managed hypertension, untreated proliferative retinopathy, autonomic neuropathy, orthostatic hypotension, peripheral neuropathy, balance impairment, and a history of foot ulcers or Charcot foot.",
+     "change_zh": "2026-11-30：新增。ADA 原文把周围神经病变列为需评估的情况",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "hiit.autonomic_neuropathy",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "autonomic_neuropathy"
+      }
+     ],
+     "reason_zh": "ADA 2026 要求医务人员评估自主神经病变等可能使某些运动成为禁忌的情况",
+     "reason_en": "ADA 2026: assess autonomic neuropathy before exercise",
+     "source": "ada_soc2026_s5",
+     "quote": "Health care professionals should assess for conditions that might contraindicate certain types of exercise or predispose to injury, such as inadequately managed hypertension, untreated proliferative retinopathy, autonomic neuropathy, orthostatic hypotension, peripheral neuropathy, balance impairment, and a history of foot ulcers or Charcot foot.",
+     "change_zh": "2026-11-30：新增。ADA 原文把自主神经病变列为需评估的情况",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "hiit.hypertrophic_cardiomyopathy",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "hypertrophic_cardiomyopathy"
+      }
+     ],
+     "reason_zh": "NHS 指出肥厚型心肌病患者的运动量和运动水平应由医生给出建议",
+     "reason_en": "NHS: with hypertrophic cardiomyopathy the doctor advises on the level and amount of exercise",
+     "source": "nhs_cardiomyopathy",
+     "quote": "Your doctor will advise about the level and amount of exercise you can do and recommend lifestyle changes you can make.",
+     "change_zh": "2026-11-30：新增。NHS 原文",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "hiit.vertebral_fracture",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "vertebral_fracture"
+      }
+     ],
+     "reason_zh": "英国骨质疏松运动共识：有椎体骨折或多发低能量骨折者冲击强度一般不超过快走",
+     "reason_en": "UK osteoporosis exercise consensus: with vertebral fracture, impact usually only up to brisk walking",
+     "source": "uk_osteo_exercise2022",
+     "quote": "People with vertebral fracture or multiple low trauma fractures should usually exercise only up to an impact equivalent to brisk walking.",
+     "change_zh": "2026-11-30：新增。共识原文；HIIT 含跳跃等高冲击动作",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
     }
    ],
    "monitoring": [
@@ -8043,7 +8750,7 @@
     {
      "claim_zh": "队列研究荟萃分析：肌肉强化活动与全因死亡、心血管病、总癌症、糖尿病和肺癌风险降低 10–17% 相关（观察性证据）。",
      "claim_en": "Cohort meta-analysis: muscle-strengthening activity associated with 10-17% lower risk of all-cause mortality, CVD, total cancer, diabetes and lung cancer (observational).",
-     "design": "meta-analysis",
+     "design": "cohort_meta-analysis",
      "direction": "benefit",
      "outcome_en": "all-cause mortality; CVD; cancer; diabetes incidence",
      "population_en": "adults without severe health conditions (16 prospective cohorts)",
@@ -8051,12 +8758,13 @@
      "quote": "Muscle-strengthening activities were associated with a 10-17% lower risk of all-cause mortality, cardiovascular disease (CVD), total cancer, diabetes and lung cancer.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：这是前瞻性队列研究的荟萃分析（关联），不是人体随机试验证据，design 改为 cohort_meta-analysis，不再支撑可以考虑"
     },
     {
      "claim_zh": "剂量反应呈 J 形：每周约 30–60 分钟时风险降低最大，更大量的额外获益不明确。",
      "claim_en": "Dose-response is J-shaped with maximum risk reduction at ~30-60 min/week; benefit of higher volumes unclear.",
-     "design": "meta-analysis",
+     "design": "cohort_meta-analysis",
      "direction": "mixed",
      "outcome_en": "dose-response for mortality, CVD, cancer, diabetes",
      "population_en": "adults (prospective cohorts)",
@@ -8064,17 +8772,50 @@
      "quote": "J-shaped associations with the maximum risk reduction (approximately 10-20%) at approximately 30-60 min/week of muscle-strengthening activities were found for all-cause mortality, CVD and total cancer, whereas an L-shaped association showing a large risk reduction at up to 60 min/week of muscle-strengthening activities was observed for diabetes.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：同上：队列研究的剂量反应荟萃分析"
     },
     {
      "claim_zh": "2 型糖尿病成人中，抗阻训练使肌力提高约 50%，HbA1c 降低 0.57%。",
      "claim_en": "In adults with type 2 diabetes, resistance exercise increases strength by about 50% and lowers A1C by 0.57%.",
      "design": "meta-analysis",
-     "direction": "surrogate_only",
+     "direction": "benefit",
      "outcome_en": "HbA1c; muscle strength",
      "population_en": "adults with type 2 diabetes",
      "source": "ada2016_pa",
      "quote": "Resistance exercise (free weights or weight machines) increases strength in adults with type 2 diabetes by about 50% (24) and improves A1C by 0.57% (64).",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30",
+     "population_condition": [
+      "type_2_diabetes"
+     ],
+     "change_zh": "2026-11-30：按证据分级重新核对：2 型糖尿病成人中肌力提高、HbA1c 下降属人体获益（危险因素与身体功能），只对 2 型糖尿病计入"
+    },
+    {
+     "claim_zh": "Cochrane 综述（121 项随机试验，6700 名老年人）：渐进抗阻训练改善身体功能，对肌力有大的正向作用",
+     "claim_en": "Cochrane review (121 RCTs, 6700 older adults): progressive resistance training improves physical function and strength",
+     "design": "meta-analysis",
+     "direction": "benefit",
+     "outcome_en": "physical function; muscle strength; gait speed",
+     "population_en": "older adults in randomised trials",
+     "source": "cochrane_prt_2009",
+     "quote": "This review provides evidence that PRT is an effective intervention for improving physical functioning in older people, including improving strength and the performance of some simple and complex activities.",
+     "change_zh": "2026-11-30：新增。随机试验荟萃分析的身体功能获益，替代被降级的队列证据",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "claim_zh": "随机试验荟萃分析：耐力训练与动态抗阻训练均降低收缩压和舒张压（血压正常者亦有下降）",
+     "claim_en": "Meta-analysis of RCTs: endurance and dynamic resistance training lower systolic and diastolic blood pressure",
+     "design": "meta-analysis",
+     "direction": "benefit",
+     "outcome_en": "systolic and diastolic blood pressure",
+     "population_en": "healthy adults in randomised trials (normal BP, prehypertension, hypertension)",
+     "source": "cornelissen2013_bp",
+     "quote": "Endurance, dynamic resistance, and isometric resistance training lower SBP and DBP, whereas combined training lowers only DBP.",
+     "change_zh": "2026-11-30：新增。血压属心血管代谢危险因素，随机试验荟萃分析",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -8109,6 +8850,11 @@
        "value": 0.07,
        "unit": "months",
        "printed": "within two days"
+      },
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "recent_cardiac_event"
       }
      ],
      "reason_zh": "ACPICR 2023 标准把两天内的急性心肌梗死列为运动测试与运动训练的绝对禁忌。",
@@ -8117,7 +8863,8 @@
      "quote": "Absolute Contraindications [10] o Acute myocardial infarction (MI) within two days o Ongoing unstable angina o Uncontrolled cardiac arrhythmia with haemodynamic compromise o Active endocarditis o Symptomatic severe aortic stenosis o Decompensated heart failure o Acute pulmonary embolism, pulmonary infarction, or deep venous thrombosis o Acute myocarditis or pericarditis o Acute aortic dissection o Physical disability that precludes safe and adequate testing",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：两天内的急性心梗必然属于近期心脏事件（6 个月内），加上该条件，使已说明没有近期心脏事件的人不再被追问距事件月数"
     },
     {
      "id": "resistance_training.recent_cardiac_event",
@@ -8193,15 +8940,15 @@
     },
     {
      "id": "resistance_training.arrhythmia",
-     "level": "caution",
+     "level": "avoid",
      "applies_when": [
       {
        "field": "condition",
        "op": "has",
-       "value": "arrhythmia"
+       "value": "uncontrolled_arrhythmia"
       }
      ],
-     "reason_zh": "ACPICR 2023 把伴血流动力学障碍的未控制心律失常列为绝对禁忌，把高度或完全性心脏传导阻滞列为相对禁忌，须先由医生评估。",
+     "reason_zh": "ACPICR 2023 把伴血流动力学障碍的未控制心律失常列为运动的绝对禁忌",
      "reason_en": "ACPICR 2023 lists uncontrolled arrhythmia with haemodynamic compromise as an absolute and advanced/complete heart block as a relative contraindication.",
      "source": "acpicr2023",
      "quote": "Absolute Contraindications [10] o Acute myocardial infarction (MI) within two days o Ongoing unstable angina o Uncontrolled cardiac arrhythmia with haemodynamic compromise o Active endocarditis o Symptomatic severe aortic stenosis o Decompensated heart failure o Acute pulmonary embolism, pulmonary infarction, or deep venous thrombosis o Acute myocarditis or pericarditis o Acute aortic dissection o Physical disability that precludes safe and adequate testing",
@@ -8216,7 +8963,8 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：ACPICR 原文为伴血流动力学障碍的未控制心律失常（绝对禁忌），收窄为 uncontrolled_arrhythmia 并按原文定为 avoid"
     },
     {
      "id": "resistance_training.severe_aortic_stenosis",
@@ -8319,34 +9067,36 @@
       {
        "field": "condition",
        "op": "has",
-       "value": "stroke_history"
+       "value": "recent_stroke"
       }
      ],
-     "reason_zh": "ACPICR 2023 把近期卒中或短暂性脑缺血发作列为运动的相对禁忌。",
+     "reason_zh": "ACPICR 2023 把近期卒中或短暂性脑缺血发作列为运动的相对禁忌",
      "reason_en": "ACPICR 2023 lists recent stroke or transient ischaemic attack as a relative contraindication.",
      "source": "acpicr2023",
      "quote": "Relative Contraindications [10] o Known obstructive left main coronary artery stenosis o Moderate-to-severe aortic stenosis with uncertain relationship to symptoms o Acquired, advanced or complete heart block o Recent stroke or transient ischaemic attack o Mental impairment with limited ability to co-operate o Resting hypertension with systolic blood pressure >200mmHg or diastolic >110mmHg o Uncorrected medical conditions (e.g. significant anaemia, electrolyte imbalance or hyperthyroidism)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：ACPICR 原文为 Recent stroke or transient ischaemic attack，由任何卒中史收窄为近期卒中或 TIA"
     },
     {
      "id": "resistance_training.venous_thromboembolism",
-     "level": "caution",
+     "level": "avoid",
      "applies_when": [
       {
        "field": "condition",
        "op": "has",
-       "value": "venous_thromboembolism"
+       "value": "acute_venous_thromboembolism"
       }
      ],
-     "reason_zh": "ACPICR 2023 把急性肺栓塞或深静脉血栓列为运动的绝对禁忌；既往血栓者需确认已非急性期。",
+     "reason_zh": "ACPICR 2023 把急性肺栓塞、肺梗死或深静脉血栓列为运动的绝对禁忌",
      "reason_en": "ACPICR 2023 lists acute pulmonary embolism or deep venous thrombosis as an absolute contraindication.",
      "source": "acpicr2023",
      "quote": "Absolute Contraindications [10] o Acute myocardial infarction (MI) within two days o Ongoing unstable angina o Uncontrolled cardiac arrhythmia with haemodynamic compromise o Active endocarditis o Symptomatic severe aortic stenosis o Decompensated heart failure o Acute pulmonary embolism, pulmonary infarction, or deep venous thrombosis o Acute myocarditis or pericarditis o Acute aortic dissection o Physical disability that precludes safe and adequate testing",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：ACPICR 原文为急性肺栓塞或深静脉血栓（绝对禁忌），由任何既往血栓收窄为急性期，并按原文定为 avoid"
     },
     {
      "id": "resistance_training.anaemia",
@@ -8683,6 +9433,101 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
+    },
+    {
+     "id": "resistance_training.arrhythmia_screening",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "arrhythmia"
+      }
+     ],
+     "reason_zh": "ACPICR 心血管人群运动标准要求开始运动前进行全面筛查和评估（心律失常属于心血管疾病）",
+     "reason_en": "ACPICR standards for people with cardiovascular disease require screening and assessment before exercise",
+     "source": "acpicr2023",
+     "quote": "There should be thorough screening, and an assessment prior to undertaking physical activity and exercise [10].",
+     "change_zh": "2026-11-30：新增。原 arrhythmia 规则引用绝对禁忌条目但适用于任何心律失常；拆为未控制者 avoid，其余心律失常按筛查评估要求 caution",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "resistance_training.decompensated_heart_failure",
+     "level": "avoid",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "decompensated_heart_failure"
+      }
+     ],
+     "reason_zh": "ACPICR 2023 把失代偿性心力衰竭列为运动的绝对禁忌",
+     "reason_en": "ACPICR 2023: decompensated heart failure is an absolute contraindication to exercise",
+     "source": "acpicr2023",
+     "quote": "Absolute Contraindications [10] o Acute myocardial infarction (MI) within two days o Ongoing unstable angina o Uncontrolled cardiac arrhythmia with haemodynamic compromise o Active endocarditis o Symptomatic severe aortic stenosis o Decompensated heart failure o Acute pulmonary embolism, pulmonary infarction, or deep venous thrombosis o Acute myocarditis or pericarditis o Acute aortic dissection o Physical disability that precludes safe and adequate testing",
+     "change_zh": "2026-11-30：新增。ACPICR 绝对禁忌条目中的失代偿性心衰",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "resistance_training.peripheral_neuropathy",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "peripheral_neuropathy"
+      }
+     ],
+     "reason_zh": "ADA 2026 要求医务人员评估周围神经病变等可能使某些运动成为禁忌或易致损伤的情况",
+     "reason_en": "ADA 2026: assess peripheral neuropathy and other conditions that might contraindicate some exercise",
+     "source": "ada_soc2026_s5",
+     "quote": "Health care professionals should assess for conditions that might contraindicate certain types of exercise or predispose to injury, such as inadequately managed hypertension, untreated proliferative retinopathy, autonomic neuropathy, orthostatic hypotension, peripheral neuropathy, balance impairment, and a history of foot ulcers or Charcot foot.",
+     "change_zh": "2026-11-30：新增。ADA 原文把周围神经病变列为需评估的情况",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "resistance_training.autonomic_neuropathy",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "autonomic_neuropathy"
+      }
+     ],
+     "reason_zh": "ADA 2026 要求医务人员评估自主神经病变等可能使某些运动成为禁忌的情况",
+     "reason_en": "ADA 2026: assess autonomic neuropathy before exercise",
+     "source": "ada_soc2026_s5",
+     "quote": "Health care professionals should assess for conditions that might contraindicate certain types of exercise or predispose to injury, such as inadequately managed hypertension, untreated proliferative retinopathy, autonomic neuropathy, orthostatic hypotension, peripheral neuropathy, balance impairment, and a history of foot ulcers or Charcot foot.",
+     "change_zh": "2026-11-30：新增。ADA 原文把自主神经病变列为需评估的情况",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "resistance_training.hypertrophic_cardiomyopathy",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "hypertrophic_cardiomyopathy"
+      }
+     ],
+     "reason_zh": "NHS 指出肥厚型心肌病患者的运动量和运动水平应由医生给出建议",
+     "reason_en": "NHS: with hypertrophic cardiomyopathy the doctor advises on the level and amount of exercise",
+     "source": "nhs_cardiomyopathy",
+     "quote": "Your doctor will advise about the level and amount of exercise you can do and recommend lifestyle changes you can make.",
+     "change_zh": "2026-11-30：新增。NHS 原文",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
     }
    ],
    "monitoring": [
@@ -8753,7 +9598,7 @@
     {
      "claim_zh": "2 型糖尿病成人中，体力活动与心血管死亡风险降低及 HbA1c、血压、BMI、血脂下降相关（高确定性证据）。",
      "claim_en": "In adults with type 2 diabetes, physical activity is associated with lower CVD mortality and lower HbA1c, blood pressure, BMI and lipids (high certainty).",
-     "design": "meta-analysis",
+     "design": "cohort_meta-analysis",
      "direction": "benefit",
      "outcome_en": "CVD mortality; HbA1c; blood pressure; BMI; lipids",
      "population_en": "adults with type 2 diabetes",
@@ -8764,20 +9609,25 @@
      "verified_on": "2026-11-30",
      "population_condition": [
       "type_2_diabetes"
-     ]
+     ],
+     "change_zh": "2026-11-30：原文为 is associated with（关联），属观察性证据，design 改为 cohort_meta-analysis，不再支撑可以考虑"
     },
     {
      "claim_zh": "有氧运动改善 2 型糖尿病血糖控制，尤其每周至少 150 分钟时。",
      "claim_en": "Aerobic exercise improves glycaemic control in type 2 diabetes, particularly with at least 150 min/week.",
      "design": "meta-analysis",
-     "direction": "surrogate_only",
+     "direction": "benefit",
      "outcome_en": "glycaemic control (HbA1c)",
      "population_en": "adults with type 2 diabetes",
      "source": "ada2016_pa",
      "quote": "Moreover, aerobic exercise clearly improves glycemic control in type 2 diabetes, particularly when at least 150 min/week are undertaken (64).",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "population_condition": [
+      "type_2_diabetes"
+     ],
+     "change_zh": "2026-11-30：按证据分级重新核对：有氧运动改善 2 型糖尿病血糖控制属心血管代谢危险因素获益，只对 2 型糖尿病计入"
     },
     {
      "claim_zh": "Generation 100 随机试验：中等强度持续训练组相对对照组全因死亡 HR 1.24（0.73–2.10），无获益。",
@@ -8788,6 +9638,20 @@
      "population_en": "older adults aged 70-77, Norway",
      "source": "gen100_2020",
      "quote": "When MICT and HIIT were analysed separately, with the control group as reference (observed mortality of 4.7%), an absolute risk reduction of 1.7 percentage points was observed after HIIT (hazard ratio 0.63, 95% confidence interval 0.33 to 1.20) and an absolute increased risk of 1.2 percentage points after MICT (1.24, 0.73 to 2.10).",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "claim_zh": "随机试验荟萃分析：耐力训练与动态抗阻训练均降低收缩压和舒张压（血压正常者亦有下降）",
+     "claim_en": "Meta-analysis of RCTs: endurance and dynamic resistance training lower systolic and diastolic blood pressure",
+     "design": "meta-analysis",
+     "direction": "benefit",
+     "outcome_en": "systolic and diastolic blood pressure",
+     "population_en": "healthy adults in randomised trials (normal BP, prehypertension, hypertension)",
+     "source": "cornelissen2013_bp",
+     "quote": "Endurance, dynamic resistance, and isometric resistance training lower SBP and DBP, whereas combined training lowers only DBP.",
+     "change_zh": "2026-11-30：新增。血压属心血管代谢危险因素，随机试验荟萃分析",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -8822,6 +9686,11 @@
        "value": 0.07,
        "unit": "months",
        "printed": "within two days"
+      },
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "recent_cardiac_event"
       }
      ],
      "reason_zh": "ACPICR 2023 标准把两天内的急性心肌梗死列为运动测试与运动训练的绝对禁忌。",
@@ -8830,7 +9699,8 @@
      "quote": "Absolute Contraindications [10] o Acute myocardial infarction (MI) within two days o Ongoing unstable angina o Uncontrolled cardiac arrhythmia with haemodynamic compromise o Active endocarditis o Symptomatic severe aortic stenosis o Decompensated heart failure o Acute pulmonary embolism, pulmonary infarction, or deep venous thrombosis o Acute myocarditis or pericarditis o Acute aortic dissection o Physical disability that precludes safe and adequate testing",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：两天内的急性心梗必然属于近期心脏事件（6 个月内），加上该条件，使已说明没有近期心脏事件的人不再被追问距事件月数"
     },
     {
      "id": "endurance_training.recent_cardiac_event",
@@ -8906,15 +9776,15 @@
     },
     {
      "id": "endurance_training.arrhythmia",
-     "level": "caution",
+     "level": "avoid",
      "applies_when": [
       {
        "field": "condition",
        "op": "has",
-       "value": "arrhythmia"
+       "value": "uncontrolled_arrhythmia"
       }
      ],
-     "reason_zh": "ACPICR 2023 把伴血流动力学障碍的未控制心律失常列为绝对禁忌，把高度或完全性心脏传导阻滞列为相对禁忌，须先由医生评估。",
+     "reason_zh": "ACPICR 2023 把伴血流动力学障碍的未控制心律失常列为运动的绝对禁忌",
      "reason_en": "ACPICR 2023 lists uncontrolled arrhythmia with haemodynamic compromise as an absolute and advanced/complete heart block as a relative contraindication.",
      "source": "acpicr2023",
      "quote": "Absolute Contraindications [10] o Acute myocardial infarction (MI) within two days o Ongoing unstable angina o Uncontrolled cardiac arrhythmia with haemodynamic compromise o Active endocarditis o Symptomatic severe aortic stenosis o Decompensated heart failure o Acute pulmonary embolism, pulmonary infarction, or deep venous thrombosis o Acute myocarditis or pericarditis o Acute aortic dissection o Physical disability that precludes safe and adequate testing",
@@ -8929,7 +9799,8 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：ACPICR 原文为伴血流动力学障碍的未控制心律失常（绝对禁忌），收窄为 uncontrolled_arrhythmia 并按原文定为 avoid"
     },
     {
      "id": "endurance_training.severe_aortic_stenosis",
@@ -9032,34 +9903,36 @@
       {
        "field": "condition",
        "op": "has",
-       "value": "stroke_history"
+       "value": "recent_stroke"
       }
      ],
-     "reason_zh": "ACPICR 2023 把近期卒中或短暂性脑缺血发作列为运动的相对禁忌。",
+     "reason_zh": "ACPICR 2023 把近期卒中或短暂性脑缺血发作列为运动的相对禁忌",
      "reason_en": "ACPICR 2023 lists recent stroke or transient ischaemic attack as a relative contraindication.",
      "source": "acpicr2023",
      "quote": "Relative Contraindications [10] o Known obstructive left main coronary artery stenosis o Moderate-to-severe aortic stenosis with uncertain relationship to symptoms o Acquired, advanced or complete heart block o Recent stroke or transient ischaemic attack o Mental impairment with limited ability to co-operate o Resting hypertension with systolic blood pressure >200mmHg or diastolic >110mmHg o Uncorrected medical conditions (e.g. significant anaemia, electrolyte imbalance or hyperthyroidism)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：ACPICR 原文为 Recent stroke or transient ischaemic attack，由任何卒中史收窄为近期卒中或 TIA"
     },
     {
      "id": "endurance_training.venous_thromboembolism",
-     "level": "caution",
+     "level": "avoid",
      "applies_when": [
       {
        "field": "condition",
        "op": "has",
-       "value": "venous_thromboembolism"
+       "value": "acute_venous_thromboembolism"
       }
      ],
-     "reason_zh": "ACPICR 2023 把急性肺栓塞或深静脉血栓列为运动的绝对禁忌；既往血栓者需确认已非急性期。",
+     "reason_zh": "ACPICR 2023 把急性肺栓塞、肺梗死或深静脉血栓列为运动的绝对禁忌",
      "reason_en": "ACPICR 2023 lists acute pulmonary embolism or deep venous thrombosis as an absolute contraindication.",
      "source": "acpicr2023",
      "quote": "Absolute Contraindications [10] o Acute myocardial infarction (MI) within two days o Ongoing unstable angina o Uncontrolled cardiac arrhythmia with haemodynamic compromise o Active endocarditis o Symptomatic severe aortic stenosis o Decompensated heart failure o Acute pulmonary embolism, pulmonary infarction, or deep venous thrombosis o Acute myocarditis or pericarditis o Acute aortic dissection o Physical disability that precludes safe and adequate testing",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：ACPICR 原文为急性肺栓塞或深静脉血栓（绝对禁忌），由任何既往血栓收窄为急性期，并按原文定为 avoid"
     },
     {
      "id": "endurance_training.anaemia",
@@ -9366,6 +10239,101 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
+    },
+    {
+     "id": "endurance_training.arrhythmia_screening",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "arrhythmia"
+      }
+     ],
+     "reason_zh": "ACPICR 心血管人群运动标准要求开始运动前进行全面筛查和评估（心律失常属于心血管疾病）",
+     "reason_en": "ACPICR standards for people with cardiovascular disease require screening and assessment before exercise",
+     "source": "acpicr2023",
+     "quote": "There should be thorough screening, and an assessment prior to undertaking physical activity and exercise [10].",
+     "change_zh": "2026-11-30：新增。原 arrhythmia 规则引用绝对禁忌条目但适用于任何心律失常；拆为未控制者 avoid，其余心律失常按筛查评估要求 caution",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "endurance_training.decompensated_heart_failure",
+     "level": "avoid",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "decompensated_heart_failure"
+      }
+     ],
+     "reason_zh": "ACPICR 2023 把失代偿性心力衰竭列为运动的绝对禁忌",
+     "reason_en": "ACPICR 2023: decompensated heart failure is an absolute contraindication to exercise",
+     "source": "acpicr2023",
+     "quote": "Absolute Contraindications [10] o Acute myocardial infarction (MI) within two days o Ongoing unstable angina o Uncontrolled cardiac arrhythmia with haemodynamic compromise o Active endocarditis o Symptomatic severe aortic stenosis o Decompensated heart failure o Acute pulmonary embolism, pulmonary infarction, or deep venous thrombosis o Acute myocarditis or pericarditis o Acute aortic dissection o Physical disability that precludes safe and adequate testing",
+     "change_zh": "2026-11-30：新增。ACPICR 绝对禁忌条目中的失代偿性心衰",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "endurance_training.peripheral_neuropathy",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "peripheral_neuropathy"
+      }
+     ],
+     "reason_zh": "ADA 2026 要求医务人员评估周围神经病变等可能使某些运动成为禁忌或易致损伤的情况",
+     "reason_en": "ADA 2026: assess peripheral neuropathy and other conditions that might contraindicate some exercise",
+     "source": "ada_soc2026_s5",
+     "quote": "Health care professionals should assess for conditions that might contraindicate certain types of exercise or predispose to injury, such as inadequately managed hypertension, untreated proliferative retinopathy, autonomic neuropathy, orthostatic hypotension, peripheral neuropathy, balance impairment, and a history of foot ulcers or Charcot foot.",
+     "change_zh": "2026-11-30：新增。ADA 原文把周围神经病变列为需评估的情况",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "endurance_training.autonomic_neuropathy",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "autonomic_neuropathy"
+      }
+     ],
+     "reason_zh": "ADA 2026 要求医务人员评估自主神经病变等可能使某些运动成为禁忌的情况",
+     "reason_en": "ADA 2026: assess autonomic neuropathy before exercise",
+     "source": "ada_soc2026_s5",
+     "quote": "Health care professionals should assess for conditions that might contraindicate certain types of exercise or predispose to injury, such as inadequately managed hypertension, untreated proliferative retinopathy, autonomic neuropathy, orthostatic hypotension, peripheral neuropathy, balance impairment, and a history of foot ulcers or Charcot foot.",
+     "change_zh": "2026-11-30：新增。ADA 原文把自主神经病变列为需评估的情况",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "endurance_training.hypertrophic_cardiomyopathy",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "hypertrophic_cardiomyopathy"
+      }
+     ],
+     "reason_zh": "NHS 指出肥厚型心肌病患者的运动量和运动水平应由医生给出建议",
+     "reason_en": "NHS: with hypertrophic cardiomyopathy the doctor advises on the level and amount of exercise",
+     "source": "nhs_cardiomyopathy",
+     "quote": "Your doctor will advise about the level and amount of exercise you can do and recommend lifestyle changes you can make.",
+     "change_zh": "2026-11-30：新增。NHS 原文",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
     }
    ],
    "monitoring": [
@@ -9493,15 +10461,15 @@
     },
     {
      "id": "sauna.heart_failure",
-     "level": "caution",
+     "level": "avoid",
      "applies_when": [
       {
        "field": "condition",
        "op": "has",
-       "value": "heart_failure"
+       "value": "decompensated_heart_failure"
       }
      ],
-     "reason_zh": "失代偿性心衰被列为桑拿禁忌；稳定心衰的证据来自住院患者的远红外桑拿试验，与家用桑拿条件不同。",
+     "reason_zh": "综述引用的桑拿禁忌清单包括失代偿性心力衰竭",
      "reason_en": "Decompensated heart failure is listed as a contraindication; evidence in stable heart failure comes from hospital far-infrared sauna trials.",
      "source": "sauna_pad2025",
      "quote": "The researchers also recommended that \"natural contraindications,\" such as infectious diseases, acute chest pain, unstable angina pectoris, decompensated heart failure, and tight aortic stenosis should be considered as contraindications.",
@@ -9516,7 +10484,8 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：条件收窄到引语范围：引语只把失代偿性心衰列为桑拿禁忌（稳定心衰另有远红外桑拿随机试验），收窄为 decompensated_heart_failure 并按原文定为 avoid"
     },
     {
      "id": "sauna.active_infection",
@@ -9863,17 +10832,27 @@
        "value": "raynaud"
       }
      ],
-     "reason_zh": "冷水暴露综述排除了雷诺现象患者的研究，安全性未经研究。",
-     "reason_en": "The cold-water review excluded studies in people with Raynaud's (not studied).",
-     "source": "esperland2022_cold",
-     "quote": "Research on people with conditions such as diabetes, Raynauds, cardiovascular disease, homozygous sickle cell disease",
+     "reason_zh": "NHS 建议雷诺现象者避免温度骤变（冷水暴露综述也排除了雷诺现象者）",
+     "reason_en": "The NHS advises people with Raynaud's to avoid sudden changes in temperature",
+     "source": "nhs_raynauds",
+     "quote": "try to avoid sudden changes in temperature",
+     "also": [
+      {
+       "source": "esperland2022_cold",
+       "quote": "Research on people with conditions such as diabetes, Raynauds, cardiovascular disease, homozygous sickle cell disease",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "change_zh": "2026-11-30：改用指南/说明书原文作为主依据：NHS 对雷诺现象的建议是避免温度骤变；冷暴露正是温度骤变",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
     },
     {
      "id": "cold_exposure.type_1_diabetes",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -9887,11 +10866,12 @@
      "quote": "Research on people with conditions such as diabetes, Raynauds, cardiovascular disease, homozygous sickle cell disease",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "cold_exposure.type_2_diabetes",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -9905,11 +10885,12 @@
      "quote": "Research on people with conditions such as diabetes, Raynauds, cardiovascular disease, homozygous sickle cell disease",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "cold_exposure.age_over_65",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -9925,7 +10906,8 @@
      "quote": "Participants were adults aged 18-65 without routine experience of (hot-to-) cold showering who were employed when they entered the study.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     }
    ],
    "monitoring": [
@@ -10085,7 +11067,7 @@
     },
     {
      "id": "nicotinamide_riboside.under_18",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -10101,11 +11083,12 @@
      "quote": "The target population for these products is the adult population, excluding pregnant and lactating women. The applicant indicates that the products are not intended to be consumed by children.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "nicotinamide_riboside.ckd_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -10119,11 +11102,12 @@
      "quote": "* abnormal blood chemistries for renal and liver function (\\>1 standard deviation outside the normal range)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "nicotinamide_riboside.liver_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -10137,11 +11121,12 @@
      "quote": "* abnormal blood chemistries for renal and liver function (\\>1 standard deviation outside the normal range)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "nicotinamide_riboside.recent_cardiac_event_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -10155,11 +11140,12 @@
      "quote": "* having unstable angina, acute myocardial infarction, coronary angioplasty, or aorto-coronary bypass surgery as defined by the occurrence of an event, symptom, surgery, or change in medication and/or dosage within 3 months prior to enrollment",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "nicotinamide_riboside.bmi_over_40_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "bmi",
@@ -10175,11 +11161,12 @@
      "quote": "* body mass index (BMI) \\>40 kg/m2 (rationale: vascular function and blood pressure measurements can be inaccurate in severely obese subjects and these subjects may differ in many ways from normal weight, overweight or less obese subjects)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "nicotinamide_riboside.neoplastic_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -10193,7 +11180,8 @@
      "quote": "(v) metabolic, neoplastic or other physically or mentally debilitating disorders at baseline visit.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     }
    ],
    "monitoring": [
@@ -10301,7 +11289,7 @@
     },
     {
      "id": "nmn.pregnancy_not_assessed",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "pregnant",
@@ -10324,11 +11312,12 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "nmn.breastfeeding_not_assessed",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "breastfeeding",
@@ -10351,11 +11340,12 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "nmn.under_18",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -10371,11 +11361,12 @@
      "quote": "The NF consists of chemically synthesised β-NMN and is intended for use in food supplements as a source of niacin up to 300 mg/day. The target population is adults, excluding pregnant and lactating women.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "nmn.statin_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -10389,11 +11380,12 @@
      "quote": "2. Use of statin drugs",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "nmn.cardiopulmonary_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -10407,11 +11399,12 @@
      "quote": "5. Documented presence of atherosclerotic disease and/or cardiopulmonary disease",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "nmn.heart_failure_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -10425,11 +11418,12 @@
      "quote": "5. Documented presence of atherosclerotic disease and/or cardiopulmonary disease",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "nmn.smoker_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "smoker",
@@ -10443,11 +11437,12 @@
      "quote": "3. Having used any tobacco product or used a recreational drug in the past 6 months",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "nmn.bmi_over_35_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "bmi",
@@ -10463,11 +11458,12 @@
      "quote": "2. Body Mass Index (BMI) between 18.5 and 35 kg/m2",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "nmn.underweight_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "bmi",
@@ -10483,7 +11479,8 @@
      "quote": "2. Body Mass Index (BMI) between 18.5 and 35 kg/m2",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     }
    ],
    "monitoring": [
@@ -10548,7 +11545,7 @@
    "cautions": [
     {
      "id": "spermidine.dose_above_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "weekly_dose_mg",
@@ -10564,11 +11561,12 @@
      "quote": "In 12 healthy volunteers, 15 mg/d of spermidine was administered orally, and blood and saliva samples were taken.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "spermidine.wheat_intolerance_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -10582,11 +11580,12 @@
      "quote": "* Gluten, histamine or wheat seedling intolerance",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "spermidine.bleeding_disorder_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -10600,11 +11599,12 @@
      "quote": "* Coagulation disorder, Marcumar",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "spermidine.anticoagulant_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -10618,11 +11618,12 @@
      "quote": "* Coagulation disorder, Marcumar",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "spermidine.cancer_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -10636,11 +11637,12 @@
      "quote": "* Malignant tumors, current or past history",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "spermidine.stroke_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -10654,11 +11656,12 @@
      "quote": "* Brain tumors, stroke",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "spermidine.heart_failure_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -10672,11 +11675,12 @@
      "quote": "* Advanced heart or respiratory diseases, severe arteriosclerosis, untreated thyroid disease or diabetes",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "spermidine.under_18_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -10692,7 +11696,8 @@
      "quote": "* 60-90 years old",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     }
    ],
    "monitoring": []
@@ -10718,14 +11723,15 @@
      "claim_zh": "剂量反应荟萃分析：白藜芦醇小幅降低总胆固醇、甘油三酯和 LDL-C，HDL-C 不变。",
      "claim_en": "Dose-response meta-analysis: resveratrol modestly lowered total cholesterol, triglycerides and LDL-C, not HDL-C.",
      "design": "meta-analysis",
-     "direction": "surrogate_only",
+     "direction": "mixed",
      "outcome_en": "blood lipids",
      "population_en": "adults in RCTs",
      "source": "pmc_PMC9506025",
      "quote": "Findings from this study suggest that resveratrol may be beneficial to reduce TC, TG, and LDL-C levels in the blood.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：按证据分级重新核对：血脂终点属危险因素，但同类随机试验结论不一致（MedlinePlus 汇总代谢综合征患者血脂未改善），定为 mixed"
     },
     {
      "claim_zh": "NIH MedlinePlus 汇总试验后指出，代谢综合征患者口服白藜芦醇似乎不能降低血压、血糖或胆固醇。",
@@ -10853,24 +11859,6 @@
      "verified_on": "2026-11-30"
     },
     {
-     "id": "resveratrol.nsaid",
-     "level": "caution",
-     "applies_when": [
-      {
-       "field": "medication",
-       "op": "has",
-       "value": "nsaid"
-      }
-     ],
-     "reason_zh": "资料提示与其他减慢凝血的药物或补充剂合用可能增加出血风险。",
-     "reason_en": "The source notes added bleeding risk with other agents that slow clotting.",
-     "source": "medlineplus_resveratrol",
-     "quote": "Herbs and supplements that might slow blood clottingResveratrol might slow blood clotting and increase the risk of bleeding.",
-     "verified": true,
-     "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
-    },
-    {
      "id": "resveratrol.surgery",
      "level": "caution",
      "applies_when": [
@@ -10944,7 +11932,7 @@
     },
     {
      "id": "resveratrol.children",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -10960,7 +11948,8 @@
      "quote": "Children: People often consume resveratrol in small amounts in foods. But there isn't enough reliable information to know if it safe to take by mouth in larger amounts.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     }
    ],
    "monitoring": []
@@ -10970,13 +11959,11 @@
    "names_en": [
     "dasatinib plus quercetin",
     "dasatinib + quercetin",
-    "D+Q",
-    "senolytic"
+    "D+Q"
    ],
    "names_zh": [
     "达沙替尼+槲皮素",
     "达沙替尼加槲皮素",
-    "衰老细胞清除剂",
     "D+Q"
    ],
    "kind": "drug",
@@ -11088,18 +12075,18 @@
     },
     {
      "id": "dasatinib_quercetin.cyp3a4_inhibitor",
-     "level": "caution",
+     "level": "avoid",
      "applies_when": [
       {
        "field": "medication",
        "op": "has",
-       "value": "cyp3a4_inhibitor"
+       "value": "strong_cyp3a4_inhibitor"
       }
      ],
-     "reason_zh": "说明书要求避免合用强效 CYP3A4 抑制剂（升高达沙替尼浓度和毒性）；先导试验亦排除了强效 CYP3A4 抑制剂使用者。",
+     "reason_zh": "说明书要求避免合用强效 CYP3A4 抑制剂（升高达沙替尼浓度和毒性）",
      "reason_en": "The label says to avoid strong CYP3A4 inhibitors (higher dasatinib exposure and toxicity); the pilot also excluded them.",
      "source": "sprycel_label",
-     "quote": "Strong CYP3A4 Inhibitors The coadministration with strong CYP3A inhibitors may increase dasatinib concentrations [see Clinical Pharmacology (12.3) ] . Increased dasatinib concentrations may increase the risk of toxicity. Avoid concomitant use of strong CYP3A4 inhibitors.",
+     "quote": "Avoid concomitant use of strong CYP3A4 inhibitors.",
      "also": [
       {
        "source": "nct_NCT02848131",
@@ -11109,18 +12096,19 @@
        "verified_on": "2026-11-30"
       }
      ],
+     "change_zh": "2026-11-30：等级 caution→avoid：说明书原文为 Avoid concomitant use of strong CYP3A4 inhibitors；条件收窄为 strong_cyp3a4_inhibitor",
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
     },
     {
      "id": "dasatinib_quercetin.cyp3a4_inducer",
-     "level": "caution",
+     "level": "avoid",
      "applies_when": [
       {
        "field": "medication",
        "op": "has",
-       "value": "cyp3a4_inducer"
+       "value": "strong_cyp3a4_inducer"
       }
      ],
      "reason_zh": "说明书要求避免合用强效 CYP3A4 诱导剂和圣约翰草（降低达沙替尼浓度）。",
@@ -11129,11 +12117,12 @@
      "quote": "Strong CYP3A4 Inducers Avoid the use of concomitant strong CYP3A4 inducers and St. John's wort.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：等级 caution→avoid：说明书原文为 Avoid the use of concomitant strong CYP3A4 inducers；条件收窄为 strong_cyp3a4_inducer"
     },
     {
      "id": "dasatinib_quercetin.acid_reducer",
-     "level": "caution",
+     "level": "avoid",
      "applies_when": [
       {
        "field": "medication",
@@ -11147,7 +12136,8 @@
      "quote": "Do not administer H 2 antagonists or proton pump inhibitors with SPRYCEL. Consider the use of antacids in place of H 2 antagonists or proton pump inhibitors. Administer the antacid at least 2 hours prior to or 2 hours after the dose of SPRYCEL.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：等级 caution→avoid：说明书原文为 Do not administer H2 antagonists or proton pump inhibitors with SPRYCEL（药物相互作用摘要为 Avoid coadministration）"
     },
     {
      "id": "dasatinib_quercetin.qt_drug",
@@ -11217,7 +12207,7 @@
     },
     {
      "id": "dasatinib_quercetin.recent_cardiac_event",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -11231,7 +12221,8 @@
      "quote": "6. Myocardial infarction, angina, hospitalization for cardiac aetiology, stroke or transient ischemic attack in the past 6 months.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "dasatinib_quercetin.pulmonary_hypertension",
@@ -11352,7 +12343,7 @@
     },
     {
      "id": "dasatinib_quercetin.age_under_40",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -11368,11 +12359,12 @@
      "quote": "1. Age 40-80 years",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "dasatinib_quercetin.egfr_below_15",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "egfr",
@@ -11388,11 +12380,12 @@
      "quote": "2. Chronic kidney disease estimated glomerular filtration rate (eGFR) 15-45 ml/min/1.73m2",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "dasatinib_quercetin.liver_disease",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -11418,11 +12411,12 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "dasatinib_quercetin.immunosuppressed",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -11436,11 +12430,12 @@
      "quote": "7. Active immunosuppression therapy,",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "dasatinib_quercetin.calcineurin_inhibitor",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -11454,11 +12449,12 @@
      "quote": "23. Subjects taking medications that are sensitive to substrates or substrates with a narrow therapeutic range for CYP3A4, CYP2C8, CYP2C9, or CYP2D6 or strong inhibitors or inducers of CYP3A4 (e.g. cyclosporine, tacrolimus or sirolimus).",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "dasatinib_quercetin.active_cancer",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -11472,11 +12468,12 @@
      "quote": "19. New invasive cancer except non-melanoma skin cancers",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "dasatinib_quercetin.active_infection",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -11490,7 +12487,8 @@
      "quote": "20. Invasive fungal or viral infection",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "dasatinib_quercetin.anaemia",
@@ -11621,7 +12619,7 @@
    "cautions": [
     {
      "id": "fisetin.pregnancy_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "pregnant",
@@ -11635,16 +12633,17 @@
      "quote": "* Pregnant",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.cyp3a4_inhibitor",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
        "op": "has",
-       "value": "cyp3a4_inhibitor"
+       "value": "strong_cyp3a4_inhibitor"
       }
      ],
      "reason_zh": "衰老细胞清除试验排除了服用强效 CYP3A4 抑制剂者，合用安全性未经研究。",
@@ -11653,16 +12652,17 @@
      "quote": "* Strong inhibitors of CYP3A4. See Appendices 1-3.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；引语写的是强效 CYP3A4 抑制剂，条件改为 strong_cyp3a4_inhibitor"
     },
     {
      "id": "fisetin.cyp3a4_inducer",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
        "op": "has",
-       "value": "cyp3a4_inducer"
+       "value": "cyp3a4_substrate"
       }
      ],
      "reason_zh": "衰老细胞清除试验排除了服用强效 CYP3A4 抑制剂或诱导剂及窄治疗窗 CYP 底物者。",
@@ -11671,11 +12671,12 @@
      "quote": "* Subjects taking medications that are sensitive to substrates or substrates with a narrow therapeutic range for CYP3A4, CYP2C8, CYP2C9, or CYP2D6 or strong inhibitors or inducers of CYP3A4 (e.g. cyclosporine, tacrolimus or sirolimus).",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；引语写的是窄治疗窗 CYP 底物，条件由诱导剂改为 cyp3a4_substrate"
     },
     {
      "id": "fisetin.calcineurin_inhibitor",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -11689,11 +12690,12 @@
      "quote": "* Subjects taking medications that are sensitive to substrates or substrates with a narrow therapeutic range for CYP3A4, CYP2C8, CYP2C9, or CYP2D6 or strong inhibitors or inducers of CYP3A4 (e.g. cyclosporine, tacrolimus or sirolimus).",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.anticoagulant",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -11716,11 +12718,12 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.antiplatelet",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -11734,11 +12737,12 @@
      "quote": "* Subjects taking the following other drugs if they cannot be held for at least 2 days before and during administration of Fisetin: digoxin, lithium, all statins, repaglidine, bosentan, gemfibrozil, olmesartan, enalapril, valsartan, methotrexate, corticosteroids, thyroid hormones, eluxadoline, eltrombopag, nitroglycerin, pioglitazone, glyburide, enzalutamide, ezetimibe, colchicine, imatinib, cyclosporine, tacolimus, sirolimus, carbamazepine, flecainide, phenytoin, phenobarbital, rifampicin, theophylline, warfarin, heparin, full dose ASA, clopidogrel, celecoxib, desipramine, thioridazine, venlafaxine, tizanidine, atomoxetine, voriconazole, citalopram, diazepam, escitalopram, propranolol, clozapine, cyclobenzaprine, mexiletine, olanzapine, ondansetron, riluzole",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.statin",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -11752,11 +12756,12 @@
      "quote": "* Subjects taking the following other drugs if they cannot be held for at least 2 days before and during administration of Fisetin: digoxin, lithium, all statins, repaglidine, bosentan, gemfibrozil, olmesartan, enalapril, valsartan, methotrexate, corticosteroids, thyroid hormones, eluxadoline, eltrombopag, nitroglycerin, pioglitazone, glyburide, enzalutamide, ezetimibe, colchicine, imatinib, cyclosporine, tacolimus, sirolimus, carbamazepine, flecainide, phenytoin, phenobarbital, rifampicin, theophylline, warfarin, heparin, full dose ASA, clopidogrel, celecoxib, desipramine, thioridazine, venlafaxine, tizanidine, atomoxetine, voriconazole, citalopram, diazepam, escitalopram, propranolol, clozapine, cyclobenzaprine, mexiletine, olanzapine, ondansetron, riluzole",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.digoxin",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -11770,11 +12775,12 @@
      "quote": "* Subjects taking the following other drugs if they cannot be held for at least 2 days before and during administration of Fisetin: digoxin, lithium, all statins, repaglidine, bosentan, gemfibrozil, olmesartan, enalapril, valsartan, methotrexate, corticosteroids, thyroid hormones, eluxadoline, eltrombopag, nitroglycerin, pioglitazone, glyburide, enzalutamide, ezetimibe, colchicine, imatinib, cyclosporine, tacolimus, sirolimus, carbamazepine, flecainide, phenytoin, phenobarbital, rifampicin, theophylline, warfarin, heparin, full dose ASA, clopidogrel, celecoxib, desipramine, thioridazine, venlafaxine, tizanidine, atomoxetine, voriconazole, citalopram, diazepam, escitalopram, propranolol, clozapine, cyclobenzaprine, mexiletine, olanzapine, ondansetron, riluzole",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.lithium",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -11788,11 +12794,12 @@
      "quote": "* Subjects taking the following other drugs if they cannot be held for at least 2 days before and during administration of Fisetin: digoxin, lithium, all statins, repaglidine, bosentan, gemfibrozil, olmesartan, enalapril, valsartan, methotrexate, corticosteroids, thyroid hormones, eluxadoline, eltrombopag, nitroglycerin, pioglitazone, glyburide, enzalutamide, ezetimibe, colchicine, imatinib, cyclosporine, tacolimus, sirolimus, carbamazepine, flecainide, phenytoin, phenobarbital, rifampicin, theophylline, warfarin, heparin, full dose ASA, clopidogrel, celecoxib, desipramine, thioridazine, venlafaxine, tizanidine, atomoxetine, voriconazole, citalopram, diazepam, escitalopram, propranolol, clozapine, cyclobenzaprine, mexiletine, olanzapine, ondansetron, riluzole",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.glucocorticoid",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -11806,11 +12813,12 @@
      "quote": "* Subjects taking the following other drugs if they cannot be held for at least 2 days before and during administration of Fisetin: digoxin, lithium, all statins, repaglidine, bosentan, gemfibrozil, olmesartan, enalapril, valsartan, methotrexate, corticosteroids, thyroid hormones, eluxadoline, eltrombopag, nitroglycerin, pioglitazone, glyburide, enzalutamide, ezetimibe, colchicine, imatinib, cyclosporine, tacolimus, sirolimus, carbamazepine, flecainide, phenytoin, phenobarbital, rifampicin, theophylline, warfarin, heparin, full dose ASA, clopidogrel, celecoxib, desipramine, thioridazine, venlafaxine, tizanidine, atomoxetine, voriconazole, citalopram, diazepam, escitalopram, propranolol, clozapine, cyclobenzaprine, mexiletine, olanzapine, ondansetron, riluzole",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.acid_reducer",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -11824,11 +12832,12 @@
      "quote": "* Subjects taking H2-antagonists and unwilling to discontinue therapy for 1 week before and 2 weeks following enrollment.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.sulfonylurea",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -11842,11 +12851,12 @@
      "quote": "* If diabetic AND on sulfonylureas (like glipizide, glimepiride, glyburide), SGLT2 inhibitors (like dapagliflozin and empagliflozin), or insulin",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.sglt2",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -11860,11 +12870,12 @@
      "quote": "* If diabetic AND on sulfonylureas (like glipizide, glimepiride, glyburide), SGLT2 inhibitors (like dapagliflozin and empagliflozin), or insulin",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.insulin",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -11878,11 +12889,12 @@
      "quote": "* If diabetic AND on sulfonylureas (like glipizide, glimepiride, glyburide), SGLT2 inhibitors (like dapagliflozin and empagliflozin), or insulin",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.chemotherapy",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "medication",
@@ -11896,11 +12908,12 @@
      "quote": "* Subjects currently taking drugs that induce cellular senescence: alkylating agents, anthracyclines, platins, other chemotherapy",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.active_cancer",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -11914,11 +12927,12 @@
      "quote": "* New/active invasive cancer except non-melanoma skin cancers",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.active_infection",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -11932,11 +12946,12 @@
      "quote": "* Invasive fungal or viral infection",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.liver_disease",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -11950,11 +12965,12 @@
      "quote": "* Presence of significant liver or renal disease",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.ckd",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -11968,11 +12984,12 @@
      "quote": "* Presence of significant liver or renal disease",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.egfr_below_15",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "egfr",
@@ -11988,11 +13005,12 @@
      "quote": "* eGFR \\< 15 ml/ min/ 1.73 m2",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "fisetin.planned_surgery",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -12006,7 +13024,8 @@
      "quote": "Surgery/radiation Surgery and/or radiation within the last 30 days of starting study treatment (Exception: invasive non-major procedures such as an outpatient biopsy)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     }
    ],
    "monitoring": [
@@ -12165,7 +13184,7 @@
        "printed": "4,000 IU/day (100 mcg/day) adult UL = 28,000 IU/week = 0.7 mg/week"
       }
      ],
-     "reason_zh": "剂量超过美国食品与营养委员会为 9 岁以上人群（含孕期、哺乳期）定的可耐受最高摄入量（每日 4000 IU）；说明书要求大剂量时频繁测血钙。",
+     "reason_zh": "剂量超过美国食品与营养委员会为 9 岁以上人群（含孕期、哺乳期）定的可耐受最高摄入量（每日 4000 IU）；孕期同样以此为界",
      "reason_en": "Exceeds the FNB tolerable upper intake level of 4,000 IU/day for ages 9+ (including pregnancy and lactation); the label asks for frequent blood calcium checks at high doses.",
      "monitor": [
       "血清钙",
@@ -12191,7 +13210,8 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：说明字段补充孕期同样以每日 4000 IU 为 caution 界值，用于处理与麦角钙化醇说明书孕期 400 单位的冲突（规则条件与等级不变）"
     },
     {
      "id": "vitamin_d.dose_above_ul_age_1_3",
@@ -12261,7 +13281,7 @@
     },
     {
      "id": "vitamin_d.pregnancy_above_label",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "pregnant",
@@ -12276,7 +13296,7 @@
        "printed": "400 USP units/day = 2,800 IU/week = 0.07 mg/week"
       }
      ],
-     "reason_zh": "麦角钙化醇说明书写明孕期每日超过 400 单位的安全性尚未确立，超过推荐量应由医生权衡（NIH ODS 列出的孕期可耐受最高摄入量为每日 4000 IU）。",
+     "reason_zh": "麦角钙化醇处方说明书写明孕期每日超过 400 单位的安全性尚未确立；现行美国食品与营养委员会把孕期可耐受最高摄入量定为每日 4000 IU（由 vitamin_d.dose_above_ul 判断）。两者冲突时，以现行可耐受最高摄入量为 caution 界值，说明书的 400 单位只作为证据未覆盖提示",
      "reason_en": "The ergocalciferol label states safety above 400 units/day in pregnancy has not been established and use above the RDA needs a physician's judgement (NIH ODS lists a pregnancy UL of 4,000 IU/day).",
      "source": "supp_ergocalciferol_label",
      "quote": "The safety in excess of 400 USP units of vitamin D daily during pregnancy has not been established.",
@@ -12291,7 +13311,8 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；与 NIH ODS 孕期 UL（4000 IU/日）冲突：说明书为 1970 年代处方制剂措辞，写的是安全性未确立而非已知危害；按证据未覆盖处理，超过 UL 才 caution"
     },
     {
      "id": "vitamin_d.breastfeeding_high_dose",
@@ -12455,7 +13476,7 @@
     },
     {
      "id": "vitamin_d.ckd_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -12473,11 +13494,12 @@
      "quote": "Safety exclusions included renal failure or dialysis, cirrhosis, history of hypercalcemia, or other serious conditions that would preclude participation.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "vitamin_d.liver_not_studied",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "condition",
@@ -12491,7 +13513,8 @@
      "quote": "Safety exclusions included renal failure or dialysis, cirrhosis, history of hypercalcemia, or other serious conditions that would preclude participation.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "vitamin_d.high_25ohd",
@@ -12567,7 +13590,8 @@
     "欧米伽3",
     "鱼油",
     "ω-3 脂肪酸",
-    "EPA/DHA"
+    "EPA/DHA",
+    "深海鱼油"
    ],
    "kind": "supplement",
    "category": "supplement",
@@ -12848,7 +13872,7 @@
     },
     {
      "id": "omega_3.child",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "age",
@@ -12864,7 +13888,8 @@
      "quote": "8.4 Pediatric Use Safety and effectiveness in pediatric patients have not been established.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     }
    ],
    "monitoring": [
@@ -12997,7 +14022,7 @@
     },
     {
      "id": "creatine.pregnancy",
-     "level": "caution",
+     "level": "not_studied",
      "applies_when": [
       {
        "field": "pregnant",
@@ -13011,7 +14036,8 @@
      "quote": "However, there are no well-designed or executed randomized controlled clinical trials on the safety and tolerability of CrM during human pregnancy.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
     },
     {
      "id": "creatine.dose_above_studied",
@@ -13066,6 +14092,228 @@
      "verified_on": "2026-11-30"
     }
    ]
+  }
+ ],
+ "thresholds": [
+  {
+   "id": "derive.child_or_adolescent",
+   "condition": "child_or_adolescent",
+   "when": [
+    {
+     "field": "age",
+     "op": "<",
+     "value": 18,
+     "unit": "years"
+    }
+   ],
+   "absent_when": [
+    {
+     "field": "age",
+     "op": ">=",
+     "value": 18,
+     "unit": "years"
+    }
+   ],
+   "reason_zh": "未满 18 岁即儿童（《儿童权利公约》第 1 条）",
+   "source": "unicef_crc",
+   "quote": "a child means every human being below the age of eighteen years",
+   "verified": true,
+   "verified_by": "quote_match",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "derive.underweight",
+   "condition": "underweight",
+   "when": [
+    {
+     "field": "bmi",
+     "op": "<",
+     "value": 18.5,
+     "unit": "kg/m2"
+    }
+   ],
+   "unless": [
+    {
+     "field": "age",
+     "op": "<",
+     "value": 18,
+     "unit": "years"
+    }
+   ],
+   "reason_zh": "WHO 以 BMI <18.5 定义成人体重过低（未满 18 岁不适用此界值）",
+   "source": "who_gho_bmi",
+   "quote": "Underweight among adults, BMI < 18.5",
+   "verified": true,
+   "verified_by": "quote_match",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "derive.overweight_or_obesity",
+   "condition": "overweight_or_obesity",
+   "when": [
+    {
+     "field": "bmi",
+     "op": ">=",
+     "value": 25,
+     "unit": "kg/m2"
+    }
+   ],
+   "unless": [
+    {
+     "field": "age",
+     "op": "<",
+     "value": 18,
+     "unit": "years"
+    }
+   ],
+   "reason_zh": "WHO 以 BMI ≥25 定义成人超重（含肥胖）",
+   "source": "who_gho_bmi",
+   "quote": "Overweight among adults, BMI >= 25",
+   "verified": true,
+   "verified_by": "quote_match",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "derive.anaemia_men",
+   "condition": "anaemia",
+   "when": [
+    {
+     "field": "sex",
+     "op": "is",
+     "value": "male"
+    },
+    {
+     "field": "age",
+     "op": ">=",
+     "value": 15,
+     "unit": "years"
+    },
+    {
+     "field": "age",
+     "op": "<=",
+     "value": 65,
+     "unit": "years"
+    },
+    {
+     "field": "hemoglobin",
+     "op": "<",
+     "value": 130,
+     "unit": "g/L"
+    }
+   ],
+   "reason_zh": "WHO 2024：15–65 岁男性血红蛋白 <130 g/L 为贫血",
+   "source": "who2024_hb_cutoffs",
+   "quote": "Adults, 15-65 years, nonpregnant women <120 Adults, 15-65 years, men <130",
+   "verified": true,
+   "verified_by": "quote_match",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "derive.anaemia_women",
+   "condition": "anaemia",
+   "when": [
+    {
+     "field": "sex",
+     "op": "is",
+     "value": "female"
+    },
+    {
+     "field": "pregnant",
+     "op": "is",
+     "value": false
+    },
+    {
+     "field": "age",
+     "op": ">=",
+     "value": 15,
+     "unit": "years"
+    },
+    {
+     "field": "age",
+     "op": "<=",
+     "value": 65,
+     "unit": "years"
+    },
+    {
+     "field": "hemoglobin",
+     "op": "<",
+     "value": 120,
+     "unit": "g/L"
+    }
+   ],
+   "reason_zh": "WHO 2024：15–65 岁非妊娠女性血红蛋白 <120 g/L 为贫血",
+   "source": "who2024_hb_cutoffs",
+   "quote": "Adults, 15-65 years, nonpregnant women <120 Adults, 15-65 years, men <130",
+   "verified": true,
+   "verified_by": "quote_match",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "derive.anaemia_pregnancy",
+   "condition": "anaemia",
+   "when": [
+    {
+     "field": "pregnant",
+     "op": "is",
+     "value": true
+    },
+    {
+     "field": "hemoglobin",
+     "op": "<",
+     "value": 105,
+     "unit": "g/L"
+    }
+   ],
+   "reason_zh": "WHO 2024：孕期血红蛋白早、晚期 <110、中期 <105 g/L 为贫血；孕周未知时只在 <105 g/L（任何孕期都属贫血）时推出",
+   "source": "who2024_hb_cutoffs",
+   "quote": "Pregnancy a First trimester <110 Second trimester <105 Third trimester <110",
+   "verified": true,
+   "verified_by": "quote_match",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "derive.iron_deficiency",
+   "condition": "iron_deficiency",
+   "when": [
+    {
+     "field": "ferritin",
+     "op": "<",
+     "value": 15,
+     "unit": "ug/L"
+    }
+   ],
+   "unless": [
+    {
+     "field": "age",
+     "op": "<",
+     "value": 20,
+     "unit": "years"
+    }
+   ],
+   "reason_zh": "WHO 2020：成人（20–59 岁）和老年人（60 岁以上）铁蛋白 <15 µg/L 为铁储备耗竭",
+   "source": "who2020_ferritin",
+   "quote": "Adults (20-59 years) <15 <70 >150 females >200 males >500 Older persons (60+ years) <15 <70",
+   "verified": true,
+   "verified_by": "quote_match",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "derive.hypercalcaemia",
+   "condition": "hypercalcaemia",
+   "when": [
+    {
+     "field": "calcium",
+     "op": ">",
+     "value": 2.6,
+     "unit": "mmol/L"
+    }
+   ],
+   "reason_zh": "MSD 手册：血清总钙 >10.4 mg/dL（>2.60 mmol/L）为高钙血症",
+   "source": "msd_hypercalcemia",
+   "quote": "Hypercalcemia is a total serum calcium concentration > 10.4 mg/dL ( > 2.60 mmol/L)",
+   "verified": true,
+   "verified_by": "quote_match",
+   "verified_on": "2026-11-30"
   }
  ]
 }
