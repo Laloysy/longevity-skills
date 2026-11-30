@@ -16,11 +16,12 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 10,
+          "papers": 11,
           "skills": [
             "accelerometry-mortality-dose-response",
             "age-stratified-step-range",
             "daily-steps-health-lookup",
+            "friend-treadmill-vo2-percentiles",
             "ipaq-activity-score",
             "modifiable-risk-factor-score",
             "nonoccupational-activity-risk",
@@ -1739,7 +1740,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 19,
+          "papers": 20,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-stroke-loglinear-risk",
@@ -1748,6 +1749,7 @@
             "ctt-ldl-relative-risk",
             "daily-steps-health-lookup",
             "framingham-general-cvd-risk",
+            "friend-treadmill-vo2-percentiles",
             "fruit-vegetable-risk-lookup",
             "genome-wide-polygenic-score",
             "interheart-waist-hip-tertiles",

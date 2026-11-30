@@ -358,6 +358,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/phq-9/` — 用过去两周的九项问卷得分计算PHQ-9总分与抑郁症状严重度分档。
 
+## 心肺耐力
+
+- `skills/friend-treadmill-vo2-percentiles/` — 用跑台心肺运动测试实测最大摄氧量，查同年龄、同性别的美国参考百分位区间。
+
 ## 心血管
 
 - `skills/china-par-ascvd-risk/` — 收缩压、血脂、腰围、年龄和几个是否项到齐时，按 China-PAR 算中国成人的 10 年心血管病风险，男女都算。
@@ -518,6 +522,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 运动与慢病风险
 
 - `skills/nonoccupational-activity-risk/` — 用每周非职业活动时长查询死亡、心血管病和癌症的人群相对风险，并比较自定目标。
+
+## 运动检测
+
+- `skills/friend-treadmill-vo2-percentiles/` — 见「心肺耐力」。
 
 ## 遗传易感性
 
