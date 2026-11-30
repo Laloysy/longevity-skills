@@ -121,8 +121,8 @@ def feature_key(name: str) -> str:
 
 
 def _short_label(label: str) -> str:
-    s = re.sub(r"(?i)^(?:sample|participant|person|subject|donor|individual|patient|profile|样本|患者|受试者)[ _-]?", "", label.strip())
-    return (s or label).upper()
+    from .panel import short_label  # the engine's one label rule: keyword dropped, case kept
+    return short_label(label)
 
 
 def _ordered(la: str, lb: str, a: float, b: float) -> Tuple[str, str, float, float]:

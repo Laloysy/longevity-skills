@@ -15,7 +15,7 @@ from . import aliases
 from .library import Library
 
 _NUM = r"[-+]?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?![\d,])|[-+]?\d+(?:[.,]\d+)?"
-_UNIT = r"(?:[A-Za-zµμ%/^*×·0-9.\-⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:\s?(?:cells|million|thousand)[A-Za-zµμ/^0-9]*)?(?:/[A-Za-zµμ0-9.^]+)?|%|‰|㎡)"
+_UNIT = r"(?:[A-Za-zµμ%/^*×·0-9.\-⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:\s?(?:cells|million|thousand)[A-Za-zµμ/^0-9]*)?(?:/[A-Za-zµμ0-9.^]+)?|%|‰|㎡|毫米汞柱|公斤|千克|厘米|斤|米)"
 # what may follow a value and its unit on the same line: a separator, the end, a flag, a reference range or the next item
 _AFTER = r"(?=\s*(?:[;,，；\n]|$)|\s+(?:[↑↓]|[HL]\b|[(（]?\s*[<>≤≥]?\s*\d+(?:\.\d+)?\s*[-–~～]\s*\d+(?:\.\d+)?)|\s+(?=[^\s\d.,;:+-]))"
 # "Albumin (g/dL) 4.90"  /  "白细胞计数(WBC) 6.2 10^9/L": the bracket holds a unit or the item's abbreviation
@@ -28,59 +28,123 @@ _BP = re.compile(r"(?P<name>血压|收缩压\s*/\s*舒张压|SBP\s*/\s*DBP|systo
                  r"\s*[:：=]?\s*(?P<sbp>\d{2,3})\s*/\s*(?P<dbp>\d{2,3})\s*(?P<unit>mm\s?Hg)?", re.I)
 
 # ---- people --------------------------------------------------------------------------------------------------------
-# One pattern for every module that splits a text into people. A mark is either a keyword with a label anywhere in the
-# text ("Participant A:", "Sample 2:", "患者甲：", "**Donor B**", "Individual A (male):") or, at the start of a line, a
-# bare label or a relation ("A:", "乙：", "我：", "我老公：", "My wife:"). Half- and full-width colons, Markdown bold.
-PERSON_KEYWORDS = r"(?:participant|patient|person|subject|individual|case|sample|donor|患者|病人|受试者|参与者|对象|样本|供者|个体)"
-_LABEL = r"(?:[A-Za-z](?![A-Za-z0-9])|\d{1,2}(?!\d)|[甲乙丙丁戊]|[一二三四五](?![十百千]))"
+# The one person splitter of the engine: lab panels, omics profiles, methylation and compare all call `split_people`.
+# A mark is either a keyword with a label anywhere in the text ("Participant A:", "Sample 2:", "患者甲：", "患者一：",
+# "**Donor B**", "Individual A (male):", "Sample Mom:"; several on one line are fine), or, at the start of a line, a bare
+# label or a relation ("A:", "乙：", "我：", "我老公：", "My wife:", "Me:"). Half- and full-width colons, Markdown bold
+# and headings. Labels are kept as written (Mom, Kid, OLD); only a single ASCII letter is put in upper case.
+PERSON_KEYWORDS = (r"(?:participant|patient|person|subject|individual|case|sample|donor|profile|"
+                   r"患者|病人|受试者|参与者|对象|样本|供者|个体)")
+_SHORT_LABEL = r"(?:[A-Za-z](?![A-Za-z0-9])|\d{1,3}(?![\d.])|[甲乙丙丁戊己庚辛]|[一二三四五六七八九十](?![十百千万]))"
+# a word label ("Sample Mom:", "Donor OLD:") needs a colon, or the mark alone on its line
+_WORD_LABEL = r"(?:[A-Za-z][A-Za-z0-9_\-]{1,20}|[\u4e00-\u9fff]{1,4})"
+_LABEL_STOPWORDS = {"history", "information", "info", "name", "names", "id", "ids", "details", "data", "notes", "note", "summary",
+                    "type", "types", "collected", "collection", "date", "dates", "age", "sex", "gender", "report", "results",
+                    "result", "size", "number", "count", "group", "groups", "values", "value", "list", "level", "levels",
+                    "sheet", "source", "status", "and", "or", "of", "the", "is", "was", "has", "with", "from", "at", "in",
+                    "line", "processed", "received", "description", "comments", "comment", "remarks", "code", "no", "number",
+                    "class", "category", "label", "labels", "tube", "volume", "quality", "storage", "site", "batch",
+                    "类型", "编号", "来源", "信息", "姓名", "名称", "状态", "采集", "日期", "时间", "情况", "结果", "资料", "备注",
+                    "号", "条码", "部位", "科室", "床号"}
+_BOLD = r"(?:\*\*|__)?"
 PERSON_MARK = re.compile(
-    rf"(?:(?<![A-Za-z]){PERSON_KEYWORDS}\s*(?P<label>{_LABEL})\s*(?:[(（](?P<note>[^()（）\n]{{0,30}})[)）])?\s*\**\s*(?:[:：]|(?=\s*\n)|$))",
+    rf"(?<![A-Za-z]){_BOLD}[ \t]*{PERSON_KEYWORDS}[ \t]*[-_#]?[ \t]*(?:(?P<label>{_SHORT_LABEL})|(?P<word>{_WORD_LABEL}))"
+    rf"[ \t]*{_BOLD}[ \t]*(?:[(（](?P<note>[^()（）\n]{{0,40}})[)）])?[ \t]*{_BOLD}[ \t]*"
+    rf"(?:(?P<colon>[:：])[ \t]*{_BOLD}|(?P<eol>(?=[ \t]*(?:\n|$))))",
     re.I | re.M)
-_RELATIONS = ["我老公", "我老婆", "我丈夫", "我妻子", "我先生", "我太太", "我爸爸", "我妈妈", "我父亲", "我母亲", "我爸", "我妈",
-              "我哥哥", "我姐姐", "我弟弟", "我妹妹", "我儿子", "我女儿", "老公", "老婆", "丈夫", "妻子", "爸爸", "妈妈", "父亲", "母亲",
-              "我", "my husband", "my wife", "my father", "my mother", "my dad", "my mom", "my partner", "me", "husband", "wife"]
+_RELATIONS_ZH = (r"我(?:的)?(?:老公|老婆|丈夫|妻子|爱人|先生|太太|爸爸|妈妈|父亲|母亲|爸|妈|哥哥|姐姐|弟弟|妹妹|儿子|女儿)|我|"
+                 r"老公|老婆|丈夫|妻子|爱人|爸爸|妈妈|父亲|母亲")
+_RELATIONS_EN = r"me|myself|my[ \t]+(?:husband|wife|father|mother|dad|mom|mum|partner|son|daughter|brother|sister)|husband|wife"
 PERSON_LINE_MARK = re.compile(
-    r"^[ \t>#*\-•]*\**\s*(?P<label>[A-Z]|[甲乙丙丁戊]|" + "|".join(re.escape(r) for r in _RELATIONS) + r")\s*\**\s*[:：]",
+    rf"^[ \t>#*\-•]*{_BOLD}[ \t]*(?:(?P<letter>[A-Z])(?![A-Za-z0-9])|(?P<zh>[甲乙丙丁戊])|(?P<num>\d{{1,2}})(?=[ \t]*{_BOLD}[ \t]*[:：][ \t]*{_BOLD}[ \t]*$)|"
+    rf"(?P<rel>{_RELATIONS_ZH})|(?P<rel_en>{_RELATIONS_EN})(?![A-Za-z]))"
+    rf"[ \t]*{_BOLD}[ \t]*(?:[(（](?P<note>[^()（）\n]{{0,40}})[)）])?[ \t]*{_BOLD}[ \t]*(?:[:：]|(?P<comma>[,，](?=[ \t]*\S)))[ \t]*{_BOLD}",
     re.M | re.I)
-_LABEL_SEX = {"male": ["老公", "丈夫", "先生", "爸", "父亲", "哥哥", "弟弟", "儿子", "husband", "father", "dad"],
-              "female": ["老婆", "妻子", "太太", "妈", "母亲", "姐姐", "妹妹", "女儿", "wife", "mother", "mom"]}
+_LABEL_SEX = {"male": ["老公", "丈夫", "先生", "爸", "父亲", "哥哥", "弟弟", "儿子", "husband", "father", "dad", "son", "brother"],
+              "female": ["老婆", "妻子", "太太", "妈", "母亲", "姐姐", "妹妹", "女儿", "wife", "mother", "mom", "mum", "daughter", "sister"]}
 
 
-def _norm_label(label: str) -> str:
-    return label.upper() if re.fullmatch(r"[A-Za-z]", label) else label.strip()
+def norm_label(label: str) -> str:
+    """A person label as written; a single ASCII letter in upper case ('a' and 'A' are the same person)."""
+    s = str(label).strip()
+    return s.upper() if re.fullmatch(r"[A-Za-z]", s) else s
+
+
+_norm_label = norm_label  # older name
+
+
+def short_label(label: str) -> str:
+    """A column or inline label without its keyword ('Sample_A' -> 'A', 'donor_old' -> 'old'), case kept."""
+    s = re.sub(rf"(?i)^{PERSON_KEYWORDS}[ _\-#]*", "", str(label).strip())
+    return norm_label(s or str(label))
 
 
 def person_marks(text: str) -> List[Tuple[int, int, str, str]]:
-    """(start, end, label, note) of every person mark; keyword marks win over bare line marks when there are two or more.
-    The note is what a mark carries in brackets ("Individual A (male):")."""
-    kw = [(m.start(), m.end(), _norm_label(m.group("label")), m.group("note") or "") for m in PERSON_MARK.finditer(text)]
+    """(start, end, label, note) of every person mark, in order; [] when fewer than two different people are marked.
+
+    Keyword marks ("Participant A:") win over line marks ("A:", "我：") when they name two or more people."""
+    if not isinstance(text, str):
+        return []
+    kw = []
+    for m in PERSON_MARK.finditer(text):
+        if m.group("word") is not None:
+            word = m.group("word")
+            alone = m.group("eol") is not None and (m.start() == 0 or text[:m.start()].rstrip(" \t*#>-").endswith("\n")
+                                                     or not text[:m.start()].strip(" \t*#>-"))
+            if word.casefold() in _LABEL_STOPWORDS or not (m.group("colon") or alone):
+                continue
+            label = word
+        else:
+            label = m.group("label")
+        kw.append((m.start(), m.end(), norm_label(label), m.group("note") or ""))
     if len({x[2] for x in kw}) >= 2:
         return kw
     bare = []
     for m in PERSON_LINE_MARK.finditer(text):
-        lab = m.group("label")
-        if re.fullmatch(r"[a-z]", lab):  # a bare lower-case letter is not a person label
+        lab = next(m.group(g) for g in ("letter", "zh", "num", "rel", "rel_en") if m.group(g))
+        if m.group("comma") and not m.group("rel"):
+            continue  # "A, B and C ..." is a sentence; only a relation takes a comma ("我，男，45岁")
+        if m.group("letter") and not m.group("letter").isupper():
             continue
-        bare.append((m.start(), m.end(), _norm_label(lab), ""))
+        if m.group("letter") and aliases.analyte_any(m.group("letter")) and re.match(r"[ \t]*[-+]?\d", text[m.end():]):
+            continue  # "K: 4.1 mmol/L" is potassium, not person K
+        bare.append((m.start(), m.end(), norm_label(re.sub(r"[ \t]+", " ", lab)), m.group("note") or ""))
     if len({x[2] for x in bare}) >= 2:
         return bare
     return []
 
 
 def split_people(text: str) -> List[Dict[str, Any]]:
-    """[{label, text}] in the order the people first appear; one entry with label None when the text has no marks.
-    Text under the same label in several places is joined."""
+    """[{label, text, offset}] in the order the people first appear; one entry with label None (offset 0) when the text
+    marks fewer than two people. Text under the same label in several places is joined; offset is the first mark."""
     marks = person_marks(text)
     if not marks:
-        return [{"label": None, "text": text}]
-    out: Dict[str, List[str]] = {}
+        return [{"label": None, "text": text, "offset": 0}]
+    out: Dict[str, Dict[str, Any]] = {}
     for i, (a, b, lab, note) in enumerate(marks):
         end = marks[i + 1][0] if i + 1 < len(marks) else len(text)
-        out.setdefault(lab, []).append((note + "\n" if note else "") + text[b:end])
-    return [{"label": lab, "text": "\n".join(parts)} for lab, parts in out.items()]
+        entry = out.setdefault(lab, {"label": lab, "parts": [], "offset": a})
+        entry["parts"].append((note + "\n" if note else "") + text[b:end])
+    return [{"label": e["label"], "text": "\n".join(e["parts"]), "offset": e["offset"]} for e in out.values()]
 
 
 _split_people = split_people  # older name
+
+
+# A feature id with a value at the start of a line: "cg00000029 0.51", "IL6\t2.3", "ABL1: -0.6"
+_ID_VALUE = re.compile(r"^[ \t>*\-•]*(?P<id>cg\d{6,10}(?:_[A-Za-z]{2}\d+)?|ENSG\d{6,}(?:\.\d+)?|[A-Z][A-Z0-9]{1,12}(?:[-.][A-Z0-9]{1,6})?)"
+                       r"[ \t]*[:=\t, ][ \t]*(?P<value>[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)[ \t]*$", re.M)
+
+
+def conflicting_ids(text: str) -> List[Dict[str, Any]]:
+    """Feature ids (CpG, gene, protein) listed more than once with different values in one person's text: usually two
+    samples run together. [{id, values}]; the caller refuses and asks for `people`."""
+    seen: Dict[str, List[float]] = {}
+    for m in _ID_VALUE.finditer(text or ""):
+        key = m.group("id")
+        key = "cg" + key[2:] if key[:2].lower() == "cg" else key.upper()
+        seen.setdefault(key, []).append(float(m.group("value")))
+    return [{"id": k, "values": v[:4]} for k, v in seen.items() if len({round(x, 9) for x in v}) > 1]
 
 
 # ---- age and sex of the person described -----------------------------------------------------------------------------
@@ -89,6 +153,9 @@ _AGE = [re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d+)?)[-\s]*(?:year|yr)s?[-\s]*old",
         re.compile(r"(?:年龄|年纪)\s*[:：=]?\s*(\d{1,3}(?:\.\d+)?)"),
         re.compile(r"(?<![\d.])(\d{1,3})\s*(?:周岁|岁)"),
         re.compile(r"(?:^|[\s,，;；(（])(\d{1,3})\s*(?:y/o|yo|y\.o\.)\b", re.I),
+        re.compile(r"\bI(?:'|’)?m\s+(?:now\s+)?(\d{1,3})(?!\d|\.\d)(?!\s*(?:kg|kilo|lb|pound|cm|mm|m\b|ft|feet|inch|in\b|%|mg|st\b|stone|times|days?|weeks?|months?|hours?))", re.I),
+        re.compile(r"\bI\s+am\s+(?:now\s+)?(\d{1,3})(?!\d|\.\d)(?!\s*(?:kg|kilo|lb|pound|cm|mm|m\b|ft|feet|inch|in\b|%|mg|st\b|stone|times|days?|weeks?|months?|hours?))", re.I),
+        re.compile(r"我(?:今年|现在|目前)?\s*(\d{1,3})\s*(?:周岁|岁)"),
         re.compile(r"(?:\b(?:male|female|man|woman|M|F)\b|[男女](?:性)?)\s*[,，/]?\s*(\d{2,3})(?:\s*(?:years?|yrs?|y)\b|(?=\s*[,，;；。.\n]|$))", re.I)]
 # words that make a clause about someone else (a relative) or about a duration, not the person's own age or sex
 _OTHERS = re.compile(r"\b(?:father|mother|dad|mom|son|daughter|husband|wife|brother|sister|parent|parents|child|children|kid|kids|"
@@ -100,8 +167,6 @@ _SELF_SEX = [(re.compile(r"(?:性别|sex|gender)\s*[:：=]?\s*(男|女|male|fema
              (re.compile(r"\b(male|man|boy|gentleman)\b", re.I), "male"),
              (re.compile(r"(?<![男女])(女)(?:性|士)?(?![儿友孩婿装])"), "female"),
              (re.compile(r"(?<![男女])(男)(?:性|士)?(?![友孩人装])"), "male")]
-_REL_SEX = [(re.compile(r"\b(?:mother|mom|wife|daughter|sister)\b|我妈|妈妈|母亲|老妈|婆婆|奶奶|外婆|姥姥|妻子|老婆|姐姐|妹妹", re.I), "female"),
-            (re.compile(r"\b(?:father|dad|husband|son|brother)\b|我爸|爸爸|父亲|老爸|公公|爷爷|外公|姥爷|丈夫|老公|哥哥|弟弟", re.I), "male")]
 _CLAUSE_END = re.compile(r"[.;。；!?！？\n]|,\s+(?=[A-Za-z])|，")
 
 
@@ -132,7 +197,7 @@ def _age(text: str) -> Optional[float]:
 
 
 def _sex(text: str) -> Optional[str]:
-    """The person's own sex: the first self-description (性别：男, female, 女，62岁); relatives' words only as a fallback."""
+    """The person's own sex: the first self-description (性别：男, female, 女，62岁), or None."""
     found = []
     for pattern, sex in _SELF_SEX:
         for m in pattern.finditer(text):
@@ -141,10 +206,8 @@ def _sex(text: str) -> Optional[str]:
             got = sex or aliases.norm_sex(m.group(1))
             if got:
                 found.append((m.start(), got))
-    if found:
-        return min(found)[1]
-    rel = {sex for pattern, sex in _REL_SEX if pattern.search(text)}
-    return rel.pop() if len(rel) == 1 else None
+    # a relative's word (father, 妻子, son) never decides the person's own sex
+    return min(found)[1] if found else None
 
 
 def _label_sex(label: Optional[str]) -> Optional[str]:
@@ -157,11 +220,18 @@ def _label_sex(label: Optional[str]) -> Optional[str]:
 
 # ---- rows ------------------------------------------------------------------------------------------------------------
 _SKIP_ITEMS = {"age", "aged", "年龄", "年纪", "year", "years", "岁"}
-_NOT_ITEMS = re.compile(r"\b(?:born|birth|year|years|date|dated|sampled|collected|visit|page|tel|phone|id|no|age|aged|sex|gender)\b|"
+_NOT_ITEMS = re.compile(r"\b(?:born|birth|year|years|date|dated|sampled|collected|visit|page|tel|phone|id|no|age|aged|sex|gender|"
+                        r"died|dies|death|diagnosed|i am|i'm)\b|\bat$|"
                         r"出生|年份|日期|时间|采样|电话|编号|住院号|门诊号|床号|页|年龄|年纪|性别", re.I)
 _ALPHA_UNITS = {"g", "mg", "ug", "µg", "μg", "mcg", "ng", "pg", "kg", "lb", "lbs", "cm", "mm", "m", "in", "inch", "inches",
                 "ft", "fl", "l", "dl", "ml", "u", "iu", "mu", "ku", "mmhg", "bpm", "mmol", "umol", "µmol", "μmol", "nmol", "pmol",
-                "meq", "kat", "ukat", "µkat", "sec", "s", "min", "h", "hr", "pct", "percent", "ratio", "g/l", "kpa", "mosm"}
+                "meq", "kat", "ukat", "µkat", "sec", "s", "min", "h", "hr", "pct", "percent", "ratio", "g/l", "kpa", "mosm",
+                "st", "stone", "斤", "公斤", "千克", "厘米", "米", "毫米汞柱"}
+# words that may follow a value without being its unit
+_NOT_UNIT_WORDS = {"fasting", "nonfasting", "random", "serum", "plasma", "blood", "whole", "venous", "capillary", "morning",
+                   "evening", "result", "results", "ref", "reference", "range", "and", "or", "with", "was", "is", "at", "on",
+                   "in", "of", "the", "today", "yesterday", "repeat", "repeated", "measured", "approx", "about", "only",
+                   "baseline", "after", "before", "then", "now", "previous", "prior", "last", "recent", "earlier", "later"}
 _FLAGS = {"h", "l", "high", "low", "hi", "lo", "n", "normal", "abnormal", "偏高", "偏低", "升高", "降低", "正常", "↑", "↓"}
 
 
@@ -179,7 +249,33 @@ def is_unit_text(s: str) -> bool:
 
 def _clean_item(item: str) -> str:
     item = re.sub(r"^.*?(?:blood panel|biomarkers|labs?|panel|化验|检验|生化|血常规)\s*[:：]\s*", "", item, flags=re.I)
-    return item.strip(" \t-–—•*·.;:,，；：#>")
+    return _restore_names(item).strip(" \t-–—•*·.;:,，；：#>")
+
+
+# Names that start with a number ("25-羟维生素D", "25(OH)D", "1,25-dihydroxyvitamin D", "2-hour glucose"): the number
+# prefix is swapped for a placeholder while the row patterns run (they take a leading number for a value), then restored.
+_NAME_PREFIX = re.compile(r"(?<![\w.,])(?:\d{1,2},)?\d{1,2}\s*(?:\(\s*OH\s*\)\s*-?|（\s*OH\s*）\s*-?|[-‐])\s*(?=[A-Za-z\u4e00-\u9fff])")
+_PREFIXES: List[str] = []
+
+
+def _protect_names(text: str) -> str:
+    def sub(m: "re.Match[str]") -> str:
+        _PREFIXES.append(m.group(0))
+        return f"\ue000{len(_PREFIXES) - 1}\ue001".translate(_PRIVATE_DIGITS)
+    # "Vitamin D, 25-hydroxy: 30 ng/mL" (name, qualifier): one name
+    text = re.sub(r"(?i)\b(vitamin\s*d[23]?)\s*,\s*(25\s*-?\s*(?:hydroxy|oh))\b", r"\2 \1", text)
+    return _NAME_PREFIX.sub(sub, text)
+
+
+_PRIVATE_DIGITS = str.maketrans("0123456789", "\ue010\ue011\ue012\ue013\ue014\ue015\ue016\ue017\ue018\ue019")
+_PUBLIC_DIGITS = str.maketrans("\ue010\ue011\ue012\ue013\ue014\ue015\ue016\ue017\ue018\ue019", "0123456789")
+
+
+def _restore_names(item: str) -> str:
+    def sub(m: "re.Match[str]") -> str:
+        k = int(m.group(1).translate(_PUBLIC_DIGITS))
+        return _PREFIXES[k].strip() if k < len(_PREFIXES) else ""
+    return re.sub("\ue000([\ue010-\ue019]+)\ue001", sub, item)
 
 
 def _number_text(raw: str) -> Optional[str]:
@@ -213,7 +309,9 @@ def _unit_of_row(unit: str) -> Optional[str]:
     if u.casefold() in _FLAGS:
         return ""
     if re.fullmatch(r"[A-Za-z]+", u) and u.casefold() not in _ALPHA_UNITS:
-        return ""  # a word after the value that is not a unit ("Glucose 5.2 fasting")
+        if u.casefold() in _NOT_UNIT_WORDS or aliases.analyte_any(u):
+            return ""  # a word after the value that is not a unit ("Glucose 5.2 fasting", the next item's name)
+        return u  # a word in the unit's place ("mgdl", "furlongs"): kept, so the reader reports it instead of guessing
     return u
 
 
@@ -225,6 +323,8 @@ _FULLWIDTH = {**{0xFF10 + i: 0x30 + i for i in range(10)}, **{0xFF21 + i: 0x41 +
 
 def parse_rows(text: str) -> List[Dict[str, str]]:
     text = re.sub(r"[|｜]", "\t", text.translate(_FULLWIDTH))  # Markdown and plain-text tables: cells become tab-separated
+    _PREFIXES.clear()
+    text = _protect_names(text)
     rows: List[Dict[str, str]] = []
     taken: List[Tuple[int, int]] = []
     for m in _BP.finditer(text):

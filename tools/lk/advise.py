@@ -42,7 +42,7 @@ import json
 import re
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
-from . import evidence, panel, reference, store
+from . import aliases, evidence, panel, reference, store
 from .aliases import norm_sex
 from .library import Library, LKError
 
@@ -348,9 +348,9 @@ UNITS: Dict[str, Dict[str, float]] = {
     "weight_kg": {"kg": 1.0, "kgs": 1.0, "公斤": 1.0, "千克": 1.0, "lb": 0.45359237, "lbs": 0.45359237,
                   "pound": 0.45359237, "pounds": 0.45359237, "磅": 0.45359237, "斤": 0.5, "g": 0.001},
     "albumin": {"g/l": 1.0, "g/dl": 10.0}}
-# units whose conversion is not a plain factor: value_in_fact_unit = a * value + b. HbA1c in IFCC units (mmol/mol) to
-# NGSP percent by the IFCC-NGSP master equation (NGSP % = 0.09148 x IFCC + 2.152).
-AFFINE: Dict[str, Dict[str, Tuple[float, float]]] = {"hba1c": {"mmol/mol": (0.09148, 2.152)}}
+# fact -> the analyte name of the shared unit rewrites (tools/lk/aliases.UNIT_REWRITE: HbA1c mmol/mol, L/L, G/L, 斤 ...),
+# applied before this module's own table so that one unit reads the same in every module
+_REWRITE_ANALYTE = {"hba1c": "hba1c", "hematocrit": "hematocrit", "platelets": "platelets", "weight_kg": "weight"}
 # analyte as the alias table (or the library's own names) calls it -> fact
 _ANALYTE_FACT = {"hba1c": "hba1c", "ldl": "ldl", "alt": "alt", "platelets": "platelets", "calcium": "calcium", "bmi": "bmi",
                  "creatinine": "serum_creatinine", "ferritin": "ferritin", "transferrin_saturation": "transferrin_saturation",
@@ -577,9 +577,11 @@ def convert(fact: str, value: Any, unit: Any) -> Optional[float]:
     key = str(unit or "").strip().lower().replace("²", "2").replace("μ", "µ").replace("×", "x").replace("*", "^")
     key = key.replace("⁹", "^9").replace("³", "^3").replace("^^", "^")
     key = re.sub(r"10\s*\^?\s*([0-9])", r"10^\1", key).replace("x 10", "x10")
-    if fact in AFFINE and key.replace(" ", "") in AFFINE[fact]:
-        a, b = AFFINE[fact][key.replace(" ", "")]
-        return round(a * _number(value) + b, 4)
+    if fact in _REWRITE_ANALYTE:
+        rewritten = aliases.rewrite_unit(_REWRITE_ANALYTE[fact], value, unit)
+        if rewritten is not None:
+            value, unit = rewritten
+            key = str(unit).strip().lower()
     table = {k.replace("μ", "µ"): v for k, v in UNITS.get(fact, {}).items()}
     factor = table.get(key, table.get(key.replace(" ", "")))
     if factor is None and fact in NUMERIC and key.replace(" ", "") == NUMERIC[fact].lower().replace(" ", ""):
@@ -691,8 +693,8 @@ def read_terms(key: str, given: Iterable[Any]) -> Dict[str, Any]:
     unrecognised: List[str] = []
     ignored: List[str] = []
     for word in given:
-        if word is None or not str(word).strip():
-            continue
+        if word is None or not str(word).strip() or aliases.is_none_word(word):
+            continue  # "none" / "无" / "没有": nothing listed (the same reading as survival-v2)
         folded = _fold(word)
         if folded in _IGNORED_FOLDED:
             ignored.append(str(word))

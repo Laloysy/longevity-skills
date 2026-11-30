@@ -95,6 +95,10 @@ CONDITION_SYNONYMS: Dict[str, str] = {
     "肝病": "liver_disease", "肝硬化": "liver_disease", "慢性肝病": "liver_disease", "肝炎": "liver_disease", "cirrhosis": "liver_disease",
     "hepatitis": "liver_disease", "chronic liver disease": "liver_disease",
     "高血压": "hypertension", "高血压病": "hypertension", "high blood pressure": "hypertension", "htn": "hypertension",
+    # narrower states in the intervention checker's vocabulary that this model counts under a broader term
+    "stroke_history": "stroke", "recent_stroke": "stroke", "unstable_angina": "angina",
+    "decompensated_heart_failure": "heart_failure", "on_dialysis": "chronic_kidney_disease", "breast_cancer": "cancer_history",
+    "prostate_cancer": "cancer_history", "hormone_sensitive_cancer": "cancer_history",
 }
 MEDICATION_SYNONYMS: Dict[str, str] = {
     "胰岛素": "insulin", "二甲双胍": "metformin", "格华止": "metformin", "磺脲类": "sulfonylurea", "格列齐特": "sulfonylurea",
@@ -384,15 +388,14 @@ def lab_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], bands:
             "outputs": {"age_estimate": round(est, 1), "median_age": pick(0.5), "interval_90": [pick(0.05), pick(0.95)],
                         "band_probability": bp, **reference.band_summary(ages, dist, custom, bp), "n_values_used": len(values),
                         "p_80_and_over": round(dist80[-1], 4),
-                        "above_80": "the labs cannot tell ages above 80 apart (training ages top-coded at 80); the 80+ "
-                                    "probability is spread over 80-110 by the US population age distribution above 80 "
-                                    "(this library's survival baseline), not by the labs",
+                        "above_80": "training ages were top-coded at 80, so the probability of 80 and over is spread over "
+                                    "80-110 by the population age distribution above 80 (US, this library's survival baseline)",
                         "sex_used": sex if sex in ("male", "female") else None},
             "distribution": {"ages": [18, 80], "p": [round(p, 5) for p in dist80], "note": "80 = 80 and over"},
             "used": used, "missing": {"features": missing, "handling": "not measured: the trees route a missing value as learned under random masking; nothing is filled in"},
             "problems": problems, "not_modelled": not_modelled + ([] if sex in ("male", "female") else ["sex (unknown: averaged over as learned in training)"]),
             "accuracy": lab_accuracy(meta, len(values)),
-            "caveats_zh": ["美国成人人群训练，没有在中国人群验证；80 岁以上化验分不出年龄，80 岁以上的概率按美国人群 80 岁以上的年龄分布摊开。",
+            "caveats_zh": ["美国成人人群训练，没有在中国人群验证；训练数据的年龄上限记为 80 岁，80 岁以上的概率按美国人群 80 岁以上的年龄分布分摊。",
                            "这是“这些数值像多少岁的人”，不是生物年龄；与实际年龄之差没有验证过与健康结局的关系。"]}
 
 
@@ -659,6 +662,33 @@ def _smoking_key(v: Any) -> str:
     return _SMOKING_WORDS.get(key, key)
 
 
+def _map_terms(words: List[str], kind: str) -> Tuple[Dict[str, set], List[str], List[str]]:
+    """Words of a history or medicine list -> ({word: listed terms}, unrecognised words, words recognised but not part
+    of this model). "none" / "无" / "没有" mean the list is empty. A word the intervention checker knows (advise's
+    vocabulary, e.g. gout) but this model does not use is not an unknown word: it does not make the whole list unknown."""
+    from . import advise  # the shared condition and medicine vocabulary (advise imports nothing from here)
+    mapped: Dict[str, set] = {}
+    unread: List[str] = []
+    other: List[str] = []
+    listed = set(NEW_CONDITIONS if kind == "condition" else NEW_MEDICATIONS)
+    for w in words:
+        if aliases.is_none_word(w):
+            continue
+        t = canonical_term(w, kind)
+        if t is not None:
+            mapped[w] = {t}
+            continue
+        read = advise.read_terms("conditions" if kind == "condition" else "medications", [w])
+        terms = set(read["present"]) & listed
+        if terms:
+            mapped[w] = terms
+        elif read["present"] or read["ignored"]:
+            other.append(w)
+        else:
+            unread.append(w)
+    return mapped, unread, other
+
+
 def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any]) -> Tuple[Dict[str, float], Dict[str, str], List[str], List[Dict[str, str]]]:
     """Structured background -> (model values, how each was set, not modelled terms, problems)."""
     bg: Dict[str, float] = {}
@@ -670,8 +700,9 @@ def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any]) -> Tu
     unknown_c = {canonical_term(x, "condition") or x for x in (_as_list(spec.get("conditions_unknown")) or [])}
     conds = _as_list(spec.get("conditions"))
     if conds is not None:
-        mapped = {c: canonical_term(c, "condition") for c in conds}
-        unread = [c for c, t in mapped.items() if t is None]
+        mapped, unread, known_other = _map_terms(conds, "condition")
+        if known_other:
+            nm += [f"condition {c} (recognised; not part of this model)" for c in known_other]
         if unread:
             # one unreadable term makes "everything not listed is absent" unsafe: all conditions stay unknown (imputed)
             nm += [f"condition {c} (not recognised)" for c in unread]
@@ -680,18 +711,17 @@ def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any]) -> Tu
             problems.append({"key": "conditions", "kind": "term_not_recognised",
                              "message_zh": f"病史里有不认识的词（{'、'.join(unread)}），全部病史按“未知”处理，没有当作“没有”。"})
         else:
-            given = set(mapped.values())
             for term, names in CONDITION_TERMS.items():
                 if term in unknown_c or any(n in unknown_c for n in names):
                     continue
-                hit = sorted(c for c, t in mapped.items() if t in names)
+                hit = sorted(c for c, ts in mapped.items() if ts & set(names))
                 bg[term] = 1.0 if hit else 0.0
                 how[term] = f"given ({', '.join(hit)})" if hit else "not in the list of conditions given: taken as absent"
-            del given
     meds = _as_list(spec.get("medications"))
     if meds is not None:
-        mapped = {m: canonical_term(m, "medication") for m in meds}
-        unread = [m for m, t in mapped.items() if t is None]
+        mapped, unread, known_other = _map_terms(meds, "medication")
+        if known_other:
+            nm += [f"medication {m} (recognised; not part of this model)" for m in known_other]
         if unread:
             nm += [f"medication {m} (not recognised)" for m in unread]
             how["medications"] = (f"not recognised: {', '.join(unread)}; all medicine classes treated as unknown (imputed), "
@@ -700,10 +730,10 @@ def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any]) -> Tu
                              "message_zh": f"用药里有不认识的词（{'、'.join(unread)}），全部用药按“未知”处理，没有当作“没用”。"})
         else:
             for term, names in MEDICATION_TERMS.items():
-                hit = sorted(m for m, t in mapped.items() if t in names)
+                hit = sorted(m for m, ts in mapped.items() if ts & set(names))
                 bg[term] = 1.0 if hit else 0.0
                 how[term] = f"given ({', '.join(hit)})" if hit else "not in the list of medicines given: taken as not taken"
-            if not meds and spec.get("rx_count") is None:
+            if not mapped and not known_other and spec.get("rx_count") is None:
                 bg["rx_count"] = 0.0
                 how["rx_count"] = "no prescription medicines given: 0"
     if spec.get("rx_count") is not None:

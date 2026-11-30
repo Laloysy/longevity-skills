@@ -86,9 +86,8 @@ class Library:
             raise LKError(f"not a method name: {name!r}", "unknown_method", 2)
         if name in self.excluded():
             why = self.held_out_reason(name)
-            reason = f"was fitted on the test individuals of the benchmark being run ({self.evaluation}): {why}" if why else \
-                f"holds answers of the benchmark being run ({self.evaluation})"
-            raise LKError(f"{name} {reason} and is held out", "excluded_for_evaluation", 4)
+            reason = "was fitted on the test individuals of the evaluation being run" if why else "holds answers of the evaluation being run"
+            raise LKError(f"{name} {reason} and is held out in evaluation mode", "excluded_for_evaluation", 4)
         if name not in self.skills:
             close = [n for n in self.skills if name in n or n in name][:5]
             hint = f"; did you mean {', '.join(close)}" if close else "; list them with `longevity methods`"
@@ -131,8 +130,8 @@ class Library:
         out: Dict[str, Any] = {"release": self.release}
         if self.commit:
             out["commit"] = self.commit
-        if self.evaluation:
-            out["evaluation"] = self.evaluation
+        # evaluation mode is not stamped on output a host reads (the evaluation's name stays out of the answer's
+        # context); the command line and the MCP server say it on stderr
         return out
 
     # --- evaluation mode: keep a benchmark's answer sources out of reach ---
