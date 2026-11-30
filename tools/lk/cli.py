@@ -37,7 +37,7 @@ longevity: methods, evidence and within-person variation from the longevity-skil
   longevity geo-fetch GSE25395 --out dir               fetch a GEO series' annotations and the CpG rows the clocks need (research)
   longevity series-clocks --betas m.csv --out v.csv    clock readouts for every sample of a methylation matrix (research)
   longevity evidence NMN [雷帕霉素 ...]                 what the collected papers state, grouped human/animal/cell
-  longevity advise 热量限制 --age 52 --bmi 27.5 --condition gout   is an intervention suitable for this person: evidence, checks, monitoring
+  longevity advise 热量限制 --age 52 --fact bmi=27.5 --condition gout   is an intervention suitable for this person: evidence, checks, monitoring
   longevity change --marker 收缩压 --before 138 --after 131       is a change beyond normal variation
   longevity trend --marker 空腹血糖 --series 2024-09-03:5.0 2025-09-02:5.3 2026-09-01:5.6
   longevity plan --marker 收缩压 --intervention 减盐 --baseline 138 --unit mmHg --repeats 14
@@ -99,6 +99,20 @@ def _run_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", help="keep the method's output files in this new or empty directory")
     p.add_argument("--timeout", type=int, default=180)
     return p
+
+
+def _read_text(path: str, what: str) -> str:
+    try:
+        return sys.stdin.read() if path == "-" else open(path, encoding="utf-8").read()
+    except (OSError, UnicodeDecodeError) as exc:
+        raise LKError(f"{what} {path}: {exc}", "bad_input", 3) from exc
+
+
+def _read_input_any(path: str, what: str) -> Any:
+    try:
+        return json.loads(_read_text(path, what))
+    except (ValueError, RecursionError) as exc:
+        raise LKError(f"{what} is not valid JSON: {exc}", "bad_input", 3) from exc
 
 
 def _read_input(path: str) -> Dict[str, Any]:
@@ -188,8 +202,8 @@ def _hook(lib: Library, compute: bool = True) -> int:
             text = event.get("prompt") or event.get("user_prompt") or "" if isinstance(event, dict) else ""
         except ValueError:
             text = raw
-        if len(text) > 200_000:
-            return 0
+        if len(text) > assess.MAX_OMICS_TEXT or not assess.has_personal_measurements(text):
+            return 0  # no personal measurements (at least 3 recognised values or an omics profile): nothing to add
         context = None
         if text and compute:
             try:
@@ -200,7 +214,8 @@ def _hook(lib: Library, compute: bool = True) -> int:
             context = panel.hook_context(panel.detect(lib, text))
         if context:
             ref = store.save(text)
-            context += (f"\nThe full prompt is saved locally as panel_ref=\"{ref}\": for more detail or another method pass "
+            context += (f"\nThe full prompt is saved locally (on this machine only, deleted after {store.KEEP_SECONDS // 86400} "
+                        f"days) as panel_ref=\"{ref}\": for more detail or another method pass "
                         f"panel_ref (and, for one person of several, person=\"A\") instead of copying the data; copying long "
                         f"data loses values.")
             sys.stdout.write(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
@@ -211,11 +226,12 @@ def _hook(lib: Library, compute: bool = True) -> int:
 
 
 def _split_person(text: str):
-    """'A:diabetes' -> ('A', 'diabetes'); 'diabetes' -> (None, 'diabetes')."""
+    """'A:diabetes' -> ('A', 'diabetes'); '我老公:male' -> ('我老公', 'male'); 'diabetes' -> (None, 'diabetes')."""
     import re as _re
-    m = _re.match(r"^\s*([A-Za-z0-9甲乙丙丁])\s*[:：]\s*(.+)$", text or "")
-    if m and len(m.group(1)) == 1:
-        return m.group(1).upper(), m.group(2).strip()
+    m = _re.match(r"^\s*([A-Za-z]|\d{1,2}|[^\s:：A-Za-z0-9]{1,6})\s*[:：]\s*(.+)$", text or "")
+    if m:
+        lab = m.group(1)
+        return (lab.upper() if len(lab) == 1 and lab.isalpha() and lab.isascii() else lab), m.group(2).strip()
     return None, (text or "").strip()
 
 
@@ -246,13 +262,19 @@ def _assess_facts(spec: Dict[str, Any], a: Any) -> None:
             raise LKError(f"--age {raw}: not a number", "usage", 2) from exc
     for raw in a.sex:
         lab, v = _split_person(raw)
-        slot(lab)["sex"] = {"男": "male", "女": "female", "m": "male", "f": "female"}.get(v.lower(), v.lower())
+        sex = clinical_v2.norm_sex(v)
+        if sex is None:
+            raise LKError(f"--sex {raw}: use male or female (男/女, M/F)", "usage", 2)
+        slot(lab)["sex"] = sex
     for flag, key in (("condition", "conditions"), ("medication", "medications")):
         for raw in getattr(a, flag):
             lab, v = _split_person(raw)
-            bg(lab).setdefault(key, []).append(v.lower())
-        for raw in getattr(a, "no_" + flag + "s"):
-            bg(raw.strip().upper() or None).setdefault(key, [])
+            bg(lab).setdefault(key, []).append(v)
+        if getattr(a, "no_" + flag + "s"):
+            bg(None).setdefault(key, [])
+        for raw in getattr(a, "no_" + flag + "s_for"):
+            label = raw.strip()
+            bg((label.upper() if len(label) == 1 and label.isascii() else label) or None).setdefault(key, [])
     for flag, key in (("rx_count", "rx_count"), ("smoking", "smoking"), ("self_rated_health", "self_rated_health"),
                       ("activity_limited", "activity_limited"), ("education", "education")):
         for raw in getattr(a, flag):
@@ -294,9 +316,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             out = {"sources": manifest["sources"], "benchmarks": [{k: b.get(k) for k in ("id", "name", "citation", "answer_sources")}
                                                                   for b in lib.read_json("data/benchmarks.json")["benchmarks"]], **lib.stamp()}
         elif cmd == "find":
-            if not rest:
-                raise LKError("find needs the person's words", "usage", 2)
-            out = methods.find(lib, " ".join(rest))
+            p = Parser(prog="longevity find", description="Match the person's words to intents and methods.")
+            p.add_argument("words", nargs="+", help="the person's words, e.g. 我的生物年龄是多少")
+            a = p.parse_args(rest)
+            out = methods.find(lib, " ".join(a.words))
         elif cmd == "methods":
             p = Parser(prog="longevity methods")
             p.add_argument("--intent")
@@ -313,17 +336,20 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--panel-ref", help="id of the prompt saved by the prompt hook")
             p.add_argument("--prior-age", help="methylation only: an age interval the context implies, e.g. 18-45, 60+, <1")
             p.add_argument("--sex")
-            p.add_argument("--bands", help="e.g. '18-30,30-45,45-60,60-75,75+' (default decades)")
+            p.add_argument("--bands", help="age ranges you want probabilities for, e.g. '18-30,30-45,45-60,60-75,75+' (default decades)")
             p.add_argument("-m", "--measurement", action="append", default=[], metavar="ITEM=VALUE UNIT")
             a = p.parse_args(rest)
             payload: Dict[str, Any] = {"bands": a.bands} if a.bands else {}
             if a.prior_age:
                 payload["prior_age"] = a.prior_age
+            if a.sex:
+                payload["sex"] = clinical_v2.norm_sex(a.sex)
+                if payload["sex"] is None:
+                    raise LKError(f"--sex {a.sex}: use male or female (男/女, M/F)", "usage", 2)
             if a.panel_ref:
                 payload["panel_ref"] = a.panel_ref
-                payload["sex"] = {"男": "male", "女": "female", "m": "male", "f": "female"}.get(a.sex.strip().lower(), a.sex.strip().lower())
             if a.panel_file:
-                payload["panel_text"] = sys.stdin.read() if a.panel_file == "-" else open(a.panel_file, encoding="utf-8").read()
+                payload["panel_text"] = _read_text(a.panel_file, "--panel-file")
             if a.measurement:
                 payload["measurements"] = [parse_measurement(x) for x in a.measurement]
             if not payload.get("panel_text") and not payload.get("measurements") and not payload.get("panel_ref"):
@@ -482,9 +508,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                 sexes = {s_: e["fields"][field] for s_, e in samples.items() if field and e["fields"].get(field)}
             out = series.series_clocks(lib, a.betas, a.out, [c for c in (a.clocks or "").split(",") if c.strip()] or None, ages, sexes)
         elif cmd == "annotations":
-            if len(rest) != 1:
-                raise LKError("annotations takes one file (GEO series matrix header or EBI sdrf)", "usage", 2)
-            out = cohort.annotations_from_file(lib, rest[0])
+            p = Parser(prog="longevity annotations", description="Sample annotations of a GEO series, to pick the age and "
+                                                                    "individual fields for contrast.")
+            p.add_argument("file", help="GEO series matrix header or EBI sdrf file")
+            a = p.parse_args(rest)
+            out = cohort.annotations_from_file(lib, a.file)
         elif cmd == "assess":
             p = Parser(prog="longevity assess",
                        description="Run everything the data in a pasted panel allows, per person: published methods the data "
@@ -494,19 +522,29 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--hook", action="store_true", help="read an agent host's prompt-hook JSON on stdin; print context only when something was computed")
             p.add_argument("--name-map", help="JSON object {name in the text: name the library knows}")
             p.add_argument("--reference", choices=["auto", "always", "never"], default="auto",
-                           help="reference age estimate: auto = only when the person's age is not given")
+                           help="the v1 reference age estimate only (lab age v2 and survival v2 are set by --library-models): "
+                                "auto = only when the age is not given and lab age v2 gave no result")
+            p.add_argument("--library-models", choices=["auto", "never"], default="auto",
+                           help="lab age v2 (age not given) and survival v2 (age given): auto runs them, never leaves them out")
             p.add_argument("--brief", action="store_true", help="print only the plain-text digest")
-            p.add_argument("--bands", help="option ranges as numbers: age bands when age is unknown (e.g. '18-30,30-45,45+'), "
-                                           "years-until-death bands when age is known (default '0-5,5-10,10-15,15+')")
+            p.add_argument("--bands", help="ranges you want probabilities for, as numbers: ages when the age is not given "
+                                           "(e.g. '18-30,30-45,45+'; default decades 18-29 ... 70+), years until death when "
+                                           "it is given (default the usual 5-year intervals '0-5,5-10,10-15,15+')")
+            p.add_argument("--people", help="JSON file (or - for stdin) [{label, text}, ...]: the text already split per person; "
+                                            "use when the marks in the text are unclear")
             p.add_argument("--age", action="append", default=[], metavar="[A:]YEARS", help="age, optionally for person A of several")
             p.add_argument("--sex", action="append", default=[], metavar="[A:]male|female")
             p.add_argument("--condition", action="append", default=[], metavar="[A:]TERM",
                            help="history for survival v2; once any is given, unlisted modelled conditions count as absent. Terms: "
                                 + ", ".join(clinical_v2.NEW_CONDITIONS))
-            p.add_argument("--no-conditions", action="append", nargs="?", const="", default=[], metavar="A", help="none of the modelled conditions")
+            p.add_argument("--no-conditions", action="store_true", help="the person has none of the modelled conditions")
+            p.add_argument("--no-conditions-for", action="append", default=[], metavar="LABEL",
+                           help="person LABEL (A, B, ...) has none of the modelled conditions")
             p.add_argument("--medication", action="append", default=[], metavar="[A:]TERM",
                            help="prescription medicine classes; unlisted classes count as not taken. Terms: " + ", ".join(clinical_v2.NEW_MEDICATIONS))
-            p.add_argument("--no-medications", action="append", nargs="?", const="", default=[], metavar="A")
+            p.add_argument("--no-medications", action="store_true", help="the person takes none of the listed medicine classes")
+            p.add_argument("--no-medications-for", action="append", default=[], metavar="LABEL",
+                           help="person LABEL takes none of the listed medicine classes")
             p.add_argument("--rx-count", action="append", default=[], metavar="[A:]N", help="number of prescription medicines")
             p.add_argument("--smoking", action="append", default=[], metavar="[A:]never|former|current")
             p.add_argument("--self-rated-health", action="append", default=[], metavar="[A:]excellent|very_good|good|fair|poor")
@@ -521,8 +559,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             a = p.parse_args(rest)
             if a.hook:
                 return _hook(lib)
-            text = store.load(a.panel_ref) if a.panel_ref else (sys.stdin.read() if a.file == "-" else open(a.file, encoding="utf-8").read())
-            spec: Dict[str, Any] = {"panel_text": text, "include_reference": a.reference}
+            spec: Dict[str, Any] = {"include_reference": a.reference, "library_models": a.library_models}
+            if a.people:
+                people = _read_input_any(a.people, "--people")
+                if not isinstance(people, list):
+                    raise LKError("--people must hold a JSON list [{label, text}, ...]", "bad_input", 3)
+                spec["people"] = people
+            else:
+                spec["panel_text"] = store.load(a.panel_ref) if a.panel_ref else _read_text(a.file, "file")
             for k in ("tissue", "bands", "value_scale", "protein_scale", "modality"):
                 if getattr(a, k):
                     spec[k] = getattr(a, k)
@@ -547,9 +591,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             text = sys.stdin.read() if a.file == "-" else open(a.file, encoding="utf-8").read()
             out = panel.detect(lib, text)
         elif cmd in ("describe", "read"):
-            if len(rest) != 1:
-                raise LKError(f"{cmd} takes one method name", "usage", 2)
-            out = methods.describe(lib, rest[0])
+            p = Parser(prog=f"longevity {cmd}", description="Inputs, units, ranges, outputs, validation and paper of one method.")
+            p.add_argument("name", help="method name, e.g. ckd-epi-2021-egfr")
+            a = p.parse_args(rest)
+            out = methods.describe(lib, a.name)
         elif cmd == "run":
             out = cmd_run(lib, rest)
             _print(out, pretty)
@@ -571,6 +616,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 raise LKError(str(exc), "bad_input", 3)
         else:
             raise LKError(f"unknown command {cmd!r}; run `longevity --help`", "usage", 2)
+    except SystemExit as exc:  # argparse --help (exit 0); errors come through Parser.error as LKError
+        return int(exc.code or 0) if isinstance(exc.code, (int, type(None))) else 2
     except LKError as exc:
         err: Dict[str, Any] = {"error": exc.code, "message": str(exc)}
         if lib is not None:

@@ -13,7 +13,7 @@ import sys
 import traceback
 from typing import Any, Callable, Dict, List, Optional
 
-from . import advise, assess, cohort, geo, series, compare, evidence, methods, noise, panel, proteome, reference, transcriptome
+from . import advise, assess, clinical_v2, cohort, geo, series, compare, evidence, methods, noise, panel, proteome, reference, transcriptome
 from .library import Library, LKError
 from .run import run as run_method
 
@@ -36,6 +36,20 @@ _MEAS = {"type": "array", "description": "Lab or body measurements from ONE samp
              "date": {"type": "string", "description": "sampling date YYYY-MM-DD (optional; mixed dates are refused)"}},
              "required": ["item", "value"]}}
 
+_BACKGROUND = {"type": "object", "description": "history for survival v2. A term that is not recognised makes that whole list "
+                                                "unknown (imputed), never 'absent'; common Chinese and English names are mapped",
+               "properties": {
+                   "conditions": {"type": "array", "items": {"type": "string", "enum": list(clinical_v2.NEW_CONDITIONS)},
+                                  "description": "listed conditions; unlisted modelled conditions count as absent"},
+                   "medications": {"type": "array", "items": {"type": "string", "enum": list(clinical_v2.NEW_MEDICATIONS)},
+                                   "description": "prescription medicine classes; unlisted classes count as not taken"},
+                   "rx_count": {"type": "number"},
+                   "smoking": {"type": "string", "enum": ["never", "former", "current"]},
+                   "self_rated_health": {"type": "string", "enum": ["excellent", "very_good", "good", "fair", "poor"]},
+                   "activity_limited": {"type": ["boolean", "string"]},
+                   "education": {"type": "string", "enum": ["less_than_9th_grade", "9_11th_grade", "high_school", "some_college",
+                                                            "college_graduate"]}}}
+
 TOOLS: List[Dict[str, Any]] = [
     {"name": "assess",
      "description": "Run everything the library can compute from a person's data in one call. Give panel_text (a pasted lab "
@@ -47,22 +61,31 @@ TOOLS: List[Dict[str, Any]] = [
                     "two people it adds P(A older) or P(A outlives B); both are this library's models, not published methods. "
                     "Give history as background {conditions, medications, rx_count, smoking, self_rated_health, "
                     "activity_limited, education} (or person_facts {A: {age, sex, background}} for several people); "
+                    "when it is unclear where one person's data ends, pass people [{label, text}] instead of panel_text; "
                     "for two omics profiles it says which looks older. Each result names its tier and source. Names no method uses come back as "
                     "`unmatched`: if one is only spelled differently, call again with name_map. Use this first; use "
                     "run_method for one method's full detail.",
      "inputSchema": {"type": "object", "properties": {
          "panel_text": {"type": "string"},
          "panel_ref": {"type": "string", "description": "id of the prompt saved by the prompt hook; use instead of copying long data"},
-         "measurements": {"type": "array", "items": {"type": "object"}},
+         "people": {"type": "array", "description": "the text already split per person, when the marks in the text are unclear "
+                                                    "(instead of panel_text)",
+                    "items": {"type": "object", "properties": {"label": {"type": "string"}, "text": {"type": "string"}},
+                              "required": ["text"]}},
+         "measurements": {"type": "array", "items": {"type": "object", "properties": {
+             "item": {"type": "string"}, "value": {"type": ["number", "string"]}, "unit": {"type": "string"}}, "required": ["item", "value"]}},
          "age": {"type": "number"}, "sex": {"type": "string", "enum": ["male", "female"]},
          "name_map": {"type": "object", "additionalProperties": {"type": "string"}},
-         "include_reference": {"type": "string", "enum": ["auto", "always", "never"]},
-         "bands": {"type": "string", "description": "option ranges as numbers: age bands when age is unknown ('18-30, 30-45, 75+'), "
-                                                    "years-until-death bands when age is known (default '0-5,5-10,10-15,15+')"},
-         "background": {"type": "object", "description": "conditions (list), medications (list; unlisted classes count as not taken), "
-                                                          "rx_count, smoking (never|former|current), self_rated_health "
-                                                          "(excellent|very_good|good|fair|poor), activity_limited (yes|no), education"},
-         "person_facts": {"type": "object", "description": "{label: {age, sex, background}} for a panel with several people"},
+         "include_reference": {"type": "string", "enum": ["auto", "always", "never"],
+                               "description": "the v1 reference age estimate only; lab age v2 and survival v2 follow library_models"},
+         "library_models": {"type": "string", "enum": ["auto", "never"], "description": "lab age v2 and survival v2 (default auto)"},
+         "bands": {"type": "string", "description": "ranges you want probabilities for, as numbers: ages when the age is not given "
+                                                    "('18-30, 30-45, 75+'; default decades), years until death when it is given "
+                                                    "(default the usual 5-year intervals '0-5,5-10,10-15,15+')"},
+         "background": _BACKGROUND,
+         "person_facts": {"type": "object", "description": "{label: {age, sex, background}} for a panel with several people",
+                          "additionalProperties": {"type": "object", "properties": {
+                              "age": {"type": "number"}, "sex": {"type": "string", "enum": ["male", "female"]}, "background": _BACKGROUND}}},
          "tissue": {"type": "string", "description": "tissue of an expression profile in the text (e.g. whole_blood, skin, muscle_skeletal, "
                                                      "brain); the engine never guesses it"},
          "value_scale": {"type": "string", "enum": ["tpm", "log1p_tpm", "log2_tpm1"], "description": "scale of expression values, if known"},
@@ -127,7 +150,7 @@ TOOLS: List[Dict[str, Any]] = [
          "file": {"type": "string", "description": "path to a text file of CpG values"},
          "values": {"type": "object", "additionalProperties": {"type": "number"}, "description": "{cg id: value}"},
          "prior_age": {"type": "string", "description": "methylation only: age interval implied by the context, e.g. '15-50', '0-1', '65+'"},
-         "bands": {"type": "string", "description": "age bands to report probabilities for, e.g. '18-30, 30-45, 45-60, 60-75, 75+' "
+         "bands": {"type": "string", "description": "age ranges you want probabilities for, e.g. '18-30, 30-45, 45-60, 60-75, 75+' "
                                                     "(a shared edge belongs to the higher band); default decades"}}}},
     {"name": "compare_age",
      "description": "Which of two plasma proteomic (Olink NPX), blood methylation (CpG beta/M) or bulk RNA-seq profiles looks "
@@ -333,7 +356,8 @@ def _text(value: Any, what: str) -> str:
 
 def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     if name == "assess":
-        return assess.assess(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "measurements", "age", "sex", "name_map", "include_reference", "bands",
+        return assess.assess(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "people", "measurements", "age", "sex", "name_map",
+                                                         "include_reference", "library_models", "bands",
                                                          "background", "person_facts", "tissue", "value_scale", "protein_scale", "modality")
                                    if args.get(k) is not None})
     if name == "find_methods":

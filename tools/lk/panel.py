@@ -9,84 +9,240 @@ the methods whose required inputs the panel covers, using the same name matching
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from . import aliases
 from .library import Library
 
-_NUM = r"[-+]?\d+(?:[.,]\d+)?"
-_UNIT = r"(?:[A-Za-zµμ%/^*×·0-9.\-]+(?:\s?(?:cells|million|thousand)[A-Za-zµμ/^0-9]*)?(?:/[A-Za-zµμ0-9.^]+)?|%|‰)"
-# "Albumin (g/dL) 4.90"  /  "White blood cell count (1000 cells/uL) 6.10"
-_PAREN = re.compile(rf"(?P<item>[^;:\n()=]{{2,80}}?(?:\s*\([A-Za-z][^()]{{0,14}}\))?)\s*\((?P<unit>[^()]{{1,30}})\)\s*[:=]?\s*(?P<value>{_NUM})(?!\d)(?![.,]\d)")
-# NHANES codebook style with the unit after the name: "Systolic: Blood pres (1st rdg) mm Hg 136"
-_UNIT_AFTER = re.compile(rf"(?P<item>[A-Za-z][^;\n=]{{2,60}}?)\s+(?P<unit>mm ?Hg)\s+(?P<value>{_NUM})(?!\d)(?![.,]\d)", re.I)
-# "Creatinine: 0.9 mg/dL", "肌酐=78 umol/L", "BMI 24.2 kg/m2", "肌酐 78 μmol/L"
-_PLAIN = re.compile(rf"(?P<item>[^\s;:,，；：=()（）\d][^;:,，；：=()（）\n]{{0,60}}?)\s*[:=：]?\s*(?P<value>{_NUM})\s*(?P<unit>{_UNIT})?(?=\s*(?:[;,，；\n]|$))")
-_PERSON = re.compile(r"^\s*(?:participant|patient|person|subject|individual|case|患者|受试者|参与者|对象)\s*([A-Z0-9甲乙丙丁一二三四])\s*[:：]",
-                     re.I | re.M)
-_AGE = [re.compile(r"(\d{1,3}(?:\.\d+)?)[-\s]*(?:year|yr)s?[-\s]*old", re.I),
-        re.compile(r"\bage[d]?\s*[:=]?\s*(\d{1,3}(?:\.\d+)?)\b", re.I),
-        re.compile(r"(?:年龄|年纪)\s*[:：=]?\s*(\d{1,3}(?:\.\d+)?)"),
-        re.compile(r"(\d{1,3})\s*岁")]
-_SEX = [(re.compile(r"\b(?:female|woman|women|girl|mother|mom|wife|daughter|sister)\b", re.I), "female"),
-        (re.compile(r"\b(?:male|man|men|boy|father|dad|husband|son|brother)\b", re.I), "male"),
-        (re.compile(r"女|我妈|妈妈|母亲|老妈|婆婆|奶奶|外婆|姥姥|妻子|老婆|姐姐|妹妹"), "female"),
-        (re.compile(r"男|我爸|爸爸|父亲|老爸|公公|爷爷|外公|姥爷|丈夫|老公|哥哥|弟弟"), "male")]
-_SKIP_ITEMS = {"age", "aged", "年龄", "year", "years", "option", "options"}
+_NUM = r"[-+]?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?![\d,])|[-+]?\d+(?:[.,]\d+)?"
+_UNIT = r"(?:[A-Za-zµμ%/^*×·0-9.\-⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:\s?(?:cells|million|thousand)[A-Za-zµμ/^0-9]*)?(?:/[A-Za-zµμ0-9.^]+)?|%|‰|㎡)"
+# what may follow a value and its unit on the same line: a separator, the end, a flag, a reference range or the next item
+_AFTER = r"(?=\s*(?:[;,，；\n]|$)|\s+(?:[↑↓]|[HL]\b|[(（]?\s*[<>≤≥]?\s*\d+(?:\.\d+)?\s*[-–~～]\s*\d+(?:\.\d+)?)|\s+(?=[^\s\d.,;:+-]))"
+# "Albumin (g/dL) 4.90"  /  "白细胞计数(WBC) 6.2 10^9/L": the bracket holds a unit or the item's abbreviation
+_PAREN = re.compile(rf"(?P<item>[^;:\n()（）=]{{2,80}}?(?:\s*[(（][A-Za-z][^()（）]{{0,14}}[)）])?)\s*[(（](?P<unit>[^()（）]{{1,30}})[)）]\s*[:=：]?\s*"
+                    rf"(?P<value>{_NUM})(?!\d)(?![.,]\d)(?:[ \t]+(?P<unit2>{_UNIT}))?")
+# "Creatinine: 0.9 mg/dL", "肌酐=78 umol/L", "BMI 24.2 kg/m2", "肌酐 78 μmol/L", "身高 172 cm 体重 78 kg"
+_PLAIN = re.compile(rf"(?P<item>[^\s;:,，；：=()（）\d][^;:,，；：=()（）\n]{{0,60}}?)\s*[:=：]?\s*(?<![A-Za-z0-9.])(?P<value>{_NUM})(?![\d])\s*(?P<unit>{_UNIT})?{_AFTER}")
+# "血压 132/84 mmHg", "BP: 132/84", "收缩压/舒张压 132/84 mmHg"
+_BP = re.compile(r"(?P<name>血压|收缩压\s*/\s*舒张压|SBP\s*/\s*DBP|systolic\s*/\s*diastolic(?:\s+blood\s+pressure)?|blood\s+pressure|\bBP)"
+                 r"\s*[:：=]?\s*(?P<sbp>\d{2,3})\s*/\s*(?P<dbp>\d{2,3})\s*(?P<unit>mm\s?Hg)?", re.I)
+
+# ---- people --------------------------------------------------------------------------------------------------------
+# One pattern for every module that splits a text into people. A mark is either a keyword with a label anywhere in the
+# text ("Participant A:", "Sample 2:", "患者甲：", "**Donor B**", "Individual A (male):") or, at the start of a line, a
+# bare label or a relation ("A:", "乙：", "我：", "我老公：", "My wife:"). Half- and full-width colons, Markdown bold.
+PERSON_KEYWORDS = r"(?:participant|patient|person|subject|individual|case|sample|donor|患者|病人|受试者|参与者|对象|样本|供者|个体)"
+_LABEL = r"(?:[A-Za-z](?![A-Za-z0-9])|\d{1,2}(?!\d)|[甲乙丙丁戊]|[一二三四五](?![十百千]))"
+PERSON_MARK = re.compile(
+    rf"(?:(?<![A-Za-z]){PERSON_KEYWORDS}\s*(?P<label>{_LABEL})\s*(?:[(（](?P<note>[^()（）\n]{{0,30}})[)）])?\s*\**\s*(?:[:：]|(?=\s*\n)|$))",
+    re.I | re.M)
+_RELATIONS = ["我老公", "我老婆", "我丈夫", "我妻子", "我先生", "我太太", "我爸爸", "我妈妈", "我父亲", "我母亲", "我爸", "我妈",
+              "我哥哥", "我姐姐", "我弟弟", "我妹妹", "我儿子", "我女儿", "老公", "老婆", "丈夫", "妻子", "爸爸", "妈妈", "父亲", "母亲",
+              "我", "my husband", "my wife", "my father", "my mother", "my dad", "my mom", "my partner", "me", "husband", "wife"]
+PERSON_LINE_MARK = re.compile(
+    r"^[ \t>#*\-•]*\**\s*(?P<label>[A-Z]|[甲乙丙丁戊]|" + "|".join(re.escape(r) for r in _RELATIONS) + r")\s*\**\s*[:：]",
+    re.M | re.I)
+_LABEL_SEX = {"male": ["老公", "丈夫", "先生", "爸", "父亲", "哥哥", "弟弟", "儿子", "husband", "father", "dad"],
+              "female": ["老婆", "妻子", "太太", "妈", "母亲", "姐姐", "妹妹", "女儿", "wife", "mother", "mom"]}
 
 
-def _split_people(text: str) -> List[Dict[str, str]]:
-    marks = list(_PERSON.finditer(text))
-    if len(marks) < 2:
+def _norm_label(label: str) -> str:
+    return label.upper() if re.fullmatch(r"[A-Za-z]", label) else label.strip()
+
+
+def person_marks(text: str) -> List[Tuple[int, int, str, str]]:
+    """(start, end, label, note) of every person mark; keyword marks win over bare line marks when there are two or more.
+    The note is what a mark carries in brackets ("Individual A (male):")."""
+    kw = [(m.start(), m.end(), _norm_label(m.group("label")), m.group("note") or "") for m in PERSON_MARK.finditer(text)]
+    if len({x[2] for x in kw}) >= 2:
+        return kw
+    bare = []
+    for m in PERSON_LINE_MARK.finditer(text):
+        lab = m.group("label")
+        if re.fullmatch(r"[a-z]", lab):  # a bare lower-case letter is not a person label
+            continue
+        bare.append((m.start(), m.end(), _norm_label(lab), ""))
+    if len({x[2] for x in bare}) >= 2:
+        return bare
+    return []
+
+
+def split_people(text: str) -> List[Dict[str, Any]]:
+    """[{label, text}] in the order the people first appear; one entry with label None when the text has no marks.
+    Text under the same label in several places is joined."""
+    marks = person_marks(text)
+    if not marks:
         return [{"label": None, "text": text}]
-    people = []
-    for i, m in enumerate(marks):
-        end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
-        people.append({"label": m.group(1), "text": text[m.end():end]})
-    return people
+    out: Dict[str, List[str]] = {}
+    for i, (a, b, lab, note) in enumerate(marks):
+        end = marks[i + 1][0] if i + 1 < len(marks) else len(text)
+        out.setdefault(lab, []).append((note + "\n" if note else "") + text[b:end])
+    return [{"label": lab, "text": "\n".join(parts)} for lab, parts in out.items()]
+
+
+_split_people = split_people  # older name
+
+
+# ---- age and sex of the person described -----------------------------------------------------------------------------
+_AGE = [re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d+)?)[-\s]*(?:year|yr)s?[-\s]*old", re.I),
+        re.compile(r"\bage[d]?\s*[:=：]?\s*(\d{1,3}(?:\.\d+)?)\b", re.I),
+        re.compile(r"(?:年龄|年纪)\s*[:：=]?\s*(\d{1,3}(?:\.\d+)?)"),
+        re.compile(r"(?<![\d.])(\d{1,3})\s*(?:周岁|岁)"),
+        re.compile(r"(?:^|[\s,，;；(（])(\d{1,3})\s*(?:y/o|yo|y\.o\.)\b", re.I),
+        re.compile(r"(?:\b(?:male|female|man|woman|M|F)\b|[男女](?:性)?)\s*[,，/]?\s*(\d{2,3})(?:\s*(?:years?|yrs?|y)\b|(?=\s*[,，;；。.\n]|$))", re.I)]
+# words that make a clause about someone else (a relative) or about a duration, not the person's own age or sex
+_OTHERS = re.compile(r"\b(?:father|mother|dad|mom|son|daughter|husband|wife|brother|sister|parent|parents|child|children|kid|kids|"
+                     r"grandfather|grandmother|grandson|granddaughter|uncle|aunt|baby|sibling|friend|colleague)s?\b|"
+                     r"父亲|母亲|爸爸|妈妈|儿子|女儿|丈夫|妻子|老公|老婆|哥哥|姐姐|弟弟|妹妹|孩子|孙子|孙女|爷爷|奶奶|外公|外婆|朋友|同事", re.I)
+_DURATION = re.compile(r"\b(?:for|since|ago|of|history|duration|later|earlier|before|after)\b|病史|患病|史|持续|以来|已有|前", re.I)
+_SELF_SEX = [(re.compile(r"(?:性别|sex|gender)\s*[:：=]?\s*(男|女|male|female|m|f)\b", re.I), None),
+             (re.compile(r"\b(female|woman|girl|lady)\b", re.I), "female"),
+             (re.compile(r"\b(male|man|boy|gentleman)\b", re.I), "male"),
+             (re.compile(r"(?<![男女])(女)(?:性|士)?(?![儿友孩婿装])"), "female"),
+             (re.compile(r"(?<![男女])(男)(?:性|士)?(?![友孩人装])"), "male")]
+_REL_SEX = [(re.compile(r"\b(?:mother|mom|wife|daughter|sister)\b|我妈|妈妈|母亲|老妈|婆婆|奶奶|外婆|姥姥|妻子|老婆|姐姐|妹妹", re.I), "female"),
+            (re.compile(r"\b(?:father|dad|husband|son|brother)\b|我爸|爸爸|父亲|老爸|公公|爷爷|外公|姥爷|丈夫|老公|哥哥|弟弟", re.I), "male")]
+_CLAUSE_END = re.compile(r"[.;。；!?！？\n]|,\s+(?=[A-Za-z])|，")
+
+
+def _clause(text: str, start: int, end: int) -> str:
+    """The clause around a match: from the previous clause boundary to the next one."""
+    a = max((m.end() for m in _CLAUSE_END.finditer(text, 0, start)), default=0)
+    m = _CLAUSE_END.search(text, end)
+    return text[a:m.start() if m else len(text)]
+
+
+def _about_someone_else(text: str, start: int, end: int) -> bool:
+    clause = _clause(text, start, end)
+    return bool(_OTHERS.search(clause))
 
 
 def _age(text: str) -> Optional[float]:
+    """The person's own age: the first age-like phrase that is not about a relative and not a duration."""
+    found = []
     for pattern in _AGE:
-        m = pattern.search(text)
-        if m:
+        for m in pattern.finditer(text):
             value = float(m.group(1))
-            if 0 < value < 125:
-                return value
-    return None
+            if not 0 < value < 125 or _about_someone_else(text, m.start(), m.end()):
+                continue
+            tail = text[m.end():m.end() + 12]
+            if re.match(r"\s*(?:of|ago|later|earlier|before|after|since)\b|\s*(?:前|后|以来|病史)", tail, re.I):
+                continue
+            found.append((m.start(), value))
+    return min(found)[1] if found else None
 
 
 def _sex(text: str) -> Optional[str]:
-    found = {sex for pattern, sex in _SEX if pattern.search(text)}
-    return found.pop() if len(found) == 1 else None
+    """The person's own sex: the first self-description (性别：男, female, 女，62岁); relatives' words only as a fallback."""
+    found = []
+    for pattern, sex in _SELF_SEX:
+        for m in pattern.finditer(text):
+            if _about_someone_else(text, m.start(), m.end()) and sex is not None:
+                continue
+            got = sex or aliases.norm_sex(m.group(1))
+            if got:
+                found.append((m.start(), got))
+    if found:
+        return min(found)[1]
+    rel = {sex for pattern, sex in _REL_SEX if pattern.search(text)}
+    return rel.pop() if len(rel) == 1 else None
 
 
-def _looks_like_unit(text: str) -> bool:
-    words = text.split()
-    return len(words) <= 2 and not re.search(r"[*=]|\b(?:sec|rdg|reading|average|mean of)\b", text, re.I)
+def _label_sex(label: Optional[str]) -> Optional[str]:
+    if not label:
+        return None
+    low = label.casefold()
+    hits = {sex for sex, words in _LABEL_SEX.items() if any(w in low for w in words)}
+    return hits.pop() if len(hits) == 1 else None
+
+
+# ---- rows ------------------------------------------------------------------------------------------------------------
+_SKIP_ITEMS = {"age", "aged", "年龄", "年纪", "year", "years", "岁"}
+_NOT_ITEMS = re.compile(r"\b(?:born|birth|year|years|date|dated|sampled|collected|visit|page|tel|phone|id|no)\b|"
+                        r"出生|年份|日期|时间|采样|电话|编号|住院号|门诊号|床号|页", re.I)
+_ALPHA_UNITS = {"g", "mg", "ug", "µg", "μg", "mcg", "ng", "pg", "kg", "lb", "lbs", "cm", "mm", "m", "in", "inch", "inches",
+                "ft", "fl", "l", "dl", "ml", "u", "iu", "mu", "ku", "mmhg", "bpm", "mmol", "umol", "µmol", "μmol", "nmol", "pmol",
+                "meq", "kat", "ukat", "µkat", "sec", "s", "min", "h", "hr", "pct", "percent", "ratio", "g/l", "kpa", "mosm"}
+_FLAGS = {"h", "l", "high", "low", "hi", "lo", "n", "normal", "abnormal", "偏高", "偏低", "升高", "降低", "正常", "↑", "↓"}
+
+
+def is_unit_text(s: str) -> bool:
+    """Whether a token reads as a unit (g/dL, %, 10^9/L, fL, mmHg) rather than a name or abbreviation (WBC, NEUT%)."""
+    t = s.strip()
+    if not t or aliases.analyte_any(t):
+        return False
+    if re.fullmatch(r"[-+]?[\d.,]+", t):
+        return False
+    if re.search(r"[/%‰^㎡⁰¹²³⁴⁵⁶⁷⁸⁹]|\d", t):
+        return True
+    return t.casefold().replace(" ", "") in _ALPHA_UNITS
 
 
 def _clean_item(item: str) -> str:
     item = re.sub(r"^.*?(?:blood panel|biomarkers|labs?|panel|化验|检验|生化|血常规)\s*[:：]\s*", "", item, flags=re.I)
-    return item.strip(" \t-–—•*·.;:,，；：")
+    return item.strip(" \t-–—•*·.;:,，；：#>")
+
+
+def _number_text(raw: str) -> Optional[str]:
+    """The value as plain text with a decimal point ('1,050' -> '1050', '4,5' -> '4.5')."""
+    try:
+        value = aliases.parse_number(raw)
+    except ValueError:
+        return None
+    if re.fullmatch(r"[-+]?\d+(?:\.\d+)?", raw.strip()):
+        return raw.strip()
+    return str(int(value)) if value.is_integer() and abs(value) < 1e15 else repr(value)
+
+
+def _keep_item(item: str) -> bool:
+    if not item or item.casefold() in _SKIP_ITEMS or _NOT_ITEMS.search(item):
+        return False
+    if not re.search(r"[A-Za-z\u4e00-\u9fff]", item):  # a name has a letter or a Chinese character
+        return False
+    if re.search(r"(?:^|\s)[-+]?\d+(?:\.\d+)?(?:\s|$)", item):  # a free-standing number inside: two pieces run together
+        return False
+    return len(item.split()) <= 7
+
+
+def _unit_of_row(unit: str) -> Optional[str]:
+    """The unit as printed, '' for none, or None when the token says the row is not a measurement (a bare number)."""
+    u = (unit or "").strip().rstrip(".")
+    if not u:
+        return ""
+    if re.fullmatch(r"[-+]?[\d.,]+", u):
+        return None
+    if u.casefold() in _FLAGS:
+        return ""
+    if re.fullmatch(r"[A-Za-z]+", u) and u.casefold() not in _ALPHA_UNITS:
+        return ""  # a word after the value that is not a unit ("Glucose 5.2 fasting")
+    return u
 
 
 def parse_rows(text: str) -> List[Dict[str, str]]:
     rows: List[Dict[str, str]] = []
-    taken = []
-    for m in _UNIT_AFTER.finditer(text):
-        rows.append({"item": _clean_item(m.group("item")), "value": m.group("value").replace(",", "."), "unit": m.group("unit")})
+    taken: List[Tuple[int, int]] = []
+    for m in _BP.finditer(text):
+        zh = bool(re.search(r"[\u4e00-\u9fff]", m.group("name")))
+        rows.append({"item": "收缩压" if zh else "systolic blood pressure", "value": m.group("sbp"), "unit": "mmHg"})
+        rows.append({"item": "舒张压" if zh else "diastolic blood pressure", "value": m.group("dbp"), "unit": "mmHg"})
         taken.append((m.start(), m.end()))
     for m in _PAREN.finditer(text):
         if any(a <= m.start() < b for a, b in taken):
             continue
         item = _clean_item(m.group("item"))
-        unit = m.group("unit").strip()
-        if not _looks_like_unit(unit):  # "60 sec. pulse (30 sec. pulse * 2) 68": the parenthesis is part of the name
-            item, unit = f"{item} ({unit})", ""
-        if item and item.casefold() not in _SKIP_ITEMS:
-            rows.append({"item": item, "value": m.group("value").replace(",", "."), "unit": unit})
-            taken.append((m.start(), m.end()))
+        inner = m.group("unit").strip()
+        after = (m.group("unit2") or "").strip()
+        end = m.end() if after else m.end("value")
+        if re.search(r"[*=]", inner) or len(inner.split()) > 2 or not is_unit_text(inner):
+            # the bracket is part of the name (an abbreviation such as WBC or NEUT%); the unit, if any, follows the value
+            item, unit = f"{item}({inner})", _unit_of_row(after)
+        else:
+            unit, end = inner, m.end("value")
+        value = _number_text(m.group("value"))
+        if unit is None or value is None or not _keep_item(item):
+            continue
+        rows.append({"item": item, "value": value, "unit": unit})
+        taken.append((m.start(), end))
     rest = list(text)
     for a, b in taken:
         rest[a:b] = [" "] * (b - a)
@@ -94,20 +250,50 @@ def parse_rows(text: str) -> List[Dict[str, str]]:
     for piece in re.split(r"[;\n；。，]|(?<!\d)\.(?=\s)", rest_text):
         for m in _PLAIN.finditer(piece):
             item = _clean_item(m.group("item"))
-            if not item or item.casefold() in _SKIP_ITEMS or re.search(r"(?:year|岁|old|taken for|months?|days?|\bat age\b|\bage at\b)", piece[m.start():m.end()], re.I):
+            if not _keep_item(item) or re.search(r"(?:\byears?\b|岁|\bold\b|taken for|months?|days?|\bat age\b|\bage at\b)",
+                                                 piece[m.start():m.end()], re.I):
                 continue
-            if len(item.split()) > 7:
+            unit = _unit_of_row(m.group("unit") or "")
+            value = _number_text(m.group("value"))
+            if unit is None or value is None:
                 continue
-            rows.append({"item": item, "value": m.group("value").replace(",", "."), "unit": (m.group("unit") or "").strip().rstrip(".")})
+            rows.append({"item": item, "value": value, "unit": unit})
     return rows
 
 
+def parse_person(text: str, label: Optional[str] = None) -> Dict[str, Any]:
+    return {"label": label, "age": _age(text), "sex": _sex(text) or _label_sex(label), "rows": parse_rows(text)}
+
+
 def parse_panel(text: str) -> List[Dict[str, Any]]:
-    """[{label, age, sex, rows}] — one entry per person described in the text."""
-    out = []
-    for person in _split_people(text):
-        out.append({"label": person["label"], "age": _age(person["text"]), "sex": _sex(person["text"]),
-                    "rows": parse_rows(person["text"])})
+    """[{label, age, sex, rows}] — one entry per person described in the text.
+
+    Marked parts that hold no measurement, age or sex (an answer key such as "A: 40-49 / B: 50-59") are not people;
+    when fewer than two marked parts hold anything the text is read as one person."""
+    people = [parse_person(p["text"], p["label"]) for p in split_people(text)]
+    if len(people) > 1:
+        real = [p for p in people if p["rows"] or p["age"] is not None]
+        if len(real) < 2:
+            return [parse_person(text)]
+        people = real
+    return people
+
+
+def parse_people(people: Any) -> List[Dict[str, Any]]:
+    """Explicit people [{label, text}] from a caller that has already split the text."""
+    from .library import LKError
+    if not isinstance(people, list) or not people:
+        raise LKError("people must be a non-empty list of {label, text}", "bad_input", 3)
+    out, seen = [], set()
+    for i, p in enumerate(people):
+        if not isinstance(p, dict) or not isinstance(p.get("text"), str) or not p["text"].strip():
+            raise LKError(f"people[{i}] must be an object with a non-empty text", "bad_input", 3)
+        label = p.get("label")
+        label = str(label).strip() if label not in (None, "") else str(i + 1)
+        if label in seen:
+            raise LKError(f"people: label {label!r} is used twice", "bad_input", 3)
+        seen.add(label)
+        out.append(parse_person(p["text"], label))
     return out
 
 

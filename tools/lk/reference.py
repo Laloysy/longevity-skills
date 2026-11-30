@@ -46,18 +46,39 @@ CONVERT: Dict[str, Dict[str, float]] = {
     "platelets": {"10^9/l": 1, "10^3/ul": 1, "1000cells/ul": 1},
     "lymphocyte_pct": {"%": 1}, "monocyte_pct": {"%": 1}, "neutrophil_pct": {"%": 1},
     "eosinophil_pct": {"%": 1}, "basophil_pct": {"%": 1}, "hematocrit": {"%": 1}, "rdw": {"%": 1},
-    "hemoglobin": {"g/dl": 1, "g/l": 0.1}, "mchc": {"g/dl": 1, "g/l": 0.1},
+    "hemoglobin": {"g/dl": 1, "g/l": 0.1, "mmol/l": 1.611}, "mchc": {"g/dl": 1, "g/l": 0.1, "mmol/l": 1.611},
     "mcv": {"fl": 1}, "mch": {"pg": 1}, "hba1c": {"%": 1},
     "crp": {"mg/l": 1, "mg/dl": 10},
-    "bmi": {"kg/m^2": 1, "kg/m2": 1, "kg/㎡": 1},
-    "waist": {"cm": 1, "m": 100}, "height": {"cm": 1, "m": 100}, "weight": {"kg": 1},
+    "bmi": {"kg/m^2": 1, "kg/m2": 1},
+    "waist": {"cm": 1, "m": 100, "in": 2.54, "inch": 2.54, "inches": 2.54},
+    "height": {"cm": 1, "m": 100, "in": 2.54, "inch": 2.54, "inches": 2.54},
+    "weight": {"kg": 1, "lb": 0.45359237, "lbs": 0.45359237},
+}
+# Units whose conversion is not a factor: (slope, intercept) to the model unit.
+AFFINE: Dict[str, Dict[str, Tuple[float, float]]] = {
+    "hba1c": {"mmol/mol": (0.09148, 2.152)},  # IFCC mmol/mol -> NGSP %: NGSP = 0.09148 * IFCC + 2.152 (IFCC-NGSP master equation)
 }
 BANDS = [(18, 29), (30, 39), (40, 49), (50, 59), (60, 69), (70, 80)]
 
 
 def _unit_key(unit: str) -> str:
     u = aliases.unit_of(unit or "")
-    return "".join(str(u).split()).casefold().replace("µ", "u").replace("μ", "u").replace("**", "^")
+    return "".join(str(u).split()).casefold().replace("µ", "u").replace("μ", "u").replace("㎡", "^2").replace("m²", "m^2")
+
+
+def accepted_units(analyte: str, extra: Optional[Dict[str, float]] = None) -> List[str]:
+    return list({**CONVERT.get(analyte, {}), **(extra or {}), **AFFINE.get(analyte, {})})
+
+
+def convert(analyte: str, value: float, unit: str, extra: Optional[Dict[str, float]] = None) -> Optional[float]:
+    """value in the model unit, or None when the written unit is not one this analyte accepts. unit is a _unit_key."""
+    table = {**CONVERT.get(analyte, {}), **(extra or {})}
+    if unit in table:
+        return value * table[unit]
+    if unit in AFFINE.get(analyte, {}):
+        a, b = AFFINE[analyte][unit]
+        return value * a + b
+    return None
 
 
 def _index() -> Dict[str, str]:
@@ -73,7 +94,7 @@ _LIB_NAMES = _index()
 
 
 def analyte_for(name: str) -> Optional[str]:
-    return aliases.analyte_of(name) or _LIB_NAMES.get(aliases._fold(name))
+    return aliases.analyte_of(name) or _LIB_NAMES.get(aliases._fold(name)) or aliases.analyte_any(name)
 
 
 def _transform(kind: str, x: float) -> Optional[float]:
@@ -116,23 +137,39 @@ def load_model(lib: Library) -> Dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def parse_bands(text: Any) -> Optional[List[Tuple[str, int, int]]]:
-    """"18-30, 30-45, 75+" -> [(label, low, high)]; a shared edge belongs to the higher band (30 is in 30-45)."""
+def parse_bands(text: Any, continuous: bool = False) -> Optional[List[Tuple[str, int, int]]]:
+    """"18-30, 30-45, 75+" -> [(label, low, high)]; a shared edge belongs to the higher band (30 is in 30-45).
+
+    Whole years (ages): "<30" is 0-29. Continuous quantities (years from now, `continuous`): "<5" is [0, 5). Bands that
+    overlap by more than a shared edge are refused."""
     if text in (None, "", []):
         return None
-    parts = text if isinstance(text, list) else str(text).replace("，", ",").replace("；", ",").split(",")
+    if not isinstance(text, (str, list)):
+        raise LKError("bands must be text such as '18-30, 30-45, 75+'", "bad_input", 3)
+    parts = text if isinstance(text, list) else str(text).replace("，", ",").replace("；", ",").replace("、", ",").split(",")
     out = []
     for part in parts:
         p = str(part).strip()
-        m = re.match(r"^(\d{1,3})\s*(?:-|–|~|to)\s*(\d{1,3})$", p) or re.match(r"^(\d{1,3})\s*\+$", p) or re.match(r"^<\s*(\d{1,3})$", p)
+        if not p:
+            continue
+        m = re.match(r"^(\d{1,3})\s*(?:-|–|~|～|to)\s*(\d{1,3})$", p) or re.match(r"^(\d{1,3})\s*\+$", p) or re.match(r"^<\s*(\d{1,3})$", p)
         if not m:
             raise LKError(f"band {p!r}: use 30-45, 75+ or <30", "bad_input", 3)
         if p.startswith("<"):
-            out.append((p, 0, int(m.group(1)) - 1))
+            out.append((p, 0, int(m.group(1)) - (0 if continuous else 1)))
         elif p.endswith("+"):
             out.append((p, int(m.group(1)), 200))
         else:
-            out.append((p, int(m.group(1)), int(m.group(2))))
+            lo, hi = int(m.group(1)), int(m.group(2))
+            if hi < lo:
+                raise LKError(f"band {p!r}: the upper end is below the lower end", "bad_input", 3)
+            out.append((p, lo, hi))
+    if not out:
+        return None
+    ordered = sorted(out, key=lambda x: (x[1], x[2]))
+    for (la, _lo_a, hi_a), (lb, lo_b, _hi_b) in zip(ordered, ordered[1:]):
+        if lo_b < hi_a:
+            raise LKError(f"bands {la} and {lb} overlap; give ranges that only share an edge", "bad_input", 3)
     return out
 
 
@@ -142,12 +179,33 @@ def band_of(age: int, bands: List[Tuple[str, int, int]]) -> Optional[str]:
     return max(hit)[1] if hit else None
 
 
+def band_summary(ages: List[int], dist: List[float], bands: List[Tuple[str, int, int]], probs: Dict[str, float]) -> Dict[str, Any]:
+    """most likely band by probability per year of band width (wide bands do not win by width), the band holding the
+    median, and how much of the distribution the bands cover."""
+    top = ages[-1]
+    density = {lab: probs[lab] / max(1, min(hi, top) - lo + 1) for lab, lo, hi in bands if lab in probs}
+    acc, median_age = 0.0, ages[-1]
+    for a, p in zip(ages, dist):
+        acc += p
+        if acc >= 0.5:
+            median_age = a
+            break
+    total = round(sum(probs.values()), 4)
+    out = {"most_likely_band": max(density, key=density.get) if density else None,
+           "most_likely_band_how": "highest probability per year of band width",
+           "median_band": band_of(median_age, bands), "bands_total_probability": total}
+    if total < 0.995:
+        out["bands_note"] = f"the bands cover {round(total * 100)}% of the distribution; the rest lies outside them"
+    return out
+
+
 def estimate_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], bands: Any = None) -> Dict[str, Any]:
     meta = load_model(lib)
     head = {"method": "nhanes-age-reference",
             "label_zh": "自建参考模型（美国 NHANES 2011–2016 公开数据训练，2017–2018 留出验证；不是已发表方法）",
             "source": meta["fitted_on"], "held_out": meta["held_out"], "validation": meta["validation"],
             **lib.stamp()}
+    sex = aliases.norm_sex(sex)
     if sex not in ("male", "female"):
         return {**head, "status": "input_problem", "problems": [{"key": "sex", "message_zh": "需要性别（男或女）：男女的参考曲线不同。"}]}
     m = meta["model"][sex]
@@ -155,24 +213,27 @@ def estimate_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], b
     used: Dict[str, Dict[str, Any]] = {}
     problems: List[Dict[str, str]] = []
     ignored: List[str] = []
+    conflicted: set = set()
     for r in rows:
         analyte = analyte_for(r["item"])
         if analyte not in feats:
             ignored.append(r["item"])
             continue
+        if analyte in conflicted:
+            continue
         try:
-            value = float(str(r["value"]).replace(",", "."))
-        except ValueError:
-            problems.append({"key": analyte, "message_zh": f"{r['item']} 的值「{r['value']}」不是数。"})
+            value = aliases.parse_number(r["value"])
+        except (TypeError, ValueError):
+            problems.append({"key": analyte, "message_zh": f"{r['item']} 的值「{r['value']}」不是有限的数。"})
             continue
         unit = _unit_key(r.get("unit", ""))
         table = CONVERT.get(analyte, {})
-        factor = table.get(unit) if unit else (1.0 if len(set(table.values())) == 1 else None)
-        if factor is None:
+        converted = convert(analyte, value, unit) if unit else (value * next(iter(table.values())) if len(set(table.values())) == 1 else None)
+        if converted is None:
             problems.append({"key": analyte, "message_zh": f"{r['item']} 的单位「{r.get('unit') or '未写'}」不认识或缺失；可用："
-                                                         f"{'、'.join(table)}。"})
+                                                         f"{'、'.join(accepted_units(analyte))}。"})
             continue
-        x = _transform(meta["features"][analyte]["transform"], value * factor)
+        x = _transform(meta["features"][analyte]["transform"], converted)
         if x is None:
             problems.append({"key": analyte, "message_zh": f"{r['item']} 的值 {value} 不能用。"})
             continue
@@ -182,8 +243,9 @@ def estimate_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], b
             problems.append({"key": analyte, "message_zh": f"{r['item']} {value} {r.get('unit', '')} 远超人群范围，多半是单位写错；这一项没有用。"})
             continue
         if analyte in used and abs(used[analyte]["x"] - x) > 1e-9:
-            problems.append({"key": analyte, "message_zh": f"{r['item']} 出现两次且数值不同，这一项没有用。"})
+            problems.append({"key": analyte, "kind": "conflict", "message_zh": f"{r['item']} 出现多次且数值不同，这一项没有用。"})
             used.pop(analyte)
+            conflicted.add(analyte)
             continue
         used[analyte] = {"x": x, "from": f"{r['item']} {r['value']} {r.get('unit', '')}".strip()}
     if len(used) < 3:
@@ -212,27 +274,38 @@ def estimate_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], b
         cdf.append(acc)
     pick = lambda q: ages[next(i for i, c in enumerate(cdf) if c >= q)]  # noqa: E731
     estimate = sum(a * v for a, v in zip(ages, p))
-    custom = parse_bands(bands)
-    if custom:
-        band_p: Dict[str, float] = {lab: 0.0 for lab, _lo, _hi in custom}
-        for age, v in zip(ages, p):
-            lab = band_of(age, custom)
-            if lab:
-                band_p[lab] += v
-        bands_out = {k: round(v, 3) for k, v in band_p.items()}
-    else:
-        bands_out = {f"{a}-{b}" if b < 80 else f"{a}+": round(sum(v for age, v in zip(ages, p) if a <= age <= b), 3) for a, b in BANDS}
+    custom = parse_bands(bands) or [(f"{a}-{b}" if b < 80 else f"{a}+", a, b if b < 80 else 200) for a, b in BANDS]
+    band_p: Dict[str, float] = {lab: 0.0 for lab, _lo, _hi in custom}
+    for age, v in zip(ages, p):
+        lab = band_of(age, custom)
+        if lab:
+            band_p[lab] += v
+    bands_out = {k: round(v, 3) for k, v in band_p.items()}
+    acc = v1_accuracy(meta, len(keys))
     return {**head, "status": "ok",
             "outputs": {"age_estimate": round(estimate, 1), "interval_90": [pick(0.05), pick(0.95)],
                         "most_likely_age": ages[p.index(max(p))], "band_probability": bands_out,
-                        "most_likely_band": max(bands_out, key=bands_out.get),
+                        **band_summary(ages, p, custom, bands_out),
                         "n_values_used": len(keys)},
+            "accuracy": acc,
             "used": {k: used[k]["from"] for k in keys}, "ignored": ignored, "problems": problems,
-            "caveats_zh": ["美国成人参考人群，没有在中国人群验证；80 表示 80 岁及以上。",
+            "caveats_zh": ["美国成人参考人群训练，没有在中国人群验证；80 表示 80 岁及以上。",
                            "这是“这些化验值像多少岁的人”，不是生物年龄：和实际年龄的差没有验证过与健康结局的关系。",
-                           f"留出数据上（{meta['held_out']}，21 项常规化验和体测）平均误差约 "
-                           f"{meta['validation'].get('longevitybench_like', {}).get('mae')} 岁，90% 区间覆盖约 "
-                           f"{meta['validation'].get('longevitybench_like', {}).get('coverage_90')}。"]}
+                           f"留出数据上（{meta['held_out']}，{acc['basis_zh']}）平均误差约 {acc['mae_years']} 岁，"
+                           f"90% 区间覆盖约 {acc['coverage_90']}。"]}
+
+
+def v1_accuracy(meta: Dict[str, Any], n_used: int) -> Dict[str, Any]:
+    """Held-out error that matches how many items were used: all held-out people with every item, or with the 9
+    items of the PhenoAge panel when about that few were used (never a benchmark-shaped subset)."""
+    val = meta["validation"]
+    n_all = len(meta["model"]["male"]["features"])
+    if n_used <= 12 and "phenoage_9" in val:
+        v, basis = val["phenoage_9"], "约 9 项常规化验"
+    else:
+        v, basis = val["all"], f"全部 {n_all} 项"
+    return {"mae_years": v.get("mae"), "coverage_90": v.get("coverage_90"), "n_held_out": v.get("n"), "basis_zh": basis,
+            "n_values_used": n_used, "mae_if_guessing_the_mean": v.get("mae_guess_mean")}
 
 
 def _with_v2(lib: Library, v1: Dict[str, Any], rows: List[Dict[str, Any]], sex: Optional[str], bands: Any) -> Dict[str, Any]:
@@ -250,12 +323,21 @@ def estimate_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, An
     if payload.get("values") or payload.get("file") or (isinstance(text, str) and dnam_age.looks_like_methylation(text)):
         return dnam_age.estimate_from_payload(lib, payload)
     bands = payload.get("bands")
-    if payload.get("panel_text") is not None:
-        people = panel.parse_panel(str(payload["panel_text"]))
+    if payload.get("sex") not in (None, "") and aliases.norm_sex(payload["sex"]) is None:
+        raise LKError(f"sex {payload['sex']!r} is not recognised; use male or female (男/女, M/F)", "bad_input", 3)
+    if bands is not None:
+        parse_bands(bands)
+    if payload.get("panel_text") is not None or payload.get("people") is not None:
+        if payload.get("people") is not None:
+            people = panel.parse_people(payload["people"])
+        elif not isinstance(payload["panel_text"], str):
+            raise LKError("panel_text must be a string", "bad_input", 3)
+        else:
+            people = panel.parse_panel(payload["panel_text"])
         if len(people) > 1:
             out = []
             for p in people:
-                sex = payload.get("sex") or p["sex"]
+                sex = aliases.norm_sex(payload.get("sex")) or p["sex"]
                 out.append({"label": p["label"], **_with_v2(lib, estimate_age(lib, p["rows"], sex, bands), p["rows"], sex, bands)})
             result: Dict[str, Any] = {"status": "per_person", "people": out}
             if len(out) == 2 and all((x.get("v2") or {}).get("status") == "ok" for x in out):
@@ -264,9 +346,9 @@ def estimate_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, An
                                      "method": "lab-age-v2 pairwise", "tier": "library_reference"}
             return result
         person = people[0]
-        sex = payload.get("sex") or person["sex"]
+        sex = aliases.norm_sex(payload.get("sex")) or person["sex"]
         return _with_v2(lib, estimate_age(lib, person["rows"], sex, bands), person["rows"], sex, bands)
     rows = payload.get("measurements") or []
-    if not isinstance(rows, list):
+    if not isinstance(rows, list) or not all(isinstance(r, dict) and r.get("item") and r.get("value") is not None for r in rows):
         raise LKError("measurements must be a list of {item, value, unit}", "bad_input", 3)
     return _with_v2(lib, estimate_age(lib, rows, payload.get("sex"), bands), rows, payload.get("sex"), bands)

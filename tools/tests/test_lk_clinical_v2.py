@@ -52,7 +52,7 @@ def test_lab_age_reads_older_profile_older_and_is_a_distribution():
     assert o["outputs"]["age_estimate"] > y["outputs"]["age_estimate"] + 10
     for r in (y, o):
         lo, hi = r["outputs"]["interval_90"]
-        assert 18 <= lo <= r["outputs"]["median_age"] <= hi <= 80
+        assert 18 <= lo <= r["outputs"]["median_age"] <= hi <= cv.TOP_AGE
         assert abs(sum(r["outputs"]["band_probability"].values()) - 1) < 1e-3
         assert abs(sum(r["distribution"]["p"]) - 1) < 1e-3   # five-decimal rounding
     assert cv.p_older(o["distribution"]["p"], y["distribution"]["p"]) > 0.8
@@ -83,7 +83,7 @@ def test_lab_age_guesses_a_missing_unit_only_when_one_reading_is_plausible():
     rows = [dict(r) for r in YOUNG]
     rows[0] = {"item": "Albumin", "value": "48", "unit": ""}          # only g/L is plausible
     r = cv.lab_age(LIB, rows, "female")
-    assert "unit guessed" in r["used"]["albumin"]
+    assert "单位为推测" in r["used"]["albumin"]
 
 
 # ---- survival v2 ----
@@ -125,8 +125,13 @@ def test_survival_refuses_without_age_or_sex_and_keeps_unknown_terms():
     assert cv.survival(LIB, OLD, 60, None)["status"] == "abstained"
     assert cv.survival(LIB, OLD, 120, "male")["status"] == "abstained"
     r = cv.survival(LIB, OLD, 60, "male", {"conditions": ["gout", "stroke"], "medications": ["nsaid"]})
-    assert "condition gout" in r["not_modelled"] and "medication nsaid" in r["not_modelled"]
-    assert r["background_used"]["stroke"].startswith("given")
+    assert "condition gout (not recognised)" in r["not_modelled"] and "medication nsaid (not recognised)" in r["not_modelled"]
+    # one unreadable term: the whole list is unknown (imputed), never "absent"
+    assert "stroke" not in r["background_used"] and "not recognised" in r["background_used"]["conditions"]
+    assert any(p.get("kind") == "term_not_recognised" for p in r["problems"])
+    r = cv.survival(LIB, OLD, 60, "male", {"conditions": ["脑卒中", "2型糖尿病"], "medications": ["二甲双胍", "atorvastatin"]})
+    assert r["background_used"]["stroke"].startswith("given") and r["background_used"]["diabetes"].startswith("given")
+    assert r["background_used"]["rx_statin"].startswith("given") and r["background_used"]["rx_antidiabetic_non_insulin"].startswith("given")
 
 
 def test_pairwise_survival_integrates_both_curves():
@@ -164,7 +169,7 @@ def test_assess_runs_survival_v2_with_ages_and_background(capsys, tmp_path):
     text = PAIR_NO_AGE.replace("female.", "female, 60 years old.", 1).replace("Participant B: female.", "Participant B: female, 72 years old.")
     f = tmp_path / "p.txt"
     f.write_text(text, encoding="utf-8")
-    assert main(["--library", str(ROOT), "assess", str(f), "--condition", "B:heart_failure", "--no-conditions", "A",
+    assert main(["--library", str(ROOT), "assess", str(f), "--condition", "B:heart_failure", "--no-conditions-for", "A",
                  "--smoking", "A:never", "--bands", "0-5,5-10,10+"]) == 0
     out = json.loads(capsys.readouterr().out)
     a, b = out["people"]
@@ -190,7 +195,7 @@ def test_engine_imports_only_the_standard_library():
     tree = ast.parse((ROOT / "tools" / "lk" / "clinical_v2.py").read_text())
     names = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     names |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module and n.level == 0}
-    assert names <= {"gzip", "json", "math", "pathlib", "typing", "__future__"}, names
+    assert names <= {"gzip", "json", "math", "pathlib", "re", "typing", "unicodedata", "__future__"}, names
 
 
 def test_loose_inputs_are_normalised():

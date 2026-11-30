@@ -35,8 +35,6 @@ from .methods import argument_kind, label_of, paper_of, status_of
 DEFAULT_TIMEOUT = 180
 YES = {"1", "yes", "y", "true", "是", "有"}
 NO = {"0", "no", "n", "false", "否", "无", "没有"}
-SEX = {"male": "male", "m": "male", "男": "male", "man": "male", "男性": "male",
-       "female": "female", "f": "female", "女": "female", "woman": "female", "女性": "female"}
 MEAS_RE = re.compile(r"^\s*(?P<item>[^=]+?)\s*=\s*(?P<value>[-+]?[0-9.]+(?:[eE][-+]?\d+)?)\s*(?P<unit>.*?)\s*$")
 DATE_COLUMNS = ("date", "sample_date", "sampling_date", "日期", "采样日期", "检测日期", "采集日期", "报告日期")
 OUTPUT_FILES = ("result.json", "problems.json", "report.md", "levers.json", "cpic_recommendations.json")
@@ -392,7 +390,7 @@ def run(lib: Library, name: str, payload: Dict[str, Any], allow_draft: bool = Fa
                 raise bad("age must be a finite number")
             cmd += [f"{entry['age_flag']}={age:g}"]
         if payload.get("sex") is not None and entry.get("sex_flag"):
-            sex = SEX.get(str(payload["sex"]).strip().lower())
+            sex = aliases.norm_sex(payload["sex"])
             if not sex:
                 raise bad(f"sex {payload['sex']!r}: use male or female (男/女)")
             cmd += [entry["sex_flag"], sex]

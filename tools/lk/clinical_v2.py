@@ -19,6 +19,7 @@ from __future__ import annotations
 import gzip
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -32,12 +33,13 @@ _CACHE: Dict[str, Any] = {}
 # report unit -> factor to the model unit, for the features the v1 table does not cover (the rest come from reference.CONVERT)
 EXTRA_UNITS: Dict[str, Dict[str, float]] = {
     "iron": {"umol/l": 1, "ug/dl": 0.179, "mcg/dl": 0.179},
+    "wbc": {"/ul": 0.001, "cells/ul": 0.001}, "platelets": {"/ul": 0.001, "cells/ul": 0.001},
+    "alt": {"ukat/l": 60}, "ast": {"ukat/l": 60}, "ggt": {"ukat/l": 60}, "alkaline_phosphatase": {"ukat/l": 60}, "ldh": {"ukat/l": 60},
     "vitamin_b12": {"pmol/l": 1, "pg/ml": 0.738, "ng/l": 0.738},
     "mpv": {"fl": 1},
     "sbp": {"mmhg": 1}, "dbp": {"mmhg": 1},
     "pulse": {"/min": 1, "bpm": 1, "beats/min": 1, "次/分": 1, "min-1": 1},
     "crp": {"mg/l": 1, "mg/dl": 10},
-    "hemoglobin": {"g/dl": 1, "g/l": 0.1},
 }
 # extra names for features the alias table lacks
 EXTRA_NAMES = {"mean platelet volume": "mpv", "mpv": "mpv", "平均血小板体积": "mpv", "serum iron": "iron", "血清铁": "iron"}
@@ -72,6 +74,66 @@ MEDICATION_TERMS: Dict[str, List[str]] = {
     "rx_immunosuppressant": ["immunosuppressant"],
     "rx_thyroid_hormone": ["thyroid_hormone"],
 }
+# Common names (Chinese and English) -> a listed term. Lookups fold case, spaces, hyphens and underscores.
+CONDITION_SYNONYMS: Dict[str, str] = {
+    "冠心病": "coronary_heart_disease", "冠状动脉粥样硬化性心脏病": "coronary_heart_disease", "chd": "coronary_heart_disease",
+    "cad": "coronary_heart_disease", "coronary artery disease": "coronary_heart_disease", "ischemic heart disease": "coronary_heart_disease",
+    "心肌梗死": "myocardial_infarction", "心梗": "myocardial_infarction", "心肌梗塞": "myocardial_infarction", "heart attack": "myocardial_infarction",
+    "mi": "myocardial_infarction", "心绞痛": "angina",
+    "心衰": "heart_failure", "心力衰竭": "heart_failure", "chf": "heart_failure", "congestive heart failure": "heart_failure",
+    "中风": "stroke", "卒中": "stroke", "脑卒中": "stroke", "脑梗": "stroke", "脑梗死": "stroke", "脑出血": "stroke",
+    "cerebrovascular accident": "stroke", "cva": "stroke",
+    "癌症": "cancer_history", "肿瘤": "cancer_history", "恶性肿瘤": "cancer_history", "cancer": "cancer_history",
+    "history of cancer": "cancer_history", "malignancy": "cancer_history",
+    "糖尿病": "diabetes", "1型糖尿病": "type_1_diabetes", "2型糖尿病": "type_2_diabetes", "t1d": "type_1_diabetes",
+    "t2d": "type_2_diabetes", "t2dm": "type_2_diabetes", "type 1 diabetes": "type_1_diabetes", "type 2 diabetes": "type_2_diabetes",
+    "diabetes mellitus": "diabetes", "dm": "diabetes",
+    "慢阻肺": "copd", "慢性阻塞性肺疾病": "copd", "chronic obstructive pulmonary disease": "copd", "肺气肿": "emphysema",
+    "慢性支气管炎": "chronic_bronchitis", "慢支": "chronic_bronchitis",
+    "慢性肾病": "chronic_kidney_disease", "慢性肾脏病": "chronic_kidney_disease", "肾病": "chronic_kidney_disease", "ckd": "chronic_kidney_disease",
+    "kidney disease": "chronic_kidney_disease", "肾功能不全": "chronic_kidney_disease",
+    "肝病": "liver_disease", "肝硬化": "liver_disease", "慢性肝病": "liver_disease", "肝炎": "liver_disease", "cirrhosis": "liver_disease",
+    "hepatitis": "liver_disease", "chronic liver disease": "liver_disease",
+    "高血压": "hypertension", "高血压病": "hypertension", "high blood pressure": "hypertension", "htn": "hypertension",
+}
+MEDICATION_SYNONYMS: Dict[str, str] = {
+    "胰岛素": "insulin", "二甲双胍": "metformin", "格华止": "metformin", "磺脲类": "sulfonylurea", "格列齐特": "sulfonylurea",
+    "格列美脲": "sulfonylurea", "格列吡嗪": "sulfonylurea", "gliclazide": "sulfonylurea", "glimepiride": "sulfonylurea",
+    "glipizide": "sulfonylurea", "glibenclamide": "sulfonylurea", "glyburide": "sulfonylurea",
+    "达格列净": "sglt2_inhibitor", "恩格列净": "sglt2_inhibitor", "卡格列净": "sglt2_inhibitor", "司美格鲁肽": "glp1_agonist",
+    "利拉鲁肽": "glp1_agonist", "度拉糖肽": "glp1_agonist", "西格列汀": "dpp4_inhibitor", "沙格列汀": "dpp4_inhibitor",
+    "利格列汀": "dpp4_inhibitor", "阿卡波糖": "oral_antidiabetic", "acarbose": "oral_antidiabetic", "降糖药": "oral_antidiabetic",
+    "他汀": "statin", "他汀类": "statin", "阿托伐他汀": "statin", "瑞舒伐他汀": "statin", "辛伐他汀": "statin", "普伐他汀": "statin",
+    "匹伐他汀": "statin", "降压药": "antihypertensive", "氢氯噻嗪": "thiazide", "吲达帕胺": "thiazide", "hydrochlorothiazide": "thiazide",
+    "chlorthalidone": "thiazide", "indapamide": "thiazide", "氨氯地平": "calcium_channel_blocker", "硝苯地平": "calcium_channel_blocker",
+    "非洛地平": "calcium_channel_blocker", "diltiazem": "calcium_channel_blocker", "verapamil": "calcium_channel_blocker",
+    "呋塞米": "loop_diuretic", "速尿": "loop_diuretic", "托拉塞米": "loop_diuretic", "furosemide": "loop_diuretic",
+    "torsemide": "loop_diuretic", "bumetanide": "loop_diuretic",
+    "华法林": "anticoagulant", "利伐沙班": "anticoagulant", "达比加群": "anticoagulant", "阿哌沙班": "anticoagulant",
+    "warfarin": "anticoagulant", "rivaroxaban": "anticoagulant", "apixaban": "anticoagulant", "dabigatran": "anticoagulant",
+    "阿司匹林": "antiplatelet", "氯吡格雷": "antiplatelet", "替格瑞洛": "antiplatelet", "aspirin": "antiplatelet",
+    "clopidogrel": "antiplatelet", "ticagrelor": "antiplatelet", "地高辛": "digoxin", "硝酸甘油": "nitrate", "单硝酸异山梨酯": "nitrate",
+    "nitroglycerin": "nitrate", "isosorbide": "nitrate", "吸入剂": "inhaled_respiratory", "沙丁胺醇": "bronchodilator",
+    "噻托溴铵": "bronchodilator", "salbutamol": "bronchodilator", "albuterol": "bronchodilator", "tiotropium": "bronchodilator",
+    "布地奈德": "inhaled_corticosteroid", "budesonide": "inhaled_corticosteroid", "fluticasone": "inhaled_corticosteroid",
+    "阿片类": "opioid", "吗啡": "opioid", "羟考酮": "opioid", "曲马多": "opioid", "morphine": "opioid", "oxycodone": "opioid",
+    "tramadol": "opioid", "抗抑郁药": "antidepressant", "舍曲林": "antidepressant", "氟西汀": "antidepressant",
+    "艾司西酞普兰": "antidepressant", "sertraline": "antidepressant", "fluoxetine": "antidepressant", "escitalopram": "antidepressant",
+    "化疗": "chemotherapy", "他莫昔芬": "endocrine_cancer_therapy", "来曲唑": "endocrine_cancer_therapy", "tamoxifen": "endocrine_cancer_therapy",
+    "letrozole": "endocrine_cancer_therapy", "anastrozole": "endocrine_cancer_therapy", "激素": "corticosteroid", "泼尼松": "corticosteroid",
+    "甲泼尼龙": "corticosteroid", "prednisone": "corticosteroid", "prednisolone": "corticosteroid", "methylprednisolone": "corticosteroid",
+    "dexamethasone": "corticosteroid", "地塞米松": "corticosteroid", "免疫抑制剂": "immunosuppressant", "他克莫司": "immunosuppressant",
+    "环孢素": "immunosuppressant", "tacrolimus": "immunosuppressant", "cyclosporine": "immunosuppressant", "methotrexate": "immunosuppressant",
+    "甲氨蝶呤": "immunosuppressant", "左甲状腺素": "thyroid_hormone", "优甲乐": "thyroid_hormone", "levothyroxine": "thyroid_hormone",
+    "euthyrox": "thyroid_hormone", "statins": "statin", "beta blocker": "beta_blocker", "ace inhibitor": "ace_inhibitor",
+    "acei": "ace_inhibitor", "arb": "arb", "ccb": "calcium_channel_blocker",
+}
+# Drug-name endings that name a class unambiguously (INN stems).
+MEDICATION_STEMS = [("statin", "statin"), ("pril", "ace_inhibitor"), ("sartan", "arb"), ("olol", "beta_blocker"),
+                    ("dipine", "calcium_channel_blocker"), ("gliflozin", "sglt2_inhibitor"), ("gliptin", "dpp4_inhibitor"),
+                    ("glutide", "glp1_agonist"), ("普利", "ace_inhibitor"), ("沙坦", "arb"), ("洛尔", "beta_blocker"),
+                    ("地平", "calcium_channel_blocker"), ("他汀", "statin"), ("格列净", "sglt2_inhibitor"), ("格列汀", "dpp4_inhibitor"),
+                    ("鲁肽", "glp1_agonist")]
 NEW_CONDITIONS = tuple(t for ts in CONDITION_TERMS.values() for t in ts)
 NEW_MEDICATIONS = tuple(t for ts in MEDICATION_TERMS.values() for t in ts)
 SMOKING = {"never": (0.0, 0.0), "former": (0.0, 1.0), "current": (1.0, 0.0),
@@ -114,51 +176,70 @@ def feature_for(name: str) -> Optional[str]:
 
 
 def read_rows(rows: List[Dict[str, Any]], features: Sequence[str], ranges: Dict[str, List[float]]):
-    """-> (values {feature: value in model unit}, used {feature: text}, problems, not_modelled names)."""
+    """-> (values {feature: value in model unit}, used {feature: text}, problems, not_modelled names).
+
+    A unit that is written but not recognised is an input problem (the row is not used; no guessing). Only a row with
+    no unit at all has its unit inferred from the value range, and that is marked "unit inferred". An item given twice
+    with different values is not used at all, however many more times it appears."""
     values: Dict[str, float] = {}
     used: Dict[str, str] = {}
     problems: List[Dict[str, str]] = []
     not_modelled: List[str] = []
+    conflicted: set = set()
     for r in rows:
+        if not isinstance(r, dict):
+            problems.append({"key": "", "message_zh": f"测量行「{r!r}」不是 {{item, value, unit}} 对象。"})
+            continue
         item = str(r.get("item", ""))
         f = feature_for(item)
         if f not in features:
             not_modelled.append(item)
             continue
-        try:
-            value = float(str(r.get("value")).replace(",", "."))
-        except (TypeError, ValueError):
-            problems.append({"key": f, "message_zh": f"{item} 的值「{r.get('value')}」不是数。"})
+        if f in conflicted:
             continue
-        table = {**reference.CONVERT.get(f, {}), **EXTRA_UNITS.get(f, {})}
-        unit = reference._unit_key(r.get("unit", ""))
+        try:
+            value = aliases.parse_number(r.get("value"))
+        except (TypeError, ValueError):
+            problems.append({"key": f, "message_zh": f"{item} 的值「{r.get('value')}」不是有限的数。"})
+            continue
+        extra = EXTRA_UNITS.get(f, {})
+        table = {**reference.CONVERT.get(f, {}), **extra}
+        unit_text = str(r.get("unit") or "").strip()
+        unit = reference._unit_key(unit_text)
         lo, hi = ranges.get(f, [None, None])
 
         def plausible(x: float) -> bool:
             return lo is None or (lo - abs(lo) * 0.5 - 1e-9 <= x <= hi * 2 + 1e-9)
 
         note = ""
-        if unit and unit in table:
-            x = value * table[unit]
-        elif not unit and len(set(table.values())) <= 1:
+        if unit:
+            x = reference.convert(f, value, unit, extra)
+            if x is None:
+                problems.append({"key": f, "kind": "unit_not_recognised",
+                                 "message_zh": f"{item} 的单位「{unit_text}」不认识，这一项没有用；可用："
+                                               f"{'、'.join(reference.accepted_units(f, extra))}。"})
+                continue
+        elif len(set(table.values())) <= 1:
             x = value * (next(iter(table.values())) if table else 1.0)
         else:
             fits = sorted({value * fac for fac in table.values() if plausible(value * fac)})
             if len(fits) == 1:
                 x, note = fits[0], "unit_guessed"
             else:
-                problems.append({"key": f, "message_zh": f"{item} 的单位「{r.get('unit') or '未写'}」不认识或缺失；可用：{'、'.join(table)}。"})
+                problems.append({"key": f, "kind": "unit_missing",
+                                 "message_zh": f"{item} 没写单位，按数值也判断不出；可用：{'、'.join(table)}。"})
                 continue
         if not plausible(x):
-            problems.append({"key": f, "message_zh": f"{item} {value} {r.get('unit', '')} 远超人群范围，多半是单位写错；这一项没有用。"})
+            problems.append({"key": f, "message_zh": f"{item} {value:g} {unit_text} 远超人群范围，多半是单位写错；这一项没有用。"})
             continue
         if f in values and abs(values[f] - x) > 1e-9:
-            problems.append({"key": f, "message_zh": f"{item} 出现两次且数值不同，这一项没有用。"})
+            problems.append({"key": f, "kind": "conflict", "message_zh": f"{item} 出现多次且数值不同，这一项没有用。"})
             values.pop(f)
             used.pop(f, None)
+            conflicted.add(f)
             continue
         values[f] = x
-        used[f] = f"{item} {r.get('value')} {r.get('unit', '')}".strip() + (" (unit guessed from the value)" if note else "")
+        used[f] = f"{item} {r.get('value')} {unit_text}".strip() + ("（单位为推测）" if note else "")
     return values, used, problems, not_modelled
 
 
@@ -202,10 +283,38 @@ def age_distribution(meta: Dict[str, Any], values: Dict[str, float], sex: Option
     return ages, dist
 
 
+TOP_AGE = 110   # the extended age grid ends here; above 80 the labs carry no age information (training ages top-coded)
+
+
+def tail_weights(lib: Library, sex: Optional[str]) -> List[float]:
+    """How the probability of "80 and over" spreads over ages 80..TOP_AGE: a stationary population above 80, i.e. weight
+    proportional to the chance of living from 80 to that age, from this library's survival baseline (US NHANES
+    death follow-up, same-sex average risk). Unknown sex averages the two."""
+    key = ("tail", str(lib.root), sex)
+    if key not in _CACHE:
+        model = survival_model(lib)
+        sexes = [sex] if sex in ("male", "female") else ["male", "female"]
+        acc = [0.0] * (TOP_AGE - 80 + 1)
+        for sx in sexes:
+            c = curve(model, sx, 80.0, _pop_mean_lp(model, sx, 80.0))
+            w = [at(c, a - 80 + 0.5) for a in range(80, TOP_AGE + 1)]
+            tot = sum(w)
+            acc = [x + y / tot / len(sexes) for x, y in zip(acc, w)]
+        _CACHE[key] = acc
+    return _CACHE[key]
+
+
+def extend_tail(lib: Library, dist: List[float], sex: Optional[str]) -> Tuple[List[int], List[float]]:
+    """18..80(+) distribution -> 18..TOP_AGE, the 80+ mass spread by tail_weights."""
+    w = tail_weights(lib, sex)
+    top = dist[-1]
+    return list(range(18, TOP_AGE + 1)), list(dist[:-1]) + [top * x for x in w]
+
+
 def band_probabilities(ages: List[int], dist: List[float], bands: Any) -> Dict[str, float]:
     custom = reference.parse_bands(bands)
     if not custom:
-        custom = [(f"{a}-{b}" if b < 80 else f"{a}+", a, b if b < 80 else 200) for a, b in reference.BANDS]
+        custom = default_age_bands()
     out = {lab: 0.0 for lab, _lo, _hi in custom}
     for a, p in zip(ages, dist):
         lab = reference.band_of(a, custom)
@@ -214,11 +323,30 @@ def band_probabilities(ages: List[int], dist: List[float], bands: Any) -> Dict[s
     return {k: round(v, 4) for k, v in out.items()}
 
 
-SEX = {"male": "male", "female": "female", "m": "male", "f": "female", "man": "male", "woman": "female", "男": "male", "女": "female"}
+def default_age_bands() -> List[Tuple[str, int, int]]:
+    return [(f"{a}-{b}" if b < 80 else f"{a}+", a, b if b < 80 else 200) for a, b in reference.BANDS]
 
 
-def norm_sex(sex: Any) -> Optional[str]:
-    return SEX.get(str(sex).strip().lower()) if sex not in (None, "") else None
+def lab_accuracy(meta: Dict[str, Any], n_used: int) -> Dict[str, Any]:
+    """Held-out error for about as many items as were used (random subsets of 5, 9, 15, 21 items, or all of them)."""
+    v = meta["validation"]
+    kept = v.get("items_kept_random", {})
+    n_all = len(meta["features"]) - 1
+    sizes = sorted(int(k) for k in kept if k.isdigit())
+    if n_used >= n_all or not sizes:
+        key, basis = "all", f"all {n_all} items"
+    else:
+        below = [k for k in sizes if k <= n_used]
+        key = str(below[-1] if below else sizes[0])
+        basis = f"{key} items kept at random" + ("" if below else f" (you gave {n_used}: expect a larger error)")
+    c = kept.get(key) or v["all_features"]
+    return {"held_out": meta["training"]["held_out"], "mae_years": c["mae"], "coverage_90": c["coverage_90"],
+            "basis": basis, "n_values_used": n_used,
+            "mae_by_items_kept": {k: x["mae"] for k, x in kept.items()},
+            "mae_if_guessing_the_mean": v["guess_training_mean"]["mae"]}
+
+
+norm_sex = aliases.norm_sex  # the one sex reader shared with assess, the command line and run
 
 
 def _as_list(v: Any) -> Optional[List[str]]:
@@ -241,26 +369,30 @@ def lab_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], bands:
     if len(values) < 3:
         return {**head, "status": "abstained", "reason_zh": f"能用的化验/体测只有 {len(values)} 项，至少要 3 项才估计。",
                 "problems": problems, "not_modelled": not_modelled}
-    ages, dist = age_distribution(meta, values, sex)
+    custom = reference.parse_bands(bands) or default_age_bands()
+    ages80, dist80 = age_distribution(meta, values, sex)
+    ages, dist = extend_tail(lib, dist80, sex)
     cdf, acc = [], 0.0
     for p in dist:
         acc += p
         cdf.append(acc)
-    pick = lambda q: ages[next(i for i, c in enumerate(cdf) if c >= q - 1e-12)]  # noqa: E731
+    pick = lambda q: ages[next((i for i, c in enumerate(cdf) if c >= q - 1e-12), len(ages) - 1)]  # noqa: E731
     est = sum(a * p for a, p in zip(ages, dist))
-    bp = band_probabilities(ages, dist, bands)
+    bp = band_probabilities(ages, dist, custom and ",".join(lab for lab, _l, _h in custom))
     missing = [f for f in meta["features"][:-1] if f not in values]
     return {**head, "status": "ok",
             "outputs": {"age_estimate": round(est, 1), "median_age": pick(0.5), "interval_90": [pick(0.05), pick(0.95)],
-                        "band_probability": bp, "most_likely_band": max(bp, key=bp.get), "n_values_used": len(values),
+                        "band_probability": bp, **reference.band_summary(ages, dist, custom, bp), "n_values_used": len(values),
+                        "p_80_and_over": round(dist80[-1], 4),
+                        "above_80": "the labs cannot tell ages above 80 apart (training ages top-coded at 80); the 80+ "
+                                    "probability is spread over 80-110 by the US population age distribution above 80 "
+                                    "(this library's survival baseline), not by the labs",
                         "sex_used": sex if sex in ("male", "female") else None},
-            "distribution": {"ages": [18, 80], "p": [round(p, 5) for p in dist], "note": "80 = 80 and over"},
+            "distribution": {"ages": [18, 80], "p": [round(p, 5) for p in dist80], "note": "80 = 80 and over"},
             "used": used, "missing": {"features": missing, "handling": "not measured: the trees route a missing value as learned under random masking; nothing is filled in"},
             "problems": problems, "not_modelled": not_modelled + ([] if sex in ("male", "female") else ["sex (unknown: averaged over as learned in training)"]),
-            "accuracy": {"held_out": tr["held_out"], "mae_years": v["all_features"]["mae"], "coverage_90": v["all_features"]["coverage_90"],
-                         "mae_by_items_kept": {k: c["mae"] for k, c in v.get("items_kept_random", {}).items()},
-                         "mae_if_guessing_the_mean": v["guess_training_mean"]["mae"]},
-            "caveats_zh": ["美国成人人群训练，没有在中国人群验证；80 表示 80 岁及以上。",
+            "accuracy": lab_accuracy(meta, len(values)),
+            "caveats_zh": ["美国成人人群训练，没有在中国人群验证；80 岁以上化验分不出年龄，80 岁以上的概率按美国人群 80 岁以上的年龄分布摊开。",
                            "这是“这些数值像多少岁的人”，不是生物年龄；与实际年龄之差没有验证过与健康结局的关系。"]}
 
 
@@ -412,7 +544,7 @@ def _log_h0(base: Dict[str, Any], sex: str, a: float) -> float:
 
 
 STEP = 0.25
-MAX_AGE = 115.0
+MAX_AGE = 121.0   # the oldest age a 20-year horizon from 100 reaches; the baseline is extrapolated past the data
 
 
 def curve(model: Dict[str, Any], sex: str, age: float, lp: float) -> List[float]:
@@ -453,7 +585,7 @@ def parse_survival_bands(text: Any) -> List[Tuple[str, float, float]]:
     if text in (None, "", []):
         text = "0-5,5-10,10-15,15+"
     out = []
-    for lab, lo, hi in reference.parse_bands(text) or []:
+    for lab, lo, hi in reference.parse_bands(text, continuous=True) or []:
         out.append((lab, float(lo), math.inf if hi >= 200 else float(hi)))
     return out
 
@@ -488,6 +620,45 @@ def survival_core(model: Dict[str, Any], age: float, sex: str, values: Dict[str,
     return out
 
 
+def _fold_term(text: Any) -> str:
+    import unicodedata
+    return re.sub(r"[\s_\-]+", " ", unicodedata.normalize("NFKC", str(text)).casefold()).strip()
+
+
+_COND_INDEX = {_fold_term(t): t for t in NEW_CONDITIONS}
+_COND_INDEX.update({_fold_term(k): v for k, v in CONDITION_SYNONYMS.items()})
+_MED_INDEX = {_fold_term(t): t for t in NEW_MEDICATIONS}
+_MED_INDEX.update({_fold_term(k): v for k, v in MEDICATION_SYNONYMS.items()})
+
+
+def canonical_term(text: Any, kind: str) -> Optional[str]:
+    """A condition or medicine as written -> the listed term, or None when it is not recognised."""
+    key = _fold_term(text)
+    if not key:
+        return None
+    index = _COND_INDEX if kind == "condition" else _MED_INDEX
+    if key in index:
+        return index[key]
+    if kind == "medication":
+        word = key.replace(" ", "")
+        for stem, term in MEDICATION_STEMS:
+            if word.endswith(stem):
+                return term
+    return None
+
+
+_SMOKING_WORDS = {"current smoker": "current", "smoker": "current", "smokes": "current", "yes": "current", "吸烟者": "current",
+                  "抽烟": "current", "former smoker": "former", "ex smoker": "former", "quit": "former", "已戒烟": "former",
+                  "non smoker": "never", "nonsmoker": "never", "never smoked": "never", "no": "never", "不抽烟": "never"}
+
+
+def _smoking_key(v: Any) -> str:
+    if v is True:
+        return "current"
+    key = _fold_term(v)
+    return _SMOKING_WORDS.get(key, key)
+
+
 def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any]) -> Tuple[Dict[str, float], Dict[str, str], List[str], List[Dict[str, str]]]:
     """Structured background -> (model values, how each was set, not modelled terms, problems)."""
     bg: Dict[str, float] = {}
@@ -496,28 +667,45 @@ def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any]) -> Tu
     problems: List[Dict[str, str]] = []
     if not spec:
         return bg, how, nm, problems
-    unknown_c = set(_as_list(spec.get("conditions_unknown")) or [])
+    unknown_c = {canonical_term(x, "condition") or x for x in (_as_list(spec.get("conditions_unknown")) or [])}
     conds = _as_list(spec.get("conditions"))
     if conds is not None:
-        given = {str(c).strip().lower() for c in conds}
-        for term, names in CONDITION_TERMS.items():
-            hit = [c for c in given if c in names]
-            if term in unknown_c or any(n in unknown_c for n in names):
-                continue
-            bg[term] = 1.0 if hit else 0.0
-            how[term] = f"given ({', '.join(hit)})" if hit else "not in the list of conditions given: taken as absent"
-        nm += [f"condition {c}" for c in given if not any(c in names for names in CONDITION_TERMS.values())]
+        mapped = {c: canonical_term(c, "condition") for c in conds}
+        unread = [c for c, t in mapped.items() if t is None]
+        if unread:
+            # one unreadable term makes "everything not listed is absent" unsafe: all conditions stay unknown (imputed)
+            nm += [f"condition {c} (not recognised)" for c in unread]
+            how["conditions"] = (f"not recognised: {', '.join(unread)}; all conditions treated as unknown (imputed from the "
+                                 f"other inputs), not as absent. Use the listed terms: {', '.join(NEW_CONDITIONS)}")
+            problems.append({"key": "conditions", "kind": "term_not_recognised",
+                             "message_zh": f"病史里有不认识的词（{'、'.join(unread)}），全部病史按“未知”处理，没有当作“没有”。"})
+        else:
+            given = set(mapped.values())
+            for term, names in CONDITION_TERMS.items():
+                if term in unknown_c or any(n in unknown_c for n in names):
+                    continue
+                hit = sorted(c for c, t in mapped.items() if t in names)
+                bg[term] = 1.0 if hit else 0.0
+                how[term] = f"given ({', '.join(hit)})" if hit else "not in the list of conditions given: taken as absent"
+            del given
     meds = _as_list(spec.get("medications"))
     if meds is not None:
-        given = {str(m).strip().lower() for m in meds}
-        for term, names in MEDICATION_TERMS.items():
-            hit = [m for m in given if m in names]
-            bg[term] = 1.0 if hit else 0.0
-            how[term] = f"given ({', '.join(hit)})" if hit else "not in the list of medicines given: taken as not taken"
-        nm += [f"medication {m}" for m in given if not any(m in names for names in MEDICATION_TERMS.values())]
-        if not given and spec.get("rx_count") is None:
-            bg["rx_count"] = 0.0
-            how["rx_count"] = "no prescription medicines given: 0"
+        mapped = {m: canonical_term(m, "medication") for m in meds}
+        unread = [m for m, t in mapped.items() if t is None]
+        if unread:
+            nm += [f"medication {m} (not recognised)" for m in unread]
+            how["medications"] = (f"not recognised: {', '.join(unread)}; all medicine classes treated as unknown (imputed), "
+                                  f"not as not taken. Use the listed terms: {', '.join(NEW_MEDICATIONS)}")
+            problems.append({"key": "medications", "kind": "term_not_recognised",
+                             "message_zh": f"用药里有不认识的词（{'、'.join(unread)}），全部用药按“未知”处理，没有当作“没用”。"})
+        else:
+            for term, names in MEDICATION_TERMS.items():
+                hit = sorted(m for m, t in mapped.items() if t in names)
+                bg[term] = 1.0 if hit else 0.0
+                how[term] = f"given ({', '.join(hit)})" if hit else "not in the list of medicines given: taken as not taken"
+            if not meds and spec.get("rx_count") is None:
+                bg["rx_count"] = 0.0
+                how["rx_count"] = "no prescription medicines given: 0"
     if spec.get("rx_count") is not None:
         try:
             bg["rx_count"] = max(0.0, float(spec["rx_count"]))
@@ -525,7 +713,7 @@ def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any]) -> Tu
         except (TypeError, ValueError):
             problems.append({"key": "rx_count", "message_zh": "处方药数量要写成数字。"})
     if spec.get("smoking") is not None:
-        s = SMOKING.get(str(spec["smoking"]).strip().lower())
+        s = SMOKING.get(_smoking_key(spec["smoking"]))
         if s is None:
             problems.append({"key": "smoking", "message_zh": "吸烟状态用 never / former / current。"})
         else:
@@ -567,7 +755,7 @@ def survival(lib: Library, rows: List[Dict[str, Any]], age: Any, sex: Optional[s
         return {**head, "status": "abstained", "reason_zh": "需要性别：男女的基线死亡率不同。"}
     if not 18 <= age_f <= 100:
         return {**head, "status": "abstained", "reason_zh": "年龄超出 18–100 岁，模型不适用。"}
-    ranges = lab_age_model(lib).get("ranges", {})
+    ranges = survival_ranges(model)
     feats = [d["name"] for d in model["labs"]]
     values, used, problems, not_modelled = read_rows(rows, feats, ranges)
     bg, how, nm, bproblems = background_from(background, model)
@@ -583,6 +771,8 @@ def survival(lib: Library, rows: List[Dict[str, Any]], age: Any, sex: Optional[s
                "缺项不按“正常”处理：用已知信息推算其条件期望，并把推算的不确定性计入存活曲线。"]
     if age_f > 85:
         caveats.append("85 岁以上训练样本很少，基线是外推的。")
+    if age_f + 20 > 100:
+        caveats.append(f"{age_f:g} 岁再过 20 年超过 100 岁：这段存活曲线沿基线外推到 {MAX_AGE:g} 岁，不是数据直接给出的。")
     if not values and not bg:
         caveats.append("只有年龄和性别：结果相当于同龄同性别人群的平均。")
     life_q = {}
@@ -593,8 +783,10 @@ def survival(lib: Library, rows: List[Dict[str, Any]], age: Any, sex: Optional[s
             "outputs": {"survival_probability": {k: round(v, 4) for k, v in core["survival"].items()},
                         "population_survival_same_age_sex": core["population_survival"],
                         "band_probability": core["band_probability"], "bands_are": "years from now until death",
+                        "bands_total_probability": round(sum(core["band_probability"].values()), 4),
                         "population_band_probability": core["population_band_probability"],
                         "likelihood_ratio": core["likelihood_ratio"],
+                        "likelihood_ratio_is": "each band's probability relative to people of the same age and sex (times the same-age average)",
                         "age_at_death_quantiles": {"median": life_q["0.5"], "25%_die_by": life_q["0.75"], "75%_die_by": life_q["0.25"]},
                         "log_hazard_vs_same_age_sex_average": round(core["lp"] - _pop_mean_lp(model, sex, age_f), 3),
                         "n_values_used": len(values), "n_background_known": len(known_bg)},
@@ -603,6 +795,22 @@ def survival(lib: Library, rows: List[Dict[str, Any]], age: Any, sex: Optional[s
                         "lp_sd_from_missing": round(core["lp_sd_from_missing"], 3)},
             "problems": problems + bproblems, "not_modelled": not_modelled + nm + NOT_MODELLED_ALWAYS, "caveats_zh": caveats,
             "_curve": c, "_age": age_f}
+
+
+def survival_ranges(model: Dict[str, Any]) -> Dict[str, List[float]]:
+    """Plausible range of each lab in the model unit: training mean +- 4.5 SD on the model's own scale (so the survival
+    model needs only its own file)."""
+    key = ("ranges", id(model))
+    if key not in _CACHE:
+        base, mean, sd = model["base"], model["scale"]["mean"], model["scale"]["sd"]
+        inv = {"none": lambda x: x, "log": math.exp, "log1p": math.expm1}
+        out = {}
+        for d in model["labs"]:
+            j = base.index(d["name"])
+            f = inv[d["transform"]]
+            out[d["name"]] = [max(0.0, f(mean[j] - 4.5 * sd[j])), f(mean[j] + 4.5 * sd[j])]
+        _CACHE[key] = out
+    return _CACHE[key]
 
 
 def _pop_mean_lp(model: Dict[str, Any], sex: str, age: float) -> float:

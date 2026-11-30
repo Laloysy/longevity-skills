@@ -49,7 +49,7 @@ def test_without_age_the_reference_estimate_is_added_and_labelled():
     assert ref and ref["tier"] == "library_reference" and ref["accuracy"]["mae_years"] > 5
     assert 18 <= ref["readouts"]["age_estimate"] <= 90
     assert "not a published method" in out["brief"] and "held-out mean error" in out["brief"]
-    never = assess.assess(LIB, {"panel_text": PANEL.replace("55-year-old male", "Male"), "include_reference": "never"})
+    never = assess.assess(LIB, {"panel_text": PANEL.replace("55-year-old male", "Male"), "include_reference": "never", "library_models": "never"})
     assert never["people"][0]["reference_estimate"] is None and never["status"] == "nothing_computed" and never["brief"] is None
 
 

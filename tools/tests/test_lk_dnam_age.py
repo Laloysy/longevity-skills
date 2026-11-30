@@ -186,7 +186,7 @@ def test_assess_and_compare_route_methylation():
     text = "\n".join(f"{c} {v:.4f}" for c, v in prof(68).items())
     res = assess.assess(LIB, {"panel_text": text})
     assert res["status"] == "ok" and res["methylation"][0]["status"] == "ok"
-    assert res["people"][0]["unmatched"] == [], "CpG rows are not reported as unknown lab names"
+    assert all(p["unmatched"] == [] for p in res["people"]) and res.get("omics_text"), "CpG rows are not read as lab rows"
     assert "uncertain" not in res["brief"].lower() and "age posterior" in res["brief"]
     a, b = prof(70), prof(25)
     pair_text = "\n".join(f"{c} (OpenSea) A: {a[c]:.4f}, B: {b[c]:.4f}" for c in a)
