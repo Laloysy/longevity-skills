@@ -1,3 +1,3 @@
 registry/papers.jsonl merge=registry
-skills/longevity-evidence/data/claims.jsonl merge=union
-data/effects.jsonl merge=union
+skills/longevity-evidence/data/claims.jsonl merge=jsonlid
+data/effects.jsonl merge=jsonlid

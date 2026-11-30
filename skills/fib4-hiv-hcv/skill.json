@@ -1,0 +1,185 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "fib4-hiv-hcv",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "rct_secondary",
+  "domains": [
+    "肝脏与代谢"
+  ],
+  "topic": [
+    "organ_aging",
+    "screening_prevention"
+  ],
+  "blurb_zh": "用年龄、肝酶和血小板计算 HIV/HCV 合并感染原研究的 FIB-4 肝纤维化指数。",
+  "intents": [
+    "lab_meaning"
+  ],
+  "triage": {
+    "reason_zh": "人体原始开发验证研究公开 FIB-4 完整公式、两套切点及个人算例，可用个人常规化验复现。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.1002/hep.21178",
+    "title": "Development of a simple noninvasive index to predict significant fibrosis in patients with HIV/HCV coinfection.",
+    "title_zh": "HIV/HCV 合并感染的 FIB-4 肝纤维化指数",
+    "journal": "Hepatology (Baltimore, Md.)",
+    "year": 2006,
+    "authors": "Sterling 等",
+    "article_url": "https://onlinelibrary.wiley.com/doi/full/10.1002/hep.21178",
+    "supplements": [],
+    "card_notes": [
+      "按原研究表 5A、5B 的等号分档，摘要及部分正文采用严格不等号；本技能采用表格定义。",
+      "出版社公开全文已核查，页面未列出补充文件或发布的代码、数据仓库链接。"
+    ],
+    "summary_zh": "这项研究对参加临床试验的 HIV/HCV 合并感染成人进行回顾性二次分析，发现年龄、肝酶和血小板组成的指数有助于区分不同程度的肝纤维化。个人报告只计算这一指数及原研究分档，不计算个人患病概率或治疗效果。",
+    "summary_status": "draft"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "marker",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "out_flag": "--out",
+    "result_json": true,
+    "targets_flag": "--targets",
+    "levers_json": true
+  },
+  "inputs_status": "verified",
+  "inputs": [
+    {
+      "key": "ast_u_l",
+      "label_zh": "天门冬氨酸氨基转移酶",
+      "aliases": [
+        "AST",
+        "SGOT",
+        "GOT",
+        "谷草转氨酶",
+        "门冬氨酸氨基转移酶",
+        "aspartate aminotransferase"
+      ],
+      "unit": "U/L",
+      "accept": {
+        "ukat/L": 60
+      },
+      "range": [
+        1,
+        20000
+      ],
+      "required": true,
+      "unit_required": true,
+      "from": "measurements"
+    },
+    {
+      "key": "alt_u_l",
+      "label_zh": "丙氨酸氨基转移酶",
+      "aliases": [
+        "ALT",
+        "SGPT",
+        "GPT",
+        "谷丙转氨酶",
+        "alanine aminotransferase"
+      ],
+      "unit": "U/L",
+      "accept": {
+        "ukat/L": 60
+      },
+      "range": [
+        1,
+        20000
+      ],
+      "required": true,
+      "unit_required": true,
+      "from": "measurements"
+    },
+    {
+      "key": "platelets_10e9_l",
+      "label_zh": "血小板计数",
+      "aliases": [
+        "PLT",
+        "血小板",
+        "platelet",
+        "platelets",
+        "platelet count"
+      ],
+      "unit": "10^9/L",
+      "accept": {
+        "10^3/uL": 1,
+        "/uL": 0.001
+      },
+      "range": [
+        1,
+        2000
+      ],
+      "required": true,
+      "unit_required": true,
+      "from": "measurements"
+    },
+    {
+      "key": "age_years",
+      "label_zh": "实足年龄",
+      "aliases": [
+        "age",
+        "年龄",
+        "age (yr)"
+      ],
+      "unit": "a",
+      "range": [
+        18,
+        120
+      ],
+      "required": true,
+      "from": "argument",
+      "flag": "--age",
+      "note_zh": "年龄上限是软件防误填范围，论文未给出完整年龄范围；不是验证人群上限。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "fib4_index",
+      "label_zh": "FIB-4 指数",
+      "unit": "score"
+    },
+    {
+      "key": "fib4_category",
+      "label_zh": "表 5A 进展期纤维化分档"
+    },
+    {
+      "key": "moderate_fibrosis_category",
+      "label_zh": "表 5B 中度或进展期纤维化分档"
+    }
+  ],
+  "validation": {
+    "status": "reproduced",
+    "examples": [
+      {
+        "locator": "Results: Development of a Novel Model to Predict Fibrosis, first worked example immediately before Figure 1; ellipses mark omitted words.",
+        "quote": "45-year-old … AST of 110 U/L, platelet count of 99 × 10⁹/L, and an ALT of 100 U/L … FIB-4 index of 5.",
+        "values": [
+          5
+        ],
+        "tolerance": "绝对误差 ≤ 1e-12；原文第一例按印出的整数输入精确得到 5，只有浮点容差。",
+        "test": "tests/test_manifest.py::test_printed_example_one"
+      },
+      {
+        "locator": "Results: Development of a Novel Model to Predict Fibrosis, second worked example in the same paragraph; ellipses mark omitted words.",
+        "quote": "35-year-old with an AST of 75 U/L, platelet count of 263 × 10⁹/L, and an ALT of 100 U/L would have a FIB-4 index of 1.0.",
+        "values": [
+          1.0
+        ],
+        "tolerance": "绝对误差 ≤ 0.05（原文保留一位小数）；精确计算为 0.998。",
+        "test": "tests/test_manifest.py::test_printed_example_two"
+      }
+    ]
+  },
+  "related_not_same": [
+    "fib4-index"
+  ]
+}
