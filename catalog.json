@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.48.0",
   "counts": {
-    "skills": 253,
+    "skills": 254,
     "tiers": {
-      "A": 89,
+      "A": 90,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -39379,6 +39379,149 @@
         "title_zh": "LinAge 临床衰老时钟",
         "journal": "Nature Aging",
         "year": 2024
+      }
+    },
+    {
+      "name": "protein-ret-breakpoint",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "review",
+      "domains": [
+        "饮食与营养",
+        "抗阻训练"
+      ],
+      "blurb_zh": "用体重和每日总蛋白摄入量，对照抗阻训练研究的探索性摄入断点。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Compares an adult's total daily protein intake divided by body weight with the exploratory breakpoint reported for resistance training. Use when a person has a dietary protein record and body weight and wants to locate their intake relative to the study; reports uncertainty without prescribing supplements or predicting muscle gain.",
+      "intents": [
+        "intervention_evidence"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "weight_kg",
+          "label_zh": "体重",
+          "aliases": [
+            "体质量",
+            "Body weight",
+            "Body mass",
+            "Weight"
+          ],
+          "unit": "kg",
+          "accept": {
+            "kg": 1,
+            "g": 0.001,
+            "lb": 0.45359237
+          },
+          "range": [
+            20,
+            400
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "同期实测体重；20–400 kg 为输入排错范围，不是论文纳入切点。"
+        },
+        {
+          "key": "total_protein_g_d",
+          "label_zh": "总蛋白摄入量",
+          "aliases": [
+            "每日总蛋白摄入量",
+            "日均总蛋白质摄入量",
+            "Total protein intake",
+            "Daily protein intake",
+            "Total dietary protein intake"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            1000
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "同一记录期间食物与补充剂所含蛋白质的日均合计；不是蛋白粉重量、单次补充量、血清总蛋白或 g/kg/日。0–1000 g/日仅为排错范围。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "年龄（岁）",
+            "Age"
+          ],
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--age",
+          "note_zh": "仅用于成人范围检查；18–120 为产品成人排错范围，不是试验个体年龄极值，不参与断点调整。"
+        },
+        {
+          "key": "study_context",
+          "label_zh": "研究情境确认",
+          "required": true,
+          "from": "argument",
+          "flag": "--study-context",
+          "note_zh": "eligible：已确认健康成人、未限制能量且抗阻训练至少6周、每周至少2次；outside：不满足；unknown：未确认。后两者返回输入问题，不计算。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别上下文",
+          "required": false,
+          "from": "profile",
+          "note_zh": "可通过 --sex 传入男/女/male/female/other/unknown；不参与运算。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "protein_g_kg_d",
+          "label_zh": "按体重归一化的总蛋白摄入量",
+          "unit": "g/kg/d"
+        },
+        {
+          "key": "difference_from_breakpoint_g_kg_d",
+          "label_zh": "摄入量减去研究断点的有符号差",
+          "unit": "g/kg/d",
+          "note_zh": "算术距离，不是补充量或减量建议。"
+        },
+        {
+          "key": "breakpoint_position",
+          "label_zh": "相对研究断点的位置",
+          "note_zh": "below_breakpoint/at_breakpoint/above_breakpoint；超出论文断点分析的0.9–2.4 g/kg/日范围时为outside_studied_range。CI不是分档阈值。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1136/bjsports-2017-097608",
+        "title": "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults.",
+        "title_zh": "蛋白补充与健康成人抗阻训练增肌及力量收益的系统综述与荟萃分析",
+        "journal": "British Journal of Sports Medicine",
+        "year": 2018
       }
     },
     {
