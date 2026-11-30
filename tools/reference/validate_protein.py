@@ -2,10 +2,14 @@
 
 Data: Filbin et al., Cell Rep Med 2021, MGH emergency-department COVID-19 cohort, Olink Explore 1536 NPX, day-0
 samples (Mendeley Data doi 10.17632/nf853r8xsj.2, CC BY 4.0). Ages are given only in categories
-(1 = 20-34, 2 = 36-49, 3 = 50-64, 4 = 65-79, 5 = 80+). Nothing is fitted on it: every threshold and coefficient was fixed
-before this script was run.
+(1 = 20-34, 2 = 36-49, 3 = 50-64, 4 = 65-79, 5 = 80+). No coefficient is fitted on it, but it is not an untouched
+check of the scale gate: after the first runs of this script, gate thresholds in tools/lk/proteome.py were changed
+with these results in view (OFFSET_SDS raised from 0.75 after 4% of the centred profiles were refused; the upper ends
+of VARIANCE_RANGE and the OFFSET_BLOCK / LLR_CLEAR limits placed so that MGH profiles pass). Every MGH figure in
+docs/omics-v1.md is therefore labelled as having taken part in choosing those thresholds; OrganAge's coefficients and
+the coverage correction were not changed on it.
 
-Not the benchmark's cohort. Per the LongevityBench paper (Methods, "Proteomic aging"), its proteomic items come from the
+Not the benchmark's cohort. Per the benchmark paper (Methods, "Proteomic aging"), its proteomic items come from the
 PRIDE dataset PAD000022: Olink Explore 3072 plasma of 78 healthy people aged 18-22 or 55-65. The MGH cohort is a
 different deposit (Mendeley Data), a different panel (Explore 1536) and a different population (emergency-department
 patients, all ages). The sample-id check below is a second line: the exclusion list's Olink ids

@@ -113,6 +113,13 @@ LLR_CLEAR = 0.15              # |log-likelihood ratio per protein| below this: t
 # per-protein offsets of SD 2 reads as standardised with 3.8-4.8. The public MGH COVID-19 Olink cohort (another panel and
 # population) gives 0.55-4.4 centred within the cohort and 0.29-2.1 as z-scores (2nd-98th percentiles). Offsets of SD
 # 0.5-1 NPX look like that cohort and are not refused: they widen the interval when they show in NPX-shaped data.
+# Said plainly: these limits were set after looking at the MGH cohort. OFFSET_SDS was first 0.75 and was raised after 4%
+# of the MGH centred profiles were refused; the upper ends of VARIANCE_RANGE, OFFSET_BLOCK and LLR_CLEAR were placed so
+# that MGH profiles pass. MGH results (docs/omics-v1.md 3.5, tools/reference/validate_protein.py) therefore took part in
+# choosing these thresholds and are not an untouched check of the gate.
+# Since the second review the gate removes the age component first (the profile's own age signal along the published
+# per-protein slopes), so the shape, variance and offset statistics are the same for a 30- and an 80-year-old.
+AGE_RANGE = (0.0, 110.0)  # an age reading (or its 90% interval) outside this is refused, not reported
 
 
 def _ll_shape(c: List[float], shape: List[float]) -> float:
@@ -141,6 +148,18 @@ def _offset_variance(u: List[float], s: List[float]) -> float:
     return max(0.0, my - max(a, 0.0) * mx)
 
 
+def _remove_age(c: List[float], slope: List[float], sd: List[float], standardised: bool) -> List[float]:
+    """Deviations minus their age component: c_p = t * x_p + e_p with x_p the published NPX-per-year slope (divided by
+    the UKB SD for z-scores) and var(e_p) following the reading; t by weighted least squares, then removed."""
+    x = [bi / si for bi, si in zip(slope, sd)] if standardised else list(slope)
+    w = [1.0 for _ in sd] if standardised else [1.0 / (si * si) for si in sd]
+    den = sum(wi * xi * xi for wi, xi in zip(w, x))
+    if den <= 0:
+        return list(c)
+    t = sum(wi * xi * ci for wi, xi, ci in zip(w, x, c)) / den
+    return [ci - t * xi for ci, xi in zip(c, x)]
+
+
 def gate(lib: Library, values: Dict[str, float], scale: Optional[str] = None) -> Dict[str, Any]:
     """Scale of one profile: npx_centred | standardised | offset_levels | inconsistent, with the statistics behind it.
 
@@ -160,13 +179,14 @@ def gate(lib: Library, values: Dict[str, float], scale: Optional[str] = None) ->
                 "reason_zh": f"能对上参考的蛋白只有 {len(ks)} 个，判断不了量纲。"}
     v = [values[k] for k in ks]
     med = _median(v)
-    c = [x - med for x in v]
+    c0 = [x - med for x in v]
     s = [d["sd"][k] for k in ks]
+    b = [d["slope"].get(k, 0.0) for k in ks]
     stats: Dict[str, Any] = {"proteins": len(ks), "median": round(med, 3),
                              "share_positive": round(sum(1 for x in v if x > 0) / len(v), 3)}
     limit = OFFSET_SDS * _median(list(d["sd"].values()))
     stats["offset_limit"] = round(limit, 2)
-    spread = _median([abs(x) for x in c]) / 0.6745
+    spread = _median([abs(x) for x in c0]) / 0.6745
     if spread < 0.05 * _median(s):
         return {"scale": "inconsistent", **stats, "relative_ok": False, "flat": True,
                 "reason_zh": "各蛋白数值几乎没有差别（例如全为 0 或同一个数）：不像一个人的实测值，不给年龄。"}
@@ -174,29 +194,41 @@ def gate(lib: Library, values: Dict[str, float], scale: Optional[str] = None) ->
         return {"scale": "offset_levels", **stats, "relative_ok": True,
                 "reason_zh": f"各蛋白数值整体偏离 0（中位数 {med:.2f}）：不是英国生物银行的 NPX 量纲（可能是按板对照定标的 NPX 水平或其他单位），"
                              "每个蛋白的偏移未知，不能给绝对年龄。"}
-    llr = (_ll_shape(c, s) - _ll_shape(c, [1.0] * len(s))) / len(s)
+    # remove the age component under each reading: c = t * slope (+ noise ~ SD) as NPX, c = t * slope / SD as z-scores
+    c_npx = _remove_age(c0, b, s, standardised=False)
+    c_std = _remove_age(c0, b, s, standardised=True)
+    llr = (_ll_shape(c_npx, s) - _ll_shape(c_std, [1.0] * len(s))) / len(s)
     stats["llr_npx_vs_standardised"] = round(llr, 4)
+    def _ratio(sh: str) -> float:
+        uu = c_npx if sh == "npx_centred" else [ci * si for ci, si in zip(c_std, s)]  # residual deviations in NPX units
+        return _median([(ui / si) ** 2 for ui, si in zip(uu, s)]) / 0.4549
+
+    def _ok(sh: str, r: float) -> bool:
+        return VARIANCE_RANGE[sh][0] <= r <= VARIANCE_RANGE[sh][1]
+
     shape = scale or ("npx_centred" if llr >= 0 else "standardised")
-    u = c if shape == "npx_centred" else [ci * si for ci, si in zip(c, s)]  # deviations in NPX units
-    ratio = _median([(ui / si) ** 2 for ui, si in zip(u, s)]) / 0.4549
+    ratio = _ratio(shape)
+    other = "standardised" if shape == "npx_centred" else "npx_centred"
+    unclear = scale is None and abs(llr) < LLR_CLEAR
+    oratio = _ratio(other) if unclear else None
+    if unclear and not _ok(shape, ratio) and _ok(other, oratio):
+        # the shape barely leans one way and only the other reading has a plausible size: take that one, so a
+        # profile at the border is not refused on one reading and accepted on the other by chance
+        shape, other, ratio, oratio = other, shape, oratio, ratio
+    c = c_npx if shape == "npx_centred" else c_std
+    u = c if shape == "npx_centred" else [ci * si for ci, si in zip(c, s)]
     stats["variance_vs_ukb"] = round(ratio, 3)
     lo, hi = VARIANCE_RANGE[shape]
     stats["accepted_variance_vs_ukb"] = [lo, hi]
-    if not lo <= ratio <= hi:
+    if not _ok(shape, ratio):
         return {"scale": "inconsistent", **stats, "relative_ok": False, "shape": shape,
-                "reason_zh": f"按{'NPX' if shape == 'npx_centred' else '标准化数据'}读，数值离散是英国生物银行的 {ratio:.2f} 倍方差"
+                "reason_zh": f"按{'NPX' if shape == 'npx_centred' else '标准化数据'}读，去掉年龄部分后的离散是英国生物银行的 {ratio:.2f} 倍方差"
                              f"（一个人通常在 {lo}–{hi} 之间）：可能整体乘过系数或用了别的单位，不给年龄。"}
-    alt = None
-    if scale is None and abs(llr) < LLR_CLEAR:
-        other = "standardised" if shape == "npx_centred" else "npx_centred"
-        ou = c if other == "npx_centred" else [ci * si for ci, si in zip(c, s)]
-        oratio = _median([(ui / si) ** 2 for ui, si in zip(ou, s)]) / 0.4549
-        if VARIANCE_RANGE[other][0] <= oratio <= VARIANCE_RANGE[other][1]:
-            alt = other
+    alt = other if unclear and _ok(other, oratio) else None
     # offsets per protein, in NPX^2; with an unclear shape also as read on the NPX scale (offsets show only there)
     off = _offset_variance(u, s) if len(u) >= MIN_SPLIT else 0.0
     if alt and len(c) >= MIN_SPLIT:
-        off = max(off, _offset_variance(c, s))
+        off = max(off, _offset_variance(c_npx, s))
     stats["offset_variance_npx2"] = round(off, 3)
     if off > OFFSET_BLOCK:
         return {"scale": "inconsistent", **stats, "relative_ok": True, "shape": shape,
@@ -273,6 +305,11 @@ def protein_age(lib: Library, values: Dict[str, float], scale: Optional[str] = N
 
     corrected = sum(m for m, _ in parts) / len(parts)
     lo, hi = (quantile(0.05), quantile(0.95)) if len(parts) > 1 else (corrected - 1.645 * sigma, corrected + 1.645 * sigma)
+    if not (AGE_RANGE[0] <= corrected <= AGE_RANGE[1]) or not all(AGE_RANGE[0] <= m <= AGE_RANGE[1] for m, _ in parts):
+        return {**head, "status": "abstain", "proteins_read": len(values), "reason": "reading_out_of_range",
+                "readings": [round(m, 1) for m, _ in parts],
+                "reason_zh": f"按这份数据算出的年龄读数（{corrected:.0f} 岁）不在 0–110 岁之内：数值多半整体放大或缩小过、或不是血浆 Olink NPX，"
+                             "不给年龄。同一批测得的两份数据可以比较相对差别（compare-age）。"}
     custom = reference.parse_bands(bands or "<30,30-39,40-49,50-59,60-69,70+")
     probs = {lab: round(cdf(up) - cdf(low), 3) for lab, low, up in continuous_bands(custom)}
     outputs = {"published_prediction": round(sc["pred"], 1), "age_estimate": round(corrected, 1), "interval_90": [round(lo, 1), round(hi, 1)],
