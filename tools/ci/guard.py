@@ -110,14 +110,10 @@ PREFILTER: Dict[str, Tuple[str, ...]] = {
 # Known findings in files another change is rewriting (the A1/A2 fixes of the v1 review). They are reported as pending
 # and do not fail the run; remove an entry once its file is clean (the guard reports stale entries).
 PENDING: Set[Tuple[str, str]] = {
-    ("tools/lk/cli.py", "option-ranges wording"),
-    ("tools/lk/mcp.py", "option-ranges wording"),
-    ("docs/clinical-v2.md", "option-ranges wording"),
     ("tools/lk/panel.py", "benchmark score"),
     ("tools/lk/mcp.py", "benchmark name in runtime code or the host package"),
     ("tools/lk/proteome.py", "benchmark name in runtime code or the host package"),
     ("tools/lk/transcriptome.py", "benchmark name in runtime code or the host package"),
-    ("tools/lk/reference.py", "benchmark name in runtime code or the host package"),
     ("tools/lk/compare.py", "benchmark name in runtime code or the host package"),
 }
 
