@@ -102,7 +102,25 @@ def _median(xs: List[float]) -> float:
     return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
 
 
-VARIANCE_RANGE = {"npx_centred": (0.25, 5.0), "standardised": (0.25, 2.5)}  # one person's deviations / UKB NPX variance
+# One person's deviations (age part removed) / UKB NPX variance. The UKB per-protein NPX SD is, by definition, the spread
+# between people in that cohort, so a person on the UKB scale has a ratio near 1 (the age part is small: the published
+# slopes explain a median 0.15% of the per-protein variance at the UKB age SD of about 8 years; simulated profiles with
+# the UKB SD give 0.89-1.07). A profile multiplied by k has k^2 times that. The window accepts a profile that is closer,
+# on the log scale, to an unmultiplied person (ratio 1) than to one multiplied by 2 or by 1/2 (ratios 4 and 1/4): the
+# geometric midpoints 2 and 1/2. The same window for both readings (z-scores are put on the NPX scale first).
+# Third round (2026-11-30): this replaces 0.25-5 / 0.25-2.5, which let a profile multiplied by 2 through.
+VARIANCE_RANGE = {"npx_centred": (0.5, 2.0), "standardised": (0.5, 2.0)}
+# The earlier, wider ranges are kept only to choose between the two readings and to run the per-protein offset check
+# before the size check above: NPX with per-protein offsets has a large NPX-reading variance, and judging it against the
+# narrow window first would hand it to the z-score reading, where offsets do not show.
+READING_RANGE = {"npx_centred": (0.25, 5.0), "standardised": (0.25, 2.5)}
+# A single protein whose deviation is beyond this many robust SDs of the person's own spread (in units of the UKB NPX SD)
+# is an outlier (a typing error, a unit slip, an assay failure): only that protein is set aside. Under a normal model no
+# protein of a full panel reaches 6 SD (P = 2e-9 each); real biology up to about 5 SD (an acute-phase protein in an
+# infection) is kept. The same cap as the shape likelihood (_ll_shape).
+OUTLIER_SD = 6.0
+# More outliers than this share of the proteins read is not a few slips but a profile on another scale: no age.
+OUTLIER_MAX_SHARE = 0.01
 OFFSET_BLOCK = 0.5            # NPX^2: variance of per-protein offsets above which no absolute age is given
 OFFSET_WIDEN = 0.02           # NPX^2: below this the offsets are ignored; between, the interval is widened by them
 MIN_SPLIT = 200               # proteins needed to estimate the per-protein offset variance
@@ -114,12 +132,37 @@ LLR_CLEAR = 0.15              # |log-likelihood ratio per protein| below this: t
 # population) gives 0.55-4.4 centred within the cohort and 0.29-2.1 as z-scores (2nd-98th percentiles). Offsets of SD
 # 0.5-1 NPX look like that cohort and are not refused: they widen the interval when they show in NPX-shaped data.
 # Said plainly: these limits were set after looking at the MGH cohort. OFFSET_SDS was first 0.75 and was raised after 4%
-# of the MGH centred profiles were refused; the upper ends of VARIANCE_RANGE, OFFSET_BLOCK and LLR_CLEAR were placed so
+# of the MGH centred profiles were refused; the upper ends of READING_RANGE, OFFSET_BLOCK and LLR_CLEAR were placed so
 # that MGH profiles pass. MGH results (docs/omics-v1.md 3.5, tools/reference/validate_protein.py) therefore took part in
 # choosing these thresholds and are not an untouched check of the gate.
 # Since the second review the gate removes the age component first (the profile's own age signal along the published
 # per-protein slopes), so the shape, variance and offset statistics are the same for a 30- and an 80-year-old.
 AGE_RANGE = (0.0, 110.0)  # an age reading (or its 90% interval) outside this is refused, not reported
+
+
+def outliers(lib: Library, values: Dict[str, float]) -> List[Dict[str, Any]]:
+    """Single proteins far outside the person's own spread: [{protein, value, robust_sd}] (see OUTLIER_SD). The spread is
+    the robust SD of the deviations from the profile's median in units of each protein's UKB NPX SD; for z-scores (equal
+    SD for every protein) the same rule is applied without the UKB SDs and the stricter of the two readings decides."""
+    d = _data(lib)
+    ks = [k for k in values if k in d["sd"] and values[k] == values[k] and abs(values[k]) != float("inf")]
+    if len(ks) < MIN_PROTEINS:
+        return []
+    med = _median([values[k] for k in ks])
+    out = []
+    flagged = None
+    for scaled in (True, False):  # NPX reading (deviation / UKB SD) and z-score reading (deviation as is)
+        z = {k: (values[k] - med) / (d["sd"][k] if scaled else 1.0) for k in ks}
+        mad = _median([abs(x) for x in z.values()]) / 0.6745
+        if mad <= 0:
+            return []
+        hit = {k for k, x in z.items() if abs(x) > OUTLIER_SD * mad}
+        flagged = hit if flagged is None else flagged & hit  # an outlier under both readings
+        if scaled:
+            zs = {k: x / mad for k, x in z.items()}
+    for k in sorted(flagged or [], key=lambda k: -abs(zs[k])):
+        out.append({"protein": k, "value": values[k], "robust_sd": round(zs[k], 1)})
+    return out
 
 
 def _ll_shape(c: List[float], shape: List[float]) -> float:
@@ -204,7 +247,7 @@ def gate(lib: Library, values: Dict[str, float], scale: Optional[str] = None) ->
         return _median([(ui / si) ** 2 for ui, si in zip(uu, s)]) / 0.4549
 
     def _ok(sh: str, r: float) -> bool:
-        return VARIANCE_RANGE[sh][0] <= r <= VARIANCE_RANGE[sh][1]
+        return READING_RANGE[sh][0] <= r <= READING_RANGE[sh][1]
 
     shape = scale or ("npx_centred" if llr >= 0 else "standardised")
     ratio = _ratio(shape)
@@ -218,8 +261,8 @@ def gate(lib: Library, values: Dict[str, float], scale: Optional[str] = None) ->
     c = c_npx if shape == "npx_centred" else c_std
     u = c if shape == "npx_centred" else [ci * si for ci, si in zip(c, s)]
     stats["variance_vs_ukb"] = round(ratio, 3)
-    lo, hi = VARIANCE_RANGE[shape]
-    stats["accepted_variance_vs_ukb"] = [lo, hi]
+    lo, hi = READING_RANGE[shape]
+    stats["accepted_variance_vs_ukb"] = list(VARIANCE_RANGE[shape])
     if not _ok(shape, ratio):
         return {"scale": "inconsistent", **stats, "relative_ok": False, "shape": shape,
                 "reason_zh": f"按{'NPX' if shape == 'npx_centred' else '标准化数据'}读，去掉年龄部分后的离散是英国生物银行的 {ratio:.2f} 倍方差"
@@ -234,6 +277,12 @@ def gate(lib: Library, values: Dict[str, float], scale: Optional[str] = None) ->
         return {"scale": "inconsistent", **stats, "relative_ok": True, "shape": shape,
                 "reason_zh": f"偏离里有相当一部分不随各蛋白的 NPX 标准差变化（逐蛋白偏移的方差约 {off:.2f} NPX²）：像是每个蛋白各带不同的偏移"
                              "（不同平台、批次或参考人群），绝对年龄不可靠，不给数。"}
+    vlo, vhi = VARIANCE_RANGE[shape]
+    if not vlo <= ratio <= vhi:
+        return {"scale": "inconsistent", **stats, "relative_ok": False, "shape": shape,
+                "reason_zh": f"按{'NPX' if shape == 'npx_centred' else '标准化数据'}读，去掉年龄部分后的离散是英国生物银行的 {ratio:.2f} 倍方差。"
+                             f"英国生物银行的 NPX 标准差就是人与人之间的离散，一个人应在 1 倍左右；{vlo}–{vhi} 倍之外更像整体乘过系数"
+                             f"（乘 2 约为 4 倍、乘 0.5 约为 0.25 倍）或用了别的单位，不给年龄。"}
     stats["shape_clear"] = alt is None
     reason = ("数值在 0 附近、离散程度随各蛋白的 NPX 标准差变化：按 NPX（英国生物银行量纲或按蛋白中心化）处理。" if shape == "npx_centred"
               else "数值在 0 附近、各蛋白离散程度相同：按标准化数据（如 z 分数）处理，先乘回英国生物银行各蛋白的 NPX 标准差。")
@@ -265,6 +314,15 @@ def protein_age(lib: Library, values: Dict[str, float], scale: Optional[str] = N
             "licence": d["doc"].get("licence"), **lib.stamp()}
     stated = {"npx": "npx_centred", "npx_centred": "npx_centred", "centred": "npx_centred", "centered": "npx_centred",
               "standardised": "standardised", "standardized": "standardised", "z": "standardised"}.get(str(scale)) if scale else None
+    out_rows = outliers(lib, values)
+    if out_rows:
+        if len(out_rows) > max(1, OUTLIER_MAX_SHARE * len(values)):
+            return {**head, "status": "abstain", "proteins_read": len(values), "reason": "many_outliers",
+                    "outliers": out_rows[:20], "scale_gate": {"scale": "inconsistent", "outliers": len(out_rows)},
+                    "reason_zh": f"有 {len(out_rows)} 个蛋白的数值远离这份数据自身的离散（超过 {OUTLIER_SD:g} 个稳健标准差），"
+                                 f"超过读到的蛋白数的 {OUTLIER_MAX_SHARE:.0%}：不像个别录入或检测错误，更像量纲不一致，不给年龄。"}
+        values = {k: v for k, v in values.items() if k not in {r["protein"] for r in out_rows}}
+        head["outliers_removed"] = out_rows
     if scale in ("offset", "offset_levels", "raw_levels"):
         g = {**gate(lib, values), "scale": "offset_levels", "relative_ok": True, "reason_zh": "宿主指定：数值不在英国生物银行 NPX 量纲上。"}
     else:
@@ -310,6 +368,11 @@ def protein_age(lib: Library, values: Dict[str, float], scale: Optional[str] = N
                 "readings": [round(m, 1) for m, _ in parts],
                 "reason_zh": f"按这份数据算出的年龄读数（{corrected:.0f} 岁）不在 0–110 岁之内：数值多半整体放大或缩小过、或不是血浆 Olink NPX，"
                              "不给年龄。同一批测得的两份数据可以比较相对差别（compare-age）。"}
+    if not (AGE_RANGE[0] <= lo and hi <= AGE_RANGE[1]):
+        return {**head, "status": "abstain", "proteins_read": len(values), "reason": "interval_out_of_range",
+                "readings": [round(m, 1) for m, _ in parts],
+                "reason_zh": f"按这份数据算出的 90% 区间（{lo:.0f}–{hi:.0f} 岁）超出 0–110 岁：读数已在可信范围的边缘，"
+                             "数值可能整体放大或缩小过；不给年龄，也不给截断后的区间。"}
     custom = reference.parse_bands(bands or "<30,30-39,40-49,50-59,60-69,70+")
     probs = {lab: round(cdf(up) - cdf(low), 3) for lab, low, up in continuous_bands(custom)}
     outputs = {"published_prediction": round(sc["pred"], 1), "age_estimate": round(corrected, 1), "interval_90": [round(lo, 1), round(hi, 1)],
@@ -319,7 +382,11 @@ def protein_age(lib: Library, values: Dict[str, float], scale: Optional[str] = N
     xs = {k: values[k] * (d["sd"].get(k, 1.0) if g["scale"] == "standardised" else 1.0) for k in values if k in o["coef"]}
     o_pred = o["intercept"] + sum(o["coef"][k] * v for k, v in xs.items())
     o_ratio = sum(o["coef"][k] * d["slope"].get(k, 0.0) for k in xs) / o["kappa_full"] if o["kappa_full"] else 0.0
-    if o_ratio >= 0.2:
+    o_age = o["intercept"] + (o_pred - o["intercept"]) / o_ratio if o_ratio else None
+    if o_ratio >= 0.2 and not (AGE_RANGE[0] <= o_age <= AGE_RANGE[1]):
+        outputs["organismal_model"] = {"status": "abstain", "proteins_present": f"{len(xs)}/{len(o['coef'])}",
+                                       "reason_zh": f"OrganAge 全身（organismal）模型的读数（{o_age:.0f} 岁）不在 0–110 岁之内，不给这个对照数。"}
+    elif o_ratio >= 0.2:
         outputs["organismal_model"] = {"published_prediction": round(o_pred, 1),
                                        "age_estimate": round(o["intercept"] + (o_pred - o["intercept"]) / o_ratio, 1),
                                        "proteins_present": f"{len(xs)}/{len(o['coef'])}", "age_sensitivity_share": round(o_ratio, 3),
@@ -336,6 +403,11 @@ def protein_age(lib: Library, values: Dict[str, float], scale: Optional[str] = N
         caveats.append(f"数值里有约 {off:.2f} NPX² 的逐蛋白偏移（量纲闸门估计），区间已按这些偏移对模型的影响加宽。")
     if ratio < 0.7:
         caveats.append(f"只覆盖了模型年龄敏感度的 {ratio:.0%}：缺失蛋白按均值填补会把原模型结果拉向 57 岁，校正后区间较宽。")
+    if head.get("outliers_removed"):
+        rm = head["outliers_removed"]
+        caveats.append(f"{len(rm)} 个蛋白的数值远离这份数据自身的离散（超过 {OUTLIER_SD:g} 个稳健标准差，如 "
+                       + "、".join(f"{r['protein']} {r['value']:g}" for r in rm[:3])
+                       + "），多半是录入或检测错误，只剔除这几个蛋白，其余照常计算。")
     if ratio < 0.999:  # the reading was rescaled for the proteins that are missing: no longer the method as published
         head["tier"] = "published_with_library_correction"
     return {**head, "status": "ok", "proteins_read": len(values),
@@ -352,7 +424,8 @@ def protein_age(lib: Library, values: Dict[str, float], scale: Optional[str] = N
 def relative_pair(lib: Library, a: Dict[str, float], b: Dict[str, float]) -> Optional[Dict[str, Any]]:
     """Years by which A looks older than B with the OrganAge weights on the difference (batch offsets cancel)."""
     d = _data(lib)
-    common = [k for k in a if k in b and k in d["coef"]]
+    bad = {r["protein"] for r in outliers(lib, a)} | {r["protein"] for r in outliers(lib, b)}
+    common = [k for k in a if k in b and k in d["coef"] and k not in bad]
     if len(common) < MIN_PROTEINS:
         return None
     ga, gb = gate(lib, a), gate(lib, b)

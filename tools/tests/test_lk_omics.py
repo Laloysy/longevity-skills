@@ -69,7 +69,10 @@ def test_ranked_list_and_bins_are_read_from_text():
     prof = transcriptome.parse_profile(LIB, text)
     assert prof["kind"] == "bins" and prof["bins"][0][0] == transcriptome.genes(LIB).norm(genes[0])
     got = transcriptome.estimate(LIB, prof, TISSUE)
-    assert got["model_used"] == "full" and got["input"]["feature"].startswith("partial rank"), "300 of 13k genes: partial rank"
+    # 300 of 13k genes go through the partial-rank mapping, but fewer than half of the model genes are present: the
+    # cross-validation never checked so little coverage, so no age (third round, E3-P1-10)
+    assert got["input"]["feature"].startswith("partial rank"), "300 of 13k genes: partial rank"
+    assert got["status"] == "abstain" and got["reason"] == "too_few_model_genes" and "outputs" not in got
     unordered = "Group x: " + ", ".join(genes[:10]) + "\nGroup y: " + ", ".join(genes[10:20])
     assert transcriptome.estimate(LIB, transcriptome.parse_profile(LIB, unordered), TISSUE)["status"] == "input_problem"
 
@@ -102,7 +105,9 @@ def _npx(seed, shift=0.0, z=False, offset=0.0, keys=None):
     out = {}
     for k in keys or d["coef"]:
         sd = d["sd"].get(k, 0.5)
-        noise = rnd.gauss(0, 1) * (1.0 if z else sd * 0.6)
+        # a person on the UK Biobank scale deviates by about the cohort's NPX SD (0.9 here); since the third round a
+        # spread far below that (0.6 SD gave 0.36 x the UKB variance) is refused as not one person's measurement
+        noise = rnd.gauss(0, 1) * (0.9 if z else sd * 0.9)
         out[k] = offset + noise + shift * d["slope"].get(k, 0.0) * (1 / sd if z else 1.0)
     return out
 

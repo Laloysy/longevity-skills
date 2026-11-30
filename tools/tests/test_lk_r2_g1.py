@@ -302,8 +302,11 @@ def test_brief_wording_for_the_tail_and_what_is_still_needed():
 def test_none_means_empty_and_known_unmodelled_words_do_not_void_the_list():
     rows = [{"item": "Albumin", "value": 42, "unit": "g/L"}]
     none = cv.survival(LIB, rows, 65, "male", {"conditions": ["无"], "medications": ["none"]})
+    said = cv.survival(LIB, rows, 65, "male", {"conditions": ["none"], "medications": ["没有"]})
+    assert none["outputs"]["survival_probability"] == said["outputs"]["survival_probability"]
+    # E3-P1-5 (third round): an empty list is "not known", not "none"
     empty = cv.survival(LIB, rows, 65, "male", {"conditions": [], "medications": []})
-    assert none["outputs"]["survival_probability"] == empty["outputs"]["survival_probability"]
+    assert empty["outputs"]["survival_probability"] != none["outputs"]["survival_probability"]
     gout = cv.survival(LIB, rows, 65, "male", {"conditions": ["gout", "diabetes"]})
     assert gout["background_used"]["diabetes"].startswith("given") and not gout["problems"]
     assert any("gout" in n and "not part of this model" in n for n in gout["not_modelled"])

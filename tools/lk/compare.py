@@ -395,12 +395,79 @@ def compare_transcriptomes(lib: Library, pa: Dict[str, Any], pb: Dict[str, Any],
     out["input"] = {"A": pa.get("kind"), "B": pb.get("kind"), "genes_compared": len(pairs)}
     if tissue:
         model = transcriptome.compare_two(lib, pa, pb, tissue, bands)
-        out["gtex_model"] = {k: model.get(k) for k in ("status", "p_a_older", "looks_older", "pairwise_check", "provenance")}
+        out["gtex_model"] = {k: model.get(k) for k in ("status", "p_a_older", "looks_older", "confidence", "pairwise_check", "provenance")
+                             if model.get(k) is not None}
         if model.get("status") == "ok":
             out["gtex_model"]["A"] = {k: model["A"].get(k) for k in ("outputs", "model_used", "input")}
             out["gtex_model"]["B"] = {k: model["B"].get(k) for k in ("outputs", "model_used", "input")}
+        else:  # why the second signal is missing (one profile abstained or is outside the training range)
+            why = model.get("message_zh") or "；".join(
+                f"{side}：{(model.get(side) or {}).get('reason_zh') or (model.get(side) or {}).get('message_zh')}"
+                for side in ("A", "B") if (model.get(side) or {}).get("status") != "ok")
+            out["gtex_model"]["message_zh"] = why or None
     else:
         out["gtex_model"] = {"status": "tissue_needed", "message_zh": "给出组织后还会附上 GTEx 训练的年龄段模型（同源不同人）。"}
+    out["signals"] = tx_signals(out)
+    if out["signals"].get("disagree_zh"):
+        out.setdefault("caveats_zh", []).append(out["signals"]["disagree_zh"])
+    return out
+
+
+def tx_signals(out: Dict[str, Any]) -> Dict[str, Any]:
+    """Both signals of a two-expression-profile comparison side by side: the age-direction vote (non-GTEx cohorts) and the
+    GTEx-trained model. Each says which side it leans to; when they lean to opposite sides that is written out."""
+    vote = {"status": out.get("status")}
+    o = out.get("outputs") or {}
+    if out.get("status") == "ok":
+        vote.update({"looks_older": o.get("looks_older"), "weighted_share_for_A_older": o.get("weighted_share_for_A_older"),
+                     "confidence": o.get("confidence")})
+    gm = out.get("gtex_model") or {}
+    gtex = {"status": gm.get("status")}
+    if gm.get("status") == "ok":
+        gtex.update({"looks_older": gm.get("looks_older"), "p_A_older": gm.get("p_a_older"), "confidence": gm.get("confidence")})
+    res: Dict[str, Any] = {"vote": vote, "gtex_model": gtex}
+    sides = [x.get("looks_older") for x in (vote, gtex) if x.get("looks_older") in ("A", "B")]
+    if len(sides) == 2:
+        res["agree"] = sides[0] == sides[1]
+        if not res["agree"]:
+            res["disagree_zh"] = (f"两个信号方向相反：年龄方向投票倾向 {vote['looks_older']} 更老（A 更老的加权占比 "
+                                  f"{vote.get('weighted_share_for_A_older')}），GTEx 训练的模型倾向 {gtex['looks_older']} 更老"
+                                  f"（P(A 更老) {gtex.get('p_A_older')}）。两个信号不一致，谁更老不能定论。")
+    return res
+
+
+def tx_by_label(out: Dict[str, Any], labels: List[str]) -> Dict[str, Any]:
+    """Real-label keys for both signals of an expression comparison (after relabel): the vote share and, when the
+    GTEx model ran, its probability, as p_older_by_label."""
+    la, lb = labels[0], labels[1]
+    name = {"A": la, "B": lb, "either": None}
+    o = out.get("outputs")
+    if isinstance(o, dict) and isinstance(o.get("weighted_share_for_A_older"), (int, float)):
+        o = dict(o)
+        o["weighted_share_for_older_by_label"] = {la: o["weighted_share_for_A_older"], lb: round(1 - o["weighted_share_for_A_older"], 3)}
+        out["outputs"] = o
+    gm = out.get("gtex_model")
+    if isinstance(gm, dict) and isinstance(gm.get("p_a_older"), (int, float)):
+        gm = dict(gm)
+        gm["p_older_by_label"] = {la: gm["p_a_older"], lb: round(1 - gm["p_a_older"], 3)}
+        if gm.get("looks_older") in name:
+            gm["looks_older_label"] = name[gm["looks_older"]]
+        out["gtex_model"] = gm
+        if isinstance(out.get("outputs"), dict):  # the only probability of the pair: from the GTEx model
+            out["outputs"] = {**out["outputs"], "p_older_by_label": gm["p_older_by_label"], "p_older_source": "gtex_model"}
+    sig = out.get("signals")
+    if isinstance(sig, dict):
+        sig = {k: (dict(v) if isinstance(v, dict) else v) for k, v in sig.items()}
+        for k in ("vote", "gtex_model"):
+            if isinstance(sig.get(k), dict) and sig[k].get("looks_older") in name:
+                sig[k]["looks_older_label"] = name[sig[k]["looks_older"]]
+        if sig.get("disagree_zh"):
+            sig["disagree_zh"] = (f"两个信号方向相反：年龄方向投票倾向 {sig['vote'].get('looks_older_label')} 更老，GTEx 训练的模型倾向 "
+                                  f"{sig['gtex_model'].get('looks_older_label')} 更老（P({sig['gtex_model'].get('looks_older_label')} 更老) "
+                                  f"{gm['p_older_by_label'][sig['gtex_model'].get('looks_older_label')] if isinstance(gm, dict) and gm.get('p_older_by_label') else '?'}）。"
+                                  "两个信号不一致，谁更老不能定论。")
+            out["caveats_zh"] = [c for c in (out.get("caveats_zh") or []) if not c.startswith("两个信号方向相反")] + [sig["disagree_zh"]]
+        out["signals"] = sig
     return out
 
 
@@ -514,7 +581,8 @@ def compare_two_profiles(lib: Library, two: Dict[str, Any], modality: Optional[s
                 out["organage_difference"] = rel
     out["modality"] = modality
     out["layout"] = two["layout"]
-    return relabel(out, two["labels"], two.get("where"))
+    out = relabel(out, two["labels"], two.get("where"))
+    return tx_by_label(out, two["labels"]) if modality == "transcriptomics" else out
 
 
 def compare_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -529,7 +597,8 @@ def compare_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any
         if modality == "transcriptomics" or (tissue and modality is None):
             pa, pb = transcriptome.profile_from_payload(lib, a), transcriptome.profile_from_payload(lib, b)
             from .omics_labels import relabel
-            return relabel({**compare_transcriptomes(lib, pa, pb, tissue, payload.get("bands")), "modality": "transcriptomics"}, labels)
+            return tx_by_label(relabel({**compare_transcriptomes(lib, pa, pb, tissue, payload.get("bands")), "modality": "transcriptomics"},
+                                       labels), labels)
         if not isinstance(a, dict) or not isinstance(b, dict):
             raise LKError("profile_a and profile_b must be objects {feature: value}", "bad_input", 3)
         try:

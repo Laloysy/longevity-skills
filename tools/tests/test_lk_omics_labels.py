@@ -223,28 +223,47 @@ def _old_reading(vals):
     return m["full"]["calibration"]["a"] + m["full"]["calibration"]["b"] * transcriptome._apply(m["full"], feats)[0]
 
 
+def _partial_reading(levels):
+    """The model reading (latent age) the partial-rank mapping gives, before the engine's coverage gate."""
+    m = transcriptome.models(LIB)["models"][TISSUE]
+    uni = set(m["universe"])
+    feats = transcriptome.partial_features({g: v for g, v in levels.items() if g in uni}, m["full"], complete=False)
+    return m["full"]["calibration"]["a"] + m["full"]["calibration"]["b"] * transcriptome._apply(m["full"], feats)[0]
+
+
+def _whole_reading(vals):
+    m = transcriptome.models(LIB)["models"][TISSUE]
+    feats = transcriptome._ranks({g: v for g, v in vals.items() if g in set(m["universe"])})
+    return m["full"]["calibration"]["a"] + m["full"]["calibration"]["b"] * transcriptome._apply(m["full"], feats)[0]
+
+
 def test_partial_values_and_bins_use_partial_ranks():
-    middle = transcriptome.estimate(LIB, {"kind": "values", "values": _full_profile(0)}, TISSUE)["outputs"]["age_estimate"]
+    # The partial-rank mapping itself (checked on the model reading): a random subset keeps its direction, a top list
+    # is not read as the whole sample. Since the third round the engine gives no age when fewer than half of the model
+    # genes are present (no validated accuracy at that coverage), so these inputs end in a method-level abstention.
+    middle = _whole_reading(_full_profile(0))
     for direction in (+1, -1):
         full = _full_profile(direction)
-        whole = transcriptome.estimate(LIB, {"kind": "values", "values": full}, TISSUE)["outputs"]["age_estimate"]
-        # a random subset: ranks among the given genes are already close to percentiles, and stay so
+        whole = _whole_reading(full)
         sub = dict(random.Random(3).sample(sorted(full.items()), 3000))
         got = transcriptome.estimate(LIB, {"kind": "values", "values": sub}, TISSUE)
         assert got["input"]["feature"].startswith("partial rank")
-        assert abs(got["outputs"]["age_estimate"] - _old_reading(sub)) < 4
-        assert (got["outputs"]["age_estimate"] - middle) * (whole - middle) > 0, "missing genes pull toward the middle, not past it"
-        # the most expressed genes only: their ranks among themselves are not percentiles
+        assert got["status"] == "abstain" and got["reason"] == "too_few_model_genes" and "outputs" not in got
+        part = _partial_reading(sub)
+        assert abs(part - _old_reading(sub)) < 4
+        assert (part - middle) * (whole - middle) > 0, "missing genes pull toward the middle, not past it"
         top = dict(sorted(full.items(), key=lambda kv: -kv[1])[:1500])
-        got = transcriptome.estimate(LIB, {"kind": "values", "values": top}, TISSUE)
-        assert (got["outputs"]["age_estimate"] - middle) * (whole - middle) > 0, (whole, got["outputs"])
-        assert abs(_old_reading(top) - whole) > abs(got["outputs"]["age_estimate"] - whole) + 15
+        part = _partial_reading(top)
+        assert (part - middle) * (whole - middle) > 0, (whole, part)
+        assert abs(_old_reading(top) - whole) > abs(part - whole) + 15
     young = _full_profile(-1)
     genes = sorted(young, key=lambda g: -young[g])[:1200]
     text = "Highest: " + ", ".join(genes[:400]) + "\nMedium: " + ", ".join(genes[400:800]) + "\nLowest: " + ", ".join(genes[800:])
     got = transcriptome.estimate(LIB, transcriptome.parse_profile(LIB, text), TISSUE)
-    assert got["model_used"] == "full" and got["input"]["feature"].startswith("partial rank")
-    assert got["outputs"]["age_estimate"] < middle + 2, "the top 1,200 genes in three bins do not read as an old profile"
+    assert got["input"]["feature"].startswith("partial rank") and got["status"] == "abstain"
+    prof = transcriptome.parse_profile(LIB, text)
+    levels = {g: float(len(prof["bins"]) - i) for i, b in enumerate(prof["bins"]) for g in b}
+    assert _partial_reading(levels) < middle + 2, "the top 1,200 genes in three bins do not read as an old profile"
 
 
 def test_far_outside_the_training_range_has_its_own_status():

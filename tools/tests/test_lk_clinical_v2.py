@@ -108,7 +108,8 @@ def test_survival_responds_to_age_labs_and_history():
     assert older < base and worse < base
     assert sick["outputs"]["survival_probability"]["10"] < base
     assert sick["background_used"]["stroke"].startswith("not in the list")
-    healthy = cv.survival(LIB, YOUNG, 60, "female", {"conditions": [], "medications": [], "smoking": "never", "self_rated_health": "excellent"})
+    # "none" written out (E3-P1-5: an empty list now means "not known")
+    healthy = cv.survival(LIB, YOUNG, 60, "female", {"conditions": ["none"], "medications": ["none"], "smoking": "never", "self_rated_health": "excellent"})
     assert healthy["outputs"]["survival_probability"]["10"] > sick["outputs"]["survival_probability"]["10"]
     assert healthy["background_used"]["rx_count"].startswith("no prescription")
 

@@ -14,6 +14,14 @@ from .run import run as run_method
 
 NOISE_COMMANDS = {"change", "trend", "plan", "predict", "markers"}
 EXIT = {"ok": 0, "input_problem": 3, "not_computed": 3, "refused": 4, "missing_dependency": 5, "error": 1}
+# a command's own result status -> exit code (see "Exit codes" in USAGE): an input the engine could not use, or an
+# intervention not in the table, is exit 3 for every command; any other status (ok, abstained, per_person, ...) is 0
+STATUS_EXIT = {"input_problem": 3, "not_in_table": 3, "not_computed": 3, "tissue_needed": 3, "too_many_columns": 3,
+               "refused": 4, "missing_dependency": 5}
+
+
+def status_exit(out: Any) -> int:
+    return STATUS_EXIT.get(out.get("status"), 0) if isinstance(out, dict) and isinstance(out.get("status"), str) else 0
 ERROR_EXIT = {"bad_input": 3, "usage": 2, "unknown_method": 2, "unknown_intent": 2, "library_not_found": 2}
 
 USAGE = """\
@@ -48,7 +56,8 @@ longevity: methods, evidence and within-person variation from the longevity-skil
 
 Global options: --library PATH and --eval BENCHMARK (hold out that benchmark's answer sources) before the command,
 --pretty anywhere.
-Exit codes: 0 ok, 2 usage, 3 input problem or nothing computed, 4 refused, 5 missing dependency, 1 error.
+Exit codes: 0 ok, 2 usage, 3 input problem or nothing computed (status input_problem, not_computed, not_in_table,
+tissue_needed), 4 refused, 5 missing dependency, 1 error.
 """
 
 
@@ -296,10 +305,11 @@ def _assess_facts(spec: Dict[str, Any], a: Any) -> None:
         for raw in getattr(a, flag):
             lab, v = _split_person(raw)
             bg(lab).setdefault(key, []).append(v)
+        # "none of them" is written as the word none: an empty list means "not known" to the survival model
         if getattr(a, "no_" + flag + "s"):
-            bg(None).setdefault(key, [])
+            bg(None).setdefault(key, []).append("none")
         for raw in getattr(a, "no_" + flag + "s_for"):
-            bg(panel.norm_label(raw) if raw.strip() else None).setdefault(key, [])
+            bg(panel.norm_label(raw) if raw.strip() else None).setdefault(key, []).append("none")
     for flag, key in (("rx_count", "rx_count"), ("smoking", "smoking"), ("self_rated_health", "self_rated_health"),
                       ("activity_limited", "activity_limited"), ("education", "education")):
         for raw in getattr(a, flag):
@@ -658,7 +668,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         _print(err, pretty)
         return ERROR_EXIT.get(exc.code, exc.exit_code)
     _print(out, pretty)
-    return 0
+    return status_exit(out)
 
 
 if __name__ == "__main__":

@@ -208,8 +208,12 @@ def main():
     train, test = load(CYCLES_TRAIN), load(CYCLES_TEST)
     print("train", len(train), "test", len(test), flush=True)
     model = fit(train)
-    # 21 common items: chemistry, lipids, CRP, blood count with differential, HbA1c, BMI. Reported for the record only;
-    # no runtime path reads it (tools/lk/reference.py shows "all", "phenoage_9" and "routine_checkup_cn").
+    # chemistry_cbc_21: 21 common items (chemistry, lipids, CRP, blood count with differential, HbA1c, BMI) picked by hand
+    # when this script was first written, as a "typical full check-up" subset to report held-out accuracy on. It never
+    # matched any intake form or member scenario, no runtime path reads it (tools/lk/reference.py uses "all",
+    # "phenoage_9" and "routine_checkup_cn"), and its numbers once stood in the shipped runtime file without anything
+    # using them. It is still evaluated and printed here for the record, but since 2026-11-30 (third review round) it is
+    # left out of the runtime file (data/reference/nhanes_age_reference.json); it stays in the local validation.json.
     chemistry_cbc_21 = ["albumin", "alkaline_phosphatase", "urea", "creatinine", "glucose", "total_bilirubin", "uric_acid",
                "total_cholesterol", "hdl", "crp", "wbc", "rbc", "mcv", "rdw", "neutrophil_pct", "lymphocyte_pct",
                "monocyte_pct", "eosinophil_pct", "basophil_pct", "hba1c", "bmi"]
@@ -223,7 +227,8 @@ def main():
     meta = {"name": "nhanes-age-reference", "fitted_on": "NHANES 2011-2012, 2013-2014, 2015-2016 (adults 18+, not pregnant)",
             "held_out": "NHANES 2017-2018", "ages": [int(AGES[0]), int(AGES[-1])], "age_top_code": "80 means 80 and over",
             "features": {k: {"unit": v[2], "transform": v[3], "nhanes": v[1]} for k, v in FEATURES.items()},
-            "n_train": int(len(train)), "n_test": int(len(test)), "validation": val, "model": model}
+            "n_train": int(len(train)), "n_test": int(len(test)),
+            "validation": {k: v for k, v in val.items() if k != "chemistry_cbc_21"}, "model": model}
     (HERE / "model.json").write_text(json.dumps(meta))
     (HERE / "validation.json").write_text(json.dumps(val, indent=1))
     print("wrote", HERE / "model.json", round((HERE / "model.json").stat().st_size / 1e6, 2), "MB")

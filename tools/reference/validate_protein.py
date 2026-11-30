@@ -5,7 +5,9 @@ samples (Mendeley Data doi 10.17632/nf853r8xsj.2, CC BY 4.0). Ages are given onl
 (1 = 20-34, 2 = 36-49, 3 = 50-64, 4 = 65-79, 5 = 80+). No coefficient is fitted on it, but it is not an untouched
 check of the scale gate: after the first runs of this script, gate thresholds in tools/lk/proteome.py were changed
 with these results in view (OFFSET_SDS raised from 0.75 after 4% of the centred profiles were refused; the upper ends
-of VARIANCE_RANGE and the OFFSET_BLOCK / LLR_CLEAR limits placed so that MGH profiles pass). Every MGH figure in
+of the earlier VARIANCE_RANGE and the OFFSET_BLOCK / LLR_CLEAR limits placed so that MGH profiles pass). The third-round
+size window (0.5-2) and the single-outlier rule were set from the UKB SDs before this script was run again; the rerun is
+reported only. Every MGH figure in
 docs/omics-v1.md is therefore labelled as having taken part in choosing those thresholds; OrganAge's coefficients and
 the coverage correction were not changed on it.
 

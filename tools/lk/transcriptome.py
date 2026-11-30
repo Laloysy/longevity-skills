@@ -33,6 +33,14 @@ ALIAS_FILE = "data/reference/gene_aliases.json.gz"
 GTEX_BANDS = [("20-29", 20, 30), ("30-39", 30, 40), ("40-49", 40, 50), ("50-59", 50, 60), ("60-69", 60, 70), ("70-79", 70, 80)]
 _CACHE: Dict[str, Any] = {}
 NO_SKILL = 0.55  # a partial input form whose donor-grouped CV pairwise accuracy is below this gives no age (chance is 0.5)
+# A partial gene set is checked in the cross-validation only with half of the genes missing at random: with fewer than
+# half of the model genes present there is no validated accuracy (the missing ones enter at their training mean and pull
+# the reading to the middle), so no age is given.
+MIN_MODEL_GENE_SHARE = 0.5
+# A profile in which this share of the given genes or more carry one and the same value (all zero, all 1, a constant
+# filled in) has no within-sample order to read.
+FLAT_SHARE = 0.9
+TRAIN_AGE = (20, 80)  # GTEx donors: 20-79 years
 _NUM = r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?"
 _SYM = r"[A-Za-z][A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)*"
 
@@ -512,7 +520,15 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
                 "message_zh": "读到了分档的基因列表，但看不出哪一档表达最高；请按从高到低的顺序传 bins。", "bin_labels": profile.get("bin_labels")}
     if kind == "values":
         vals = profile["values"]
+        given_set = set(vals)
         uni_n = len(m["universe"])
+        uni_set = set(m["universe"])
+        flat = _flat_share([v for k, v in vals.items() if k in uni_set])
+        if flat is not None and flat >= FLAT_SHARE:
+            return {**head, "status": "abstain", "tissue": key, "reason": "degenerate_profile",
+                    "input": {"kind": "values", "genes_given": len(vals), "same_value_share": round(flat, 3)},
+                    "reason_zh": f"表达谱里 {flat:.0%} 的基因是同一个数值（例如全为 0 或全为同一个数）：读不出样本内的表达高低顺序，"
+                                 "不像一份实测表达谱，不给年龄。"}
         feats, how = _percentiles(vals, m["universe"], m["ref_cdf_log1p_tpm"], value_scale)
         sub_name, sub = "full", m["full"]
         if len(feats) < 50:
@@ -530,9 +546,26 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
         # within-sample ranks, a partial one goes through the partial-rank mapping
         bins = [b for b in profile["bins"] if b]
         uni = set(m["universe"])
-        levels = {x: float(len(bins) - i) for i, b in enumerate(bins) for x in b if x in uni}
+        levels = {}
+        repeated = []
+        for i, b in enumerate(bins):
+            for x in b:
+                if x in uni:
+                    if x in levels:
+                        repeated.append(x)
+                    else:
+                        levels[x] = float(len(bins) - i)  # a gene listed in two bins keeps its first (higher) bin
+        given_set = set(levels)
+        if len({lv for lv in levels.values()}) < 2 and len(levels) >= 50:
+            return {**head, "status": "abstain", "tissue": key, "reason": "degenerate_profile",
+                    "input": {"kind": "bins", "bins_given": len(bins), "genes_in_tissue_set": len(levels)},
+                    "reason_zh": "能对上的基因全在同一档里：读不出表达高低顺序，不给年龄。"}
         sub_name, sub = "full", m["full"]
         used = {"kind": "bins", "bins_given": len(bins), "genes_in_tissue_set": len(levels)}
+        if repeated:
+            used["repeated_genes"] = sorted(set(repeated))[:20]
+            used["repeated_genes_zh"] = (f"有 {len(set(repeated))} 个基因在不止一档里出现（如 {'、'.join(sorted(set(repeated))[:5])}），"
+                                         "按它第一次出现的那一档计。")
         if len(levels) < 50:
             return {**head, "status": "input_problem", "tissue": key, "message_zh": f"分档列表里能对上的基因只有 {len(levels)} 个，至少要 50 个。"}
         if len(levels) >= 0.5 * len(uni):
@@ -546,6 +579,15 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
         val_key = _nearest_check(v, "bins", len(bins)) if len(levels) >= 0.5 * len(uni) else "full_half_of_genes_missing"
     elif kind == "ranked":
         ranked = profile["ranked"]
+        seen_r, dup_r, dedup = set(), [], []
+        for x in ranked:  # a gene listed twice keeps its first (higher) place
+            if x and x in seen_r:
+                dup_r.append(x)
+                continue
+            seen_r.add(x)
+            dedup.append(x)
+        ranked = dedup
+        given_set = {x for x in ranked if x}
         n = len(ranked)
         uni = set(m["universe"])
         sub_name, sub = "full", m["full"]
@@ -554,6 +596,8 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
             feats = {x: 1 - (i + 0.5) / len(known) for i, x in enumerate(known)}
             val_key = "full"
             used = {"kind": "ranked", "list_length": n, "recognised": len(known), "treated_as": "complete ordering"}
+            if dup_r:
+                used["repeated_genes"] = sorted(set(dup_r))[:20]
         else:
             if sum(1 for x in ranked if x) < 20:
                 return {**head, "status": "input_problem", "tissue": key, "message_zh": "有序基因名单里能识别的基因少于 20 个。"}
@@ -564,10 +608,29 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
                     "feature": ("partial rank: list order, mapped to the percentile scale by a monotone curve fitted on the "
                                 "model genes present; each gene takes its expected value inside its interval; when the list holds the most "
                                 "expressed genes, genes not listed are placed below the list")}
+            if dup_r:
+                used["repeated_genes"] = sorted(set(dup_r))[:20]
+        if dup_r:
+            used["repeated_genes_zh"] = (f"名单里有 {len(set(dup_r))} 个基因重复出现（如 {'、'.join(sorted(set(dup_r))[:5])}），"
+                                         "按第一次出现的位置计。")
     else:
         return {**head, "status": "input_problem", "tissue": key,
                 "message_zh": "没有读到表达谱：需要 基因→数值、按表达量分档的基因列表，或按表达量排好序的基因名单（基因+数值至少 50 个，名单至少 20 个基因）。"}
-    yhat, present = _apply(sub, feats)
+    yhat, _filled = _apply(sub, feats)
+    present = len(given_set & set(sub["genes"]))  # model genes actually given (not those placed by the mapping)
+    if val_key == "full_half_of_genes_missing" and present < MIN_MODEL_GENE_SHARE * len(sub["genes"]):
+        return {**head, "status": "abstain", "tissue": key, "reason": "too_few_model_genes",
+                "input": {**used, "model_genes_present": f"{present}/{len(sub['genes'])}"},
+                "reason_zh": f"模型用到的 {len(sub['genes'])} 个基因里只有 {present} 个在输入中（不到一半）：缺的基因只能按训练均值填补，"
+                             "结果会被拉向中间年龄段；交叉验证只检查过缺一半基因的情形，这么少的覆盖没有经过验证的准确度，不给年龄。"
+                             "给出更完整的表达谱（基因+数值）可以用完整模型。"}
+    lat = sub["calibration"]["a"] + sub["calibration"]["b"] * yhat
+    if not 5.0 <= lat <= 95.0:
+        return {**head, "status": "outside_training_range", "tissue": key, "reason": "reading_outside_training_range",
+                "input": {**used, "model_genes_present": f"{present}/{len(sub['genes'])}", "far_outside_training_range": True},
+                "model_used": sub_name, "validation_entry": val_key,
+                "message_zh": (f"模型读数（{lat:.0f}）远在训练范围（约 20–80 岁）之外：这份输入不像 GTEx 的同组织样本（组织、平台或"
+                               "数据格式可能不对），不给年龄，也不给按边界截断的数。请核对组织、平台和数据格式。")}
     custom = reference.parse_bands(bands)
     probs, mean, s = _band_probs(sub["calibration"], yhat, custom)
     cv = v.get(val_key) or {}
@@ -581,7 +644,7 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
                               "给出完整表达谱（基因+数值）可以用完整模型。")}
     out = {**head, "status": "ok", "tissue": key, "input": {**used, "model_genes_present": f"{present}/{len(sub['genes'])}"},
            "model_used": sub_name, "validation_entry": val_key,
-           "outputs": {"band_probability": probs, "most_likely_band": max(probs, key=probs.get),
+           "outputs": {"band_probability": probs, "most_likely_band": max(probs, key=probs.get) if any(probs.values()) else None,
                        "age_estimate": round(mean, 1),
                        "interval_90": [_quantile(sub["calibration"], yhat, 0.05), _quantile(sub["calibration"], yhat, 0.95)]},
            "latent": {"mean": round(min(95.0, max(5.0, sub["calibration"]["a"] + sub["calibration"]["b"] * yhat)), 2), "sd": round(s, 2)},
@@ -599,16 +662,52 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
     if val_key == "full_half_of_genes_missing" and used.get("feature", "").startswith("partial rank"):
         out["model_card"]["validation_note"] = ("the cross-validation figures are for the full model with half of the genes missing "
                                                 "at random; partial ordered lists and bins were checked separately (see the validation file)")
-    lat = sub["calibration"]["a"] + sub["calibration"]["b"] * yhat
-    if not 5.0 <= lat <= 95.0:
-        out["caveats_zh"].append(f"模型读数（{lat:.0f}）远在训练范围之外：这份输入不像 GTEx 的同组织样本（组织、平台或格式可能不对），结果按边界处理，不可信。")
-        out["input"]["far_outside_training_range"] = True
-        out["status"] = "outside_training_range"
-        out["message_zh"] = (f"模型读数（{lat:.0f}）远在训练范围（约 20–80 岁）之外，这份输入不像 GTEx 的同组织样本，"
-                             "outputs 里的数按边界截断，只作参考。请核对组织、平台和数据格式。")
+    note = bands_note(custom, probs)
+    if note:
+        out["outputs"]["bands_total_probability"] = round(sum(probs.values()), 3)
+        out["outputs"]["bands_note_zh"] = note
+        out["caveats_zh"].append(note)
+    if used.get("repeated_genes_zh"):
+        out["caveats_zh"].append(used["repeated_genes_zh"])
     if present < 0.5 * len(sub["genes"]):
         out["caveats_zh"].append(f"模型用到的 {len(sub['genes'])} 个基因里只有 {present} 个在输入中，其余按训练均值填补，结果会偏向中间年龄段。")
     return out
+
+
+def _flat_share(values: List[float]) -> Optional[float]:
+    """Share of the values taken by the most common single value (None for an empty list)."""
+    if not values:
+        return None
+    counts: Dict[float, int] = {}
+    for v in values:
+        counts[v] = counts.get(v, 0) + 1
+    return max(counts.values()) / len(values)
+
+
+def bands_note(custom: Optional[List[Tuple[str, int, int]]], probs: Dict[str, float]) -> Optional[str]:
+    """What custom bands leave out of the model's 20-79 training range, or reach beyond it; None when they fit."""
+    if not custom:
+        return None
+    spans = continuous_bands(custom)
+    lo_t, hi_t = TRAIN_AGE
+    covered = sorted((max(lo, lo_t), min(hi, hi_t)) for _l, lo, hi in spans if min(hi, hi_t) > max(lo, lo_t))
+    gaps, at = [], float(lo_t)
+    for a, b in covered:
+        if a > at:
+            gaps.append((at, a))
+        at = max(at, b)
+    if at < hi_t:
+        gaps.append((at, float(hi_t)))
+    outside = [lab for lab, lo, hi in spans if lo < lo_t or hi > hi_t]
+    parts = []
+    if gaps:
+        parts.append(f"自定义分档没有覆盖训练年龄范围（{lo_t}–{hi_t - 1} 岁）的 "
+                     + "、".join(f"{a:g}–{b - 1:g} 岁" for a, b in gaps)
+                     + f"：模型的概率只在训练范围内分配，分档合计只有 {sum(probs.values()):.0%}，其余落在分档之外")
+    if outside:
+        parts.append(f"分档 {'、'.join(outside)} 部分或全部在训练范围（{lo_t}–{hi_t - 1} 岁）之外：GTEx 没有这些年龄的供体，"
+                     "那一部分的概率按 0 计，这不表示不可能")
+    return "；".join(parts) + "。" if parts else None
 
 
 def compare_two(lib: Library, a: Dict[str, Any], b: Dict[str, Any], tissue: Optional[str], bands: Any = None,
@@ -638,7 +737,11 @@ def compare_two(lib: Library, a: Dict[str, Any], b: Dict[str, Any], tissue: Opti
 def from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
     tissue, bands, scale = payload.get("tissue"), payload.get("bands"), payload.get("value_scale")
     if payload.get("profile_a") is not None and payload.get("profile_b") is not None:
-        return compare_two(lib, profile_from_payload(lib, payload["profile_a"]), profile_from_payload(lib, payload["profile_b"]), tissue, bands, scale)
+        got = compare_two(lib, profile_from_payload(lib, payload["profile_a"]), profile_from_payload(lib, payload["profile_b"]), tissue, bands, scale)
+        if isinstance(got.get("p_a_older"), (int, float)):
+            la, lb = str(payload.get("label_a") or "A"), str(payload.get("label_b") or "B")
+            got["p_older_by_label"] = {la: got["p_a_older"], lb: round(1 - got["p_a_older"], 3)}
+        return got
     if payload.get("expression") is not None:
         return estimate(lib, profile_from_payload(lib, payload["expression"]), tissue, bands, scale)
     text = store.resolve(payload) if (payload.get("panel_text") or payload.get("panel_ref")) else None
@@ -649,7 +752,10 @@ def from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
     two = compare.read_two(text, payload.get("people"))
     if two and two.get("status") != "too_many_columns":
         pa, pb = compare.tx_profiles(lib, two)
-        return relabel(compare_two(lib, pa, pb, tissue, bands, scale), two["labels"], two.get("where"))
+        got = relabel(compare_two(lib, pa, pb, tissue, bands, scale), two["labels"], two.get("where"))
+        if isinstance(got.get("p_a_older"), (int, float)):
+            got["p_older_by_label"] = {two["labels"][0]: got["p_a_older"], two["labels"][1]: round(1 - got["p_a_older"], 3)}
+        return got
     return estimate(lib, parse_profile(lib, text), tissue, bands, scale)
 
 

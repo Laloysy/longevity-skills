@@ -234,7 +234,8 @@ def read_rows(rows: List[Dict[str, Any]], features: Sequence[str], ranges: Dict[
                                  "message_zh": f"{item} 没写单位，按数值也判断不出；可用：{'、'.join(table)}。"})
                 continue
         if not plausible(x):
-            problems.append({"key": f, "message_zh": f"{item} {value:g} {unit_text} 远超人群范围，多半是单位写错；这一项没有用。"})
+            problems.append({"key": f, "kind": "implausible",
+                             "message_zh": f"{item} {value:g} {unit_text} 远超人群范围，多半是单位写错；这一项没有用。"})
             continue
         if f in values and abs(values[f] - x) > 1e-9:
             problems.append({"key": f, "kind": "conflict", "message_zh": f"{item} 出现多次且数值不同，这一项没有用。"})
@@ -245,6 +246,28 @@ def read_rows(rows: List[Dict[str, Any]], features: Sequence[str], ranges: Dict[
         values[f] = x
         used[f] = f"{item} {r.get('value')} {unit_text}".strip() + ("（单位为推测）" if note else "")
     return values, used, problems, not_modelled
+
+
+def drop_outside_training(values: Dict[str, float], used: Dict[str, str], ranges: Dict[str, List[float]],
+                          problems: List[Dict[str, str]], lower: bool = True) -> List[str]:
+    """Values the model never saw in training are not used (principle 10: no reading from a value held at the edge of
+    the training range). `ranges` are in the model unit; with `lower` False only the upper end is checked (lab age v2:
+    its lower ends are 0.1% quantiles that sit at assay floors, where a lower value means the same thing). Returns the
+    features dropped; each gets a problem saying so."""
+    dropped = []
+    for f in list(values):
+        lo, hi = (ranges.get(f) or [None, None])[:2]
+        if lo is None or hi is None:
+            continue
+        x = values[f]
+        if x > hi * (1 + 1e-9) or (lower and x < lo * (1 - 1e-9) - 1e-12):
+            dropped.append(f)
+            problems.append({"key": f, "kind": "outside_training_range",
+                             "message_zh": f"{used.get(f, f)} 超出模型训练数据的范围（约 {lo:.3g}–{hi:.3g}，按模型单位），"
+                                           "这一项没有用，也没有把它截到边界再算。"})
+            values.pop(f)
+            used.pop(f, None)
+    return dropped
 
 
 # ---- lab age v2 ------------------------------------------------------------------------------------------------------
@@ -370,6 +393,7 @@ def lab_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], bands:
             "label_zh": "化验年龄 v2：这些化验和体测“像多少岁的人”（本库用美国 NHANES 2003–2016 拟合，2017–2018 留出；不是已发表方法）",
             "model_card": model_card_lab_age(meta), **lib.stamp()}
     values, used, problems, not_modelled = read_rows(rows, meta["features"][:-1], meta.get("ranges", {}))
+    drop_outside_training(values, used, meta.get("ranges", {}), problems, lower=False)
     if len(values) < 3:
         return {**head, "status": "abstained", "reason_zh": f"能用的化验/体测只有 {len(values)} 项，至少要 3 项才估计。",
                 "problems": problems, "not_modelled": not_modelled}
@@ -662,6 +686,23 @@ def _smoking_key(v: Any) -> str:
     return _SMOKING_WORDS.get(key, key)
 
 
+# entries that say the answer is not known ("N/A", "unknown", "不详"): not the same as "none"; the list stays unknown
+_UNKNOWN_WORDS = {"n/a", "na", "n.a.", "unknown", "not known", "don't know", "dont know", "?",
+                  "不详", "未知", "不知道", "不清楚", "待查", "不确定"}
+
+
+def _is_unknown_word(text: Any) -> bool:
+    import unicodedata
+    key = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(text)).strip().casefold()).strip(" .。;；,，")
+    return key in _UNKNOWN_WORDS or str(text).strip().casefold() in _UNKNOWN_WORDS
+
+
+def _list_state(words: List[str]) -> Tuple[List[str], bool]:
+    """(words with "unknown" entries removed, whether an explicit "none" was written)."""
+    rest = [w for w in words if not _is_unknown_word(w)]
+    return [w for w in rest if not aliases.is_none_word(w)], any(aliases.is_none_word(w) for w in rest)
+
+
 def _map_terms(words: List[str], kind: str) -> Tuple[Dict[str, set], List[str], List[str]]:
     """Words of a history or medicine list -> ({word: listed terms}, unrecognised words, words recognised but not part
     of this model). "none" / "无" / "没有" mean the list is empty. A word the intervention checker knows (advise's
@@ -689,8 +730,12 @@ def _map_terms(words: List[str], kind: str) -> Tuple[Dict[str, set], List[str], 
     return mapped, unread, other
 
 
-def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any]) -> Tuple[Dict[str, float], Dict[str, str], List[str], List[Dict[str, str]]]:
-    """Structured background -> (model values, how each was set, not modelled terms, problems)."""
+def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any],
+                    assumptions: Optional[List[str]] = None) -> Tuple[Dict[str, float], Dict[str, str], List[str], List[Dict[str, str]]]:
+    """Structured background -> (model values, how each was set, not modelled terms, problems). `assumptions`, when
+    given, receives one plain sentence per assumption made about what was not written (others counted as absent, or a
+    list treated as unknown)."""
+    assumptions = [] if assumptions is None else assumptions
     bg: Dict[str, float] = {}
     how: Dict[str, str] = {}
     nm: List[str] = []
@@ -700,10 +745,20 @@ def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any]) -> Tu
     unknown_c = {canonical_term(x, "condition") or x for x in (_as_list(spec.get("conditions_unknown")) or [])}
     conds = _as_list(spec.get("conditions"))
     if conds is not None:
-        mapped, unread, known_other = _map_terms(conds, "condition")
+        words, said_none = _list_state(conds)
+        mapped, unread, known_other = _map_terms(words, "condition")
         if known_other:
             nm += [f"condition {c} (recognised; not part of this model)" for c in known_other]
-        if unread:
+        if not unread and not mapped and not said_none:
+            # an empty list, "N/A", or only conditions this model does not use (gout): nothing says the modelled
+            # conditions are absent, so they stay unknown (imputed), not "no"
+            why = (f"only conditions this model does not use were given ({', '.join(known_other)})" if known_other
+                   else "the list was empty or said not known (N/A)")
+            how["conditions"] = (f"{why}; the modelled conditions are treated as unknown (imputed from the other inputs), "
+                                 "not as absent. To count them as absent, say so (conditions: none)")
+            assumptions.append(f"病史：{'只列了本模型不用的病（' + '、'.join(known_other) + '）' if known_other else '为空或写的是“不详/N/A”'}，"
+                               "模型里的病按“未知”推算，没有当作“没有”。")
+        elif unread:
             # one unreadable term makes "everything not listed is absent" unsafe: all conditions stay unknown (imputed)
             nm += [f"condition {c} (not recognised)" for c in unread]
             how["conditions"] = (f"not recognised: {', '.join(unread)}; all conditions treated as unknown (imputed from the "
@@ -717,12 +772,25 @@ def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any]) -> Tu
                 hit = sorted(c for c, ts in mapped.items() if ts & set(names))
                 bg[term] = 1.0 if hit else 0.0
                 how[term] = f"given ({', '.join(hit)})" if hit else "not in the list of conditions given: taken as absent"
+            absent = [t for t in CONDITION_TERMS if bg.get(t) == 0.0]
+            if absent:
+                given = "、".join(list(mapped) + known_other)
+                assumptions.append(f"病史只写了：{given}；其余按“没有”计（{'、'.join(absent)}）。若其中有未写的病，结果会变。"
+                                   if given else f"病史写明“无”：模型里的病都按“没有”计（{'、'.join(absent)}）。")
     meds = _as_list(spec.get("medications"))
     if meds is not None:
-        mapped, unread, known_other = _map_terms(meds, "medication")
+        words, said_none = _list_state(meds)
+        mapped, unread, known_other = _map_terms(words, "medication")
         if known_other:
             nm += [f"medication {m} (recognised; not part of this model)" for m in known_other]
-        if unread:
+        if not unread and not mapped and not said_none:
+            why = (f"only medicines this model does not use were given ({', '.join(known_other)})" if known_other
+                   else "the list was empty or said not known (N/A)")
+            how["medications"] = (f"{why}; the modelled medicine classes are treated as unknown (imputed), not as not taken. "
+                                  "To count them as not taken, say so (medications: none)")
+            assumptions.append(f"用药：{'只列了本模型不用的药（' + '、'.join(known_other) + '）' if known_other else '为空或写的是“不详/N/A”'}，"
+                               "模型里的药物类别按“未知”推算，没有当作“没用”。")
+        elif unread:
             nm += [f"medication {m} (not recognised)" for m in unread]
             how["medications"] = (f"not recognised: {', '.join(unread)}; all medicine classes treated as unknown (imputed), "
                                   f"not as not taken. Use the listed terms: {', '.join(NEW_MEDICATIONS)}")
@@ -733,7 +801,12 @@ def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any]) -> Tu
                 hit = sorted(m for m, ts in mapped.items() if ts & set(names))
                 bg[term] = 1.0 if hit else 0.0
                 how[term] = f"given ({', '.join(hit)})" if hit else "not in the list of medicines given: taken as not taken"
-            if not mapped and not known_other and spec.get("rx_count") is None:
+            absent = [t for t in MEDICATION_TERMS if bg.get(t) == 0.0]
+            if absent:
+                given = "、".join(list(mapped) + known_other)
+                assumptions.append(f"用药只写了：{given}；其余药物类别按“没用”计（{'、'.join(absent)}）。若有未写的药，结果会变。"
+                                   if given else "用药写明“无”：模型里的药物类别都按“没用”计。")
+            if said_none and not mapped and not known_other and spec.get("rx_count") is None:
                 bg["rx_count"] = 0.0
                 how["rx_count"] = "no prescription medicines given: 0"
     if spec.get("rx_count") is not None:
@@ -788,7 +861,15 @@ def survival(lib: Library, rows: List[Dict[str, Any]], age: Any, sex: Optional[s
     ranges = survival_ranges(model)
     feats = [d["name"] for d in model["labs"]]
     values, used, problems, not_modelled = read_rows(rows, feats, ranges)
-    bg, how, nm, bproblems = background_from(background, model)
+    dropped = drop_outside_training(values, used, ranges, problems)
+    extreme = sorted({q["key"] for q in problems if q.get("kind") in ("implausible", "outside_training_range")})
+    if len(extreme) >= 2 and len(extreme) >= len(values):
+        # most of what was given lies outside anything the model saw: a reading from the rest would describe someone else
+        return {**head, "status": "abstained", "problems": problems,
+                "reason_zh": f"{len(extreme)} 项数值超出人群或训练范围（{'、'.join(extreme)}），多于可用的 {len(values)} 项："
+                             "这样的数值多半提示急症或录入错误，模型没有依据，不给存活概率。请先核对这些数值。"}
+    assumptions: List[str] = []
+    bg, how, nm, bproblems = background_from(background, model, assumptions)
     try:
         sb = parse_survival_bands(bands)
     except LKError:
@@ -805,6 +886,9 @@ def survival(lib: Library, rows: List[Dict[str, Any]], age: Any, sex: Optional[s
         caveats.append(f"{age_f:g} 岁再过 20 年超过 100 岁：这段存活曲线沿基线外推到 {MAX_AGE:g} 岁，不是数据直接给出的。")
     if not values and not bg:
         caveats.append("只有年龄和性别：结果相当于同龄同性别人群的平均。")
+    if dropped:
+        caveats.append(f"{len(dropped)} 项数值超出训练范围（{'、'.join(dropped)}），没有使用：这样极端的数值多半提示急症或录入错误，"
+                       "模型对此没有依据，结果只反映其余各项，请先核对这些数值。")
     life_q = {}
     for q in (0.5, 0.25, 0.75):
         idx = next((i for i, s in enumerate(c) if s <= q), None)
@@ -819,8 +903,9 @@ def survival(lib: Library, rows: List[Dict[str, Any]], age: Any, sex: Optional[s
                         "likelihood_ratio_is": "each band's probability relative to people of the same age and sex (times the same-age average)",
                         "age_at_death_quantiles": {"median": life_q["0.5"], "25%_die_by": life_q["0.75"], "75%_die_by": life_q["0.25"]},
                         "log_hazard_vs_same_age_sex_average": round(core["lp"] - _pop_mean_lp(model, sex, age_f), 3),
-                        "n_values_used": len(values), "n_background_known": len(known_bg)},
-            "used": used, "background_used": how,
+                        "n_values_used": len(values), "n_background_known": len(known_bg),
+                        "n_values_outside_training_range": len(dropped)},
+            "used": used, "background_used": how, "background_assumptions_zh": assumptions,
             "missing": {"features": imputed, "handling": "conditional mean given age, sex and the observed inputs (multivariate normal fitted on the training data); survival averaged over the remaining spread",
                         "lp_sd_from_missing": round(core["lp_sd_from_missing"], 3)},
             "problems": problems + bproblems, "not_modelled": not_modelled + nm + NOT_MODELLED_ALWAYS, "caveats_zh": caveats,

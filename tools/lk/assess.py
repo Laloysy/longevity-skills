@@ -442,6 +442,11 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
         people = [{"label": None, "age": None, "sex": None, "rows": payload["measurements"]}]
     else:
         raise LKError("give panel_text, panel_ref, people or measurements", "bad_input", 3)
+    if text is not None and not long_text and not omics_text and not any(p["rows"] for p in people):
+        n_prot = len(proteome.parse_npx(lib, text))
+        if 5 <= n_prot < proteome.MIN_PROTEINS:
+            notes.append(f"{n_prot} Olink protein value(s) read: too few for a protein age (at least {proteome.MIN_PROTEINS} proteins are "
+                         "needed to judge the NPX scale, and the model's age sensitivity needs many more), so not used")
     if few_cpgs:
         notes.append(f"{few_cpgs} CpG value(s) read: too few for a methylation age (at least 5 CpGs with values) and not lab "
                      "values, so not used")
@@ -971,8 +976,7 @@ def _omics_lines(o: Dict[str, Any]) -> List[str]:
     kind = o.get("kind")
     if kind == "transcriptome":
         if o.get("status") == "outside_training_range":
-            return [f"{who} (expression, tissue {o.get('tissue')}): outside the training range - {o.get('message_zh')} "
-                    f"(reading held at the edge: {(o.get('outputs') or {}).get('age_estimate')})"]
+            return [f"{who} (expression, tissue {o.get('tissue')}): outside the training range, no age given - {o.get('message_zh')}"]
         if o.get("status") != "ok":
             return [f"{who} (expression): not computed - {o.get('message_zh') or o.get('reason_zh') or o.get('status')}"
                     + (f" Tissues: {', '.join(o.get('tissues', [])[:70])}." if o.get("status") == "tissue_needed" else "")]
@@ -983,7 +987,9 @@ def _omics_lines(o: Dict[str, Any]) -> List[str]:
                 f"donor-grouped CV band accuracy {cv.get('band_accuracy')}, MAE {cv.get('mae_years_vs_band_midpoint')} y, pairwise {cv.get('pairwise_accuracy')}]: "
                 f"age estimate {ro['age_estimate']} (90% {ro['interval_90'][0]}-{ro['interval_90'][1]}); band probabilities "
                 + ", ".join(f"{b} {round(p * 100)}%" for b, p in ro["band_probability"].items())
-                + (f"; {inp.get('feature')}" if str(inp.get("feature", "")).startswith("partial rank") else "")]
+                + (f"; {inp.get('feature')}" if str(inp.get("feature", "")).startswith("partial rank") else "")
+                + (f"; {ro['bands_note_zh']}" if ro.get("bands_note_zh") else "")
+                + (f"; {inp['repeated_genes_zh']}" if inp.get("repeated_genes_zh") else "")]
     if kind == "transcriptome_pair":
         line = (f"Two expression profiles [age-direction vote over non-GTEx published age effects, table '{o.get('reference_table')}'"
                 f"{', across-tissue fallback, low confidence' if not o.get('tissue_specific_table', True) else ''}]: ")
@@ -991,14 +997,23 @@ def _omics_lines(o: Dict[str, Any]) -> List[str]:
         line += f"A = {_where(lab, 'A')}, B = {_where(lab, 'B')}; "
         if o.get("status") == "ok":
             ro = o["outputs"]
-            line += (f"leans to {ro.get('looks_older_label') or ro['looks_older']} looking older, confidence {ro.get('confidence')} "
+            conf = f", confidence {ro['confidence']}" if ro.get("confidence") else ""
+            line += (f"vote leans to {ro.get('looks_older_label') or ro['looks_older']} looking older{conf} "
                      f"(weighted share for A older {ro['weighted_share_for_A_older']}, {ro['features_used']} genes)")
         else:
             line += f"vote not computed - {o.get('message_zh')}"
         gm = o.get("gtex_model") or {}
         if gm.get("status") == "ok":
-            line += (f"; GTEx-trained model: P(A older) {gm.get('p_a_older')}, confidence {gm.get('confidence')} "
-                     f"(CV pairwise accuracy {gm.get('pairwise_check')})")
+            conf = f", confidence {gm['confidence']}" if gm.get("confidence") else ""
+            by = gm.get("p_older_by_label") or {}
+            line += (f"; GTEx-trained model leans to {gm.get('looks_older_label') or gm.get('looks_older')} looking older: "
+                     + (", ".join(f"P({k} older) {v}" for k, v in by.items()) if by else f"P(A older) {gm.get('p_a_older')}")
+                     + f"{conf} (CV pairwise accuracy {gm.get('pairwise_check')})")
+        elif gm.get("status"):
+            line += f"; GTEx-trained model not computed ({gm.get('status')}{': ' + gm['message_zh'] if gm.get('message_zh') else ''})"
+        sig = o.get("signals") or {}
+        if sig.get("disagree_zh"):
+            line += f". {sig['disagree_zh']}"
         return [line + "."]
     if kind == "proteome" and o.get("conflicting_ids"):
         return [f"{who} (Olink): not computed - {o.get('message_zh')}"]
