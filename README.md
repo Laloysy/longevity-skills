@@ -275,6 +275,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/accelerometry-mortality-dose-response/` — 见「身体活动」。
 
+## 人群相对风险
+
+- `skills/nut-intake-risk-lookup/` — 见「坚果摄入」。
+
 ## 代谢与心血管
 
 - `skills/finnish-diabetes-risk-score/` — 用年龄、腰围、BMI和四项问卷计算原版七项糖尿病风险筛查分数。
@@ -327,6 +331,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 吸烟与疾病风险
 
 - `skills/smoking-burden-of-proof/` — 按当前吸烟者的累计包年或每日支数，在论文印出的暴露点查相对风险与不确定区间。
+
+## 坚果摄入
+
+- `skills/nut-intake-risk-lookup/` — 按日常坚果摄入克数查询论文印出的人群相对风险；点间只展示相邻表值。
 
 ## 多基因评分
 
