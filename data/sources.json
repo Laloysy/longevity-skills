@@ -122,21 +122,6 @@
    ]
   },
   {
-   "id": "dnam-age-direction",
-   "path": "data/reference/dnam_age_direction.csv.gz",
-   "kind": "reference",
-   "tier": "library_reference",
-   "what_zh": "甲基化位点随年龄升降的方向和强度（多个血液年龄 EWAS 按逆方差合并）",
-   "source": "McCartney et al., Genome Med 2020 (doi 10.1186/s13073-019-0693-z; data doi 10.7488/ds/2709, Generation Scotland) + Johansson et al., PLoS One 2013 (doi 10.1371/journal.pone.0067378, NSPHS, Table S1)",
-   "licence": "CC BY 4.0 (both)",
-   "derived_by": "tools/reference/build_dnam_direction.py",
-   "used_by": [
-    "compare-age",
-    "assess"
-   ],
-   "sha256": "9e587a69513ec704488c94ef6b9826fc90b0cbd928c3b220cc909b444a31d34b"
-  },
-  {
    "id": "dnam-partial-age-blood",
    "path": "data/reference/dnam_partial_age_blood.csv.gz",
    "kind": "reference",
