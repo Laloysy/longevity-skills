@@ -5,15 +5,20 @@ and the public subject phenotypes (10-year age band, sex). Every sample of the d
 (LongevityBench GTEx test donors, `gtex_donors`) is dropped before anything is computed; the list is read from
 outside the repository and never copied into it.
 
-Features are within-sample ranks, so the model takes any of: full gene -> expression, expression bins, or an ordered
-top-N gene list.
-  full model   f_g = percentile of log1p TPM of gene g among the tissue's expressed genes (median TPM >= 0.5)
-  top-N model  h_g = 1 - (position - 1) / N when gene g is among the N most expressed genes, else 0 (N in TOPN)
-Each model is a ridge regression of the age-band midpoint on the K genes most correlated with age in the training
+One model per tissue, on the complete expression profile only:
+  f_g = percentile of log1p TPM of gene g among the tissue's expressed genes (median TPM >= 0.5)
+Partial inputs (only some genes, expression bins, an ordered gene list) are not given models of their own: at inference
+they are mapped onto this model by the general partial-rank method of tools/lk/transcriptome.py (`rank_matched`: the
+order of the given genes, mapped to the percentile scale by a monotone curve fitted on the model genes present; genes
+not given enter at their training mean). The cross-validation below scores the full model on such inputs built from the
+held-out samples (an ordered list of the 100 / 400 / 1000 most expressed genes, 5 or 10 equal-count expression bins,
+half of the genes at random), through the same functions the engine uses.
+The model is a ridge regression of the age-band midpoint on the K genes most correlated with age in the training
 data; its output is mapped to an age distribution by an interval-censored normal calibration
 (true age ~ N(a + b * yhat, s^2), observed as its 10-year band), fitted on out-of-fold predictions.
 Validation: 5-fold cross-validation grouped by donor; the calibration inside each fold is fitted on inner
-out-of-fold predictions of the training part only.
+out-of-fold predictions of the training part only. Earlier versions also fitted separate top-N list and binned models;
+they were removed from the product (docs/omics-v1.md has the before/after comparison).
 
 usage: python3 tools/reference/fit_gtex_age.py [--tissues whole_blood,muscle_skeletal] [--jobs 6]
 writes data/reference/gtex_tx_age_models.json.gz and data/reference/gtex_tx_age_validation.json
@@ -40,15 +45,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hgnc_map import HGNC_Map  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tools.lk.transcriptome import partial_features  # noqa: E402  (the engine's own partial-input mapping)
 OMICS = Path(os.environ.get("LONGEVITY_OMICS", os.path.expanduser("~/longevity-bench-eval/omics")))
 GTEX = OMICS / "gtex"
 EXCLUDE = Path(os.path.expanduser("~/longevity-bench-eval/splits/longevitybench_test_individuals.json"))
 OUT = ROOT / "data" / "reference"
 BANDS = [(20, 30), (30, 40), (40, 50), (50, 60), (60, 70), (70, 80)]
 MID = {f"{lo}-{hi - 1}": lo + 5 for lo, hi in BANDS}
-TOPN = [50, 100, 200, 400, 1000]
-BINS = [3, 5, 10, 20]  # equal-count expression bins (within-sample percentile bins)
-K_FULL, K_TOP = 1000, 500
+LISTS = [100, 400, 1000]  # partial-input checks: ordered lists of the N most expressed genes
+BINS = [5, 10]            # partial-input checks: equal-count expression bins over the expressed genes
+K_FULL = 1000
 MIN_SAMPLES = 60
 GROUPS = {  # pooled models for GTEx broad tissue types with several sites (cell lines excluded)
     "adipose": ["adipose_subcutaneous", "adipose_visceral_omentum"],
@@ -108,15 +115,6 @@ def percentiles(mat):
     return ((r - 0.5) / mat.shape[0]).astype(np.float32)
 
 
-def topn_features(tpm, n):
-    """samples x genes matrix of 1 - (pos-1)/n for the top-n genes of each sample (order among all genes)."""
-    order = np.argsort(-tpm, axis=0, kind="stable")[:n]  # n x samples
-    out = np.zeros((tpm.shape[1], tpm.shape[0]), dtype=np.float32)
-    for s in range(tpm.shape[1]):
-        out[s, order[:, s]] = 1.0 - np.arange(n) / n
-    return out
-
-
 def ridge_fit(X, y, alphas=(0.3, 1, 3, 10, 30, 100, 300, 1000, 3000, 10000, 30000)):
     """standardised ridge, alpha by generalised cross-validation. returns w (raw scale), mean, c0, alpha."""
     mu = X.mean(0)
@@ -156,7 +154,7 @@ def select(X, y, k):
 def fit_model(X, y, k):
     idx = select(X, y, k)
     w, mu, c0, a = ridge_fit(X[:, idx], y)
-    return {"idx": idx, "w": w, "mu": mu, "c0": c0, "alpha": a}
+    return {"idx": idx, "w": w, "mu": mu, "sd": X[:, idx].std(0), "c0": c0, "alpha": a}
 
 
 def predict(m, X):
@@ -208,11 +206,14 @@ def oof(X, y, donors, k, kfeat, seed=0):
     return pred
 
 
-def evaluate(X, y, donors, kfeat, seed=1):
-    """outer 5-fold by donor; calibration from inner 4-fold OOF of the training part."""
+def evaluate(X, y, donors, kfeat, seed=1, T=None, genes_all=None, U=None):
+    """outer 5-fold by donor; calibration from inner 4-fold OOF of the training part. With T (genes x samples TPM of
+    every mapped gene) also scores the same fold models on partial inputs built from the held-out samples and mapped
+    onto the model by the engine's partial-rank function: {'full': ..., 'ranked_top400': ..., 'bins5': ...}."""
     fo = folds(donors, 5, seed)
-    P = np.zeros((len(y), 6))
-    M = np.zeros(len(y))
+    forms = ["full"] + ([f"ranked_top{n}" for n in LISTS] + [f"bins{nb}" for nb in BINS] if T is not None else [])
+    P = {f: np.zeros((len(y), 6)) for f in forms}
+    M = {f: np.zeros(len(y)) for f in forms}
     for i in range(5):
         tr, te = fo != i, fo == i
         dtr = [d for d, t in zip(donors, tr) if t]
@@ -220,8 +221,36 @@ def evaluate(X, y, donors, kfeat, seed=1):
         cal = calibrate(inner, y[tr])
         m = fit_model(X[tr], y[tr], kfeat)
         p, mean = band_probs(cal, predict(m, X[te]))
-        P[te], M[te] = p, mean
-    return metrics(P, M, y, donors)
+        P["full"][te], M["full"][te] = p, mean
+        if T is None:
+            continue
+        sub = {"genes": [str(U[j]) for j in m["idx"]], "mean": [float(v) for v in m["mu"]], "sd": [float(v) for v in m["sd"]]}
+        col = {g: k for k, g in enumerate(sub["genes"])}
+        rows = np.where(te)[0]
+        for form in forms[1:]:
+            Xp = np.broadcast_to(m["mu"], (len(rows), len(col))).astype(np.float64).copy()
+            for r, s_ in enumerate(rows):
+                feats = partial_input(form, T[:, s_], X[s_], genes_all, U, sub)
+                for g, v in feats.items():
+                    Xp[r, col[g]] = v
+            p, mean = band_probs(cal, m["c0"] + (Xp - m["mu"]) @ m["w"])
+            P[form][te], M[form][te] = p, mean
+    return {f: metrics(P[f], M[f], y, donors) for f in forms}
+
+
+def partial_input(form, tpm_all, pct_universe, genes_all, U, sub):
+    """Model-gene features of one held-out sample given only in a partial form, built the way the engine builds them
+    (tools/lk/transcriptome.estimate): an ordered list of the N most expressed genes -> rank_matched on the list order;
+    equal-count bins over the tissue's expressed genes (covering all of them) -> percentile of the bin level among the
+    given genes, ties sharing their average rank."""
+    if form.startswith("ranked_top"):
+        n = int(form[len("ranked_top"):])
+        order = np.argsort(-tpm_all, kind="stable")[:n]
+        levels = {str(genes_all[j]): float(n - k) for k, j in enumerate(order)}
+        return partial_features(levels, sub, complete=False, universe=set(str(u) for u in U))
+    nb = int(form[len("bins"):])
+    level = np.floor(pct_universe * nb).astype(int)  # 0 = lowest bin
+    return partial_features({str(g): float(v) for g, v in zip(U, level)}, sub, complete=True)
 
 
 def metrics(P, M, y, donors, rng_seed=7):
@@ -268,37 +297,14 @@ def build(name, keys, hgnc, ages, drop, do_eval=True):
            "expressed_genes": int(len(U)), "band_counts": {b: int((y == v).sum()) for b, v in MID.items()}}
     model = {"tissue": name, "gtex_files": keys, "universe": [str(g) for g in U], "ref_cdf_log1p_tpm": reference_cdf(L)}
     if do_eval:
-        val["full"] = evaluate(F, y, donors, K_FULL)
+        val.update(evaluate(F, y, donors, K_FULL, T=T, genes_all=genes_all, U=U))
         val["full_half_of_genes_missing"] = evaluate_masked(F, y, donors, K_FULL, 0.5)
     m = fit_model(F, y, K_FULL)
     cal = calibrate(oof(F, y, donors, 5, K_FULL, 3), y)
     model["full"] = {"genes": [str(U[i]) for i in m["idx"]], "mean": [round(float(v), 5) for v in m["mu"]],
-                     "w": [float(f"{v:.5g}") for v in m["w"]], "c0": round(m["c0"], 4), "ridge_alpha": m["alpha"], "calibration": cal}
-    model["topn"] = {}
-    for n in TOPN:
-        H = topn_features(T, n)  # over all mapped genes
-        seen = (H > 0).mean(0) >= 0.02
-        cols = np.where(seen)[0]
-        Hs = H[:, cols]
-        kk = min(K_TOP, len(cols))
-        if do_eval:
-            val[f"top{n}"] = evaluate(Hs, y, donors, kk)
-        mt = fit_model(Hs, y, kk)
-        calt = calibrate(oof(Hs, y, donors, 5, kk, 3), y)
-        model["topn"][str(n)] = {"genes": [str(genes_all[cols[i]]) for i in mt["idx"]], "mean": [round(float(v), 5) for v in mt["mu"]],
-                                 "w": [float(f"{v:.5g}") for v in mt["w"]], "c0": round(mt["c0"], 4), "calibration": calt}
-    # binned input: models on percentiles quantised to nb equal-count bins (value = bin midpoint)
-    model["bins"] = {}
-    for nb in BINS:
-        Fb = ((np.floor(F * nb) + 0.5) / nb).astype(np.float32)
-        if do_eval:
-            val[f"bins{nb}"] = evaluate(Fb, y, donors, K_FULL)
-        mb = fit_model(Fb, y, K_FULL)
-        calb = calibrate(oof(Fb, y, donors, 5, K_FULL, 3), y)
-        model["bins"][str(nb)] = {"genes": [str(U[i]) for i in mb["idx"]], "mean": [round(float(v), 5) for v in mb["mu"]],
-                                  "w": [float(f"{v:.5g}") for v in mb["w"]], "c0": round(mb["c0"], 4), "calibration": calb}
+                     "sd": [round(float(v), 5) for v in m["sd"]], "w": [float(f"{v:.5g}") for v in m["w"]], "c0": round(m["c0"], 4), "ridge_alpha": m["alpha"], "calibration": cal}
     val["seconds"] = round(time.time() - t0, 1)
-    print(f"{name}: n={len(y)} {json.dumps({k: v for k, v in val.items() if k in ('full', 'top400')})} {val['seconds']}s", file=sys.stderr, flush=True)
+    print(f"{name}: n={len(y)} {json.dumps({k: v.get('pairwise_accuracy') for k, v in val.items() if isinstance(v, dict) and 'pairwise_accuracy' in v})} {val['seconds']}s", file=sys.stderr, flush=True)
     return name, model, val
 
 
@@ -355,10 +361,11 @@ def main():
             if model:
                 models[name] = model
     meta = {"schema": "longevity-gtex-tx-age/1", "trained_on": "GTEx v10 gene TPM (public), subject phenotypes AGE (10-year bands)",
-            "excluded": "all samples of the LongevityBench GTEx test donors (exclusion list read from outside the repository)",
+            "excluded": "all samples of a held-out donor list (146 donors; the list is read from outside the repository)",
             "features": {"full": "within-sample percentile of log1p TPM among the tissue's expressed genes",
-                         "topn": "1 - (position-1)/N for the N most expressed genes"},
-            "k_full": K_FULL, "k_top": K_TOP, "topn": TOPN, "bands": list(MID),
+                         "partial_inputs": "no separate models: partial gene sets, ordered gene lists and expression bins are mapped "
+                                           "onto the full model by the engine's partial-rank method (tools/lk/transcriptome.rank_matched)"},
+            "k_full": K_FULL, "partial_input_checks": {"ranked_lists": LISTS, "bins": BINS}, "bands": list(MID),
             "tier": "library_reference", "provenance": "same_source_different_individuals"}
     OUT.mkdir(parents=True, exist_ok=True)
     out_models = OUT / "gtex_tx_age_models.json.gz"

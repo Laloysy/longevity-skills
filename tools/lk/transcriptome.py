@@ -8,7 +8,10 @@ Inputs (structure only; nothing is read from the wording around the data):
   values   gene -> expression (TPM, log TPM or any monotone scale; only the order within the sample is used when the
            profile covers most of the tissue's expressed genes)
   bins     genes grouped into expression bins, ordered from highest to lowest
-  ranked   an ordered list of the most expressed genes (first = highest)
+  ranked   an ordered list of genes by expression (first = highest)
+There is one model per tissue, fitted on complete profiles. A partial input (some genes, an ordered list, bins that
+cover part of the genes) is mapped onto it by the general partial-rank method (`rank_matched`); there are no models
+made for a particular input shape.
 The tissue is given by the caller; the engine never guesses it. Standard library only.
 """
 
@@ -29,6 +32,7 @@ VALID_FILE = "data/reference/gtex_tx_age_validation.json"
 ALIAS_FILE = "data/reference/gene_aliases.json.gz"
 GTEX_BANDS = [("20-29", 20, 30), ("30-39", 30, 40), ("40-49", 40, 50), ("50-59", 50, 60), ("60-69", 60, 70), ("70-79", 70, 80)]
 _CACHE: Dict[str, Any] = {}
+NO_SKILL = 0.55  # a partial input form whose donor-grouped CV pairwise accuracy is below this gives no age (chance is 0.5)
 _NUM = r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?"
 _SYM = r"[A-Za-z][A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)*"
 
@@ -282,7 +286,49 @@ def _ranks(levels: Dict[str, float]) -> Dict[str, float]:
     return out
 
 
-def rank_matched(levels: Dict[str, float], sub: Dict[str, Any]) -> Dict[str, float]:
+def rank_bounds(levels: Dict[str, float]) -> Dict[str, Tuple[float, float]]:
+    """(lowest, highest) rank fraction each gene can have among the genes given: a gene tied with others (one bin)
+    can sit anywhere in its group's span; an untied gene spans one step."""
+    order = sorted(levels, key=lambda k: levels[k])
+    n, out, i = len(order), {}, 0
+    while i < n:
+        j = i
+        while j + 1 < n and levels[order[j + 1]] == levels[order[i]]:
+            j += 1
+        for k in order[i:j + 1]:
+            out[k] = (i / n, (j + 1) / n)
+        i = j + 1
+    return out
+
+
+def censored(intervals: Dict[str, Tuple[float, float]], sub: Dict[str, Any]) -> Dict[str, float]:
+    """Feature of each model gene known only to lie in a percentile interval: its expected value under the gene's own
+    training distribution (normal with the training mean and SD of its percentile) cut to that interval. A narrow
+    interval gives the value itself; a wide one (a coarse bin, a long list) gives back little more than the training
+    mean, so a coarse input is not read as if it were exact. General for any interval-valued input; no input-specific
+    model."""
+    mean = dict(zip(sub["genes"], sub["mean"]))
+    sd = dict(zip(sub["genes"], sub.get("sd") or [0.0] * len(sub["genes"])))
+    out = {}
+    for g, (lo, hi) in intervals.items():
+        if g not in mean:
+            continue
+        lo, hi = max(0.0, min(lo, hi)), min(1.0, max(lo, hi))
+        mu, s = mean[g], sd[g]
+        if s <= 1e-9 or hi - lo < 1e-9:
+            out[g] = min(hi, max(lo, (lo + hi) / 2 if s <= 1e-9 else mu)) if hi - lo >= 1e-9 else lo
+            continue
+        a, b = (lo - mu) / s, (hi - mu) / s
+        z = _phi(b) - _phi(a)
+        if z < 1e-12:  # the interval is far in a tail of the training distribution: its nearer edge
+            out[g] = lo if a > 0 else hi
+            continue
+        pdf = lambda x: math.exp(-0.5 * x * x) / math.sqrt(2 * math.pi)  # noqa: E731
+        out[g] = min(hi, max(lo, mu + s * (pdf(a) - pdf(b)) / z))
+    return out
+
+
+def rank_matched(levels: Dict[str, float], sub: Dict[str, Any], bounds: bool = False) -> Dict[str, Any]:
     """Features for a partial gene set ("partial rank"). The rank of a gene among the genes given is not its
     percentile in the whole sample unless the given genes are a random draw: a top-500 list puts its last gene at
     rank 0 although it is among the most expressed. So the ranks are mapped onto the percentile scale with a monotone
@@ -318,7 +364,44 @@ def rank_matched(levels: Dict[str, float], sub: Dict[str, Any]) -> Dict[str, flo
         x0, x1, y0, y1 = px[i - 1], px[i], py[i - 1], py[i]
         return y0 + (y1 - y0) * (x - x0) / (x1 - x0) if x1 > x0 else y0
 
+    if bounds:
+        rb = rank_bounds(levels)
+        return {g: (min(0.9999, max(0.0001, curve(rb[g][0]))), min(0.9999, max(0.0001, curve(rb[g][1])))) for g in r if g in mean}
     return {g: min(0.9999, max(0.0001, curve(r[g]))) for g in r if g in mean}
+
+
+TOP_SHARE = 0.75  # an ordering whose model genes mostly sit in the top quarter of the tissue's typical order is a top list
+
+
+def partial_features(levels: Dict[str, float], sub: Dict[str, Any], complete: bool,
+                     universe: Optional[set] = None) -> Dict[str, float]:
+    """Model-gene features from an order over some genes (values, bins with ties, a ranked list): the rank interval
+    of each gene on the percentile scale, then its expected value inside that interval (`censored`).
+
+    complete      the genes cover the tissue's expressed genes: rank intervals are percentile intervals.
+    otherwise     the partial-rank curve (`rank_matched`) puts the rank intervals on the percentile scale.
+    universe      given only for an ordering by expression (a ranked list or bins), not for values of a chosen gene
+                  subset. When the model genes in it typically sit in the top of the tissue's order (median training
+                  percentile >= TOP_SHARE), it is the head of the sample's own ordering: the k-th listed expressed gene
+                  is at percentile 1 - k/|universe| and a gene not listed lies below the list. Mapping such a list
+                  through the curve fitted on training means would read genes that only just made the list as average
+                  (they made it because they are high in this sample), which reverses their direction."""
+    if universe and not complete:
+        mean = dict(zip(sub["genes"], sub["mean"]))
+        given = [g for g in levels if g in universe]
+        means = sorted(mean[g] for g in given if g in mean)
+        if means and means[len(means) // 2] >= TOP_SHARE and len(given) < 0.5 * len(universe):
+            n_u = len(universe)
+            iv = {g: (1.0 - hi_, 1.0 - lo_) for g, (lo_, hi_) in
+                  ((g, (lo * len(given) / n_u, hi * len(given) / n_u)) for g, (lo, hi) in
+                   rank_bounds({g: -levels[g] for g in given}).items())}
+            below = 1.0 - len(given) / n_u
+            for g in sub["genes"]:
+                if g not in iv:
+                    iv[g] = (0.0, below)
+            return censored(iv, sub)
+    iv = rank_bounds(levels) if complete else rank_matched(levels, sub, bounds=True)
+    return censored(iv, sub)
 
 
 def _percentiles(vals: Dict[str, float], universe: List[str], ref_cdf: List[float], scale: Optional[str]) -> Tuple[Dict[str, float], str]:
@@ -346,6 +429,15 @@ def _percentiles(vals: Dict[str, float], universe: List[str], ref_cdf: List[floa
         pos = bisect.bisect_left(ref_cdf, x)
         out[k] = min(0.9999, max(0.0001, pos / (len(ref_cdf) - 1)))
     return out, "value placed on the tissue's typical within-sample distribution of log1p TPM (partial gene set)"
+
+
+def _nearest_check(v: Dict[str, Any], prefix: str, size: int) -> str:
+    """The cross-validation entry of the partial-input check closest in size (bins5 / bins10, ranked_top100 / 400 / 1000):
+    which validation figures to show, not which model to use (there is one model)."""
+    sizes = [int(k[len(prefix):]) for k in v if k.startswith(prefix) and k[len(prefix):].isdigit()]
+    if not sizes:
+        return "full_half_of_genes_missing"
+    return prefix + str(min(sizes, key=lambda k: abs(math.log(k) - math.log(max(size, 2)))))
 
 
 def continuous_bands(bands: Optional[List[Tuple[str, int, int]]]) -> List[Tuple[str, float, float]]:
@@ -427,55 +519,51 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
             return {**head, "status": "input_problem", "tissue": key,
                     "message_zh": f"表达谱里能对上这个组织表达基因的只有 {len(feats)} 个，至少要 50 个。", "genes_given": len(vals)}
         if len(feats) < 0.5 * uni_n and value_scale not in ("tpm", "log1p_tpm", "log2_tpm1"):
-            feats = rank_matched({k: vals[k] for k in feats}, sub)
+            feats = partial_features({k: vals[k] for k in feats}, sub, complete=False)
             how = ("partial rank: rank among the given genes, mapped to the percentile scale by a monotone curve fitted on the "
                    "model genes present (fewer than half of the tissue's expressed genes were given and no value scale)")
         used = {"kind": "values", "genes_given": len(vals), "genes_in_tissue_set": len(feats), "tissue_expressed_genes": uni_n,
                 "feature": how, "value_scale": value_scale or "not given (only the order within the sample is used)"}
         val_key = "full" if len(feats) >= 0.5 * uni_n else "full_half_of_genes_missing"
     elif kind == "bins":
+        # one model for every input: the bins give an order (genes of a bin tied); a complete set of bins is read as
+        # within-sample ranks, a partial one goes through the partial-rank mapping
         bins = [b for b in profile["bins"] if b]
         uni = set(m["universe"])
-        total = sum(len([x for x in b if x in uni]) for b in bins)
-        feats, below = {}, 0
-        for b in reversed(bins):  # lowest bin first
-            inb = [x for x in b if x in uni]
-            for x in inb:
-                feats[x] = (below + len(inb) / 2) / max(total, 1)
-            below += len(inb)
-        nb = min((int(k) for k in m["bins"]), key=lambda k: abs(math.log(k) - math.log(max(len(bins), 2))))
-        used = {"kind": "bins", "bins_given": len(bins), "genes_in_tissue_set": len(feats), "model_bins": nb}
-        if len(feats) < 50:
-            return {**head, "status": "input_problem", "tissue": key, "message_zh": f"分档列表里能对上的基因只有 {len(feats)} 个，至少要 50 个。"}
-        if len(feats) < 0.5 * len(uni):  # the bins cover only part of the genes: their order, on the reference positions
-            sub_name, sub = "full", m["full"]
-            feats = rank_matched({x: float(len(bins) - i) for i, b in enumerate(bins) for x in b if x in uni}, sub)
+        levels = {x: float(len(bins) - i) for i, b in enumerate(bins) for x in b if x in uni}
+        sub_name, sub = "full", m["full"]
+        used = {"kind": "bins", "bins_given": len(bins), "genes_in_tissue_set": len(levels)}
+        if len(levels) < 50:
+            return {**head, "status": "input_problem", "tissue": key, "message_zh": f"分档列表里能对上的基因只有 {len(levels)} 个，至少要 50 个。"}
+        if len(levels) >= 0.5 * len(uni):
+            feats = partial_features(levels, sub, complete=True)
+            used["feature"] = ("bins in order (genes of a bin tied) read as within-sample rank intervals of the tissue's expressed "
+                               "genes; each model gene takes its expected value inside its bin's interval")
+        else:
+            feats = partial_features(levels, sub, complete=False, universe=uni)
             used["feature"] = ("partial rank: bins in order (genes of a bin tied), mapped to the percentile scale by a monotone "
                                "curve fitted on the model genes present")
-            used["model_bins"] = None
-        elif len(bins) > 30:
-            sub_name, sub = "full", m["full"]
-        else:
-            sub_name, sub = f"bins{nb}", m["bins"][str(nb)]
-        val_key = sub_name if "feature" not in used else "full_half_of_genes_missing"
+        val_key = _nearest_check(v, "bins", len(bins)) if len(levels) >= 0.5 * len(uni) else "full_half_of_genes_missing"
     elif kind == "ranked":
         ranked = profile["ranked"]
         n = len(ranked)
         uni = set(m["universe"])
+        sub_name, sub = "full", m["full"]
         if n >= 0.5 * len(m["universe"]):  # a (nearly) complete ordering: use it as ranks
             known = [x for x in ranked if x in uni]
             feats = {x: 1 - (i + 0.5) / len(known) for i, x in enumerate(known)}
-            sub_name, sub, val_key = "full", m["full"], "full"
+            val_key = "full"
             used = {"kind": "ranked", "list_length": n, "recognised": len(known), "treated_as": "complete ordering"}
         else:
-            nn = min((int(k) for k in m["topn"]), key=lambda k: abs(math.log(k) - math.log(max(n, 2))))
-            feats = {x: 1 - i / n for i, x in enumerate(ranked) if x}
-            sub_name, sub, val_key = f"top{nn}", m["topn"][str(nn)], f"top{nn}"
-            used = {"kind": "ranked", "list_length": n, "recognised": sum(1 for x in ranked if x), "model_list_length": nn,
-                    "feature": "1 - (position-1)/N for listed genes, 0 for the rest"}
             if sum(1 for x in ranked if x) < 20:
                 return {**head, "status": "input_problem", "tissue": key, "message_zh": "有序基因名单里能识别的基因少于 20 个。"}
-            feats = {**{gname: 0.0 for gname in sub["genes"]}, **feats}
+            levels = {x: float(n - i) for i, x in enumerate(ranked) if x}
+            feats = partial_features(levels, sub, complete=False, universe=uni)
+            val_key = _nearest_check(v, "ranked_top", n)
+            used = {"kind": "ranked", "list_length": n, "recognised": sum(1 for x in ranked if x),
+                    "feature": ("partial rank: list order, mapped to the percentile scale by a monotone curve fitted on the "
+                                "model genes present; each gene takes its expected value inside its interval; when the list holds the most "
+                                "expressed genes, genes not listed are placed below the list")}
     else:
         return {**head, "status": "input_problem", "tissue": key,
                 "message_zh": "没有读到表达谱：需要 基因→数值、按表达量分档的基因列表，或按表达量排好序的基因名单（基因+数值至少 50 个，名单至少 20 个基因）。"}
@@ -483,8 +571,16 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
     custom = reference.parse_bands(bands)
     probs, mean, s = _band_probs(sub["calibration"], yhat, custom)
     cv = v.get(val_key) or {}
+    skill = cv.get("pairwise_accuracy")
+    if val_key != "full" and skill is not None and skill < NO_SKILL:
+        return {**head, "status": "abstain", "tissue": key, "reason": "no_skill_for_this_input",
+                "input": {**used, "model_genes_present": f"{present}/{len(sub['genes'])}"}, "validation_entry": val_key,
+                "cv_" + val_key: {k: cv.get(k) for k in ("pairwise_accuracy", "band_accuracy", "majority_band_rate") if k in cv},
+                "reason_zh": (f"这种输入（{used.get('kind')}）经部分秩方法映射到完整表达谱模型后，在按供体分折的交叉验证里谁更老判对的比例只有 "
+                              f"{skill:.2f}（随机为 0.5，门槛 {NO_SKILL}）：这个组织上它与年龄几乎无关，不给年龄。"
+                              "给出完整表达谱（基因+数值）可以用完整模型。")}
     out = {**head, "status": "ok", "tissue": key, "input": {**used, "model_genes_present": f"{present}/{len(sub['genes'])}"},
-           "model_used": sub_name,
+           "model_used": sub_name, "validation_entry": val_key,
            "outputs": {"band_probability": probs, "most_likely_band": max(probs, key=probs.get),
                        "age_estimate": round(mean, 1),
                        "interval_90": [_quantile(sub["calibration"], yhat, 0.05), _quantile(sub["calibration"], yhat, 0.95)]},
@@ -500,9 +596,9 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
            "caveats_zh": ["GTEx 是死后捐献者的组织，年龄只有 10 岁一档；20 岁以下、80 岁以上不在训练范围内。",
                           "同源不同人：模型训练用的是 GTEx 公开数据；一份留出供体名单的全部样本在训练前已剔除。",
                           "输出是“这份表达谱像哪个年龄段的人”，不是生物年龄。"]}
-    if used.get("feature", "").startswith("partial rank"):
-        out["model_card"]["validation_note"] = ("the cross-validation figures are for the full model with genes missing at random; "
-                                                "the partial-rank feature itself was not cross-validated")
+    if val_key == "full_half_of_genes_missing" and used.get("feature", "").startswith("partial rank"):
+        out["model_card"]["validation_note"] = ("the cross-validation figures are for the full model with half of the genes missing "
+                                                "at random; partial ordered lists and bins were checked separately (see the validation file)")
     lat = sub["calibration"]["a"] + sub["calibration"]["b"] * yhat
     if not 5.0 <= lat <= 95.0:
         out["caveats_zh"].append(f"模型读数（{lat:.0f}）远在训练范围之外：这份输入不像 GTEx 的同组织样本（组织、平台或格式可能不对），结果按边界处理，不可信。")
@@ -531,7 +627,9 @@ def compare_two(lib: Library, a: Dict[str, Any], b: Dict[str, Any], tissue: Opti
         out["p_a_older"] = round(p, 3)
         out["looks_older"] = "A" if p >= 0.5 else "B"
         out["confidence"] = "low" if abs(p - 0.5) < 0.1 else "medium" if abs(p - 0.5) < 0.25 else "high"
-        out["pairwise_check"] = (ea["model_card"].get("cv_" + ea["model_used"]) or {}).get("pairwise_accuracy")
+        checks = [(e["model_card"].get("cv_" + e["validation_entry"]) or {}).get("pairwise_accuracy") for e in (ea, eb)]
+        checks = [c for c in checks if c is not None]
+        out["pairwise_check"] = min(checks) if checks else None
     else:
         out["status"] = ea.get("status") if ea.get("status") != "ok" else eb.get("status")
     return out

@@ -48,14 +48,22 @@ def test_full_profile_older_and_younger_are_told_apart():
 
 def test_ranked_list_and_bins_are_read_from_text():
     m = _model()
-    top = m["topn"]["400"]
-    order = [g for _, g in sorted(zip(top["mean"], top["genes"]), reverse=True)]  # a typical sample's order
+    assert "topn" not in m and "bins" not in m, "one model per tissue: no ranked-list or binned sub-models"
+    full = m["full"]
+    order = [g for _, g in sorted(zip(full["mean"], full["genes"]), reverse=True)]  # model genes in a typical order
     text = "Top expressed genes: " + ", ".join(order[:400])
     prof = transcriptome.parse_profile(LIB, text)
     assert prof["kind"] == "ranked" and len([g for g in prof["ranked"] if g]) >= 300
     got = transcriptome.estimate(LIB, prof, TISSUE, bands="20-40,40-60,60+")
-    assert got["status"] == "ok" and got["model_used"] == "top400" and set(got["outputs"]["band_probability"]) == {"20-40", "40-60", "60+"}
-    assert abs(sum(got["outputs"]["band_probability"].values()) - 1) < 0.01
+    skill = transcriptome.validation(LIB)["tissues"][TISSUE][got["validation_entry"]]["pairwise_accuracy"]
+    assert got["validation_entry"].startswith("ranked_top") and got["input"]["feature"].startswith("partial rank")
+    if skill < transcriptome.NO_SKILL:  # this tissue's CV shows no skill for a ranked list: method-level abstention
+        assert got["status"] == "abstain" and got["reason"] == "no_skill_for_this_input" and "outputs" not in got
+    else:
+        assert got["status"] == "ok" and got["model_used"] == "full" and set(got["outputs"]["band_probability"]) == {"20-40", "40-60", "60+"}
+        assert abs(sum(got["outputs"]["band_probability"].values()) - 1) < 0.01
+    skin = transcriptome.estimate(LIB, prof, "artery_tibial")
+    assert skin["status"] in ("ok", "abstain", "outside_training_range")
     genes = m["universe"][:300]
     text = ("Bin 3 (highest): " + ", ".join(genes[:100]) + "\nBin 2: " + ", ".join(genes[100:200]) + "\nBin 1 (lowest): " + ", ".join(genes[200:300]))
     prof = transcriptome.parse_profile(LIB, text)

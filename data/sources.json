@@ -197,7 +197,7 @@
    "path": "data/reference/gtex_tx_age_models.json.gz",
    "kind": "reference",
    "tier": "library_reference",
-   "what_zh": "按组织的转录组年龄段模型（组织内表达秩特征；完整表达、分档、前 N 基因名单三类输入）",
+   "what_zh": "按组织的转录组年龄段模型（组织内表达秩特征；每个组织一个完整表达谱模型，部分输入经通用部分秩方法映射）",
    "source": "GTEx v10 public gene TPM by tissue and public subject phenotypes (10-year age bands); every sample of the LongevityBench GTEx test donors removed before fitting",
    "licence": "GTEx open-access data (dbGaP-free portion; GTEx Portal terms: free use with citation)",
    "derived_by": "tools/reference/fit_gtex_age.py",
@@ -207,7 +207,7 @@
     "assess"
    ],
    "provenance": "same_source_different_individuals",
-   "sha256": "e1109b8fe0bd88c4340024f74882f89bcf46215a3e557a83df9c1e11c5922705"
+   "sha256": "6237926df6bed9886b7032f896d7c2a4fe3addd64f79e9bef9ca51bc809147aa"
   },
   {
    "id": "gtex-tx-age-validation",
@@ -221,7 +221,7 @@
    "used_by": [
     "expression-age"
    ],
-   "sha256": "d0624a1a51a4453842fca12dc30c16695e09cdc2af36e05b6329bdbe1d24feaf"
+   "sha256": "3e13f9d9069c70ecdf4d18150c76261923ebcc9687a088d62923640b80737170"
   },
   {
    "id": "gene-aliases",
@@ -291,9 +291,9 @@
    "path": "data/reference/dnam_age_direction.csv.gz",
    "kind": "reference",
    "tier": "library_reference",
-   "what_zh": "甲基化位点随年龄升降的方向和强度（多个血液年龄 EWAS 按逆方差合并）",
-   "source": "McCartney et al., Genome Med 2020 (doi 10.1186/s13073-019-0693-z; data doi 10.7488/ds/2709, Generation Scotland) + Johansson et al., PLoS One 2013 (doi 10.1371/journal.pone.0067378, NSPHS, Table S1)",
-   "licence": "CC BY 4.0 (both)",
+   "what_zh": "甲基化位点随年龄升降的方向和强度（三个血液年龄 EWAS 按逆方差合并）",
+   "source": "McCartney et al., Genome Med 2020 (doi 10.1186/s13073-019-0693-z; data doi 10.7488/ds/2709, Generation Scotland) + Johansson et al., PLoS One 2013 (doi 10.1371/journal.pone.0067378, NSPHS, Table S1; NSPHS data are on GEO as GSE87571) + Bernabeu et al., Genome Med 2023 (doi 10.1186/s13073-023-01161-y; data doi 10.7488/ds/3792, Generation Scotland, n=18,413)",
+   "licence": "CC BY 4.0 (all three)",
    "derived_by": "tools/reference/build_dnam_direction.py",
    "used_by": [
     "compare-age",
