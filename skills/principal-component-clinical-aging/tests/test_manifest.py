@@ -1,14 +1,8 @@
-"""LinAge against the paper's own printed numbers, and the inputs skill.json declares.
+"""LinAge on two made-up people, the inputs skill.json declares, and how wrong input is refused.
 
-Expected values come only from the paper's supplementary files:
-- linAge_Example.xls (MOESM6), sheet example_males: NHANES IV SEQN 10, chronAge 43.1666 years,
-  sum(beta_i*para_i) 7.389850952344081, DeltaAge 5.370465592344081, bioAge 48.537065592344085.
-- The data matrix with LinAge (MOESM9): SEQN 10 (male, chronAge 43, delAge 5.40705095234407,
-  linAge 48.4070509523441) and SEQN 24 (female, chronAge 53, delAge 3.91880108714463,
-  linAge 56.9188010871446).
-The measured inputs are the raw values of the same subjects in MOESM8 (NHANES SI units);
-the comorbidity, self-health and healthcare-use indices are the ones MOESM9 prints
-(fs1Score, fs2Score, fs3Score) and the urine ACR is MOESM9's crAlbRat.
+The reproduction of the authors' printed values is tests/test_paper_examples.py. Here the expected LinAge of each
+made-up person is recomputed independently from the 61 published parameters (presets.PARAMS) with the model equation
+of the Methods, and pinned to the value the script gave once the reproduction passed.
 """
 
 import json
@@ -23,47 +17,50 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import personal_report
 import skillkit
-from presets import COMORBIDITIES, PARAMS, SELF_HEALTH_KEYS
+from presets import C1, CHRON_AGE_BETA_PER_MONTH, COMORBIDITIES, PARAMS, SELF_HEALTH_KEYS
 
 MANIFEST = json.loads((ROOT / "skill.json").read_text(encoding="utf-8"))
 TOL = 1e-9
 
-# MOESM8 row SEQN 10 (male), in the order of the NHANES columns.
-SEQN10 = {
-    "pulse_per_min": 58, "sbp_mmhg": 142, "dbp_mmhg": 95, "bmi_kg_m2": 30.94, "iron_umol_l": 14.86,
-    "tibc_umol_l": 52.98, "tsat_pct": 28, "ferritin_ug_l": 32, "folate_nmol_l": 30.6, "b12_pmol_l": 281.92,
-    "cotinine_ng_ml": 374.58, "tc_mmol_l": 3.62, "hdl_mmol_l": 1.31, "wbc_10e9_l": 4.6, "lymph_pct": 41.3,
-    "mono_pct": 10.5, "neut_pct": 43.8, "eos_pct": 3.4, "baso_pct": 1, "lymph_10e9_l": 1.9, "mono_10e9_l": 0.5,
-    "neut_10e9_l": 2, "baso_10e9_l": 0, "rbc_10e12_l": 5, "hgb_g_dl": 15.4, "hct_pct": 46.2, "mcv_fl": 92.3,
-    "mch_pg": 30.9, "mchc_g_dl": 33.5, "rdw_pct": 13.7, "plt_10e9_l": 167, "mpv_fl": 9.4, "crp_mg_dl": 0.12,
-    "fibrinogen_g_l": 3.13, "hba1c_pct": 5.5, "ntprobnp_pg_ml": 39.28, "albumin_g_l": 42, "alt_u_l": 20,
-    "ast_u_l": 26, "alp_u_l": 86, "urea_mmol_l": 4.6, "calcium_mmol_l": 2.35, "bicarbonate_mmol_l": 21,
-    "ggt_u_l": 25, "glucose_mmol_l": 4.829, "ldh_u_l": 201, "phosphorus_mmol_l": 0.969, "tbil_umol_l": 6.8,
-    "total_protein_g_l": 76, "tg_mmol_l": 0.474, "uric_acid_umol_l": 356.9, "creatinine_umol_l": 79.6,
-    "sodium_mmol_l": 140.9, "potassium_mmol_l": 4.28, "chloride_mmol_l": 106.3, "globulin_g_l": 34,
-    "acr_mg_g": 3.97850648787598,
-    # fs1Score 0.0909090909090909 = 2/22, fs2Score 0, fs3Score 3.
-    "hypertension": 1, "arthritis": 1, "huq050": 3,
+# Two made-up people (not NHANES participants): plausible values chosen for this test. The paper's own subjects,
+# whose printed LinAge the script reproduces to 1e-9 years, are in tests/test_paper_examples.py; their raw inputs are
+# kept outside the skill (repository root, tests/reference_repro/).
+SYNTH_MALE = {
+    "pulse_per_min": 72, "sbp_mmhg": 131, "dbp_mmhg": 82, "bmi_kg_m2": 27.4, "iron_umol_l": 18.2,
+    "tibc_umol_l": 60.5, "tsat_pct": 30, "ferritin_ug_l": 150, "folate_nmol_l": 25.0, "b12_pmol_l": 350.0,
+    "cotinine_ng_ml": 0.05, "tc_mmol_l": 5.1, "hdl_mmol_l": 1.12, "wbc_10e9_l": 6.8, "lymph_pct": 30.0,
+    "mono_pct": 8.0, "neut_pct": 58.0, "eos_pct": 3.0, "baso_pct": 1.0, "lymph_10e9_l": 2.0, "mono_10e9_l": 0.5,
+    "neut_10e9_l": 3.9, "baso_10e9_l": 0.1, "rbc_10e12_l": 4.8, "hgb_g_dl": 14.8, "hct_pct": 44.0, "mcv_fl": 91.0,
+    "mch_pg": 30.8, "mchc_g_dl": 33.6, "rdw_pct": 13.1, "plt_10e9_l": 240, "mpv_fl": 8.9, "crp_mg_dl": 0.25,
+    "fibrinogen_g_l": 3.4, "hba1c_pct": 5.8, "ntprobnp_pg_ml": 60.0, "albumin_g_l": 44, "alt_u_l": 28,
+    "ast_u_l": 24, "alp_u_l": 72, "urea_mmol_l": 5.5, "calcium_mmol_l": 2.38, "bicarbonate_mmol_l": 25,
+    "ggt_u_l": 35, "glucose_mmol_l": 5.6, "ldh_u_l": 160, "phosphorus_mmol_l": 1.1, "tbil_umol_l": 11.0,
+    "total_protein_g_l": 72, "tg_mmol_l": 1.6, "uric_acid_umol_l": 380.0, "creatinine_umol_l": 88.0,
+    "sodium_mmol_l": 140.0, "potassium_mmol_l": 4.2, "chloride_mmol_l": 103.0, "globulin_g_l": 28,
+    "acr_mg_g": 8.5,
+    # comorbidity index 1/22, self-health index 0, HUQ050 code 2.
+    "hypertension": 1, "diabetes": 0, "huq050": 2,
 }
 
-# MOESM8 row SEQN 24 (female).
-SEQN24 = {
-    "pulse_per_min": 82, "sbp_mmhg": 114, "dbp_mmhg": 71, "bmi_kg_m2": 25.93, "iron_umol_l": 17.54,
-    "tibc_umol_l": 66.77, "tsat_pct": 26.3, "ferritin_ug_l": 127, "folate_nmol_l": 22.2, "b12_pmol_l": 479.7,
-    "cotinine_ng_ml": 255.19, "tc_mmol_l": 5.66, "hdl_mmol_l": 2.72, "wbc_10e9_l": 9.4, "lymph_pct": 39.1,
-    "mono_pct": 7.4, "neut_pct": 51.6, "eos_pct": 1.5, "baso_pct": 0.6, "lymph_10e9_l": 3.7, "mono_10e9_l": 0.7,
-    "neut_10e9_l": 4.9, "baso_10e9_l": 0.1, "rbc_10e12_l": 4.34, "hgb_g_dl": 14.7, "hct_pct": 42, "mcv_fl": 96.7,
-    "mch_pg": 30.8, "mchc_g_dl": 31.8, "rdw_pct": 12.7, "plt_10e9_l": 331, "mpv_fl": 8.7, "crp_mg_dl": 0.08,
-    "fibrinogen_g_l": 2.81, "hba1c_pct": 5.3, "ntprobnp_pg_ml": 15.27, "albumin_g_l": 47, "alt_u_l": 20,
-    "ast_u_l": 18, "alp_u_l": 114, "urea_mmol_l": 3.6, "calcium_mmol_l": 2.45, "bicarbonate_mmol_l": 24,
-    "ggt_u_l": 57, "glucose_mmol_l": 4.718, "ldh_u_l": 135, "phosphorus_mmol_l": 1.227, "tbil_umol_l": 6.8,
-    "total_protein_g_l": 76, "tg_mmol_l": 0.847, "uric_acid_umol_l": 226, "creatinine_umol_l": 53,
-    "sodium_mmol_l": 136.9, "potassium_mmol_l": 4.39, "chloride_mmol_l": 100.3, "globulin_g_l": 29,
-    "acr_mg_g": 6.44030770298765,
-    # fs1Score 0.227272727272727 = 5/22; fs2Score 1 = fair x 2 x (1 - 0.5 better); fs3Score 2.
-    "hypertension": 1, "asthma": 1, "arthritis": 1, "thyroid_disease": 1, "osteoporosis": 1,
-    "fair_general_health": 1, "better_current_health": 1, "huq050": 2,
+SYNTH_FEMALE = {
+    "pulse_per_min": 76, "sbp_mmhg": 124, "dbp_mmhg": 76, "bmi_kg_m2": 24.1, "iron_umol_l": 15.0,
+    "tibc_umol_l": 64.0, "tsat_pct": 24, "ferritin_ug_l": 80, "folate_nmol_l": 33.0, "b12_pmol_l": 420.0,
+    "cotinine_ng_ml": 0.03, "tc_mmol_l": 5.6, "hdl_mmol_l": 1.55, "wbc_10e9_l": 6.1, "lymph_pct": 33.0,
+    "mono_pct": 7.0, "neut_pct": 56.0, "eos_pct": 2.5, "baso_pct": 0.5, "lymph_10e9_l": 2.0, "mono_10e9_l": 0.4,
+    "neut_10e9_l": 3.4, "baso_10e9_l": 0.0, "rbc_10e12_l": 4.4, "hgb_g_dl": 13.6, "hct_pct": 40.5, "mcv_fl": 92.0,
+    "mch_pg": 30.9, "mchc_g_dl": 33.6, "rdw_pct": 13.0, "plt_10e9_l": 265, "mpv_fl": 9.0, "crp_mg_dl": 0.18,
+    "fibrinogen_g_l": 3.2, "hba1c_pct": 5.6, "ntprobnp_pg_ml": 95.0, "albumin_g_l": 43, "alt_u_l": 19,
+    "ast_u_l": 21, "alp_u_l": 80, "urea_mmol_l": 5.0, "calcium_mmol_l": 2.36, "bicarbonate_mmol_l": 25,
+    "ggt_u_l": 22, "glucose_mmol_l": 5.2, "ldh_u_l": 170, "phosphorus_mmol_l": 1.15, "tbil_umol_l": 9.0,
+    "total_protein_g_l": 71, "tg_mmol_l": 1.2, "uric_acid_umol_l": 280.0, "creatinine_umol_l": 64.0,
+    "sodium_mmol_l": 140.0, "potassium_mmol_l": 4.1, "chloride_mmol_l": 104.0, "globulin_g_l": 28,
+    "acr_mg_g": 6.0,
+    # comorbidity index 3/22; self-health index 1 = fair x 2 x (1 - 0.5 better); HUQ050 code 3.
+    "hypertension": 1, "arthritis": 1, "osteoporosis": 1,
+    "fair_general_health": 1, "better_current_health": 1, "huq050": 3,
 }
+FEMALE_AGE = 62
+FEMALE_LINAGE = 64.23387476907787
 
 
 def _csv(path: Path, values: dict, units: dict | None = None) -> Path:
@@ -81,48 +78,56 @@ def _run(tmp_path: Path, values: dict, age, sex, units=None, name="out"):
     return code, {key: item["value"] for key, item in result.items()}, out
 
 
-def test_paper_example_male_seqn10_spreadsheet(tmp_path: Path):
-    code, result, _out = _run(tmp_path, SEQN10, 43.1666, "male")
+def _independent_linage(values: dict, age: float, sex: str, comorbidity: float, self_health: float, huq: float) -> float:
+    """deltaBioAge = C1 + beta0 x months + sum(beta_i x (x_i - median_i) / MAD_i), written out again from the Methods."""
+    import math
+
+    derived = {"comorbidity_index": comorbidity, "self_health_index": self_health, "healthcare_use_code": huq,
+               "ldl_mmol_l": values["tc_mmol_l"] - values["tg_mmol_l"] / 5 - values["hdl_mmol_l"]}
+    total = C1[sex] + CHRON_AGE_BETA_PER_MONTH[sex] * age * 12
+    for _code, key, transform, men, women in PARAMS:
+        median, mad, beta = men if sex == "male" else women
+        x = derived[key] if key in derived else values[key]
+        if transform == "ln":
+            x = math.log(x)
+        elif transform == "cotinine_bins":
+            x = 0 if x < 10 else 1 if x < 100 else 2 if x < 200 else 3
+        total += beta * (x if median is None else (x - median) / mad)
+    return age + total
+
+
+def test_made_up_man(tmp_path: Path):
+    code, result, _out = _run(tmp_path, SYNTH_MALE, 55, "male")
+    assert code == 0 and result["missing_count"] == 0
+    assert result["comorbidity_index"] == pytest.approx(1 / 22, abs=TOL)
+    assert result["ldl_mmol_l"] == pytest.approx(3.66, abs=TOL)
+    assert result["linage_years"] == pytest.approx(_independent_linage(SYNTH_MALE, 55, "male", 1 / 22, 0, 2), abs=TOL)
+    assert result["linage_years"] == pytest.approx(54.915207831373024, abs=TOL)
+
+
+def test_made_up_woman(tmp_path: Path):
+    code, result, _out = _run(tmp_path, SYNTH_FEMALE, FEMALE_AGE, "女")
     assert code == 0
-    assert result["missing_count"] == 0
-    assert result["linage_delta_years"] == pytest.approx(5.370465592344081, abs=TOL)
-    assert result["linage_years"] == pytest.approx(48.537065592344085, abs=TOL)
-    terms = result["linage_delta_years"] - 7.46 + 0.0183 * 43.1666 * 12
-    assert terms == pytest.approx(7.389850952344081, abs=TOL)
-
-
-def test_paper_example_male_seqn10_matrix(tmp_path: Path):
-    code, result, _out = _run(tmp_path, SEQN10, 43, "男")
-    assert code == 0
-    assert result["linage_delta_years"] == pytest.approx(5.40705095234407, abs=TOL)
-    assert result["linage_years"] == pytest.approx(48.4070509523441, abs=TOL)
-    assert result["comorbidity_index"] == pytest.approx(0.0909090909090909, abs=TOL)
-    assert result["ldl_mmol_l"] == pytest.approx(2.2152, abs=TOL)
-
-
-def test_paper_example_female_seqn24_matrix(tmp_path: Path):
-    code, result, _out = _run(tmp_path, SEQN24, 53, "female")
-    assert code == 0
-    assert result["linage_delta_years"] == pytest.approx(3.91880108714463, abs=TOL)
-    assert result["linage_years"] == pytest.approx(56.9188010871446, abs=TOL)
-    assert result["comorbidity_index"] == pytest.approx(0.227272727272727, abs=TOL)
+    assert result["comorbidity_index"] == pytest.approx(3 / 22, abs=TOL)
     assert result["self_health_index"] == 1
-    assert result["healthcare_use_code"] == 2
-    assert result["ldl_mmol_l"] == pytest.approx(2.7706, abs=TOL)
+    assert result["healthcare_use_code"] == 3
+    expected = _independent_linage(SYNTH_FEMALE, FEMALE_AGE, "female", 3 / 22, 1, 3)
+    assert result["linage_years"] == pytest.approx(expected, abs=TOL)
+    assert result["linage_years"] == pytest.approx(FEMALE_LINAGE, abs=TOL)
 
 
 def test_command_line_reads_the_same_file(tmp_path: Path):
-    path = _csv(tmp_path / "m.csv", SEQN24)
+    path = _csv(tmp_path / "m.csv", SYNTH_FEMALE)
     out = tmp_path / "cli"
     done = subprocess.run([sys.executable, str(ROOT / "scripts" / "personal_report.py"), "--measurements", str(path),
-                           "--age", "53", "--sex", "女", "--out", str(out)], capture_output=True, text=True)
+                           "--age", str(FEMALE_AGE), "--sex", "女", "--out", str(out)], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     result = json.loads((out / "result.json").read_text(encoding="utf-8"))["outputs"]
-    assert result["linage_years"]["value"] == pytest.approx(56.9188010871446, abs=TOL)
+    assert result["linage_years"]["value"] == pytest.approx(FEMALE_LINAGE, abs=TOL)
 
 
 def test_other_units_and_lab_names_give_the_same_linage(tmp_path: Path):
-    values = dict(SEQN24)
+    values = dict(SYNTH_FEMALE)
     names = {"tc_mmol_l": "总胆固醇", "hdl_mmol_l": "HDL-C", "tg_mmol_l": "甘油三酯", "glucose_mmol_l": "血糖",
              "crp_mg_dl": "超敏C反应蛋白", "hgb_g_dl": "血红蛋白", "albumin_g_l": "ALB", "creatinine_umol_l": "肌酐"}
     converted = dict(values)
@@ -133,9 +138,9 @@ def test_other_units_and_lab_names_give_the_same_linage(tmp_path: Path):
     renamed = {names.get(key, key): value for key, value in converted.items()}
     renamed_units = {names.get(key, key): unit for key, unit in units.items()}
     renamed_units.update({"甘油三酯": "mmol/L"})
-    code, result, _out = _run(tmp_path, renamed, 53, "female", renamed_units)
+    code, result, _out = _run(tmp_path, renamed, FEMALE_AGE, "female", renamed_units)
     assert code == 0
-    assert result["linage_years"] == pytest.approx(56.9188010871446, abs=1e-6)
+    assert result["linage_years"] == pytest.approx(FEMALE_LINAGE, abs=1e-6)
 
 
 def test_manifest_matches_the_script():
@@ -154,16 +159,16 @@ def test_manifest_matches_the_script():
 
 
 @pytest.mark.parametrize("change, units, age, sex, kind", [
-    ({"crp_mg_dl": 1.2}, {"crp_mg_dl": "mmol/L"}, 53, "female", "unit"),
-    ({"tc_mmol_l": 220}, {}, 53, "female", "range"),
-    ({"hypertension": 2}, {}, 53, "female", "range"),
-    ({"poor_general_health": 1}, {}, 53, "female", "parse"),
+    ({"crp_mg_dl": 1.2}, {"crp_mg_dl": "mmol/L"}, 62, "female", "unit"),
+    ({"tc_mmol_l": 220}, {}, 62, "female", "range"),
+    ({"hypertension": 2}, {}, 62, "female", "range"),
+    ({"poor_general_health": 1}, {}, 62, "female", "parse"),
     ({}, {}, None, "female", "missing"),
-    ({}, {}, 53, "", "missing"),
+    ({}, {}, 62, "", "missing"),
     ({}, {}, 30, "female", "range"),
 ])
 def test_wrong_or_missing_input_exits_3(tmp_path: Path, change, units, age, sex, kind):
-    values = dict(SEQN24, **change)
+    values = dict(SYNTH_FEMALE, **change)
     path = _csv(tmp_path / "bad.csv", values, units)
     argv = ["--measurements", str(path), "--sex", sex, "--out", str(tmp_path / "bad")]
     if age is not None:
@@ -176,8 +181,8 @@ def test_wrong_or_missing_input_exits_3(tmp_path: Path, change, units, age, sex,
 
 
 def test_crp_needs_a_unit_when_named_by_label(tmp_path: Path):
-    values = {("C反应蛋白" if key == "crp_mg_dl" else key): value for key, value in SEQN24.items()}
-    code, _result, out = _run(tmp_path, values, 53, "female")
+    values = {("C反应蛋白" if key == "crp_mg_dl" else key): value for key, value in SYNTH_FEMALE.items()}
+    code, _result, out = _run(tmp_path, values, FEMALE_AGE, "female")
     assert code == skillkit.EXIT_INPUT_PROBLEM
     problems = json.loads((out / "problems.json").read_text(encoding="utf-8"))["problems"]
     assert {item["kind"] for item in problems} == {"unit_missing"}
@@ -190,8 +195,8 @@ def test_no_lab_at_all_exits_3(tmp_path: Path):
 
 
 def test_missing_items_count_zero_and_are_reported(tmp_path: Path):
-    values = {key: value for key, value in SEQN10.items() if key not in ("ntprobnp_pg_ml", "fibrinogen_g_l")}
-    code, result, out = _run(tmp_path, values, 43.1666, "male")
+    values = {key: value for key, value in SYNTH_MALE.items() if key not in ("ntprobnp_pg_ml", "fibrinogen_g_l")}
+    code, result, out = _run(tmp_path, values, 55, "male")
     assert code == 0
     assert result["missing_count"] == 2
     # Weights of the two missing parameters for men, Supplementary Table 7: SSBNP 1.7226, LBDFBSI 1.0257.

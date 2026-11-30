@@ -85,7 +85,10 @@ class Library:
         if not isinstance(name, str) or not NAME_RE.match(name):
             raise LKError(f"not a method name: {name!r}", "unknown_method", 2)
         if name in self.excluded():
-            raise LKError(f"{name} holds answers of the benchmark being run ({self.evaluation}) and is held out", "excluded_for_evaluation", 4)
+            why = self.held_out_reason(name)
+            reason = f"was fitted on the test individuals of the benchmark being run ({self.evaluation}): {why}" if why else \
+                f"holds answers of the benchmark being run ({self.evaluation})"
+            raise LKError(f"{name} {reason} and is held out", "excluded_for_evaluation", 4)
         if name not in self.skills:
             close = [n for n in self.skills if name in n or n in name][:5]
             hint = f"; did you mean {', '.join(close)}" if close else "; list them with `longevity methods`"
@@ -151,9 +154,20 @@ class Library:
         return cached
 
     def excluded(self) -> List[str]:
-        """Skills that hold the answers of the benchmark being run; empty outside evaluation mode."""
+        """Skills held out for the benchmark being run: those that hold its answers (`answer_sources`) and those fitted
+        on its test individuals (`held_out_skills`). Empty outside evaluation mode."""
         name = self.evaluation
-        return list(self._benchmarks()[name].get("answer_sources") or []) if name else []
+        if not name:
+            return []
+        bench = self._benchmarks()[name]
+        return list(bench.get("answer_sources") or []) + [s for s in (bench.get("held_out_skills") or {})
+                                                          if s not in (bench.get("answer_sources") or [])]
+
+    def held_out_reason(self, name: str) -> Optional[str]:
+        """Why a skill is held out because it was fitted on the test individuals, or None."""
+        bench = self._benchmarks().get(self.evaluation or "") or {}
+        reason = (bench.get("held_out_skills") or {}).get(name)
+        return str(reason) if reason else None
 
     # --- shared helpers ---
     @property

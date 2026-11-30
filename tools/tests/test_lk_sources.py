@@ -49,7 +49,8 @@ def test_evaluation_mode_holds_out_answer_sources(monkeypatch, capsys):
     assert Library(ROOT).excluded() == [] and "opengenes" in Library(ROOT).skills
     monkeypatch.setenv("LONGEVITY_EVAL", "longevitybench")
     lib = Library(ROOT)
-    assert lib.evaluation == "longevitybench" and set(lib.excluded()) == {"opengenes", "synergy-age"}
+    assert lib.evaluation == "longevitybench"
+    assert set(lib.excluded()) == {"opengenes", "synergy-age", "principal-component-clinical-aging"}
     assert "opengenes" not in lib.skills and lib.stamp()["evaluation"] == "longevitybench"
     with pytest.raises(LKError) as err:
         lib.skill("synergy-age")
@@ -64,3 +65,99 @@ def test_evaluation_mode_holds_out_answer_sources(monkeypatch, capsys):
     assert main(["--library", str(ROOT), "sources"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert len(out["sources"]) == len(SOURCES) and {b["id"] for b in out["benchmarks"]} >= {"longevitybench", "agingagentbench"}
+
+
+LINAGE = "principal-component-clinical-aging"
+PANEL = "\n".join([
+    "年龄 60 岁，男", "收缩压 131 mmHg", "舒张压 82 mmHg", "脉搏 72 次/分", "BMI 27.4 kg/m2", "白细胞 6.8 10^9/L",
+    "血红蛋白 148 g/L", "血小板 240 10^9/L", "白蛋白 44 g/L", "ALT 28 U/L", "AST 24 U/L", "碱性磷酸酶 72 U/L",
+    "肌酐 88 umol/L", "总胆固醇 5.1 mmol/L", "HDL-C 1.12 mmol/L", "甘油三酯 1.6 mmol/L", "空腹血糖 5.6 mmol/L",
+    "糖化血红蛋白 5.8 %", "C反应蛋白 2.5 mg/L",
+])
+
+
+def _published(out):
+    return {r["method"] for p in out["people"] for r in p.get("published") or []}
+
+
+def test_held_out_skills_name_real_skills_with_a_reason():
+    catalog = {s["name"] for s in json.loads((ROOT / "catalog.json").read_text())["skills"]}
+    for b in BENCHMARKS:
+        held = b.get("held_out_skills") or {}
+        assert isinstance(held, dict) and set(held) <= catalog, b["id"]
+        assert all(isinstance(why, str) and why.strip() for why in held.values()), b["id"]
+    lb = next(b for b in BENCHMARKS if b["id"] == "longevitybench")
+    assert LINAGE in lb["held_out_skills"] and "1999" in lb["held_out_skills"][LINAGE]
+    assert "test individuals" in lb["library_overlap"][LINAGE]
+
+
+def test_linage_is_refused_in_evaluation_mode(monkeypatch, capsys, tmp_path):
+    monkeypatch.delenv("LONGEVITY_EVAL", raising=False)
+    assert LINAGE in Library(ROOT).skills
+    monkeypatch.setenv("LONGEVITY_EVAL", "longevitybench")
+    lib = Library(ROOT)
+    assert LINAGE in lib.excluded() and LINAGE not in lib.skills
+    with pytest.raises(LKError) as err:
+        lib.skill(LINAGE)
+    assert err.value.code == "excluded_for_evaluation" and "test individuals" in str(err.value)
+    monkeypatch.delenv("LONGEVITY_EVAL")
+    code = main(["--library", str(ROOT), "--eval", "longevitybench", "run", LINAGE, "--age", "60", "--sex", "male",
+                 "-m", "收缩压=131 mmHg"])
+    assert code != 0
+    assert json.loads(capsys.readouterr().out)["error"] == "excluded_for_evaluation"
+    from tools.lk import mcp
+    monkeypatch.setenv("LONGEVITY_EVAL", "longevitybench")
+    with pytest.raises(LKError) as err:
+        mcp.call(Library(ROOT), "run_method", {"name": LINAGE, "age": 60, "sex": "male",
+                                               "measurements": [{"item": "收缩压", "value": 131, "unit": "mmHg"}]})
+    assert err.value.code == "excluded_for_evaluation"
+
+
+def test_assess_does_not_run_linage_in_evaluation_mode(monkeypatch, capsys, tmp_path):
+    panel = tmp_path / "panel.txt"
+    panel.write_text(PANEL + "\n", encoding="utf-8")
+    monkeypatch.delenv("LONGEVITY_EVAL", raising=False)
+    assert main(["--library", str(ROOT), "assess", str(panel)]) == 0
+    normal = json.loads(capsys.readouterr().out)
+    assert LINAGE in _published(normal), "the panel completes LinAge outside evaluation mode"
+    assert main(["--library", str(ROOT), "--eval", "longevitybench", "assess", str(panel)]) == 0
+    held = json.loads(capsys.readouterr().out)
+    assert held["evaluation"] == "longevitybench"
+    assert LINAGE not in _published(held) and LINAGE not in json.dumps(held, ensure_ascii=False)
+    assert "ckd-epi-2021-egfr" in _published(held), "other methods still run"
+    monkeypatch.delenv("LONGEVITY_EVAL", raising=False)
+    assert main(["--library", str(ROOT), "--eval", "agingagentbench", "assess", str(panel)]) == 0
+    assert LINAGE in _published(json.loads(capsys.readouterr().out)), "held out only for the benchmark it overlaps"
+    monkeypatch.delenv("LONGEVITY_EVAL", raising=False)
+
+
+def _no_duplicate_keys(pairs):
+    keys = [k for k, _ in pairs]
+    dup = sorted({k for k in keys if keys.count(k) > 1})
+    assert not dup, f"duplicate JSON keys: {dup}"
+    return dict(pairs)
+
+
+@pytest.mark.parametrize("relative", ["data/sources.json", "data/benchmarks.json", "data/interventions.json",
+                                      "data/biological_variation.json", "data/readout_noise.json", "catalog.json",
+                                      "intents.json"])
+def test_registries_have_no_duplicate_keys(relative):
+    """json.loads keeps the last of two equal keys silently; a registry must never rely on that."""
+    path = ROOT / relative
+    if path.is_file():
+        json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_no_duplicate_keys)
+
+
+def test_duplicate_key_check_catches_a_planted_duplicate():
+    with pytest.raises(AssertionError):
+        json.loads('{"sources": [{"id": "a", "id": "b"}]}', object_pairs_hook=_no_duplicate_keys)
+
+
+def test_sources_read_back_match_the_file():
+    """Entries read by the engine equal the entries written in the file (no duplicate id swallowed, none lost)."""
+    raw = (ROOT / "data" / "sources.json").read_text(encoding="utf-8")
+    import re
+    written = len(re.findall(r'^\s*"id":\s*"', raw, flags=re.M))
+    assert written == len(SOURCES) == len({s["id"] for s in SOURCES})
+    paths = {s["path"] for s in SOURCES}
+    assert "data/interventions.json" in paths, "the intervention rule table is a data source of advise"

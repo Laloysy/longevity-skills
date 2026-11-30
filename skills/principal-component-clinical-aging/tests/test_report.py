@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import personal_report
 from presets import BOUNDARY, huq050_from_visits, self_health_index, smoking_score
-from test_manifest import SEQN24, _csv
+from test_manifest import FEMALE_AGE, SYNTH_FEMALE, _csv
 
 
 def test_report_keeps_boundary_and_does_not_advise(tmp_path: Path):
@@ -16,13 +16,13 @@ def test_report_keeps_boundary_and_does_not_advise(tmp_path: Path):
     labs = tmp_path / "labs.csv"
     labs.write_text("项目,结果,单位\n谷丙转氨酶,80,U/L\n", encoding="utf-8")
     out = tmp_path / "out"
-    code = personal_report.main(["--measurements", str(_csv(tmp_path / "m.csv", SEQN24)), "--age", "53", "--sex", "女",
+    code = personal_report.main(["--measurements", str(_csv(tmp_path / "m.csv", SYNTH_FEMALE)), "--age", str(FEMALE_AGE), "--sex", "女",
                                  "--medications", str(meds), "--labs", str(labs), "--out", str(out)])
     assert code == 0
     text = (out / "report.md").read_text(encoding="utf-8")
     assert text.rstrip().splitlines()[-1] == f"边界: {BOUNDARY}"
     assert "## 论文卡片" in text
-    assert "56.9 岁" in text
+    assert "64.2 岁" in text
     assert "阿托伐他汀：LinAge 不读用药。不能据此停。" in text
     assert "谷丙转氨酶,80,U/L" in text
     for phrase in ("建议停", "建议服用", "应该开始"):

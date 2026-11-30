@@ -23,7 +23,7 @@
    "kind": "reference",
    "tier": "library_reference",
    "what_zh": "化验年龄 v2：常规化验和体测（任意子集）对应的年龄分布（5 岁一段的概率），由此得点估计、90% 区间、任意年龄段概率和两人谁更老的概率",
-   "source": "US NHANES 2003-2004 to 2015-2016 public files (adults 18+, not pregnant); held out 2017-2018; 1999-2002 never read",
+   "source": "US NHANES 2003-2004 to 2015-2016 public files (adults 18+, not pregnant); held out 2017-2018; 1999-2000 and 2001-2002 not used for fitting, tuning or feature choice",
    "licence": "US public domain",
    "derived_by": "tools/reference/fit_lab_age_v2.py (LightGBM multiclass, random input masking; trees exported to JSON)",
    "used_by": [
@@ -38,7 +38,7 @@
    "kind": "reference",
    "tier": "library_reference",
    "what_zh": "生存模型 v2：按年龄、性别、化验、体测和结构化病史估计 5–20 年存活概率、存活时长分段概率、相对同龄同性别人群的似然比和两人谁活得更久的概率",
-   "source": "US NHANES 2003-2004 and 2007-2018 public files with the NCHS 2019 public-use linked mortality files; held out 2005-2006; 1999-2002 never read",
+   "source": "US NHANES 2003-2004 and 2007-2018 public files with the NCHS 2019 public-use linked mortality files; held out 2005-2006; 1999-2000 not loaded; 2001-2002 read only after the model was final, to score it (tools/reference/compare_mortality_2001.py)",
    "licence": "US public domain",
    "derived_by": "tools/reference/fit_survival_v2.py (penalised Cox on attained age, sex-stratified; spline baseline refit by Poisson; per-sex normal for missing inputs)",
    "used_by": [
@@ -106,6 +106,19 @@
     "evidence",
     "plan",
     "predict",
+    "advise"
+   ]
+  },
+  {
+   "id": "intervention-rules",
+   "path": "data/interventions.json",
+   "kind": "rules",
+   "tier": "published",
+   "what_zh": "干预的人体证据、按个人事实核对的注意事项（avoid/caution/monitor）和监测项目，每行附原文引语",
+   "source": "FDA labels (openFDA), ClinicalTrials.gov eligibility criteria, guidelines and consensus statements, EFSA opinions, NIH fact sheets and open-access trials; see the file's own sources",
+   "licence": "quotes are short excerpts cited for verification; see each source",
+   "derived_by": "curated; quotes verified by tools/reference/intervention_sources.py check --stamp",
+   "used_by": [
     "advise"
    ]
   },
