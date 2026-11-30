@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.48.0",
   "counts": {
-    "skills": 256,
+    "skills": 257,
     "tiers": {
-      "A": 92,
+      "A": 93,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -6213,6 +6213,126 @@
         "title": "Longitudinal Change in Calf Circumference and Incident Falls in Older Adults",
         "title_zh": "老年人小腿围的纵向变化与新发跌倒",
         "journal": "JAMA Network Open",
+        "year": 2026
+      }
+    },
+    {
+      "name": "calvarial-bone-marrow-adiposity",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human",
+        "mouse"
+      ],
+      "evidence": "method",
+      "domains": [
+        "影像与骨健康"
+      ],
+      "blurb_zh": "从头颅 T1 MRI 计算颅骨骨髓脂肪的信号代理值，并检查定位质量。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Estimates a person's calvarial bone marrow T1 signal proxy from a 3T head MRI or the published pipeline's layer intensity matrix. Uses the released localization network and applies scan quality control. Use for 颅骨骨髓脂肪、头颅 MRI 骨髓信号 or calvarial BMA; reports a signal proxy, not a fat percentage or bone age.",
+      "intents": [
+        "imaging"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "runtime": "scientific",
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "intensity_au",
+          "label_zh": "归一化 T1 层强度",
+          "aliases": [
+            "T1-weighted intensity",
+            "nu.mgz intensity",
+            "calvarial intensity matrix",
+            "颅骨逐层信号强度"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            255
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--layers",
+          "note_zh": "该参数接收本人 MRI 经作者流程提取的数值矩阵文件；每顶点 50 层、0.5 mm 间隔、分号分隔。单位 1 表示无量纲归一化信号，不能换算脂肪百分比。--t1 可先自动生成矩阵。"
+        },
+        {
+          "key": "t1_file",
+          "label_zh": "本人 3T T1 头颅 MRI",
+          "aliases": [
+            "T1w",
+            "T1加权头颅磁共振"
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--t1",
+          "note_zh": "NIfTI/MGZ；与 --layers 二选一。需 FreeSurfer 5.3.0、FSL 和 MATLAB 的本地预处理环境。"
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "unit": "a",
+          "range": [
+            18,
+            110
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "仅记录上下文，不参与信号计算；没有年龄百分位或骨龄公式。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "仅记录上下文，不参与信号计算。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "bma_proxy_au",
+          "label_zh": "颅骨骨髓平均 T1 信号代理值",
+          "unit": "1",
+          "note_zh": "质控失败时为 null；非脂肪百分比。"
+        },
+        {
+          "key": "calvarial_vertices",
+          "label_zh": "有效颅骨顶点数",
+          "unit": "1"
+        },
+        {
+          "key": "outer_table_sd_au",
+          "label_zh": "外板平均强度的顶点间样本标准差",
+          "unit": "1"
+        },
+        {
+          "key": "md_outlier_percent",
+          "label_zh": "平方马氏距离超过阈值的顶点百分比",
+          "unit": "%"
+        },
+        {
+          "key": "qc_status",
+          "label_zh": "定位数值质控状态",
+          "note_zh": "pass 或 fail；通过仍需影像定位复核。"
+        }
+      ],
+      "paper": {
+        "doi": "10.7554/elife.101499",
+        "title": "Estimating bone marrow adiposity from head MRI and identifying its genetic architecture",
+        "title_zh": "由头颅 MRI 估计骨髓脂肪并解析其遗传结构",
+        "journal": "eLife",
         "year": 2026
       }
     },

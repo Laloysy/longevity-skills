@@ -345,6 +345,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/fagerstrom-nicotine-dependence/` — 用六个吸烟习惯问题计算FTND尼古丁依赖总分和逐题得分。
 
+## 影像与骨健康
+
+- `skills/calvarial-bone-marrow-adiposity/` — 从头颅 T1 MRI 计算颅骨骨髓脂肪的信号代理值，并检查定位质量。
+
 ## 心理与社交
 
 - `skills/gad-7/` — 用过去两周七项回答计算GAD-7焦虑症状总分、程度分档和筛查切点状态。

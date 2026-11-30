@@ -2458,9 +2458,10 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 18,
+          "papers": 19,
           "skills": [
             "calf-circumference-decline-falls",
+            "calvarial-bone-marrow-adiposity",
             "clinical-frailty-scale-7",
             "deficit-accumulation-frailty-index",
             "emfra-factor-scores",
@@ -5504,9 +5505,10 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 9,
+          "papers": 10,
           "skills": [
             "alcohol-burden-of-proof",
+            "calvarial-bone-marrow-adiposity",
             "ckd-epi-2021-egfr",
             "fib4-hiv-hcv",
             "fruit-vegetable-risk-lookup",
