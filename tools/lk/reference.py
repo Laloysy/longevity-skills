@@ -54,16 +54,18 @@ CONVERT: Dict[str, Dict[str, float]] = {
     "height": {"cm": 1, "m": 100, "in": 2.54, "inch": 2.54, "inches": 2.54},
     "weight": {"kg": 1, "lb": 0.45359237, "lbs": 0.45359237},
 }
-# Units whose conversion is not a factor: (slope, intercept) to the model unit.
+CONVERT["vitamin_d_25oh"] = {"nmol/l": 1, "ng/ml": 2.496, "ug/l": 2.496}
+CONVERT["weight"].update({"斤": 0.5})
+CONVERT["height"].update({"米": 100})
+# Units whose reading changes the value (HbA1c IFCC mmol/mol, HCT L/L, G/L, 斤): the shared table aliases.UNIT_REWRITE
+# rewrites them to the conventional unit first, then CONVERT applies. AFFINE lists them for messages.
 AFFINE: Dict[str, Dict[str, Tuple[float, float]]] = {
-    "hba1c": {"mmol/mol": (0.09148, 2.152)},  # IFCC mmol/mol -> NGSP %: NGSP = 0.09148 * IFCC + 2.152 (IFCC-NGSP master equation)
-}
+    analyte: {u: (slope, intercept) for u, (_t, slope, intercept) in rules.items()} for analyte, rules in aliases.UNIT_REWRITE.items()}
 BANDS = [(18, 29), (30, 39), (40, 49), (50, 59), (60, 69), (70, 80)]
 
 
 def _unit_key(unit: str) -> str:
-    u = aliases.unit_of(unit or "")
-    return "".join(str(u).split()).casefold().replace("µ", "u").replace("μ", "u").replace("㎡", "^2").replace("m²", "m^2")
+    return aliases.unit_key(unit)
 
 
 def accepted_units(analyte: str, extra: Optional[Dict[str, float]] = None) -> List[str]:
@@ -75,9 +77,10 @@ def convert(analyte: str, value: float, unit: str, extra: Optional[Dict[str, flo
     table = {**CONVERT.get(analyte, {}), **(extra or {})}
     if unit in table:
         return value * table[unit]
-    if unit in AFFINE.get(analyte, {}):
-        a, b = AFFINE[analyte][unit]
-        return value * a + b
+    rewritten = aliases.rewrite_unit(analyte, value, unit)
+    if rewritten is not None:
+        target = _unit_key(rewritten[1])
+        return rewritten[0] * table[target] if target in table else None
     return None
 
 
@@ -180,10 +183,11 @@ def band_of(age: int, bands: List[Tuple[str, int, int]]) -> Optional[str]:
 
 
 def band_summary(ages: List[int], dist: List[float], bands: List[Tuple[str, int, int]], probs: Dict[str, float]) -> Dict[str, Any]:
-    """most likely band by probability per year of band width (wide bands do not win by width), the band holding the
-    median, and how much of the distribution the bands cover."""
-    top = ages[-1]
-    density = {lab: probs[lab] / max(1, min(hi, top) - lo + 1) for lab, lo, hi in bands if lab in probs}
+    """most likely band (the highest probability), the band densest per year of its width (shown separately), the band
+    holding the median, how much of the distribution the bands cover, and the width used for open-ended bands."""
+    lo_age, top = ages[0], ages[-1]
+    widths = {lab: max(1, min(hi, top) - max(lo, lo_age) + 1) for lab, lo, hi in bands if lab in probs}
+    density = {lab: probs[lab] / widths[lab] for lab in widths}
     acc, median_age = 0.0, ages[-1]
     for a, p in zip(ages, dist):
         acc += p
@@ -191,9 +195,15 @@ def band_summary(ages: List[int], dist: List[float], bands: List[Tuple[str, int,
             median_age = a
             break
     total = round(sum(probs.values()), 4)
-    out = {"most_likely_band": max(density, key=density.get) if density else None,
-           "most_likely_band_how": "highest probability per year of band width",
+    out = {"most_likely_band": max(probs, key=probs.get) if probs else None,
+           "most_likely_band_how": "the band with the highest probability",
+           "densest_band_per_year": max(density, key=density.get) if density else None,
            "median_band": band_of(median_age, bands), "bands_total_probability": total}
+    open_ended = {lab: f"{max(lo, lo_age)}-{min(hi, top)} ({widths[lab]} years)" for lab, lo, hi in bands
+                  if lab in widths and (hi >= 200 or lo <= 0 or hi > top or lo < lo_age)}
+    if open_ended:
+        out["open_band_width"] = open_ended
+        out["open_band_width_is"] = "the ages an open-ended band covers on this model's age grid (used for the per-year density)"
     if total < 0.995:
         out["bands_note"] = f"the bands cover {round(total * 100)}% of the distribution; the rest lies outside them"
     return out
@@ -315,13 +325,46 @@ def _with_v2(lib: Library, v1: Dict[str, Any], rows: List[Dict[str, Any]], sex: 
     return {**v1, "v2": clinical_v2.public(v2)}
 
 
+def _methylation_people(lib: Library, people_in: List[Dict[str, Any]], payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Explicit people whose texts hold CpG values: one methylation age posterior each (any number of people)."""
+    from . import assess, dnam_age
+    out = []
+    for parsed, given in zip(panel.parse_people(people_in), people_in):
+        out.extend(assess._methylation_single(lib, parsed["label"], given["text"], payload))
+    return {"status": "per_person", "people": out}
+
+
 def estimate_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
     """Routine labs: v1 (Gaussian reference, kept as the fallback) at the top level and lab age v2 under "v2".
     CpG values (text with cg ids, a file of them, or `values`) go to the methylation age posterior (dnam_age)."""
-    from . import clinical_v2, dnam_age
+    from . import assess, clinical_v2, dnam_age
+    if not isinstance(payload, dict):
+        raise LKError("the input must be a JSON object", "bad_input", 3)
     payload = {**payload, "panel_text": store.resolve(payload)}
     text = payload.get("panel_text")
-    if payload.get("values") or payload.get("file") or (isinstance(text, str) and dnam_age.looks_like_methylation(text)):
+    assess._check_prior(payload.get("prior_age"))
+    vals = payload.get("values")
+    if vals is not None:
+        if not isinstance(vals, dict) or not vals:
+            raise LKError("values must be an object {cg id: number}", "bad_input", 3)
+        for k, v in vals.items():
+            if isinstance(v, bool) or not isinstance(v, (int, float, str)):
+                raise LKError(f"values[{k!r}] must be a number, not {type(v).__name__}", "bad_input", 3)
+            if isinstance(v, str):  # a number written as text; NaN/inf as numbers are left to the reader (it drops that CpG)
+                try:
+                    aliases.parse_number(v)
+                except (TypeError, ValueError):
+                    raise LKError(f"values[{k!r}] = {v!r} is not a number", "bad_input", 3)
+    if payload.get("people") is not None:
+        people_in = payload["people"]
+        panel.parse_people(people_in)  # shape and labels
+        if any(dnam_age.looks_like_methylation(p["text"]) for p in people_in):
+            return _methylation_people(lib, people_in, payload)
+    if vals or payload.get("file") or (isinstance(text, str) and dnam_age.looks_like_methylation(text)):
+        if isinstance(text, str) and not vals and not payload.get("file") and len(panel.split_people(text)) < 2:
+            clash = assess._conflict_entry("methylation", None, text)
+            if clash:
+                return {"method": "dnam-age-posterior", "status": "input_problem", **{k: v for k, v in clash.items() if k != "kind"}}
         return dnam_age.estimate_from_payload(lib, payload)
     bands = payload.get("bands")
     if payload.get("sex") not in (None, "") and aliases.norm_sex(payload["sex"]) is None:
@@ -342,9 +385,14 @@ def estimate_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, An
                 out.append({"label": p["label"], **_with_v2(lib, estimate_age(lib, p["rows"], sex, bands), p["rows"], sex, bands)})
             result: Dict[str, Any] = {"status": "per_person", "people": out}
             if len(out) == 2 and all((x.get("v2") or {}).get("status") == "ok" for x in out):
-                pa = clinical_v2.p_older(out[0]["v2"]["distribution"]["p"], out[1]["v2"]["distribution"]["p"])
-                result["pair_v2"] = {"A": out[0]["label"], "B": out[1]["label"], "p_A_older_than_B": round(pa, 3),
-                                     "method": "lab-age-v2 pairwise", "tier": "library_reference"}
+                la, lb = (str(x["label"]) for x in out)
+                grids = [clinical_v2.extend_tail(lib, x["v2"]["distribution"]["p"], x["v2"]["outputs"].get("sex_used"))[1] for x in out]
+                pa = clinical_v2.p_older(grids[0], grids[1])
+                result["pair_v2"] = {"people": [la, lb], "p_older_by_label": {la: round(pa, 3), lb: round(1 - pa, 3)},
+                                     "method": "lab-age-v2 pairwise", "tier": "library_reference",
+                                     "how": "from the two lab age distributions over 18-110, taken as independent; ties count half"}
+            elif len(out) > 2:
+                result["note"] = "three or more people: no pairwise comparison; call again with the two to compare"
             return result
         person = people[0]
         sex = aliases.norm_sex(payload.get("sex")) or person["sex"]

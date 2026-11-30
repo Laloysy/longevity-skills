@@ -42,7 +42,7 @@ import json
 import re
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
-from . import evidence, panel, reference, store
+from . import aliases, evidence, panel, reference, store
 from .library import Library, LKError
 
 TABLE = "data/interventions.json"
@@ -624,8 +624,8 @@ def read_terms(key: str, given: Iterable[Any]) -> Dict[str, Any]:
     unrecognised: List[str] = []
     ignored: List[str] = []
     for word in given:
-        if word is None or not str(word).strip():
-            continue
+        if word is None or not str(word).strip() or aliases.is_none_word(word):
+            continue  # "none" / "无" / "没有": nothing listed (the same reading as survival-v2)
         folded = _fold(word)
         if folded in _IGNORED_FOLDED:
             ignored.append(str(word))

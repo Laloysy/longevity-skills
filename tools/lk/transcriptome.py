@@ -625,7 +625,7 @@ def compare_two(lib: Library, a: Dict[str, Any], b: Dict[str, Any], tissue: Opti
         p = _phi((la["mean"] - lb["mean"]) / math.sqrt(la["sd"] ** 2 + lb["sd"] ** 2))
         out["status"] = "ok"
         out["p_a_older"] = round(p, 3)
-        out["looks_older"] = "A" if p >= 0.5 else "B"
+        out["looks_older"] = "either" if abs(p - 0.5) < 0.01 else "A" if p > 0.5 else "B"
         out["confidence"] = "low" if abs(p - 0.5) < 0.1 else "medium" if abs(p - 0.5) < 0.25 else "high"
         checks = [(e["model_card"].get("cv_" + e["validation_entry"]) or {}).get("pairwise_accuracy") for e in (ea, eb)]
         checks = [c for c in checks if c is not None]

@@ -91,9 +91,12 @@ TOOLS: List[Dict[str, Any]] = [
          "value_scale": {"type": "string", "enum": ["tpm", "log1p_tpm", "log2_tpm1"], "description": "scale of expression values, if known"},
          "protein_scale": {"type": "string", "enum": ["npx", "standardised", "offset_levels"],
                            "description": "Olink scale if known; otherwise the engine's scale gate decides"},
-         "modality": {"type": "string", "enum": ["transcriptomics", "proteomics"],
+         "modality": {"type": "string", "enum": ["transcriptomics", "proteomics", "methylation"],
                       "description": "what an omics profile in the text is, when the host knows (otherwise: tissue given -> transcriptomics; "
-                                     "names that are nearly all Olink assays -> proteomics)"}}}},
+                                     "names that are nearly all Olink assays -> proteomics)"},
+         "prior_age": {"type": "string", "description": "methylation only: an age range known from a fact about the person's "
+                                                        "population (e.g. '20-45'), never from ranges listed in the question; "
+                                                        "the result also gives the estimate without it"}}}},
     {"name": "find_methods",
      "description": "Find methods for a question or for the data a person has. Give `text` (the person's words) to match "
                     "intents, and/or `have` (measurement names they have) to see which tier-A methods are complete and what "
@@ -151,6 +154,9 @@ TOOLS: List[Dict[str, Any]] = [
          "sex": {"type": "string", "enum": ["male", "female"]},
          "file": {"type": "string", "description": "path to a text file of CpG values"},
          "values": {"type": "object", "additionalProperties": {"type": "number"}, "description": "{cg id: value}"},
+         "people": {"type": "array", "description": "the text already split per person (lab panels or CpG values), instead of panel_text",
+                    "items": {"type": "object", "properties": {"label": {"type": "string"}, "text": {"type": "string"}},
+                              "required": ["text"]}},
          "prior_age": {"type": "string", "description": "methylation only: age interval known from the population the sample comes from "
                                                        "(not from answer choices or bands), e.g. '18-110' for an adult cohort, '65+'"},
          "bands": {"type": "string", "description": "age ranges you want probabilities for, e.g. '18-30, 30-45, 45-60, 60-75, 75+' "
@@ -191,7 +197,10 @@ TOOLS: List[Dict[str, Any]] = [
          "expression": {"type": "object", "description": "{gene: value}, {ranked: [genes, highest first]} or {bins: [[genes], ...] highest first}"},
          "profile_a": {"type": "object"}, "profile_b": {"type": "object"},
          "tissue": {"type": "string"}, "bands": {"type": "string"},
-         "value_scale": {"type": "string", "enum": ["tpm", "log1p_tpm", "log2_tpm1"]}}}},
+         "value_scale": {"type": "string", "enum": ["tpm", "log1p_tpm", "log2_tpm1"]},
+         "people": {"type": "array", "description": "two profiles already split per person [{label, text}], instead of panel_text",
+                    "items": {"type": "object", "properties": {"label": {"type": "string"}, "text": {"type": "string"}},
+                              "required": ["text"]}}}}},
     {"name": "protein_age",
      "description": "Age from one plasma Olink profile with the published OrganAge conventional model (Goeminne 2025 Cell Metab, "
                     "UK Biobank Olink Explore 3072; licence academic/non-commercial). A scale gate first decides whether the "
@@ -371,7 +380,8 @@ def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     if name == "assess":
         return assess.assess(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "people", "measurements", "age", "sex", "name_map",
                                                          "include_reference", "library_models", "bands",
-                                                         "background", "person_facts", "tissue", "value_scale", "protein_scale", "modality")
+                                                         "background", "person_facts", "tissue", "value_scale", "protein_scale", "modality",
+                                                         "prior_age")
                                    if args.get(k) is not None})
     if name == "find_methods":
         out: Dict[str, Any] = {}
@@ -405,11 +415,13 @@ def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
                           allow_mixed_dates=args.get("allow_mixed_dates") is True,
                           include_report=args.get("include_report") is True)
     if name == "estimate_age":
-        return reference.estimate_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "measurements", "sex", "bands", "file", "values", "prior_age")})
+        return reference.estimate_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "measurements", "sex", "bands", "file",
+                                                                               "values", "prior_age", "people") if args.get(k) is not None})
     if name == "compare_age":
         return compare.compare_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "profile_a", "profile_b", "modality", "tissue", "people", "bands")})
     if name == "expression_age":
-        return transcriptome.from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "expression", "profile_a", "profile_b", "tissue", "bands", "value_scale")})
+        return transcriptome.from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "expression", "profile_a", "profile_b", "tissue",
+                                                                         "bands", "value_scale", "people")})
     if name == "protein_age":
         return proteome.from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "proteins", "scale", "bands")})
     if name == "fetch_geo_series":

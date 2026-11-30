@@ -121,8 +121,8 @@ def feature_key(name: str) -> str:
 
 
 def _short_label(label: str) -> str:
-    s = re.sub(r"(?i)^(?:sample|participant|person|subject|donor|individual|patient|profile|样本|患者|受试者)[ _-]?", "", label.strip())
-    return (s or label).upper()
+    from .panel import short_label  # the engine's one label rule: keyword dropped, case kept
+    return short_label(label)
 
 
 def _ordered(la: str, lb: str, a: float, b: float) -> Tuple[str, str, float, float]:
@@ -315,8 +315,12 @@ def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: O
         p_a = age_post.get("p_A_older_fused", age_post.get("p_A_older_posterior"))
     score = p_a if age_post and age_post.get("p_A_older_fused") is not None else share_a
     looks = lean(score, [(abs(ref[k][0]), (a > b) == (ref[k][0] > 0)) for k, a, b in top if a != b])
+    near = near_equal(score)
+    if near:
+        looks = "either"
     return {**head, "status": "ok",
             "outputs": {"looks_older": looks, "confidence": confidence(score),
+                        **({"near_equal": True, "near_equal_zh": f"两份几乎相同，倾向任一方，把握很低（P={round(score, 3)}）"} if near else {}),
                         "weighted_share_for_A_older": round(share_a, 3),
                         **({"p_A_older": p_a} if p_a is not None else {}),
                         "features_used": len(used), "features_given": len(pairs), "low_confidence": low_confidence},
@@ -329,7 +333,7 @@ def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: O
                           (["强年龄相关的项目不到 5 个，改用名义显著（P<0.05）的项目投票，把握较低。"] if low_confidence and own_table else []) +
                           (["两份甲基化数据的量纲各自判断不了，但数值范围相同，按同一量纲直接比较；若两份量纲其实不同，结果不可信。"]
                            if (scale_info or {}).get("assumed_same_scale") else []) + ["两份数据必须用同一平台、同样的标准化方法测得，否则差别可能来自批次而不是年龄。",
-                           "looks_older 总是给出倾向的一方；得分离 0.5 越近把握越低（见 confidence）。不给具体年龄，也不是生物年龄。",
+                           "looks_older 给出倾向的一方；得分离 0.5 越近把握越低（见 confidence），离 0.5 不到 0.01 时写 either（两份几乎相同，倾向任一方）。不给具体年龄，也不是生物年龄。",
                            f"独立核对（核对数据与参考队列不重叠）：{REFS[modality]['check']}。"]}
 
 
@@ -342,6 +346,11 @@ def lean(score: float, tiebreak: List[Tuple[float, bool]] = ()) -> str:
     for _w, to_a in sorted(tiebreak, key=lambda x: -x[0]):
         return "A" if to_a else "B"
     return "A"
+
+
+def near_equal(score: Any) -> bool:
+    """A score so close to 0.5 that no side is named (identical or constant profiles); same rule as assess._near_half."""
+    return isinstance(score, (int, float)) and abs(float(score) - 0.5) < 0.01
 
 
 def confidence(score: float) -> str:
