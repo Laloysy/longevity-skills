@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import evaluation_guard  # presets refuses on import, main() again, while a benchmark that holds LinAge out runs
 import skillkit
 from paper_card import lines as paper_card_lines
 from presets import (AGE_BELOW, AGE_MIN, BOUNDARY, COMORBIDITIES, PARAMS, SELF_HEALTH_KEYS, comorbidity_index,
@@ -208,6 +209,7 @@ def report(out: Path, age: float | None, sex: str | None, medications: Path | No
 
 
 def main(argv=None) -> int:
+    evaluation_guard.enforce("principal-component-clinical-aging")
     parser = argparse.ArgumentParser(description=TITLE)
     parser.add_argument("--measurements", type=Path)
     parser.add_argument("--age", type=float)

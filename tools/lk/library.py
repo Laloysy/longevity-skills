@@ -149,9 +149,10 @@ class Library:
         for bid, bench in benchmarks.items():
             if wanted in {str(bid).casefold(), str(bench.get("name") or "").casefold()}:
                 return bid
-        known = ", ".join(sorted(benchmarks)) or "none (data/benchmarks.json is missing or unreadable)"
-        raise LKError(f"--eval / ${EVAL_ENV}={given!r} is not a benchmark listed in data/benchmarks.json (known: {known}); "
-                      f"nothing was run, because an unknown name would leave its held-out skills available",
+        where = "data/benchmarks.json" if benchmarks else "data/benchmarks.json (missing or unreadable)"
+        # The message names neither the given value nor the listed ones: runtime output carries no benchmark name.
+        raise LKError(f"the --eval / ${EVAL_ENV} value is not a benchmark listed in {where}; nothing was run, because an "
+                      f"unknown name would leave its held-out skills available (ids are compared without regard to case)",
                       "unknown_benchmark", 2)
 
     def _benchmarks(self) -> Dict[str, Dict[str, Any]]:

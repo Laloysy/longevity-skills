@@ -1,20 +1,19 @@
 """Raw inputs of the two subjects whose LinAge the authors print (Fong et al., Nature Aging 2024).
 
-These are NHANES 1999-2000 participants, so they are also LongevityBench test individuals. They are kept here, at the
-repository root, and not in the skill: the Python wheel (pyproject.toml packs only tools/lk, skills/, data/, registry/,
-schema/ and a few files) and the `longevity` plugin (source ./agent) do not carry tests/. Nothing in skills/ names them,
-and tools/ci/guard.py (local test-individual check) allows such ids only under tests/reference_repro/.
-Caveat: the marketplace's other plugin, `longevity-skills`, has source ./ (the whole repository), so a host that
-installs that plugin does receive this file.
+These are NHANES 1999-2000 participants, so they are also test individuals of a benchmark this library is evaluated
+on. They are kept here, at the repository root, and not in the skill. No distribution carries tests/reference_repro/:
+the wheel packs only tools/lk, skills/, data/, registry/, schema/ and a few files; the sdist excludes this directory
+(pyproject.toml); the `longevity` plugin's source is ./agent and the `longevity-skills` plugin's source is ./skills
+(.claude-plugin/marketplace.json). tools/tests/test_packaging.py checks all four. Nothing in skills/ names them, and
+tools/ci/guard.py (local test-individual check) allows such ids only under tests/reference_repro/.
 
 Sources, all from the paper's supplementary information (CC BY 4.0):
 - measured values: the data matrix MOESM8 (NHANES SI units), the row of each subject;
 - comorbidity, self-health and healthcare-use indices: MOESM9 (fs1Score, fs2Score, fs3Score), encoded as the
   answers that give them; urine ACR: MOESM9 crAlbRat;
 - sex of the female subject: MOESM10 RIAGENDR = 2.
-The expected outputs (the numbers the authors print) live in
-skills/principal-component-clinical-aging/tests/test_paper_examples.py, which reads this module and skips when it is
-absent (an installed copy of the library).
+The expected outputs (the numbers the authors print) live next to this file: linage_paper_examples.json (the skill's
+validation.examples_ref) and test_linage_paper_examples.py, which reads this module.
 """
 
 # MOESM8 row SEQN 10 (male): the subject of linAge_Example.xls (MOESM6) and of MOESM9; NHANES column order.

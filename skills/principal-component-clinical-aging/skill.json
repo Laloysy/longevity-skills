@@ -1775,41 +1775,6 @@
   ],
   "validation": {
     "status": "reproduced",
-    "examples": [
-      {
-        "locator": "Supplementary file linAge_Example.xls (MOESM6), sheet example_males (the authors' worked example, a man)",
-        "quote": "chronAge (in years) 43.1666 | chronAge (in months) 517.9992 | C1 + chronAge*beta0 -2.0193853600000002 | sum(beta_i*para_i) 7.389850952344081 | C1 + beta_0*chronAge + sum(beta_i*para_i) 5.370465592344081 | .=> DeltaAge for subject (in years) 5.370465592344081 | .=> bioAge for subject (in years) 48.537065592344085",
-        "values": [
-          43.1666,
-          7.389850952344081,
-          5.370465592344081,
-          48.537065592344085
-        ],
-        "tolerance": "1e-9 years; the spreadsheet prints full double precision",
-        "test": "tests/test_paper_examples.py::test_paper_example_male_spreadsheet"
-      },
-      {
-        "locator": "Supplementary data matrix with LinAge (MOESM9), the row of the same man (chronAge in whole years as linAge.R uses it); raw inputs kept outside the skill, see tests/test_paper_examples.py",
-        "quote": "\"fs1Score\",\"fs2Score\",\"fs3Score\",\"crAlbRat\",\"LDLV\",\"chronAge\",\"delAge\",\"linAge\" ... 0.0909090909090909,0,3,3.97850648787598,2.2152,43,5.40705095234407,48.4070509523441",
-        "values": [
-          43,
-          5.40705095234407,
-          48.4070509523441
-        ],
-        "tolerance": "1e-9 years; the CSV prints 15 significant digits",
-        "test": "tests/test_paper_examples.py::test_paper_example_male_matrix"
-      },
-      {
-        "locator": "Supplementary data matrix with LinAge (MOESM9), the row of a woman (sex from MOESM10 RIAGENDR = 2); raw inputs kept outside the skill, see tests/test_paper_examples.py",
-        "quote": "\"fs1Score\",\"fs2Score\",\"fs3Score\",\"crAlbRat\",\"LDLV\",\"chronAge\",\"delAge\",\"linAge\" ... 0.227272727272727,1,2,6.44030770298765,2.7706,53,3.91880108714463,56.9188010871446",
-        "values": [
-          53,
-          3.91880108714463,
-          56.9188010871446
-        ],
-        "tolerance": "1e-9 years; the CSV prints 15 significant digits",
-        "test": "tests/test_paper_examples.py::test_paper_example_female_matrix"
-      }
-    ]
+    "examples_ref": "tests/reference_repro/linage_paper_examples.json"
   }
 }

@@ -11,6 +11,8 @@ description: >-
 
 Read the SynergyAge MCP tools. The server is `synergy-age` in `.cursor/mcp.json` (`uvx synergy-age-mcp`, package 0.1.0, upstream `longevity-genie/synergy-age-mcp` `af1f1fc`). The database is read-only.
 
+Start the server through `python3 "$SKILL/scripts/serve_mcp.py"` (`$SKILL` is the directory of this file), which runs `uvx synergy-age-mcp`. In evaluation mode (`LONGEVITY_EVAL` set to a benchmark that holds this database out, see `data/benchmarks.json`) it does not start and exits 4; do not start `uvx synergy-age-mcp` another way then.
+
 ## Order
 
 1. `get_schema_info`

@@ -45,7 +45,7 @@ def held_out_for_evaluation(home: Path) -> Dict[str, str]:
     try:
         listed = load_json(path).get("benchmarks") or []
     except (OSError, ValueError, AttributeError) as exc:
-        raise LAError(f"${EVAL_ENV}={given!r} is set but {path} cannot be read ({exc}); nothing runs in evaluation mode "
+        raise LAError(f"${EVAL_ENV} is set but {path} cannot be read ({exc}); nothing runs in evaluation mode "
                       "without the list of held-out skills", EXIT_BLOCKED)
     wanted = given.casefold()
     for bench in listed:
@@ -54,8 +54,7 @@ def held_out_for_evaluation(home: Path) -> Dict[str, str]:
             for s, why in (bench.get("held_out_skills") or {}).items():
                 out.setdefault(s, f"fitted on this benchmark's test individuals: {why}")
             return out
-    known = ", ".join(sorted(str(b.get("id")) for b in listed if isinstance(b, dict))) or "none"
-    raise LAError(f"${EVAL_ENV}={given!r} is not a benchmark listed in {path} (known: {known}); nothing was run, because "
+    raise LAError(f"the ${EVAL_ENV} value is not a benchmark listed in {path}; nothing was run, because "
                   "an unknown name would leave its held-out skills available", EXIT_USAGE)
 
 

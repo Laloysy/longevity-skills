@@ -181,3 +181,47 @@ def test_evaluation_names_are_case_insensitive_and_unknown_names_stop(monkeypatc
     code = main(["--library", str(ROOT), "--eval", "LongevityBench", "methods"])
     assert code == 0 and "opengenes" not in capsys.readouterr().out
     monkeypatch.delenv("LONGEVITY_EVAL", raising=False)
+
+
+def _script(env_value, *args, cwd=None):
+    import os
+    import subprocess
+    env = {k: v for k, v in os.environ.items() if k != "LONGEVITY_EVAL"}
+    if env_value is not None:
+        env["LONGEVITY_EVAL"] = env_value
+    return subprocess.run([sys.executable, *args], capture_output=True, text=True, env=env, timeout=60, cwd=cwd)
+
+
+def test_held_out_skill_scripts_refuse_when_run_directly(tmp_path):
+    """A host that runs a held-out skill's script with python, bypassing the engine, is refused too."""
+    m = tmp_path / "m.csv"
+    m.write_text("item,value,unit\n收缩压,131,mmHg\n", encoding="utf-8")
+    script = str(ROOT / "skills" / LINAGE / "scripts" / "personal_report.py")
+    args = (script, "--measurements", str(m), "--age", "60", "--sex", "male")
+    for value in ("longevitybench", "LongevityBench", "a-typo"):
+        done = _script(value, *args, "--out", str(tmp_path / value))
+        assert done.returncode == 4 and "excluded_for_evaluation" in done.stderr, value
+        assert "longevitybench" not in done.stderr.casefold(), "the refusal does not name the benchmark"
+        assert not (tmp_path / value / "result.json").exists()
+    assert _script("agingagentbench", *args, "--out", str(tmp_path / "aab")).returncode == 0
+    assert _script(None, *args, "--out", str(tmp_path / "none")).returncode == 0
+    # importing the formula directly is refused as well
+    imp = _script("longevitybench", "-c", "import sys; sys.path.insert(0, 'scripts'); import presets",
+                  cwd=str(ROOT / "skills" / LINAGE))
+    assert imp.returncode == 4
+    for skill in ("opengenes", "synergy-age"):
+        done = _script("longevitybench", str(ROOT / "skills" / skill / "scripts" / "serve_mcp.py"))
+        assert done.returncode == 4 and "excluded_for_evaluation" in done.stderr, skill
+
+
+def test_held_out_skill_script_refuses_without_the_benchmark_list(tmp_path):
+    """A skill copied on its own (no data/benchmarks.json around it) does not run in evaluation mode."""
+    import shutil
+    copy = tmp_path / LINAGE
+    shutil.copytree(ROOT / "skills" / LINAGE, copy)
+    m = tmp_path / "m.csv"
+    m.write_text("item,value,unit\n收缩压,131,mmHg\n", encoding="utf-8")
+    args = (str(copy / "scripts" / "personal_report.py"), "--measurements", str(m), "--age", "60", "--sex", "male")
+    done = _script("agingagentbench", *args, "--out", str(tmp_path / "o"))
+    assert done.returncode == 4 and "no data/benchmarks.json" in done.stderr
+    assert _script(None, *args, "--out", str(tmp_path / "o2")).returncode == 0

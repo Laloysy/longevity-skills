@@ -212,6 +212,11 @@
             }
           }
         },
+        "examples_ref": {
+          "type": "string",
+          "pattern": "^tests/reference_repro/[A-Za-z0-9_.-]+\\.json$",
+          "description": "Instead of examples, when the printed example is a person on a benchmark's test-individual list: a JSON file under the repository's tests/reference_repro/ (not shipped with the skill or the package) holding the examples array in the same shape, each test named relative to the repository root. lsk check reads it there."
+        },
         "comparisons": {
           "type": "array",
           "description": "reproduced_secondary only: the checks against independent implementations or printed population summaries.",

@@ -16,12 +16,12 @@
 
 ## 复现
 
-`tests/test_paper_examples.py` 用补充材料里同一批人的原始化验值（MOESM8）跑脚本，对照作者印出的结果，误差要求 1e-9 岁：
+仓库根目录的 `tests/reference_repro/test_linage_paper_examples.py` 用补充材料里作者算例所用的原始化验值（MOESM8）跑脚本，对照作者印出的结果，误差要求 1e-9 岁：
 
-- 算例表格 `linAge_Example.xls`（MOESM6）里的作者算例（男，43.1666 岁）：各项之和 7.389850952344081，年龄差 5.370465592344081，LinAge 48.537065592344085。
-- 带 LinAge 结果的数据矩阵（MOESM9）里同一个人（男，43 岁）：年龄差 5.40705095234407，LinAge 48.4070509523441；另一位女性（53 岁）：年龄差 3.91880108714463，LinAge 56.9188010871446。
+- 算例表格 `linAge_Example.xls`（MOESM6）里的作者算例：各项之和、年龄差、LinAge；
+- 带 LinAge 结果的数据矩阵（MOESM9）里同一个人和另一位参与者：年龄差、LinAge 和几个中间指数。
 
-这两个人是 NHANES 1999–2000 的参与者，也在本库评测所用基准的测试个体名单上。他们的原始值只放在仓库根目录 `tests/reference_repro/linage_paper_rows.py`，技能目录里不写编号、不放原始值；装好的库里没有这个文件，复现测试会跳过。`tests/test_manifest.py` 的其余单测用两个虚构的人，期望值按论文公式另写一遍独立算出。
+这两个人是 NHANES 1999–2000 的参与者，也在本库评测所用基准的测试个体名单上。他们的原始值、作者印出的结果（`skill.json` 的 `validation.examples_ref` 指向 `tests/reference_repro/linage_paper_examples.json`）和复现测试都只放在仓库根目录 `tests/reference_repro/`；技能目录里不写编号、年龄、性别、原始值和结果，安装包与插件都不带这个目录。`tests/test_manifest.py` 的其余单测用两个虚构的人，期望值按论文公式另写一遍独立算出。
 
 LinAge 是在 NHANES 1999–2000 上训练的（作者的训练和测试数据都来自这个周期），而这个周期的参与者正是本库所用基准的测试个体，所以在该基准的评测模式下引擎不列出、也拒绝运行这个技能（`data/benchmarks.json` 的 `held_out_skills`）。
 
