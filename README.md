@@ -14,6 +14,7 @@
 | `intents.json` | 用户会怎么问（我的生物年龄、甲基化年龄、某个补剂有没有用……）对应到哪些技能。 |
 | `skills/longevity-evidence/data/claims.jsonl` | 从收录论文冻结名单里抽出的实体和论文对它的说法，按人群、动物、细胞标注。`kind` 区分对这个实体的发现（finding）和论文名单里的一项（list_member）；每行都来自全文（`source.access: fulltext`），全文打不开的论文不收。由 `longevity-evidence` 技能查询，查询结果同时列出 `data/effects.jsonl` 里的试验平均效应。 |
 | `registry/papers.jsonl` | 每周流水线看过的每篇论文（DOI 已规范化、唯一），以及它的去向：技能、证据、只收录或拒收。也是文献索引。 |
+| `data/reference/<id>/` | 整表导入的参考数据（MET 值、食物成分、膳食营养素参考摄入量、补充剂说明索引、USPSTF A/B 推荐、成人免疫程序、中国空气质量标准与 AQI 分级、ACMG 次要发现基因、中国成人 BMI 与腰围切点、各国标准杯）。每表的 `meta.json` 写明来源、版本、取得日期、许可和列含义，数值未改动；`lsk check` 核对行数并要求列入 THIRD_PARTY_NOTICES.md。 |
 | `schema/taxonomy.json` | 主题（16 个）、证据等级和知识层的取值。证据行、效应量和技能带 `topic`，证据行另带 `evidence_level`，由 agent 逐条判定，不用关键词规则。 |
 | `coverage/reference.jsonl`、`docs/coverage.md` | 参照清单：每个主题、每一层公认应有的方法、指南、综合证据、参考数据和机制资源，各带 DOI。`python3 -m tools.lsk coverage` 按它生成覆盖度表（`coverage.json`、`docs/coverage.md`），列出已覆盖 / 应有和尚缺的条目；`--missing-dois` 输出尚缺条目的 DOI，供流水线定向补齐。 |
 
@@ -275,6 +276,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/accelerometry-mortality-dose-response/` — 见「身体活动」。
 
+## 人群相对风险
+
+- `skills/nut-intake-risk-lookup/` — 见「坚果摄入」。
+
 ## 代谢与心血管
 
 - `skills/finnish-diabetes-risk-score/` — 用年龄、腰围、BMI和四项问卷计算原版七项糖尿病风险筛查分数。
@@ -327,6 +332,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 吸烟与疾病风险
 
 - `skills/smoking-burden-of-proof/` — 按当前吸烟者的累计包年或每日支数，在论文印出的暴露点查相对风险与不确定区间。
+
+## 坚果摄入
+
+- `skills/nut-intake-risk-lookup/` — 按日常坚果摄入克数查询论文印出的人群相对风险；点间只展示相邻表值。
 
 ## 多基因评分
 

@@ -22,6 +22,7 @@ from .doi import normalize_doi
 
 TAXONOMY = SCHEMA / "taxonomy.json"
 REFERENCE = ROOT / "coverage" / "reference.jsonl"
+TABLES = ROOT / "data" / "reference"
 EFFECTS = ROOT / "data" / "effects.jsonl"
 COVERAGE_JSON = ROOT / "coverage.json"
 COVERAGE_MD = ROOT / "docs" / "coverage.md"
@@ -206,7 +207,8 @@ def build(manifests: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
         layer = item["layer"]
         dois = {normalize_doi(value) for value in item.get("doi") or []}
         found = sorted(dois & held[layer])
-        found_skills = sorted(set(item.get("skill") or []) & (skills_by_layer[layer] | (set(manifests) if layer == "population" else set())))
+        # A skill named on the item is an explicit mapping, whatever the skill's tier.
+        found_skills = sorted(set(item.get("skill") or []) & set(manifests))
         found_files = sorted(path for path in item.get("file") or [] if (ROOT / path).exists())
         ref_by_cell[(item["topic"], layer)].append({
             "id": item["id"], "item": item["item"], "item_zh": item["item_zh"], "priority": item.get("priority", "P1"),
@@ -302,3 +304,47 @@ def missing_dois(manifests: Dict[str, Dict[str, Any]], priorities: Iterable[str]
                 if item["priority"] in wanted:
                     out += [doi for doi in item["doi"] if doi not in out]
     return out
+
+
+def check_tables() -> List[str]:
+    """data/reference/<id>/: meta.json (schema/reference_table.schema.json) and the table it names.
+    Every table states its source, version, retrieval date and licence, and is listed in
+    THIRD_PARTY_NOTICES.md; the row count in meta.json must match the file."""
+    if not TABLES.exists():
+        return []
+    import csv
+    schema = read_json(SCHEMA / "reference_table.schema.json")
+    topics = set(topic_ids())
+    notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8") if (ROOT / "THIRD_PARTY_NOTICES.md").exists() else ""
+    errors: List[str] = []
+    for folder in sorted(path for path in TABLES.iterdir() if path.is_dir()):
+        where = f"data/reference/{folder.name}"
+        meta_path = folder / "meta.json"
+        if not meta_path.exists():
+            errors.append(f"{where}: no meta.json")
+            continue
+        meta = read_json(meta_path)
+        errors += [f"{where}/meta.json{message}" for message in jsonschema_lite.validate(meta, schema)]
+        if meta.get("id") != folder.name:
+            errors.append(f"{where}: meta.json id must be the folder name")
+        errors += check_topic(meta.get("topic"), where, topics)
+        table = folder / str(meta.get("file", ""))
+        if not table.is_file() or table.parent != folder:
+            errors.append(f"{where}: file {meta.get('file')!r} is not in the folder")
+            continue
+        if table.suffix == ".csv":
+            with table.open(encoding="utf-8", newline="") as handle:
+                reader = csv.DictReader(handle)
+                header = reader.fieldnames or []
+                count = sum(1 for _ in reader)
+            missing = [column["name"] for column in meta.get("columns", []) if column["name"] not in header]
+            if missing:
+                errors.append(f"{where}: columns {missing} are described in meta.json but not in {table.name}")
+        else:
+            data = read_json(table)
+            count = len(data if isinstance(data, list) else data.get("rows", []))
+        if count != meta.get("rows"):
+            errors.append(f"{where}: meta.json says {meta.get('rows')} rows, {table.name} has {count}")
+        if f"data/reference/{folder.name}" not in notices:
+            errors.append(f"{where}: list it in THIRD_PARTY_NOTICES.md with its source and licence")
+    return errors

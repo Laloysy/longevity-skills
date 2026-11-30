@@ -1,0 +1,47 @@
+{
+  "id": "uspstf-ab-recommendations",
+  "title": "USPSTF A and B Recommendations (currently in force)",
+  "title_zh": "美国预防服务工作组（USPSTF）现行 A 级与 B 级推荐",
+  "source": "U.S. Preventive Services Task Force (USPSTF), Agency for Healthcare Research and Quality",
+  "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics/uspstf-a-and-b-recommendations",
+  "version": "Snapshot of the official \"A and B Recommendations\" page as of 2026-11-30 (54 entries; most recent release date listed: 2025)",
+  "retrieved": "2026-11-30",
+  "license": "USPSTF Copyright Notice: AHRQ \"permits members of the public to reproduce, redistribute, publicly display, and incorporate USPSTF work into other materials provided that it is reproduced without any changes to the work of portions thereof, except as permitted as fair use\"; may not be reproduced for a fee or sold for profit without written permission of AHRQ; the USPSTF web page should be cited as the source.",
+  "license_url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics/copyright-notice",
+  "file": "uspstf_ab_recommendations.csv",
+  "rows": 54,
+  "columns": [
+    {
+      "name": "topic",
+      "description_zh": "推荐主题及服务类型（原文，取自链接标题冒号前部分）"
+    },
+    {
+      "name": "population",
+      "description_zh": "适用人群（原文，网页本身为小写）"
+    },
+    {
+      "name": "description",
+      "description_zh": "推荐陈述原文；“†”指乳腺癌筛查表注：HHS 依法仍采用 2002 年版乳腺癌筛查推荐"
+    },
+    {
+      "name": "grade",
+      "description_zh": "推荐等级（A 或 B）"
+    },
+    {
+      "name": "release_date",
+      "description_zh": "现行推荐发布年月（原文）"
+    },
+    {
+      "name": "previous_grade_a_or_b",
+      "description_zh": "原表带“*”标记，即上一版推荐亦为 A 或 B 级：yes/no"
+    },
+    {
+      "name": "url",
+      "description_zh": "该推荐的官方页面"
+    }
+  ],
+  "topic": [
+    "screening_prevention"
+  ],
+  "notes_zh": "同一主题若按人群分列多条推荐（如结直肠癌筛查 45–49 岁与 50–75 岁），按原表分行保留。人群字段按原表从链接标题拆出。本表只含 A、B 级，不含 C、D、I 级推荐。"
+}

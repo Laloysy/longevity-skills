@@ -1,0 +1,13 @@
+source,table,measure,category,sex,cutoff,unit,population_scope
+WS/T 428—2013 成人体重判定,表1 成人体重分类,BMI,肥胖,不分性别,BMI≥28.0,kg/m2,成人（18岁及以上），不适用于运动员、孕产妇等特殊人群
+WS/T 428—2013 成人体重判定,表1 成人体重分类,BMI,超重,不分性别,24.0≤BMI<28.0,kg/m2,成人（18岁及以上），不适用于运动员、孕产妇等特殊人群
+WS/T 428—2013 成人体重判定,表1 成人体重分类,BMI,体重正常,不分性别,18.5≤BMI<24.0,kg/m2,成人（18岁及以上），不适用于运动员、孕产妇等特殊人群
+WS/T 428—2013 成人体重判定,表1 成人体重分类,BMI,体重过低,不分性别,BMI<18.5,kg/m2,成人（18岁及以上），不适用于运动员、孕产妇等特殊人群
+WS/T 428—2013 成人体重判定,表2 成人中心型肥胖分类,腰围,中心型肥胖前期,男,85≤男性腰围<90,cm,成人（18岁及以上），不适用于运动员、孕产妇等特殊人群
+WS/T 428—2013 成人体重判定,表2 成人中心型肥胖分类,腰围,中心型肥胖前期,女,80≤女性腰围<85,cm,成人（18岁及以上），不适用于运动员、孕产妇等特殊人群
+WS/T 428—2013 成人体重判定,表2 成人中心型肥胖分类,腰围,中心型肥胖,男,男性腰围≥90,cm,成人（18岁及以上），不适用于运动员、孕产妇等特殊人群
+WS/T 428—2013 成人体重判定,表2 成人中心型肥胖分类,腰围,中心型肥胖,女,女性腰围≥85,cm,成人（18岁及以上），不适用于运动员、孕产妇等特殊人群
+"Zhou BF 2002, Biomed Environ Sci 15(1):83-96 (PMID 12046553), abstract",abstract,BMI,overweight (cut-off point recommended),both,BMI at 24,kg/m2,"Chinese adults; meta-analysis of 13 population studies, 239,972 adults aged 20-70 years"
+"Zhou BF 2002, Biomed Environ Sci 15(1):83-96 (PMID 12046553), abstract",abstract,BMI,obesity (cut-off point recommended),both,BMI at 28,kg/m2,"Chinese adults; meta-analysis of 13 population studies, 239,972 adults aged 20-70 years"
+"Zhou BF 2002, Biomed Environ Sci 15(1):83-96 (PMID 12046553), abstract",abstract,waist circumference,central obesity (cut-off point recommended),men,beyond 85 cm,cm,"Chinese adults; waist data for 111,411 persons"
+"Zhou BF 2002, Biomed Environ Sci 15(1):83-96 (PMID 12046553), abstract",abstract,waist circumference,central obesity (cut-off point recommended),women,beyond 80 cm,cm,"Chinese adults; waist data for 111,411 persons"
