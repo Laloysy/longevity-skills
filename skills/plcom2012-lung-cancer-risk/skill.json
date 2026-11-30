@@ -1,0 +1,302 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "plcom2012-lung-cancer-risk",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "rct_secondary",
+  "domains": [
+    "癌症风险与筛查"
+  ],
+  "topic": [
+    "screening_prevention",
+    "tobacco_alcohol"
+  ],
+  "blurb_zh": "用吸烟史、年龄和病史估计六年肺癌风险。",
+  "intents": [
+    "lab_meaning"
+  ],
+  "triage": {
+    "reason_zh": "人体筛查试验二次分析的PLCOm2012模型在表2及附录S3完整公布系数和变换，可计算个人六年肺癌风险。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.1056/nejmoa1211776",
+    "title": "Selection criteria for lung-cancer screening.",
+    "title_zh": "肺癌筛查的选择标准",
+    "journal": "The New England Journal of Medicine",
+    "year": 2013,
+    "authors": "Tammemägi 等",
+    "article_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3929969/",
+    "supplements": [
+      {
+        "label": "补充附录（表S1–S3、图S1–S2）",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/3929969/bin/NIHMS547647-supplement-supplement_1.pdf"
+      }
+    ],
+    "card_notes": [
+      "按正文表2及补充表S3的逻辑回归列实现；表S3教育等级措辞与正文不一致，采用正文明确的六级定义。",
+      "绝对风险验证为暂定：全文及附录没有可逐例复现的精确个人预测值。作者计算表的现行入口需要登记，未取得文件；利益冲突表下载受阻，未核对。"
+    ],
+    "summary_zh": "这项研究对美国吸烟人群筛查试验进行二次分析，发现综合年龄、吸烟史和病史的风险模型，比仅用吸烟门槛能识别更多随后发生肺癌的人。个人报告只估计六年肺癌发生风险及指定输入情景下的差值，不计算肺结节恶性概率或筛查带来的个人获益。",
+    "summary_status": "draft"
+  },
+  "population": {
+    "age_years": [
+      55,
+      74
+    ],
+    "note_zh": "美国PLCO当前或既往吸烟者；不用于从未吸烟或已有肺癌者。原模型的族群和教育分类未针对中国人群校准。"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "marker",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true,
+    "targets_flag": "--targets",
+    "levers_json": true
+  },
+  "inputs_status": "draft",
+  "inputs": [
+    {
+      "key": "age",
+      "label_zh": "实足年龄",
+      "unit": "a",
+      "range": [
+        55,
+        74
+      ],
+      "aliases": [
+        "年龄",
+        "age",
+        "chronological age"
+      ],
+      "required": true,
+      "from": "profile",
+      "accept": {
+        "year": 1
+      },
+      "note_zh": "限制在论文入组年龄范围内；不自动外推。",
+      "flag": "--age"
+    },
+    {
+      "key": "race_code",
+      "label_zh": "自报族群编码",
+      "unit": "1",
+      "range": [
+        1,
+        6
+      ],
+      "aliases": [
+        "race",
+        "race ethnicity",
+        "race/ethnicity",
+        "种族编码"
+      ],
+      "required": true,
+      "from": "measurements",
+      "accept": {},
+      "note_zh": "1=白人；2=黑人；3=西班牙裔；4=亚裔；5=美洲印第安人或阿拉斯加原住民；6=夏威夷原住民或太平洋岛民。按本人自报，不能从国籍推断；未知或无法对应则不计算。编码为本接口映射，权重照原表。"
+    },
+    {
+      "key": "education_level",
+      "label_zh": "教育等级",
+      "unit": "score",
+      "range": [
+        1,
+        6
+      ],
+      "aliases": [
+        "education",
+        "level of education",
+        "受教育程度"
+      ],
+      "required": true,
+      "from": "measurements",
+      "accept": {},
+      "note_zh": "按原文美国教育分类：1=未高中毕业；2=高中毕业；3=高中后职业培训；4=上过大学未毕业；5=大学毕业；6=研究生或专业学位。不是受教育年数；需确认对应关系。"
+    },
+    {
+      "key": "bmi_kg_m2",
+      "label_zh": "体质指数",
+      "unit": "kg/m^2",
+      "range": [
+        10,
+        80
+      ],
+      "aliases": [
+        "BMI",
+        "body mass index",
+        "body-mass index",
+        "体重指数"
+      ],
+      "required": true,
+      "from": "measurements",
+      "accept": {
+        "kg/m2": 1
+      },
+      "note_zh": "10–80为输入合理性检查范围，不是论文风险阈值。"
+    },
+    {
+      "key": "copd",
+      "label_zh": "慢性阻塞性肺疾病史",
+      "unit": "1",
+      "range": [
+        0,
+        1
+      ],
+      "aliases": [
+        "COPD",
+        "chronic obstructive pulmonary disease",
+        "慢阻肺史"
+      ],
+      "required": true,
+      "from": "measurements",
+      "accept": {},
+      "note_zh": "0=无，1=有；未知不能填0。"
+    },
+    {
+      "key": "personal_cancer_history",
+      "label_zh": "个人癌症史",
+      "unit": "1",
+      "range": [
+        0,
+        1
+      ],
+      "aliases": [
+        "personal history of cancer",
+        "cancer history",
+        "既往癌症史"
+      ],
+      "required": true,
+      "from": "measurements",
+      "accept": {},
+      "note_zh": "0=无，1=有；未知不能填0。已有肺癌者不适用本模型。"
+    },
+    {
+      "key": "family_lung_cancer_history",
+      "label_zh": "肺癌家族史",
+      "unit": "1",
+      "range": [
+        0,
+        1
+      ],
+      "aliases": [
+        "family history of lung cancer",
+        "family lung cancer history"
+      ],
+      "required": true,
+      "from": "measurements",
+      "accept": {},
+      "note_zh": "0=无，1=有；必须是肺癌家族史，未知不能填0。"
+    },
+    {
+      "key": "current_smoker",
+      "label_zh": "当前吸烟状态",
+      "unit": "1",
+      "range": [
+        0,
+        1
+      ],
+      "aliases": [
+        "smoking status",
+        "current smoker",
+        "是否仍吸烟"
+      ],
+      "required": true,
+      "from": "measurements",
+      "accept": {},
+      "note_zh": "0=既往吸烟现已戒烟，1=当前仍吸烟；从未吸烟不属于0，不能计算。当前吸烟者quit_years必须为0。"
+    },
+    {
+      "key": "cigarettes_per_day_count",
+      "label_zh": "吸烟期间每日平均卷烟支数",
+      "unit": "1",
+      "range": [
+        0.01,
+        200
+      ],
+      "aliases": [
+        "cigarettes per day",
+        "smoking intensity",
+        "CPD",
+        "日均吸烟支数"
+      ],
+      "required": true,
+      "from": "measurements",
+      "accept": {},
+      "note_zh": "unit=1表示一天内卷烟支数的计数，填写吸烟期间的历史平均值；戒烟者仍填历史支数。不是包/日、包年或电子烟吸口数，不自动换算。必须大于0；上限是输入检查范围。"
+    },
+    {
+      "key": "smoking_duration_years",
+      "label_zh": "累计吸烟年数",
+      "unit": "a",
+      "range": [
+        0.01,
+        74
+      ],
+      "aliases": [
+        "smoking duration",
+        "duration of smoking",
+        "吸烟年数"
+      ],
+      "required": true,
+      "from": "measurements",
+      "accept": {
+        "mo": 0.08333333333333333,
+        "year": 1
+      },
+      "note_zh": "累计吸烟年数，不是包年；停吸期间不累计。"
+    },
+    {
+      "key": "quit_years",
+      "label_zh": "距戒烟年数",
+      "unit": "a",
+      "range": [
+        0,
+        74
+      ],
+      "aliases": [
+        "smoking quit time",
+        "years since quitting",
+        "quit time",
+        "戒烟年数"
+      ],
+      "required": true,
+      "from": "measurements",
+      "accept": {
+        "mo": 0.08333333333333333,
+        "year": 1
+      },
+      "note_zh": "当前吸烟者填0，刚戒烟者可填0；以年表示，可以为小数。"
+    },
+    {
+      "key": "sex",
+      "label_zh": "性别",
+      "required": false,
+      "from": "profile",
+      "flag": "--sex",
+      "note_zh": "可选上下文，不进入该模型；不因性别改变计算。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "lung_cancer_risk_6y_pct",
+      "label_zh": "六年肺癌发生风险（模型估计）",
+      "unit": "%"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "gap_zh": "已读NEJM期刊页、PMC全文表1–4及图1、完整补充附录表S1–S3及图S1–S2。图1给出基准输入和连续曲线，但无精确个人风险标注；S1/S2是人群ROC及校准统计，不能由单人输入复现。表2优势比有测试核对，但不构成个人绝对风险示例。作者Brock计算表入口现要求登记，未取得表格；未从第三方输出拟合常数。"
+  }
+}

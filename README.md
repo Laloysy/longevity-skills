@@ -417,6 +417,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/alcohol-burden-of-proof/` — 见「饮食与营养」。
 
+## 癌症风险与筛查
+
+- `skills/plcom2012-lung-cancer-risk/` — 用吸烟史、年龄和病史估计六年肺癌风险。
+
 ## 睡眠
 
 - `skills/insomnia-severity-index/` — 用过去两周七项失眠自评分计算ISI总分及严重程度筛查分档。
@@ -481,6 +485,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 认知与脑
 
 - `skills/mini-mental-state/` — 用施测者记录的 MMSE 各项得分计算两部分小计与总分，不作痴呆诊断。
+- `skills/montreal-cognitive-assessment/` — 把专业施测后的MoCA分项得分相加，按受教育年数校正，核对原文认知筛查切点。
 
 ## 跌倒与肌肉
 
