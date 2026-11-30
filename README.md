@@ -559,6 +559,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/frax-uk-risk-lookup/` — 见「骨折」。
 
+## 骨质疏松与肌少症筛查
+
+- `skills/osta-handgrip-screen/` — 用年龄、体重和优势手平均握力，计算OSTA分档与可能骨肌减少症联合筛查结果。
+
 ## 只收录，不参与个人调度
 
 下面这些是动物、细胞实验，或者输入只能是队列统计量的方法。它们留在仓库里供检索和科普，个人问题不会调度到它们，除非问题点名了对应的模式生物。

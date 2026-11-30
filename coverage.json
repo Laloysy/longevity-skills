@@ -2508,7 +2508,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 16,
+          "papers": 17,
           "skills": [
             "calf-circumference-decline-falls",
             "clinical-frailty-scale-7",
@@ -2520,6 +2520,7 @@
             "frax-uk-risk-lookup",
             "genome-wide-proteomics-frailty",
             "lee-mortality-index",
+            "osta-handgrip-screen",
             "reactive-agility-fall-history",
             "sarc-f",
             "schonberg-mortality-index",
@@ -2527,7 +2528,7 @@
             "share-intrinsic-capacity-domains",
             "short-physical-performance-battery"
           ],
-          "latest": "2026-11-26",
+          "latest": "2026-11-30",
           "reference": 16,
           "covered": 6,
           "missing": [
@@ -3275,7 +3276,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 10,
+          "papers": 11,
           "skills": [
             "audit-c",
             "fib4-hiv-hcv",
@@ -3284,6 +3285,7 @@
             "genome-wide-polygenic-score",
             "montreal-cognitive-assessment",
             "new-chinese-diabetes-risk-score",
+            "osta-handgrip-screen",
             "plcom2012-lung-cancer-risk",
             "sarc-f",
             "stop-bang"
