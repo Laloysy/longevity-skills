@@ -145,7 +145,7 @@ TOOLS: List[Dict[str, Any]] = [
                     "any subset of CpGs) returns an age posterior over 0-110 years from a model this library fitted on public "
                     "whole-blood GEO series (estimate, 90% interval, band probabilities, CpGs used, informative or not, evidence "
                     "level). prior_age only from facts about the population the sample was taken from (for example 'an adult "
-                    "cohort': 18-110), never from answer choices or age bands being asked about; the result without the prior "
+                    "cohort': 18-110), never from ranges listed in a question; the result without the prior "
                     "is reported beside it and a prior the data contradict is flagged.",
      "inputSchema": {"type": "object", "properties": {
          "panel_text": {"type": "string"},
@@ -158,7 +158,7 @@ TOOLS: List[Dict[str, Any]] = [
                     "items": {"type": "object", "properties": {"label": {"type": "string"}, "text": {"type": "string"}},
                               "required": ["text"]}},
          "prior_age": {"type": "string", "description": "methylation only: age interval known from the population the sample comes from "
-                                                       "(not from answer choices or bands), e.g. '18-110' for an adult cohort, '65+'"},
+                                                       "(not from ranges listed in a question), e.g. '18-110' for an adult cohort, '65+'"},
          "bands": {"type": "string", "description": "age ranges you want probabilities for, e.g. '18-30, 30-45, 45-60, 60-75, 75+' "
                                                     "(a shared edge belongs to the higher band); default decades"}}}},
     {"name": "compare_age",

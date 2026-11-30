@@ -358,7 +358,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--panel-file", help="pasted panel or CpG values as text (several people are estimated one by one); - for stdin")
             p.add_argument("--panel-ref", help="id of the prompt saved by the prompt hook")
             p.add_argument("--prior-age", help="methylation only: an age interval known from the population the sample comes from "
-                                                "(e.g. 18-110 for an adult cohort, 65+); never from answer choices or bands. "
+                                                "(e.g. 18-110 for an adult cohort, 65+); never from ranges a question lists. "
                                                 "The result without it is reported beside it")
             p.add_argument("--sex")
             p.add_argument("--bands", help="age ranges you want probabilities for, e.g. '18-30,30-45,45-60,60-75,75+' (default decades)")

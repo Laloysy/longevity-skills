@@ -156,12 +156,7 @@ _PREFILTER_KEYS = {k for keys in PREFILTER.values() for k in keys}
 _KEY_RE = {k: re.compile(re.escape(k) if k.isupper() else "(?i)" + re.escape(k)) for k in _PREFILTER_KEYS}
 # Known findings in files another change is rewriting (the fixes of the v1 reviews). They are reported as pending
 # and do not fail the run; remove an entry once its file is clean (the guard reports stale entries).
-PENDING: Set[Tuple[str, str]] = {
-    # dnam_age.py rewrites a model card's provenance text with a regex that spells a benchmark name (round-2 fix list
-    # L-P2-6, G2 rewrites that card wording; once the regex is gone the guard reports these entries as stale).
-    ("tools/lk/dnam_age.py", "benchmark name in runtime code or the host package"),
-    ("tools/lk/dnam_age.py", "benchmark name spelled in pieces in runtime code or the host package"),
-}
+PENDING: Set[Tuple[str, str]] = set()
 
 
 def scanned_files(root: Path = ROOT) -> Iterator[Path]:

@@ -9,7 +9,7 @@ likelihood of the residuals (Woodbury identity: a shared deviation is counted on
 a temperature chosen on whole training series held out in turn (never on test individuals). The posterior gives a
 point estimate (posterior median), a 90% interval, the probability of any age band, and, for two samples, P(A is older
 than B). An optional prior interval (`prior_age`) may come only from facts about the population the sample was taken
-from (for example an adult cohort); never from answer choices or bands someone asks about. The result without the prior
+from (for example an adult cohort); never from ranges listed in a question. The result without the prior
 is always reported beside it, and a prior the data contradict is flagged.
 
 Values may be beta (0-1), percent (0-100) or M values; the scale is judged from the bulk of the numbers (2nd-98th
@@ -433,21 +433,13 @@ def p_older(pa: List[float], pb: List[float]) -> float:
 
 # ---------------------------------------------------------------- the method ----------------------------------------
 
-def _neutral(text: Any) -> Any:
-    """Runtime output names no evaluation set: 'the <name> test list' becomes 'a held-out test list'."""
-    if not isinstance(text, str):
-        return text
-    text = re.sub(r"(?i)\bthe\s+longevity\s*bench\b", "a held-out", text)
-    return re.sub(r"(?i)\blongevity\s*bench\b", "held-out", text)
-
-
 def _head(lib: Library, meta: Dict[str, Any]) -> Dict[str, Any]:
     card = meta["model_card"]
     ext = card.get("external_validation") or {}
     short = {"tier": "library_reference",
              "training_series": "; ".join(f"{g} (n={v['n']}, {v['age_min']:g}-{v['age_max']:.0f} y)" if isinstance(v, dict) else str(g)
                                           for g, v in (card.get("training_series") or {}).items()),
-             "exclusion": _neutral(card.get("exclusion")),
+             "exclusion": card.get("exclusion"),  # the card is written in neutral words by the fit script
              "external_validation": {"series": ext.get("series"), "summary": ext.get("summary")},
              "details": META_FILE + " (model_card) and docs/dnam-partial-age.md"}
     return {"method": "dnam-partial-age-blood", "tier": "library_reference",
@@ -578,7 +570,7 @@ def estimate(lib: Library, values: Dict[str, float], prior: Any = None, bands: A
         if conflict:
             caveats.append(f"先验 {lo:g}–{hi:g} 岁与数据冲突：不加先验时 90% 区间是 {free['interval_90'][0]}–{free['interval_90'][1]} 岁。"
                            "请核对先验是否真来自样本所属人群的事实。")
-        caveats.append("先验只能来自样本所属人群的事实（例如成人队列），不能来自待选的答案或年龄段；不含先验的结果见 without_prior。")
+        caveats.append("先验只能来自样本所属人群的事实（例如成人队列），不能来自提问里列出的年龄范围；不含先验的结果见 without_prior。")
     if s.get("bands_note_zh"):
         caveats.append(s["bands_note_zh"])
     caveats += ["这是“这些位点像多少岁的血”，不是生物年龄；和实际年龄的差没有验证过与健康结局的关系。",
