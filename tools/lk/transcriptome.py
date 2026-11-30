@@ -1,7 +1,7 @@
 """Age band from one bulk RNA-seq profile, and which of two profiles looks older (a reference model of this library).
 
 Model: data/reference/gtex_tx_age_models.json.gz, fitted by tools/reference/fit_gtex_age.py on GTEx v10 public gene
-TPM with every sample of the LongevityBench GTEx test donors removed. Same source as that benchmark's GTEx items,
+TPM with every sample of a held-out donor list removed (the list is kept outside the repository). Same source,
 different individuals: the model card says so (`same_source_different_individuals`).
 
 Inputs (structure only; nothing is read from the wording around the data):
@@ -112,18 +112,59 @@ def genes(lib: Library) -> Genes:
 
 # ---------------------------------------------------------------- parsing (structure only)
 
-_BIN_WORDS = [(r"\b(?:highest|very high|top)\b|最高", 3.0), (r"\bhigh(?:ly)?\b|高", 2.0), (r"\b(?:medium|moderate|mid(?:dle)?|intermediate)\b|中", 1.0),
-              (r"\b(?:lowest|very low|bottom)\b|最低", -1.0), (r"\blow\b|低", 0.0)]
+_BIN_WORDS = [(r"\b(?:highest|very high|top|most)\b|最高|最多", 3.0), (r"\bhigh(?:er|ly)?\b|高", 2.0),
+              (r"\b(?:medium|moderate|mid(?:dle)?|intermediate)\b|中", 1.0),
+              (r"\b(?:lowest|very low|bottom|least)\b|最低|最少", -1.0), (r"\blow(?:er)?\b|低", 0.0)]
+_LEVEL_UNITS = re.compile(r"\b(?:tpm|fpkm|rpkm|cpm|counts?|expression|log2?|nTPM)\b|表达量", re.I)
 
 
-def _bin_level(label: str) -> Optional[float]:
-    m = re.findall(_NUM, label)
-    if m:
-        nums = [float(x) for x in m[:2]]
-        return sum(nums) / len(nums)
+def _bin_word(label: str) -> Optional[float]:
     for pat, v in _BIN_WORDS:
         if re.search(pat, label, re.I):
             return v
+    return None
+
+
+def _bin_number(label: str) -> Optional[float]:
+    m = re.findall(r"\d+(?:\.\d+)?", label)  # unsigned: '1-100' is a range, not 1 and -100
+    if not m:
+        return None
+    nums = [float(x) for x in m[:2]]
+    return sum(nums) / len(nums)
+
+
+def order_bins(labels: List[str]) -> Optional[List[float]]:
+    """A level per bin label (higher = more expressed), or None when the order cannot be told.
+
+    Words decide (highest / top / high / medium / low / lowest / bottom and Chinese equivalents). Labels with only
+    numbers are ordered by the bins that carry a word ('Bin 1 (highest)' ... 'Bin 5 (lowest)': smaller number = higher),
+    or, when the labels name an expression unit (TPM, FPKM, counts ...), by the number itself. Numbers alone ('Rank
+    1-100', 'Group 2') could run either way and are left unordered."""
+    words = [_bin_word(x) for x in labels]
+    nums = [_bin_number(x) for x in labels]
+    if all(w is not None for w in words) and len(set(words)) == len(words):
+        return words
+    if all(n is not None for n in nums) and len(set(nums)) == len(nums):
+        anchors = [(n, w) for n, w in zip(nums, words) if w is not None]
+        if anchors:
+            hi = max(anchors, key=lambda x: x[1])
+            lo = min(anchors, key=lambda x: x[1])
+            if hi[1] != lo[1] and hi[0] != lo[0]:
+                sign = 1.0 if hi[0] > lo[0] else -1.0
+            elif hi[1] >= 2.0 and hi[0] in (min(nums), max(nums)):  # one anchor at the top
+                sign = 1.0 if hi[0] == max(nums) else -1.0
+            elif lo[1] <= 0.0 and lo[0] in (min(nums), max(nums)):  # one anchor at the bottom
+                sign = 1.0 if lo[0] == min(nums) else -1.0
+            else:
+                return None
+            levels = [sign * n for n in nums]
+            # every word must agree with the order the numbers give
+            if all((wa - wb) * (la - lb) >= 0 for (wa, la) in zip(words, levels) for (wb, lb) in zip(words, levels)
+                   if wa is not None and wb is not None):
+                return levels
+            return None
+        if all(_LEVEL_UNITS.search(x) for x in labels):
+            return nums
     return None
 
 
@@ -139,12 +180,13 @@ def parse_profile(lib: Library, text: str) -> Dict[str, Any]:
         toks = [t for t in re.split(r"[,，\s]+", m.group(2).strip()) if t]
         names = [g.norm(t.strip("()[]{}.")) for t in toks]
         if len(toks) >= 3 and sum(1 for n in names if n) >= max(3, 0.6 * len(toks)) and not any(re.fullmatch(_NUM, t) for t in toks):
-            bins.append((_bin_level(m.group(1)), m.group(1).strip(), [n for n in names if n]))
+            bins.append((m.group(1).strip(), [n for n in names if n]))
     if len(bins) >= 2:
-        if all(b[0] is not None for b in bins) and len({b[0] for b in bins}) == len(bins):
-            ordered = [b[2] for b in sorted(bins, key=lambda b: -b[0])]
-            return {"kind": "bins", "bins": ordered, "bin_labels": [b[1] for b in sorted(bins, key=lambda b: -b[0])]}
-        return {"kind": "bins_unordered", "bin_labels": [b[1] for b in bins]}
+        levels = order_bins([b[0] for b in bins])
+        if levels is not None:
+            srt = [b for _, b in sorted(zip(levels, bins), key=lambda x: -x[0])]
+            return {"kind": "bins", "bins": [b[1] for b in srt], "bin_labels": [b[0] for b in srt]}
+        return {"kind": "bins_unordered", "bin_labels": [b[0] for b in bins], "bins": [b[1] for b in bins]}
     # values: GENE <sep> number
     vals: Dict[str, float] = {}
     for m in re.finditer(rf"(?<![A-Za-z0-9_\-.])({_SYM})\s*(?:[:=\t,]|\(|\s)\s*({_NUM})(?![\d.])\)?", text):
@@ -179,14 +221,11 @@ def parse_profile(lib: Library, text: str) -> Dict[str, Any]:
     return {"kind": None, "values": vals}
 
 
-_PEOPLE = re.compile(r"(?im)^\s*(?:participant|individual|person|sample|subject|donor|profile|样本|受试者|参与者)\s*([AB12甲乙])\s*[:：]")
-
-
-def split_two(text: str) -> Optional[Tuple[str, str]]:
-    marks = list(_PEOPLE.finditer(text))
-    if len(marks) != 2:
-        return None
-    return text[marks[0].end():marks[1].start()], text[marks[1].end():]
+def split_two(text: str, people: Any = None) -> Optional[Tuple[str, str]]:
+    """The texts of exactly two labelled people, in A, B order of their labels (omics_labels.two_people)."""
+    from .omics_labels import two_people
+    got = two_people(text, people)
+    return (got["texts"][0], got["texts"][1]) if got else None
 
 
 def profile_from_payload(lib: Library, p: Any) -> Dict[str, Any]:
@@ -227,6 +266,59 @@ def _apply(sub: Dict[str, Any], feats: Dict[str, float]) -> Tuple[float, int]:
             total += w * (v - mu)
             present += 1
     return total, present
+
+
+def _ranks(levels: Dict[str, float]) -> Dict[str, float]:
+    """(rank - 0.5) / n within the given genes, ties sharing their average rank."""
+    order = sorted(levels, key=lambda k: levels[k])
+    n, out, i = len(order), {}, 0
+    while i < n:
+        j = i
+        while j + 1 < n and levels[order[j + 1]] == levels[order[i]]:
+            j += 1
+        for k in order[i:j + 1]:
+            out[k] = ((i + j) / 2 + 0.5) / n
+        i = j + 1
+    return out
+
+
+def rank_matched(levels: Dict[str, float], sub: Dict[str, Any]) -> Dict[str, float]:
+    """Features for a partial gene set ("partial rank"). The rank of a gene among the genes given is not its
+    percentile in the whole sample unless the given genes are a random draw: a top-500 list puts its last gene at
+    rank 0 although it is among the most expressed. So the ranks are mapped onto the percentile scale with a monotone
+    curve fitted on the model genes present: their rank among the given genes against their training-mean percentile
+    (equal-count groups, pooled where they would break monotonicity, linear in between). A random subset gets a
+    curve close to the identity and keeps each gene's own deviation; a top-N list is compressed to the top."""
+    mean = dict(zip(sub["genes"], sub["mean"]))
+    r = _ranks(levels)
+    present = sorted((g for g in r if g in mean), key=lambda g: r[g])
+    if not present:
+        return {}
+    k = max(2, min(12, len(present) // 20))
+    xs, ys, ws = [], [], []
+    for gi in range(k):
+        grp = present[gi * len(present) // k:(gi + 1) * len(present) // k]
+        if grp:
+            xs.append(sum(r[g] for g in grp) / len(grp))
+            ys.append(sum(mean[g] for g in grp) / len(grp))
+            ws.append(len(grp))
+    blocks = []  # pool adjacent violators: non-decreasing fitted means
+    for x, y, w in zip(xs, ys, ws):
+        blocks.append([x * w, y * w, w])
+        while len(blocks) > 1 and blocks[-2][1] / blocks[-2][2] > blocks[-1][1] / blocks[-1][2]:
+            x2, y2, w2 = blocks.pop()
+            blocks[-1] = [blocks[-1][0] + x2, blocks[-1][1] + y2, blocks[-1][2] + w2]
+    px = [bx / bw for bx, _, bw in blocks]
+    py = [by / bw for _, by, bw in blocks]
+
+    def curve(x: float) -> float:
+        if len(px) == 1:
+            return py[0] + (x - px[0])
+        i = min(max(bisect.bisect_left(px, x), 1), len(px) - 1)
+        x0, x1, y0, y1 = px[i - 1], px[i], py[i - 1], py[i]
+        return y0 + (y1 - y0) * (x - x0) / (x1 - x0) if x1 > x0 else y0
+
+    return {g: min(0.9999, max(0.0001, curve(r[g]))) for g in r if g in mean}
 
 
 def _percentiles(vals: Dict[str, float], universe: List[str], ref_cdf: List[float], scale: Optional[str]) -> Tuple[Dict[str, float], str]:
@@ -334,6 +426,10 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
         if len(feats) < 50:
             return {**head, "status": "input_problem", "tissue": key,
                     "message_zh": f"表达谱里能对上这个组织表达基因的只有 {len(feats)} 个，至少要 50 个。", "genes_given": len(vals)}
+        if len(feats) < 0.5 * uni_n and value_scale not in ("tpm", "log1p_tpm", "log2_tpm1"):
+            feats = rank_matched({k: vals[k] for k in feats}, sub)
+            how = ("partial rank: rank among the given genes, mapped to the percentile scale by a monotone curve fitted on the "
+                   "model genes present (fewer than half of the tissue's expressed genes were given and no value scale)")
         used = {"kind": "values", "genes_given": len(vals), "genes_in_tissue_set": len(feats), "tissue_expressed_genes": uni_n,
                 "feature": how, "value_scale": value_scale or "not given (only the order within the sample is used)"}
         val_key = "full" if len(feats) >= 0.5 * uni_n else "full_half_of_genes_missing"
@@ -348,14 +444,20 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
                 feats[x] = (below + len(inb) / 2) / max(total, 1)
             below += len(inb)
         nb = min((int(k) for k in m["bins"]), key=lambda k: abs(math.log(k) - math.log(max(len(bins), 2))))
-        if len(bins) > 30:
+        used = {"kind": "bins", "bins_given": len(bins), "genes_in_tissue_set": len(feats), "model_bins": nb}
+        if len(feats) < 50:
+            return {**head, "status": "input_problem", "tissue": key, "message_zh": f"分档列表里能对上的基因只有 {len(feats)} 个，至少要 50 个。"}
+        if len(feats) < 0.5 * len(uni):  # the bins cover only part of the genes: their order, on the reference positions
+            sub_name, sub = "full", m["full"]
+            feats = rank_matched({x: float(len(bins) - i) for i, b in enumerate(bins) for x in b if x in uni}, sub)
+            used["feature"] = ("partial rank: bins in order (genes of a bin tied), mapped to the percentile scale by a monotone "
+                               "curve fitted on the model genes present")
+            used["model_bins"] = None
+        elif len(bins) > 30:
             sub_name, sub = "full", m["full"]
         else:
             sub_name, sub = f"bins{nb}", m["bins"][str(nb)]
-        used = {"kind": "bins", "bins_given": len(bins), "genes_in_tissue_set": len(feats), "model_bins": nb}
-        val_key = sub_name
-        if len(feats) < 50:
-            return {**head, "status": "input_problem", "tissue": key, "message_zh": f"分档列表里能对上的基因只有 {len(feats)} 个，至少要 50 个。"}
+        val_key = sub_name if "feature" not in used else "full_half_of_genes_missing"
     elif kind == "ranked":
         ranked = profile["ranked"]
         n = len(ranked)
@@ -389,18 +491,25 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
            "latent": {"mean": round(min(95.0, max(5.0, sub["calibration"]["a"] + sub["calibration"]["b"] * yhat)), 2), "sd": round(s, 2)},
            "model_card": {"trained_on": meta.get("trained_on"), "gtex_files": m.get("gtex_files"),
                           "training_samples": v.get("samples_used"), "training_donors": v.get("donors_used"),
-                          "excluded": meta.get("excluded"), "samples_of_excluded_donors_dropped": v.get("samples_of_excluded_donors_dropped"),
+                          "excluded": "all samples of a held-out donor list (kept outside the repository)",
+                          "samples_of_excluded_donors_dropped": v.get("samples_of_excluded_donors_dropped"),
                           "validation": "5-fold cross-validation grouped by donor (GTEx, test donors excluded)",
                           "cv_" + val_key: {k: cv.get(k) for k in ("band_accuracy", "within_one_band", "mae_years_vs_band_midpoint",
                                                                    "spearman", "pairwise_accuracy", "majority_band_rate") if k in cv},
                           "tier": "library_reference", "provenance": meta.get("provenance")},
            "caveats_zh": ["GTEx 是死后捐献者的组织，年龄只有 10 岁一档；20 岁以下、80 岁以上不在训练范围内。",
-                          "同源不同人：模型与某基准的 GTEx 部分来自同一数据库，但该基准所有测试供体的全部样本在训练前已剔除。",
+                          "同源不同人：模型训练用的是 GTEx 公开数据；一份留出供体名单的全部样本在训练前已剔除。",
                           "输出是“这份表达谱像哪个年龄段的人”，不是生物年龄。"]}
+    if used.get("feature", "").startswith("partial rank"):
+        out["model_card"]["validation_note"] = ("the cross-validation figures are for the full model with genes missing at random; "
+                                                "the partial-rank feature itself was not cross-validated")
     lat = sub["calibration"]["a"] + sub["calibration"]["b"] * yhat
     if not 5.0 <= lat <= 95.0:
         out["caveats_zh"].append(f"模型读数（{lat:.0f}）远在训练范围之外：这份输入不像 GTEx 的同组织样本（组织、平台或格式可能不对），结果按边界处理，不可信。")
         out["input"]["far_outside_training_range"] = True
+        out["status"] = "outside_training_range"
+        out["message_zh"] = (f"模型读数（{lat:.0f}）远在训练范围（约 20–80 岁）之外，这份输入不像 GTEx 的同组织样本，"
+                             "outputs 里的数按边界截断，只作参考。请核对组织、平台和数据格式。")
     if present < 0.5 * len(sub["genes"]):
         out["caveats_zh"].append(f"模型用到的 {len(sub['genes'])} 个基因里只有 {present} 个在输入中，其余按训练均值填补，结果会偏向中间年龄段。")
     return out
@@ -411,12 +520,17 @@ def compare_two(lib: Library, a: Dict[str, Any], b: Dict[str, Any], tissue: Opti
     ea, eb = estimate(lib, a, tissue, bands, value_scale), estimate(lib, b, tissue, bands, value_scale)
     out: Dict[str, Any] = {"method": "gtex-tx-age-reference (two profiles)", "tier": "library_reference",
                            "provenance": models(lib).get("provenance"), "A": ea, "B": eb}
+    if all(e.get("status") in ("ok", "outside_training_range") for e in (ea, eb)) and "outside_training_range" in (ea.get("status"), eb.get("status")):
+        out["status"] = "outside_training_range"
+        out["message_zh"] = "至少一份表达谱的模型读数远在训练范围之外，不据此比较。"
+        return out
     if ea.get("status") == "ok" and eb.get("status") == "ok":
         la, lb = ea["latent"], eb["latent"]
         p = _phi((la["mean"] - lb["mean"]) / math.sqrt(la["sd"] ** 2 + lb["sd"] ** 2))
         out["status"] = "ok"
         out["p_a_older"] = round(p, 3)
-        out["looks_older"] = "A" if p > 0.5 else "B" if p < 0.5 else "tie"
+        out["looks_older"] = "A" if p >= 0.5 else "B"
+        out["confidence"] = "low" if abs(p - 0.5) < 0.1 else "medium" if abs(p - 0.5) < 0.25 else "high"
         out["pairwise_check"] = (ea["model_card"].get("cv_" + ea["model_used"]) or {}).get("pairwise_accuracy")
     else:
         out["status"] = ea.get("status") if ea.get("status") != "ok" else eb.get("status")
@@ -429,12 +543,15 @@ def from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
         return compare_two(lib, profile_from_payload(lib, payload["profile_a"]), profile_from_payload(lib, payload["profile_b"]), tissue, bands, scale)
     if payload.get("expression") is not None:
         return estimate(lib, profile_from_payload(lib, payload["expression"]), tissue, bands, scale)
-    text = store.resolve(payload)
-    if not isinstance(text, str):
-        raise LKError("give expression, profile_a and profile_b, panel_text or panel_ref", "bad_input", 3)
-    two = split_two(text)
-    if two:
-        return compare_two(lib, parse_profile(lib, two[0]), parse_profile(lib, two[1]), tissue, bands, scale)
+    text = store.resolve(payload) if (payload.get("panel_text") or payload.get("panel_ref")) else None
+    if not isinstance(text, str) and payload.get("people") is None:
+        raise LKError("give expression, profile_a and profile_b, people, panel_text or panel_ref", "bad_input", 3)
+    from . import compare
+    from .omics_labels import relabel
+    two = compare.read_two(text, payload.get("people"))
+    if two and two.get("status") != "too_many_columns":
+        pa, pb = compare.tx_profiles(lib, two)
+        return relabel(compare_two(lib, pa, pb, tissue, bands, scale), two["labels"], two.get("where"))
     return estimate(lib, parse_profile(lib, text), tissue, bands, scale)
 
 

@@ -286,9 +286,12 @@ def test_population_licence_and_too_many_missing_in_the_digest():
     linage = next((r for r in out["people"][0]["published"] if r["method"] == "principal-component-clinical-aging"), None)
     if linage and linage.get("status") == "ok":
         assert linage["reliability"] == "too_many_missing" and "TOO MANY INPUTS MISSING" in brief
-    line = assess._omics_lines({"kind": "proteome_pair", "status": "ok", "outputs": {"looks_older": "A", "weighted_share_for_A_older": 0.6,
-                                                                                     "features_used": 50},
-                                "organage_difference": {"years_a_minus_b": 2.0, "p_a_older": 0.6}})[0]
+    # protein pairs now live in `pair` (OrganAge on the difference); the digest must carry the licence there
+    res = {"status": "ok", "people": [], "pair": {"readouts": {"looks_older": "A", "weighted_share_for_A_older": 0.6, "features_used": 50},
+                                                  "organage_difference": {"years_a_minus_b": 2.0, "p_a_older": 0.6,
+                                                                          "tier": "published"}},
+           "pair_v2": None, "methylation": None, "omics": [], "notes": []}
+    line = assess.brief(res)
     assert "non-commercial" in line
 
 
