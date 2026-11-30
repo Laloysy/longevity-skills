@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 125,
+  "reference_covered": 137,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -11,7 +11,7 @@
     {
       "topic": "physical_activity",
       "label_zh": "运动与体力活动",
-      "background_rows": 162,
+      "background_rows": 195,
       "cells": {
         "method": {
           "rows": 0,
@@ -107,13 +107,13 @@
           ]
         },
         "population": {
-          "rows": 458,
-          "effects": 97,
-          "papers": 93,
+          "rows": 489,
+          "effects": 112,
+          "papers": 99,
           "skills": [],
-          "latest": "2026-11-26",
+          "latest": "2026-11-30",
           "reference": 16,
-          "covered": 4,
+          "covered": 5,
           "missing": [
             {
               "id": "physical-activity-population-acsm-2011-position-stand",
@@ -221,18 +221,6 @@
               "by": [],
               "doi": [
                 "10.1016/s0140-6736(12)61031-9"
-              ]
-            },
-            {
-              "id": "physical-activity-population-momma-2022-muscle-strengthening",
-              "item": "Muscle-strengthening activities and non-communicable diseases and mortality: meta-analysis",
-              "item_zh": "肌肉力量训练与主要慢性病及死亡风险的荟萃分析",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1136/bjsports-2021-105061"
               ]
             },
             {
@@ -358,7 +346,7 @@
     {
       "topic": "diet_nutrition",
       "label_zh": "饮食与营养",
-      "background_rows": 308,
+      "background_rows": 343,
       "cells": {
         "method": {
           "rows": 0,
@@ -433,13 +421,13 @@
           ]
         },
         "population": {
-          "rows": 505,
+          "rows": 669,
           "effects": 132,
-          "papers": 92,
+          "papers": 97,
           "skills": [],
-          "latest": "2026-11-27",
+          "latest": "2026-11-30",
           "reference": 23,
-          "covered": 8,
+          "covered": 9,
           "missing": [
             {
               "id": "diet-nutrition-population-bop-red-meat",
@@ -517,18 +505,6 @@
               "by": [],
               "doi": [
                 "10.1016/s0140-6736(19)30041-8"
-              ]
-            },
-            {
-              "id": "diet-nutrition-population-lane-2024-upf-umbrella",
-              "item": "Ultra-processed food exposure and adverse health outcomes: umbrella review",
-              "item_zh": "超加工食品暴露与不良健康结局：伞形综述",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1136/bmj-2023-077310"
               ]
             },
             {
@@ -724,22 +700,23 @@
     {
       "topic": "sleep_circadian",
       "label_zh": "睡眠与昼夜节律",
-      "background_rows": 123,
+      "background_rows": 133,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 5,
+          "papers": 6,
           "skills": [
             "epworth-sleepiness-scale",
             "insomnia-severity-index",
+            "pittsburgh-sleep-quality-index",
             "sleep-duration-risk-lookup",
             "stop-bang",
             "wearable-circadian-aging-biomarker"
           ],
-          "latest": "2026-11-26",
+          "latest": "2026-11-30",
           "reference": 9,
-          "covered": 3,
+          "covered": 4,
           "missing": [
             {
               "id": "sleep-circadian-method-consensus-sleep-diary",
@@ -778,18 +755,6 @@
               ]
             },
             {
-              "id": "sleep-circadian-method-psqi",
-              "item": "Pittsburgh Sleep Quality Index (PSQI)",
-              "item_zh": "匹兹堡睡眠质量指数（PSQI）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/0165-1781(89)90047-4"
-              ]
-            },
-            {
               "id": "sleep-circadian-method-sated-sleep-health",
               "item": "Multidimensional sleep health framework (SATED, later extended to RU-SATED)",
               "item_zh": "多维睡眠健康框架（SATED，后扩展为RU-SATED）",
@@ -816,11 +781,11 @@
           ]
         },
         "population": {
-          "rows": 124,
+          "rows": 159,
           "effects": 18,
-          "papers": 39,
+          "papers": 45,
           "skills": [],
-          "latest": "2026-11-27",
+          "latest": "2026-11-30",
           "reference": 17,
           "covered": 4,
           "missing": [
@@ -1067,7 +1032,7 @@
     {
       "topic": "tobacco_alcohol",
       "label_zh": "吸烟与饮酒",
-      "background_rows": 77,
+      "background_rows": 78,
       "cells": {
         "method": {
           "rows": 0,
@@ -1142,11 +1107,11 @@
           ]
         },
         "population": {
-          "rows": 153,
+          "rows": 159,
           "effects": 67,
-          "papers": 52,
+          "papers": 54,
           "skills": [],
-          "latest": "2026-11-26",
+          "latest": "2026-11-30",
           "reference": 21,
           "covered": 2,
           "missing": [
@@ -1437,7 +1402,7 @@
     {
       "topic": "body_weight_metabolism",
       "label_zh": "体重与代谢",
-      "background_rows": 570,
+      "background_rows": 582,
       "cells": {
         "method": {
           "rows": 0,
@@ -1561,11 +1526,11 @@
           ]
         },
         "population": {
-          "rows": 974,
-          "effects": 150,
-          "papers": 156,
+          "rows": 1096,
+          "effects": 153,
+          "papers": 167,
           "skills": [],
-          "latest": "2026-11-27",
+          "latest": "2026-11-30",
           "reference": 22,
           "covered": 9,
           "missing": [
@@ -1821,7 +1786,7 @@
     {
       "topic": "cardiovascular",
       "label_zh": "心血管",
-      "background_rows": 708,
+      "background_rows": 740,
       "cells": {
         "method": {
           "rows": 0,
@@ -1938,11 +1903,11 @@
           ]
         },
         "population": {
-          "rows": 919,
+          "rows": 956,
           "effects": 60,
-          "papers": 144,
+          "papers": 151,
           "skills": [],
-          "latest": "2026-11-27",
+          "latest": "2026-11-30",
           "reference": 24,
           "covered": 11,
           "missing": [
@@ -2128,11 +2093,11 @@
           ]
         },
         "mechanism": {
-          "rows": 43,
+          "rows": 45,
           "effects": 0,
-          "papers": 6,
+          "papers": 7,
           "skills": [],
-          "latest": "2026-11-09",
+          "latest": "2026-11-30",
           "reference": 1,
           "covered": 0,
           "missing": [
@@ -2155,7 +2120,7 @@
     {
       "topic": "brain_cognition",
       "label_zh": "认知与脑",
-      "background_rows": 581,
+      "background_rows": 604,
       "cells": {
         "method": {
           "rows": 0,
@@ -2169,7 +2134,7 @@
             "reactive-agility-fall-history",
             "share-intrinsic-capacity-domains"
           ],
-          "latest": "2026-11-29",
+          "latest": "2026-11-30",
           "reference": 9,
           "covered": 1,
           "missing": [
@@ -2273,11 +2238,11 @@
           ]
         },
         "population": {
-          "rows": 2058,
+          "rows": 2374,
           "effects": 41,
-          "papers": 146,
+          "papers": 157,
           "skills": [],
-          "latest": "2026-11-27",
+          "latest": "2026-11-30",
           "reference": 18,
           "covered": 4,
           "missing": [
@@ -2548,7 +2513,7 @@
     {
       "topic": "musculoskeletal_frailty",
       "label_zh": "肌骨与衰弱",
-      "background_rows": 236,
+      "background_rows": 264,
       "cells": {
         "method": {
           "rows": 0,
@@ -2700,11 +2665,11 @@
           ]
         },
         "population": {
-          "rows": 1084,
-          "effects": 25,
-          "papers": 127,
+          "rows": 1135,
+          "effects": 37,
+          "papers": 135,
           "skills": [],
-          "latest": "2026-11-27",
+          "latest": "2026-11-30",
           "reference": 18,
           "covered": 6,
           "missing": [
@@ -2949,7 +2914,7 @@
     {
       "topic": "mental_social",
       "label_zh": "心理与社交",
-      "background_rows": 87,
+      "background_rows": 109,
       "cells": {
         "method": {
           "rows": 0,
@@ -3100,11 +3065,11 @@
           ]
         },
         "population": {
-          "rows": 247,
-          "effects": 11,
-          "papers": 71,
+          "rows": 309,
+          "effects": 13,
+          "papers": 79,
           "skills": [],
-          "latest": "2026-11-29",
+          "latest": "2026-11-30",
           "reference": 13,
           "covered": 3,
           "missing": [
@@ -3315,14 +3280,15 @@
     {
       "topic": "screening_prevention",
       "label_zh": "筛查与疫苗",
-      "background_rows": 163,
+      "background_rows": 166,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 7,
+          "papers": 8,
           "skills": [
             "audit-c",
+            "fib4-hiv-hcv",
             "fib4-index",
             "finnish-diabetes-risk-score",
             "genome-wide-polygenic-score",
@@ -3330,7 +3296,7 @@
             "sarc-f",
             "stop-bang"
           ],
-          "latest": "2026-11-29",
+          "latest": "2026-11-30",
           "reference": 7,
           "covered": 0,
           "missing": [
@@ -3421,11 +3387,11 @@
           ]
         },
         "population": {
-          "rows": 185,
+          "rows": 192,
           "effects": 0,
-          "papers": 41,
+          "papers": 43,
           "skills": [],
-          "latest": "2026-11-27",
+          "latest": "2026-11-30",
           "reference": 27,
           "covered": 10,
           "missing": [
@@ -3703,7 +3669,7 @@
     {
       "topic": "drugs_supplements",
       "label_zh": "药物与补充剂",
-      "background_rows": 1070,
+      "background_rows": 1092,
       "cells": {
         "method": {
           "rows": 0,
@@ -3784,13 +3750,13 @@
           ]
         },
         "population": {
-          "rows": 1407,
+          "rows": 1819,
           "effects": 71,
-          "papers": 111,
+          "papers": 121,
           "skills": [],
-          "latest": "2026-11-27",
+          "latest": "2026-11-30",
           "reference": 18,
-          "covered": 8,
+          "covered": 9,
           "missing": [
             {
               "id": "drugs-supplements-population-cochrane-antioxidants-mortality",
@@ -3862,18 +3828,6 @@
               "by": [],
               "doi": [
                 "10.1126/scitranslmed.3009892"
-              ]
-            },
-            {
-              "id": "drugs-supplements-population-nmn-rct-2021",
-              "item": "Nicotinamide mononucleotide increases muscle insulin sensitivity in prediabetic women (randomized trial)",
-              "item_zh": "烟酰胺单核苷酸改善糖尿病前期女性肌肉胰岛素敏感性的随机试验",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1126/science.abe9985"
               ]
             },
             {
@@ -3970,11 +3924,11 @@
           ]
         },
         "mechanism": {
-          "rows": 978,
+          "rows": 992,
           "effects": 0,
-          "papers": 35,
+          "papers": 38,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-30",
           "reference": 8,
           "covered": 0,
           "missing": [
@@ -4081,7 +4035,7 @@
     {
       "topic": "environment",
       "label_zh": "环境暴露",
-      "background_rows": 110,
+      "background_rows": 121,
       "cells": {
         "method": {
           "rows": 0,
@@ -4131,11 +4085,11 @@
           ]
         },
         "population": {
-          "rows": 52,
+          "rows": 80,
           "effects": 0,
-          "papers": 12,
+          "papers": 14,
           "skills": [],
-          "latest": "2026-11-27",
+          "latest": "2026-11-30",
           "reference": 23,
           "covered": 2,
           "missing": [
@@ -4486,7 +4440,7 @@
     {
       "topic": "biological_age",
       "label_zh": "生物年龄与时钟",
-      "background_rows": 111,
+      "background_rows": 157,
       "cells": {
         "method": {
           "rows": 0,
@@ -4660,26 +4614,14 @@
           ]
         },
         "population": {
-          "rows": 1204,
+          "rows": 1445,
           "effects": 11,
-          "papers": 84,
+          "papers": 91,
           "skills": [],
-          "latest": "2026-11-27",
+          "latest": "2026-11-30",
           "reference": 12,
-          "covered": 3,
+          "covered": 4,
           "missing": [
-            {
-              "id": "biological-age-population-boa-framework",
-              "item": "Biomarkers of Aging Consortium framework for evaluating longevity interventions",
-              "item_zh": "衰老生物标志物联盟：评估长寿干预的生物标志物框架",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.cell.2023.08.003"
-              ]
-            },
             {
               "id": "biological-age-population-boa-validation",
               "item": "Validation of biomarkers of aging (consortium recommendations)",
@@ -4898,7 +4840,7 @@
     {
       "topic": "genetics",
       "label_zh": "遗传",
-      "background_rows": 335,
+      "background_rows": 342,
       "cells": {
         "method": {
           "rows": 0,
@@ -4991,13 +4933,13 @@
           ]
         },
         "population": {
-          "rows": 1217,
+          "rows": 1450,
           "effects": 0,
-          "papers": 70,
+          "papers": 76,
           "skills": [],
-          "latest": "2026-11-27",
+          "latest": "2026-11-30",
           "reference": 21,
-          "covered": 1,
+          "covered": 2,
           "missing": [
             {
               "id": "genetics-population-aha-prs-statement",
@@ -5141,18 +5083,6 @@
               "by": [],
               "doi": [
                 "10.1073/pnas.0801030105"
-              ]
-            },
-            {
-              "id": "genetics-population-genetics-human-ageing-review",
-              "item": "The genetics of human ageing (Melzer, Pilling, Ferrucci)",
-              "item_zh": "人类衰老遗传学综述（Melzer、Pilling、Ferrucci）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s41576-019-0183-6"
               ]
             },
             {
@@ -5344,7 +5274,7 @@
           "skills": [],
           "latest": "2026-11-09",
           "reference": 8,
-          "covered": 2,
+          "covered": 4,
           "missing": [
             {
               "id": "genetics-mechanism-daf2-lifespan",
@@ -5356,31 +5286,6 @@
               "by": [],
               "doi": [
                 "10.1038/366461a0"
-              ]
-            },
-            {
-              "id": "genetics-mechanism-genage-hagr",
-              "item": "GenAge and Human Ageing Genomic Resources (HAGR)",
-              "item_zh": "GenAge 衰老基因数据库与人类衰老基因组资源（HAGR）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1093/nar/gkad927",
-                "10.1093/nar/gkx1042"
-              ]
-            },
-            {
-              "id": "genetics-mechanism-genetics-of-ageing-kenyon",
-              "item": "The genetics of ageing (Kenyon)",
-              "item_zh": "衰老的遗传学（Kenyon）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/nature08980"
               ]
             },
             {
@@ -5426,7 +5331,7 @@
     {
       "topic": "aging_biology",
       "label_zh": "衰老机制",
-      "background_rows": 969,
+      "background_rows": 1080,
       "cells": {
         "method": {
           "rows": 0,
@@ -5446,11 +5351,11 @@
           "missing": []
         },
         "population": {
-          "rows": 1107,
+          "rows": 1738,
           "effects": 2,
-          "papers": 65,
+          "papers": 79,
           "skills": [],
-          "latest": "2026-11-27",
+          "latest": "2026-11-30",
           "reference": 4,
           "covered": 0,
           "missing": [
@@ -5540,13 +5445,13 @@
           ]
         },
         "mechanism": {
-          "rows": 2452,
+          "rows": 2498,
           "effects": 0,
-          "papers": 85,
+          "papers": 88,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-30",
           "reference": 22,
-          "covered": 1,
+          "covered": 5,
           "missing": [
             {
               "id": "aging-biology-mechanism-aging-atlas",
@@ -5621,30 +5526,6 @@
               ]
             },
             {
-              "id": "aging-biology-mechanism-geroscience",
-              "item": "Geroscience: linking aging to chronic disease",
-              "item_zh": "老年科学：将衰老与慢性病联系起来",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.cell.2014.10.039"
-              ]
-            },
-            {
-              "id": "aging-biology-mechanism-hallmarks-2023",
-              "item": "Hallmarks of aging: an expanding universe (2023)",
-              "item_zh": "衰老标志：不断扩展的领域（2023 版）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.cell.2022.11.001"
-              ]
-            },
-            {
               "id": "aging-biology-mechanism-heterochronic-parabiosis",
               "item": "Rejuvenation of aged progenitor cells by exposure to a young systemic environment",
               "item_zh": "年轻系统环境使衰老祖细胞恢复活力（异时联体）",
@@ -5666,18 +5547,6 @@
               "by": [],
               "doi": [
                 "10.1111/j.1749-6632.2000.tb06651.x"
-              ]
-            },
-            {
-              "id": "aging-biology-mechanism-inflammageing",
-              "item": "Inflammageing: chronic inflammation in ageing, cardiovascular disease and frailty",
-              "item_zh": "炎症衰老：衰老、心血管病与衰弱中的慢性炎症",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s41569-018-0064-2"
               ]
             },
             {
@@ -5753,18 +5622,6 @@
               ]
             },
             {
-              "id": "aging-biology-mechanism-senescence-defining-path",
-              "item": "Cellular senescence: defining a path forward",
-              "item_zh": "细胞衰老：确定前进方向",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.cell.2019.10.005"
-              ]
-            },
-            {
               "id": "aging-biology-mechanism-stem-cell-aging",
               "item": "Stem cell aging: mechanisms, regulators and therapeutic opportunities",
               "item_zh": "干细胞衰老：机制、调控因子与治疗机会",
@@ -5807,22 +5664,23 @@
     {
       "topic": "organ_aging",
       "label_zh": "器官与系统老化",
-      "background_rows": 638,
+      "background_rows": 696,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 7,
+          "papers": 8,
           "skills": [
             "alcohol-burden-of-proof",
             "ckd-epi-2021-egfr",
+            "fib4-hiv-hcv",
             "fruit-vegetable-risk-lookup",
             "hotspot-somatic-sweep",
             "nonoccupational-activity-risk",
             "omniage-mitotic-clonal-hematopoiesis",
             "share-intrinsic-capacity-domains"
           ],
-          "latest": "2026-11-25",
+          "latest": "2026-11-30",
           "reference": 7,
           "covered": 1,
           "missing": [
@@ -5901,11 +5759,11 @@
           ]
         },
         "population": {
-          "rows": 1722,
+          "rows": 2203,
           "effects": 9,
-          "papers": 150,
+          "papers": 166,
           "skills": [],
-          "latest": "2026-11-27",
+          "latest": "2026-11-30",
           "reference": 31,
           "covered": 4,
           "missing": [
@@ -6307,11 +6165,11 @@
           ]
         },
         "mechanism": {
-          "rows": 521,
+          "rows": 578,
           "effects": 0,
-          "papers": 26,
+          "papers": 30,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-30",
           "reference": 6,
           "covered": 0,
           "missing": [
