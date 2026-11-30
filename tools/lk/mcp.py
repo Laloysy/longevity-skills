@@ -216,9 +216,11 @@ TOOLS: List[Dict[str, Any]] = [
                     "acarbose, SGLT2 inhibitors, hormones) suitable for this person? Returns "
                     "the human evidence with sources, every caution checked against the facts you give (a caution whose facts "
                     "are missing comes back as unknown, with the facts to ask for in missing_facts), what to monitor, and a "
-                    "lean derived by fixed rules (not_advised, clinician_first, reasonable_to_consider, "
-                    "insufficient_human_evidence). Read the person's conditions and medicines from their words and pass them "
-                    "with the listed values; pass an empty list when they have none. No dose is given and nothing is decided "
+                    "lean derived by fixed rules (not_advised, clinician_first, needs_facts, reasonable_to_consider, "
+                    "insufficient_human_evidence), and evidence_gaps (people like this one were not included in the "
+                    "evidence; not a caution). Read the person's conditions and medicines from their words and pass them "
+                    "with the listed values; pass an empty list when they have none. A word the engine does not recognise "
+                    "makes that whole list unknown. No dose is given and nothing is decided "
                     "for the person.",
      "inputSchema": {"type": "object", "required": ["intervention"], "properties": {
          "intervention": {"type": "string"},
