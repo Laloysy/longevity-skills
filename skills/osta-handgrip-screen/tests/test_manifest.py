@@ -96,3 +96,13 @@ def test_missing_file(tmp_path):
                            '--measurements', str(tmp_path / 'absent.csv'), '--out', str(out)])
     assert proc.returncode == 3
     assert (out / 'problems.json').exists()
+
+
+def test_printed_osta_formula():
+    # Methods: OSTA = 0.2 x [body weight (kg) - age (years)]; applied without truncation.
+    from personal_report import calculate
+    r = calculate({'body_weight_kg': 55, 'dominant_grip_mean_kg': 16.5}, 80, 'female')
+    assert r['osta_index'] == -5.0 and r['osta_category'] == '高风险'
+    r = calculate({'body_weight_kg': 70, 'dominant_grip_mean_kg': 28}, 75, 'male')
+    assert r['osta_index'] == -1.0 and r['possible_osteoporosis'] == '符合'
+    assert r['possible_sarcopenia'] == '不符合' and r['possible_osteosarcopenia'] == '不符合'
