@@ -138,9 +138,21 @@ class Library:
     # --- evaluation mode: keep a benchmark's answer sources out of reach ---
     @property
     def evaluation(self) -> Optional[str]:
-        """The benchmark named in $LONGEVITY_EVAL when data/benchmarks.json lists it, else None."""
-        name = (os.environ.get(EVAL_ENV) or "").strip()
-        return name if name and name in self._benchmarks() else None
+        """The benchmark named in $LONGEVITY_EVAL (set by --eval too), as its id in data/benchmarks.json; None when the
+        variable is unset or empty. A name the file does not list (compared without regard to case, against `id` and
+        `name`) is an error, not a silent switch back to normal mode: a typo would otherwise run the held-out skills."""
+        given = (os.environ.get(EVAL_ENV) or "").strip()
+        if not given:
+            return None
+        benchmarks = self._benchmarks()
+        wanted = given.casefold()
+        for bid, bench in benchmarks.items():
+            if wanted in {str(bid).casefold(), str(bench.get("name") or "").casefold()}:
+                return bid
+        known = ", ".join(sorted(benchmarks)) or "none (data/benchmarks.json is missing or unreadable)"
+        raise LKError(f"--eval / ${EVAL_ENV}={given!r} is not a benchmark listed in data/benchmarks.json (known: {known}); "
+                      f"nothing was run, because an unknown name would leave its held-out skills available",
+                      "unknown_benchmark", 2)
 
     def _benchmarks(self) -> Dict[str, Dict[str, Any]]:
         cached = getattr(self, "_benchmarks_cache", None)
@@ -148,7 +160,7 @@ class Library:
             path = self.root / "data" / "benchmarks.json"
             try:
                 cached = {b["id"]: b for b in json.loads(path.read_text(encoding="utf-8")).get("benchmarks", [])} if path.is_file() else {}
-            except (ValueError, KeyError, TypeError):
+            except (ValueError, KeyError, TypeError, AttributeError):
                 cached = {}
             self._benchmarks_cache = cached
         return cached
@@ -201,4 +213,6 @@ class no_bytecode:
 
 
 def open_library(given: Optional[str] = None) -> Library:
-    return Library(locate(given))
+    lib = Library(locate(given))
+    lib.evaluation  # an unknown --eval / $LONGEVITY_EVAL name stops here, before any command runs
+    return lib

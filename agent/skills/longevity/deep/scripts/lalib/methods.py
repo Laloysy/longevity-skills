@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 from . import native
-from .common import (EXIT_BLOCKED, EXIT_INPUT, LAError, data, load_json, longevity_skills_home,
+from .common import (EXIT_BLOCKED, EXIT_INPUT, EXIT_USAGE, LAError, data, load_json, longevity_skills_home,
                      now_iso, sha256_file, skillkit, write_json)
 
 CPG_KEY = re.compile(r"^cg\d{8}$")
@@ -28,6 +28,35 @@ AUTO_TIERS = {"A", "tool"}
 # Tier-B skills that run only through the VCF -> 23andMe adapter (lalib/pgx.py, `la.py insights pgx`), never via plan/run.
 GENOTYPE_ADAPTER_SKILLS = {"cpic-pharmacogenomics", "nutrigenetic-variant-panel"}
 COVERAGE_ROW = re.compile(r"`([a-z0-9_]+)`[）)]?\s*\|[^|]*\|[^|]*\|\s*([\d.]+)%（缺\s*(\d+)/(\d+)）")
+
+
+EVAL_ENV = "LONGEVITY_EVAL"
+
+
+def held_out_for_evaluation(home: Path) -> Dict[str, str]:
+    """Skills the benchmark named in $LONGEVITY_EVAL holds out (answer sources and skills fitted on its test individuals,
+    data/benchmarks.json of the library), as {skill: why}. Empty when the variable is unset. A name the file does not
+    list (compared without regard to case, against `id` and `name`), or a file that cannot be read, is an error: the
+    analysis must not fall back to running everything."""
+    given = (os.environ.get(EVAL_ENV) or "").strip()
+    if not given:
+        return {}
+    path = home / "data" / "benchmarks.json"
+    try:
+        listed = load_json(path).get("benchmarks") or []
+    except (OSError, ValueError, AttributeError) as exc:
+        raise LAError(f"${EVAL_ENV}={given!r} is set but {path} cannot be read ({exc}); nothing runs in evaluation mode "
+                      "without the list of held-out skills", EXIT_BLOCKED)
+    wanted = given.casefold()
+    for bench in listed:
+        if isinstance(bench, dict) and wanted in {str(bench.get("id") or "").casefold(), str(bench.get("name") or "").casefold()}:
+            out = {s: "holds this benchmark's answers" for s in bench.get("answer_sources") or []}
+            for s, why in (bench.get("held_out_skills") or {}).items():
+                out.setdefault(s, f"fitted on this benchmark's test individuals: {why}")
+            return out
+    known = ", ".join(sorted(str(b.get("id")) for b in listed if isinstance(b, dict))) or "none"
+    raise LAError(f"${EVAL_ENV}={given!r} is not a benchmark listed in {path} (known: {known}); nothing was run, because "
+                  "an unknown name would leave its held-out skills available", EXIT_USAGE)
 
 
 def _name_for_kit(name: str) -> str:
@@ -147,6 +176,7 @@ def plan(st: Dict[str, Any], ws_root: Path) -> Dict[str, Any]:
     home = longevity_skills_home()
     kit = skillkit()
     cat = load_json(home / "catalog.json")
+    held_out = held_out_for_evaluation(home)
     gate = data("platform_requirements.json")["modalities"]
     pol = data("license_policy.json")
     mode = st["member"].get("mode", "commercial")
@@ -174,6 +204,8 @@ def plan(st: Dict[str, Any], ws_root: Path) -> Dict[str, Any]:
 
     for s in cat["skills"]:
         name = s["name"]
+        if name in held_out:
+            continue  # evaluation mode: hidden, as the engine hides it (not listed, not planned)
         if not s.get("has_script") or s["tier"] not in AUTO_TIERS or name in GENOTYPE_ADAPTER_SKILLS:
             continue
         intents_data = {d for i in cat["intents"] if i["id"] in s.get("intents", []) for d in i["data"]}
@@ -387,6 +419,8 @@ def _epiage_coverage(report_md: Path) -> Dict[str, Dict[str, Any]]:
 
 def _run_skill(home: Path, it: Dict[str, Any], member: Dict[str, Any], out: Path) -> Dict[str, Any]:
     name = it["method"]
+    if name in held_out_for_evaluation(home):
+        raise LAError(f"{name} is held out in evaluation mode (${EVAL_ENV}); it was not run", EXIT_BLOCKED)
     manifest = load_json(home / "skills" / name / "skill.json")
     entry = manifest["entry"]
     script = home / "skills" / name / entry["script"]
@@ -511,6 +545,7 @@ def run(st: Dict[str, Any], ws_root: Path, only: Optional[List[str]] = None,
     if not st.get("methods"):
         raise LAError("run `la.py methods plan` first", EXIT_INPUT)
     home = longevity_skills_home()
+    held_out = held_out_for_evaluation(home)
     member = st["member"]
     done = []
     sysmap = data("systems.json")
@@ -531,6 +566,12 @@ def run(st: Dict[str, Any], ws_root: Path, only: Optional[List[str]] = None,
     methyl_bad = None
     for it in order:
         if it["status"] not in ("ready", "failed") or (only and it["method"] not in only):
+            continue
+        if it["method"] in held_out:
+            # planned outside evaluation mode, run inside it: not run, and nothing of an earlier run is reported
+            it.update(status="not_run_held_out", result={"exit": EXIT_BLOCKED, "readouts": []},
+                      reasons=["held out in evaluation mode; re-run `la.py methods plan`"])
+            done.append({"method": it["method"], "status": it["status"], "readouts": 0})
             continue
         uses_methyl = it["method"] == "epiage" or (it.get("run") or {}).get("cpg")
         if uses_methyl and methyl_bad:
@@ -587,7 +628,7 @@ def run(st: Dict[str, Any], ws_root: Path, only: Optional[List[str]] = None,
                 raise LAError(f"could not save progress ({e}); free space and re-run `methods run`", EXIT_INPUT)
     readouts: List[Dict[str, Any]] = []
     for it in st["methods"]["items"]:
-        if it.get("status") == "done":
+        if it.get("status") == "done" and it["method"] not in held_out:
             readouts.extend(it["result"].get("readouts") or [])
     rp = ws_root / "work" / "readouts.json"
     write_json(rp, {"generated_at": now_iso(), "member": member.get("id"), "mode": st["methods"].get("mode"), "readouts": readouts})

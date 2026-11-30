@@ -57,7 +57,9 @@ def test_evaluation_mode_holds_out_answer_sources(monkeypatch, capsys):
     assert err.value.code == "excluded_for_evaluation"
     assert "ckd-epi-2021-egfr" in lib.skills, "methods that do not hold the answers stay available"
     monkeypatch.setenv("LONGEVITY_EVAL", "not-a-benchmark")
-    assert Library(ROOT).evaluation is None
+    with pytest.raises(LKError) as err:
+        Library(ROOT).evaluation
+    assert err.value.code == "unknown_benchmark" and err.value.exit_code == 2
     monkeypatch.delenv("LONGEVITY_EVAL")
     assert main(["--library", str(ROOT), "--eval", "longevitybench", "version"]) == 0
     assert json.loads(capsys.readouterr().out)["evaluation"] == "longevitybench"
@@ -161,3 +163,21 @@ def test_sources_read_back_match_the_file():
     assert written == len(SOURCES) == len({s["id"] for s in SOURCES})
     paths = {s["path"] for s in SOURCES}
     assert "data/interventions.json" in paths, "the intervention rule table is a data source of advise"
+
+
+def test_evaluation_names_are_case_insensitive_and_unknown_names_stop(monkeypatch, capsys):
+    for given in ("LongevityBench", "LONGEVITYBENCH", " longevitybench "):
+        monkeypatch.setenv("LONGEVITY_EVAL", given)
+        lib = Library(ROOT)
+        assert lib.evaluation == "longevitybench" and "opengenes" not in lib.skills
+    monkeypatch.setenv("LONGEVITY_EVAL", "")
+    assert Library(ROOT).evaluation is None
+    monkeypatch.delenv("LONGEVITY_EVAL")
+    for argv in (["--eval", "longevity-bench"], ["--eval=nope"]):
+        code = main(["--library", str(ROOT), *argv, "methods"])
+        out = json.loads(capsys.readouterr().out)
+        assert code == 2 and out["error"] == "unknown_benchmark", argv
+        monkeypatch.delenv("LONGEVITY_EVAL", raising=False)
+    code = main(["--library", str(ROOT), "--eval", "LongevityBench", "methods"])
+    assert code == 0 and "opengenes" not in capsys.readouterr().out
+    monkeypatch.delenv("LONGEVITY_EVAL", raising=False)
