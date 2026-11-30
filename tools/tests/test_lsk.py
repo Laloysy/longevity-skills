@@ -441,3 +441,14 @@ def test_dispatch_check_is_skipped_without_the_repositories(tmp_path, monkeypatc
     errors, skipped = dispatch.check({})
     assert errors == [] and len(skipped) == 2
     assert dispatch.whitelists("X_SKILLS = ['a', 'b']\nY = {'c'}\nZ_SKILLS: tuple = ('d',)\n") == {"X_SKILLS": ["a", "b"], "Z_SKILLS": ["d"]}
+
+
+def test_dispatch_check_reads_the_parts_of_the_single_skill(monkeypatch):
+    """The coach and the analyst now live under agent/skills/longevity; without the env variables they are checked there."""
+    from tools.lsk import dispatch
+    from tools.lsk.common import ROOT
+    monkeypatch.delenv("LONGEVITY_COACH_DIR", raising=False)
+    monkeypatch.delenv("LONGEVITY_ANALYST_DIR", raising=False)
+    manifests = {p.parent.name: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "skills").glob("*/skill.json")}
+    errors, skipped = dispatch.check(manifests)
+    assert skipped == [] and errors == []

@@ -6,9 +6,11 @@ whitelists in lalib/methods.py). Every name must be a skill in this library,
 and a tier A skill that is still a draft must carry 仍在验证 on the coach line
 that mentions it.
 
-The repositories are found through LONGEVITY_COACH_DIR / LONGEVITY_ANALYST_DIR,
-else as sibling checkouts of this one. A repository that is not there is
-skipped, so the check is optional in CI.
+Both now live in this repository, as parts of the single `longevity` skill:
+agent/skills/longevity/coach (the coach) and agent/skills/longevity/deep (the
+analyst). LONGEVITY_COACH_DIR / LONGEVITY_ANALYST_DIR still point the check at
+an old standalone checkout instead (its own layout); a part that is not there
+is skipped.
 """
 
 from __future__ import annotations
@@ -23,6 +25,8 @@ from .common import ROOT
 
 COACH_DOC = Path("skills/longevity-coach/hosts/standalone.md")
 ANALYST_METHODS = Path("skills/longevity-analyst/scripts/lalib/methods.py")
+IN_REPO_COACH_DOC = Path("agent/skills/longevity/coach/hosts/standalone.md")
+IN_REPO_ANALYST_METHODS = Path("agent/skills/longevity/deep/scripts/lalib/methods.py")
 COMMON_METHODS = "常用方法"
 STILL_CHECKING = "仍在验证"
 _NAME = re.compile(r"`([a-z0-9][a-z0-9-]*[a-z0-9])`")
@@ -84,14 +88,15 @@ def check(manifests: Dict[str, Dict[str, Any]]) -> Tuple[List[str], List[str]]:
     """(errors, notes). Notes say which repositories were skipped."""
     errors: List[str] = []
     notes: List[str] = []
-    coach = repo("LONGEVITY_COACH_DIR", "longevity-coach-skill")
-    if coach and (coach / COACH_DOC).exists():
-        errors += check_coach(coach / COACH_DOC, manifests)
+    coach_doc = (Path(os.environ["LONGEVITY_COACH_DIR"]) / COACH_DOC) if os.environ.get("LONGEVITY_COACH_DIR") else ROOT / IN_REPO_COACH_DOC
+    if coach_doc.exists():
+        errors += check_coach(coach_doc, manifests)
     else:
-        notes.append("coach repository not found (set LONGEVITY_COACH_DIR); skipped")
-    analyst = repo("LONGEVITY_ANALYST_DIR", "longevity-analyst-skill")
-    if analyst and (analyst / ANALYST_METHODS).exists():
-        errors += check_analyst(analyst / ANALYST_METHODS, manifests)
+        notes.append(f"coach host doc not found ({coach_doc}); skipped")
+    analyst = ((Path(os.environ["LONGEVITY_ANALYST_DIR"]) / ANALYST_METHODS) if os.environ.get("LONGEVITY_ANALYST_DIR")
+               else ROOT / IN_REPO_ANALYST_METHODS)
+    if analyst.exists():
+        errors += check_analyst(analyst, manifests)
     else:
-        notes.append("analyst repository not found (set LONGEVITY_ANALYST_DIR); skipped")
+        notes.append(f"analyst methods not found ({analyst}); skipped")
     return errors, notes

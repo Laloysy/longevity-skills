@@ -22,6 +22,8 @@ README = ROOT / "README.md"
 PLUGIN = ROOT / ".claude-plugin" / "plugin.json"
 # The light plugin (one routing skill + MCP) carries the same release version.
 AGENT_PLUGIN = ROOT / "agent" / ".claude-plugin" / "plugin.json"
+# The same entry for other hosts: Codex and Cursor read these manifests (version kept in step with VERSION).
+AGENT_PLUGINS_OTHER = (ROOT / "agent" / ".codex-plugin" / "plugin.json", ROOT / "agent" / ".cursor-plugin" / "plugin.json")
 LEGACY_REGISTRY = SKILLS / "_registry" / "processed_dois.jsonl"
 LEGACY_METHOD_MAP = SKILLS / "_registry" / "method_map.json"
 KIT_SOURCE = ROOT / "tools" / "skillkit" / "skillkit.py"

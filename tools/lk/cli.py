@@ -282,7 +282,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--age", type=float)
             p.add_argument("--sex")
             p.add_argument("--fact", action="append", default=[], metavar="KEY=VALUE",
-                           help="a number the checks use: " + ", ".join(f"{k} ({u})" for k, u in advise.NUMERIC.items()))
+                           help="a number the checks use: " + ", ".join(f"{k} ({u})" for k, u in advise.NUMERIC.items()).replace("%", "%%"))
             p.add_argument("--condition", action="append", default=[])
             p.add_argument("--medication", action="append", default=[])
             p.add_argument("--no-conditions", action="store_true", help="the person has none of the listed conditions")

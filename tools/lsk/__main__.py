@@ -23,7 +23,7 @@ import sys
 from typing import List
 
 from . import catalog, datasets, dispatch, evidence, frontmatter, manifest, readme, registry, testrun, vendor
-from .common import AGENT_PLUGIN, CATALOG, PLUGIN, README, dump_json, read_json, write_json
+from .common import AGENT_PLUGIN, AGENT_PLUGINS_OTHER, CATALOG, PLUGIN, README, dump_json, read_json, write_json
 from .doi import normalize_doi
 
 
@@ -80,9 +80,9 @@ def cmd_check() -> int:
     status |= _report(dispatch_errors, "dispatch (coach 常用方法, analyst whitelists)" + (f" [{'; '.join(skipped)}]" if skipped else ""))
     if not errors:
         status |= cmd_catalog(check=True)
-    for path in (PLUGIN, AGENT_PLUGIN):
+    for path in (PLUGIN, AGENT_PLUGIN, *AGENT_PLUGINS_OTHER):
         if path.exists():
-            rel = path.relative_to(path.parents[2]).as_posix() if path == AGENT_PLUGIN else ".claude-plugin/plugin.json"
+            rel = path.relative_to(path.parents[2]).as_posix() if path != PLUGIN else ".claude-plugin/plugin.json"
             status |= _report([] if read_json(path) == plugin_manifest(path) else [f"{rel} version differs from VERSION (run: python3 -m tools.lsk build)"], rel)
     status |= cmd_readme(check=True)
     return status
@@ -116,7 +116,7 @@ def cmd_build() -> int:
     print(f"SKILL.md tier lines updated: {len(rewritten)}")
     status = cmd_catalog(check=False)
     status |= cmd_readme(check=False)
-    for path in (PLUGIN, AGENT_PLUGIN):
+    for path in (PLUGIN, AGENT_PLUGIN, *AGENT_PLUGINS_OTHER):
         if path.exists() and write_json(path, plugin_manifest(path)):
             print(f"{path.parent.parent.name}/{path.parent.name}/plugin.json version written")
     return status

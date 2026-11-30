@@ -230,7 +230,7 @@ def estimate_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], b
             "used": {k: used[k]["from"] for k in keys}, "ignored": ignored, "problems": problems,
             "caveats_zh": ["美国成人参考人群，没有在中国人群验证；80 表示 80 岁及以上。",
                            "这是“这些化验值像多少岁的人”，不是生物年龄：和实际年龄的差没有验证过与健康结局的关系。",
-                           f"留出数据上（{meta['held_out']}，与 LongevityBench 同类的 21 项）平均误差约 "
+                           f"留出数据上（{meta['held_out']}，21 项常规化验和体测）平均误差约 "
                            f"{meta['validation'].get('longevitybench_like', {}).get('mae')} 岁，90% 区间覆盖约 "
                            f"{meta['validation'].get('longevitybench_like', {}).get('coverage_90')}。"]}
 

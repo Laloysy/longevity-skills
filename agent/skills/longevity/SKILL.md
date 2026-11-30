@@ -1,47 +1,60 @@
 ---
 name: longevity
 description: >-
-  Published longevity and ageing methods, an evidence store and within-person variation data behind one command
-  (`longevity`) or MCP server. Use whenever a question gives a person's blood tests or body measurements, in any
-  language (English report or NHANES-style names such as "Albumin (g/dL)", "Lymphocyte percent (%)", "White blood cell
-  count (1000 cells/uL)" are accepted): phenotypic or biological age, 5/10/15/20-year mortality risk and model survival
-  (PhenoAge Gompertz model; needs age), which of two people has higher mortality risk, eGFR and kidney stage, China-PAR
-  10-year cardiovascular risk, body fat from tape measurements, methylation or proteomic clocks. Also: what papers say
-  about a drug, supplement, diet or gene (NMN, rapamycin, fasting); whether an intervention (caloric restriction,
-  fasting, exercise, rapamycin, supplements) suits a given person; whether a lab change is real or within normal
-  variation; and (research) whether a clock readout differs between two groups of a public methylation dataset.
-  生物年龄、表型年龄、死亡风险、肾小球滤过率、心血管风险、体脂率、甲基化年龄、补剂或药物证据、某项干预适不适合我、指标变化是不是真的。
+  Longevity and ageing: one entry over the `longevity` engine (published methods, evidence, within-person variation)
+  and a long-term coach. Use first when a message holds one or two people's measurements (blood tests, body
+  measurements, DNA methylation cg sites with beta values, plasma protein NPX, gene expression) and asks how old they
+  look, which age band, which of two is older, survival or how long they will live: run `longevity assess`. Also:
+  whether an intervention (fasting, caloric restriction, exercise, rapamycin, a supplement) suits this person
+  (`longevity advise`); whether a change or a clock retest is beyond normal variation; two groups of a public dataset
+  (research); what papers say about a drug or supplement; coaching one member over time.
+  像多少岁、哪个年龄段、两人谁更老、能活多久、生物年龄、甲基化年龄、蛋白组年龄、死亡风险、某项干预适不适合我、断食、补剂有没有用、
+  变化是不是真的、复测、时钟年轻了吗、公开数据集两组比较、长寿教练、抗衰、健康管理、打卡、复盘、坚持不下去、血压、血糖、血脂、用药、剂量。
 ---
 
 # longevity
 
-不要自己按记忆套公式，也不要逐个读库里的技能目录：用下面的工具或命令，结果里有论文、验证状态和来源。
+先在下表找到这条消息对应的一行，照抄命令（输出 JSON）。只读到这里也能用。
 
-## 怎么调用
+| 消息里是什么 | 照抄这条命令 |
+|---|---|
+| 一个或两个人的测量值（化验、体测、甲基化 cg 位点与 beta、蛋白 NPX、基因表达），问像多少岁、哪个年龄段、谁更老、能活多久 | 把消息原样存成 `msg.txt`，运行 `longevity assess msg.txt` |
+| 某项干预适不适合这个人 | `longevity advise 热量限制 --age 52 --sex male --fact bmi=27.5 --condition gout --no-medications` |
+| 一项指标前后两次的变化是不是真的 | `longevity change --marker 收缩压 --before 138 141 135 --after 131 129 128 --gap-days 30` |
+| 三次及以上带日期的结果，或衰老时钟复测 | `longevity trend --marker 空腹血糖 --series 2024-09-03:5.0 2025-09-02:5.3 2026-09-01:5.6` |
+| 公开数据集里两组样本比较（研究） | `longevity geo-fetch GSE25395 --out gse`（再按输出的文件跑 `annotations`、`series-clocks`、`contrast`，见下文第 4 条） |
+| 某个药物、补剂、饮食，论文怎么说 | `longevity evidence NMN` |
 
-有 MCP 工具（`assess`、`run_method`、`find_methods`、`read_method`、`advise_intervention`、`query_evidence`、`review_change`、`review_trend`、`plan_experiment`，研究用途的 `fetch_geo_series`、`series_clocks`、`list_annotations`、`contrast_groups`）就直接用。没有就用命令行，按顺序试：
+没有 `longevity` 命令时，把命令开头换成 `uvx --from git+https://github.com/zwbao/longevity-skills longevity`，或在仓库检出里换成 `python3 longevity`。上下文里已有 "longevity plugin: already computed" 一段时，不用再算，直接用里面的数字。
 
-1. `longevity …`（已安装）。没有的话可以先装：`uv tool install git+https://github.com/zwbao/longevity-skills`
-2. `uvx --from git+https://github.com/zwbao/longevity-skills longevity …`（不安装；第一次要下载）
-3. 在仓库检出里：`python3 longevity …`
+**最终答案永远给一个预测值。** 方法可以因为输入不足不出数，照实说原因；但你必须结合全部证据（算出的读数、年龄、病史、用药、生物学常识）给出最可能的那个选项或数值，再用一句话说把握大小。不要用"分不清""说不准"代替答案，也不要只说"请咨询医生"了事。
 
-输出都是 JSON。`longevity --help` 列出全部命令。
+急症（胸痛、呼吸困难、中风征兆、意识改变、想伤害自己）回复第一句是"建议你现在就拨打 120 或尽快就医。"
 
-## 步骤
+## 接下来读哪一份
 
-1. **有个人数据就先 `assess`**：`longevity assess 化验.txt`（或把文本传给 MCP 的 `assess`）。它对文本里的每个人运行数据够用的全部已发表方法；年龄未知时附上参考估计；两份组学并排时判断谁更老。如果上下文里已经有"longevity plugin: already computed"这段，就不用再算，直接用里面的数字。
-   - 结果的 `unmatched` 是没有方法用到的名字。只是写法不同的，判断它对应库里的哪一项，用 `name_map` 再调一次。
-   - 要一个方法的全部细节或缺项说明：`longevity describe <方法>`、`longevity run <方法> …`。
-2. **问某项干预适不适合这个人**：`longevity advise 热量限制 --age 52 --fact bmi=27.5 --condition gout --no-medications`。从用户的话里读出疾病和用药，按命令帮助里的固定取值传入；没有就明确传"无"。结果的 `missing_facts` 是还该问用户的信息。
-3. **查证据**：`longevity evidence NMN`。
-4. **看变化**：`longevity change --marker 收缩压 --before 138 --after 131`；有多次带日期的结果用 `longevity trend`。
-5. **队列分析（研究用途）**：比较一个公开数据集里两组样本的时钟读数。`longevity geo-fetch <GSE> --out dir` 取数，`longevity series-clocks --betas … --out values.csv` 算时钟，`longevity annotations <注释文件>` 看字段，自己判断哪个是实足年龄、哪个标识同一个人，再 `longevity contrast --input spec.json`。
+- 这是一位会员的长期陪伴（建档、打卡、复盘、复测、主动关怀、问医生的单子）：读 [coach/README.md](coach/README.md)，按里面的宿主文件走。
+- 只问一个结论的短问答：[coach/references/short-qa.md](coach/references/short-qa.md)。
+- 某项干预能不能做：[coach/references/intervention-advice.md](coach/references/intervention-advice.md)。
+- 复测、"生物年龄降了吗"：[coach/references/retest-response.md](coach/references/retest-response.md)。
+- 用户交来一个数据文件夹、要整套报告或数字孪生：读 [deep/README.md](deep/README.md)，按 01–06 走。消息里贴了几项数字不算，走上表。
+
+## 工具与命令细节
+
+有 MCP 工具（`assess`、`run_method`、`find_methods`、`read_method`、`advise_intervention`、`query_evidence`、`review_change`、`review_trend`、`plan_experiment`，研究用途的 `fetch_geo_series`、`series_clocks`、`list_annotations`、`contrast_groups`）就直接用，和命令一一对应。`longevity --help` 列出全部命令。
+
+1. **个人数据**：`assess` 对文本里的每个人运行数据够用的全部已发表方法；年龄未知时附上本库的参考估计；两份组学并排时判断谁更老。
+   - `unmatched` 是没有方法用到的名字。只是写法不同的，判断它对应库里的哪一项，用 `--name-map '{"原名":"库里的名字"}'` 再调一次。
+   - 一个方法的全部细节或缺项：`longevity describe <方法>`、`longevity run <方法> …`。
+2. **干预**：从用户的话里读出疾病和用药，按 `longevity advise --help` 的固定取值传 `--condition`、`--medication`；确实没有就传 `--no-conditions`、`--no-medications`。数值用 `--fact 键=值`。结果的 `missing_facts` 是还该问的信息。要填哪些事实见 `docs/intervention-checklist.md`，规则表在 `data/interventions.json`。
+3. **变化**：两次用 `change`，三次及以上用 `trend`；`plan` 算单人实验能不能看出效果，`predict` 算对他有用的概率（统计模型估计）。
+4. **队列分析（研究用途）**：`geo-fetch` 取数，`series-clocks --betas … --out values.csv` 算时钟，`annotations` 看字段，由你判断哪个是实足年龄、哪个标识同一个人，再写 spec 运行 `longevity contrast --input spec.json`。
 
 ## 规则
 
-- 用工具算出的数字，不凭眼力估，也不手算；再结合工具看不到的信息（病史、用药、妊娠）作答，并说明依据了哪个结果、出自哪里。
-- 回答时写明结果的层级和标签（已发表方法、本库的参考估计、仅限研究），以及论文和 DOI。
-- `status` 不是 `ok` 时照实转告原因（`input_problem`、`not_computed`、`refused`、`missing_dependency`、`error`），不要换别的方法或自己估算来代替；算不了就说算不了。
-- 结果为 `refused` 时，只有用户明白风险后才能加 `--allow-draft` 或 `--allow-mixed-dates`。
+- 数字用工具算，不凭眼力估，也不手算；再结合工具看不到的信息（病史、用药、妊娠）作答，说明依据了哪个结果、出自哪里。
+- 写明结果的层级（已发表方法、本库的参考估计、仅限研究）和论文、DOI。
+- `status` 不是 `ok` 时照实说原因（`input_problem`、`not_computed`、`refused`、`missing_dependency`、`error`），不拿别的方法的数冒充这个方法的读数；然后按上面的规则给出你的预测，说明这是你的判断（AI 判断）和把握大小。
+- 结果为 `refused` 时，只有用户明白风险后才加 `--allow-draft` 或 `--allow-mixed-dates`。
 - 动物和细胞实验的结论不是人的效果；证据库里没有某个名字，不说明它安全或无效。
-- 不给剂量，不替用户决定开始、停止或更换药物；出现急症（胸痛、呼吸困难、意识改变等）先让用户拨打急救电话（中国大陆 120）或立即就医。
+- 剂量：没有带来源的剂量时，给常用范围，标明"这是 AI 判断，把握不大"，请他和医生确认；在用的药要开始、停止、更换或调整，请他先和医生确认。

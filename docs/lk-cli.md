@@ -87,7 +87,7 @@ python3 longevity version
 
 ## 精简接入技能
 
-`agent/skills/longevity/SKILL.md` 是一个路由技能，告诉 Agent 用 `longevity` 命令或 MCP 工具，而不是逐个读库里的全部技能目录。
+`agent/skills/longevity/SKILL.md` 是唯一的技能：开头一张决策表（每行一条可以照抄的命令）和"最终答案永远给一个预测值"的规则，告诉 Agent 用 `longevity` 命令或 MCP 工具，而不是逐个读库里的全部技能目录。会员长期陪伴在 `coach/`，整套深度分析在 `deep/`，按需加载，不单独注册成技能。
 
-- Claude Code：先装好 `longevity` 命令，再 `/plugin marketplace add zwbao/longevity-skills`，安装插件 `longevity`（`/plugin install longevity@longevity-skills`）。这个插件只含路由技能和 MCP 配置；原来的 `longevity-skills` 插件（全部技能）不变。
+- Claude Code：先装好 `longevity` 命令，再 `/plugin marketplace add zwbao/longevity-skills`，安装插件 `longevity`（`/plugin install longevity@longevity-skills`）。这个插件只含这一个技能和 MCP 配置；原来的 `longevity-skills` 插件（全部技能）不变。
 - 其他 Agent：`npx skills add zwbao/longevity-skills --skill longevity`，或者把 `agent/skills/longevity/` 复制到 Agent 的技能目录。
