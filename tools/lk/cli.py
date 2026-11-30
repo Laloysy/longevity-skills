@@ -446,7 +446,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--age", type=float)
             p.add_argument("--sex")
             p.add_argument("--fact", action="append", default=[], metavar="KEY=VALUE[ UNIT]",
-                           help="a number the checks use, in its own unit or with a unit to convert from (ferritin=120 ng/mL): "
+                           help="a number the checks use, in its own unit or with a unit to convert from, written "
+                                "\"ferritin=120 ng/mL\" (the space may be left out): "
                                 + ", ".join(f"{k} ({u})" for k, u in advise.NUMERIC.items()).replace("%", "%%"))
             p.add_argument("--dose-value", type=float, help="the dose the person states (the engine never proposes one)")
             p.add_argument("--dose-unit", help="mg, g, mcg or IU")
@@ -466,6 +467,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                     spec = json.loads(raw)
                 except json.JSONDecodeError as exc:
                     raise LKError(f"--input is not JSON: {exc}", "bad_input", 3) from exc
+                if not isinstance(spec, dict):
+                    raise LKError("--input must hold a JSON object (intervention and the person's facts)", "bad_input", 3)
             else:
                 spec = {}
             if a.intervention:
@@ -479,8 +482,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                 key, sep, value = item.partition("=")
                 if not sep or key.strip() not in advise.NUMERIC:
                     raise LKError(f"--fact takes KEY=VALUE with KEY one of {', '.join(advise.NUMERIC)}", "usage", 2)
-                number, _, unit = value.strip().partition(" ")
-                spec[key.strip()] = {"value": number, "unit": unit.strip()} if unit.strip() else number
+                # a number, then an optional unit with or without a space ("ferritin=120 ng/mL", "ferritin=120ng/mL")
+                number, unit = advise.split_value_unit(value)
+                spec[key.strip()] = {"value": number, "unit": unit} if unit else number
             if a.dose_value is not None:
                 spec["dose"] = {"value": a.dose_value, "unit": a.dose_unit, "per": a.dose_per, "times": a.dose_times,
                                 "every_days": a.dose_every_days}

@@ -181,11 +181,15 @@ def test_unknown_coverage_is_never_more_lenient_than_known():
     assert unknown["lean"] == "needs_facts" and "bmi" in unknown["missing_facts"], "unknown BMI is asked for, not assumed covered"
 
 
-def test_a_single_trial_gap_does_not_undo_a_meta_analysis():
+def test_a_trial_in_the_meta_analysis_limits_it():
+    # 2026-11-30 third round: the ADF trial is one of the network meta-analysis's included trials, so its exclusion names
+    # the meta-analysis (limits), and the review's chronic-disease caution now applies on its own
     out = run(intervention="intermittent fasting", sex="male", age=50, bmi=26, conditions=["coronary_heart_disease"],
               medications=[], systolic_bp=120, diastolic_bp=75, egfr=90, months_since_cardiac_event=60)
     assert "intermittent_fasting.coronary_heart_disease" in gaps(out)
-    assert out["lean"] == "reasonable_to_consider", "the excluding trial is not the network meta-analysis"
+    assert [g for g in out["evidence_gaps"] if g["id"] == "intermittent_fasting.coronary_heart_disease"][0]["limits"] == [
+        "intermittent_fasting.e1"]
+    assert out["lean"] == "clinician_first" and "intermittent_fasting.coronary_heart_disease_risk" in applying(out, "caution")
     child = run(intervention="intermittent fasting", age=15, bmi=20, conditions=[], medications=[])
     assert "intermittent_fasting.child_nice" in applying(child, "caution")
 

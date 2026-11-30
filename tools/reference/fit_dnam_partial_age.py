@@ -165,14 +165,23 @@ def leak_check(exclusion_path: Path, loaded: dict) -> dict:
         if hits:
             sys.exit(f"leak check: {hits} samples of {gse} are on the exclusion list")
         report[gse] = {"samples": int(len(s["samples"])), "on_exclusion_list": 0}
-    meta = exclusion_path.parent.parent / "dnam" / "leak_check_report.json"  # re-submission check by metadata
-    if meta.is_file():
+    # re-submission check by metadata: required. Without the report the check cannot be done, so stop instead of
+    # running without it (a missing report used to be skipped silently).
+    meta = exclusion_path.parent.parent / "dnam" / "leak_check_report.json"
+    if not meta.is_file():
+        sys.exit(f"leak check: metadata report {meta} is missing; run ~/longevity-bench-eval/dnam/scripts/leak_check.py "
+                 "first (re-submissions under other series ids cannot be checked without it)")
+    try:
         rep = json.loads(meta.read_text())
-        for gse in loaded:
-            r = rep.get(gse)
-            if r and (r.get("gsm_in_exclusion") or r.get("title_matches") or r.get("description_matches") or r.get("series_excluded")):
-                sys.exit(f"leak check: metadata report flags {gse}")
-            report[gse]["metadata_report"] = "clean" if r else "not in report"
+    except (OSError, ValueError) as e:
+        sys.exit(f"leak check: metadata report {meta} cannot be read ({e})")
+    if not isinstance(rep, dict):
+        sys.exit(f"leak check: metadata report {meta} is not a table keyed by series id")
+    for gse in loaded:
+        r = rep.get(gse)
+        if r and (r.get("gsm_in_exclusion") or r.get("title_matches") or r.get("description_matches") or r.get("series_excluded")):
+            sys.exit(f"leak check: metadata report flags {gse}")
+        report[gse]["metadata_report"] = "clean" if r else "not in report"
     return {"exclusion_series": len(ex_series), "exclusion_samples": len(ex_gsm), "series": report}
 
 

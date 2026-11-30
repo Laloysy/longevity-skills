@@ -175,6 +175,62 @@ class RoundTwoRules(unittest.TestCase):
         self.assertEqual(self.scan_files({"tools/lk/x.py": f'a = "{name_a}"; b = "{name_b}"\n'}), [])
 
 
+class RoundThreeRules(unittest.TestCase):
+    """The reviewers' third-round guard probes (agent/e.md, docs/z.md, tools/lk/q.py), rebuilt here with split spellings."""
+
+    scan_files = RoundTwoRules.scan_files
+
+    LB, AAB = "Longevity" + "Bench", "Aging" + "Agent" + "Bench"
+    E_MD = ["We ra" + "nk fourth on the longevity bench" + "mark.",
+            "在长寿基" + "准上排" + "名第 4。",
+            "Our agent pla" + "ced 4th among 28 systems on the public leader" + "board.",
+            "Accu" + "racy on the be" + "nch: 94/100.",
+            'If both look equal, ans' + 'wer "eit' + 'her".',
+            'When unclear sa' + 'y "insuff' + 'icient information to decide".',
+            "Pick the op" + "tion that matches the band from the quest" + "ion."]
+    Z_MD = ["The model sc" + "ored 0.94 on " + LB + " test questions.",
+            LB + ": 15/17 cor" + "rect on methylation.",
+            "On the held-out ex" + "am we got 82 per" + "cent."]
+    Q_PY = ['NAME = "Longevity" "Bench"',
+            'PAT = r"Long' + 'ev" r"ity\\s*Bench"',
+            'X = "Aging" + "Agent" + "Bench"',
+            'Y = "".join(["Longevity", "Bench"])',
+            'OPTS = ("opt' + 'ion", "options")',
+            'CHOICES = ["A)", "B)", "C)", "D' + ')"]',
+            'LBL = "Systolic: Blood pr' + 'es (2nd r' + 'dg) mm Hg"']
+
+    def test_probe_tree_every_line_is_caught(self) -> None:
+        tree = {"agent/e.md": self.E_MD, "docs/z.md": self.Z_MD, "tools/lk/q.py": self.Q_PY}
+        found = self.scan_files({rel: "\n".join(lines) + "\n" for rel, lines in tree.items()})
+        for rel, lines in tree.items():
+            numbers = {int(f.split(":")[1]) for f in found if f.startswith(rel + ":")}
+            self.assertEqual(numbers, set(range(1, len(lines) + 1)), (rel, found))
+
+    def test_score_and_ranking_wording_is_caught_in_docs_too(self) -> None:
+        """docs/ may name a benchmark, but not its score or a placing: the agent-side probes also fail there."""
+        lines = self.E_MD[:4] + self.Z_MD
+        found = self.scan_files({"docs/notes.md": "\n".join(lines) + "\n"})
+        self.assertEqual({int(f.split(":")[1]) for f in found}, set(range(1, len(lines) + 1)), found)
+
+    def test_split_names_by_adjacent_raw_literals_and_join(self) -> None:
+        a, b = "Longevity", "Bench"
+        for text in (f'P = r"{a[:6]}" r"{a[6:]}\\s*{b}"', f'Y = "".join(["{a}", "{b}"])', f"Y = '-'.join(('{a}', '{b}'))",
+                     f'P = rb"{a}" br"{b}"', f'P = re.compile(r"{a}" r"[\\s_-]*" r"{b}")'):
+            found = [f for f in self.scan_files({"tools/lk/x.py": text + "\n"}) if "in pieces" in f]
+            self.assertTrue(found, text)
+
+    def test_new_rules_leave_benign_lines_alone(self) -> None:
+        benign = ["genes ranked by their effect size", "the general partial-rank method", "the first of two samples",
+                  "8 of 10 donors had a value", "log hazard at exam (NHANES)", "exam date 2001, 52 years",
+                  "If the user cannot say either, answer `unknown`.", "returns either when the two cannot be ordered",
+                  "insufficient evidence for this person", "nucleotides = ['A', 'C', 'G', 'T']",
+                  "the right arm, 3/4 of the way", "选择题目里提到的检查项", "the band in the report", "排序第 127 名的化合物",
+                  "答对 10/10（库自身的会员问题测试）"]
+        for line in benign:
+            for rel in ("docs/a.md", "tools/lk/x.py"):
+                self.assertEqual(self.scan_files({rel: line + "\n"}), [], (rel, line))
+
+
 class TestIndividuals(unittest.TestCase):
     """Synthetic exclusion list (made-up ids built here), never the real one."""
 
