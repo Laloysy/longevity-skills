@@ -6,7 +6,8 @@ description: >-
   language (English report or NHANES-style names such as "Albumin (g/dL)", "Lymphocyte percent (%)", "White blood cell
   count (1000 cells/uL)" are accepted): phenotypic or biological age, 5/10/15/20-year mortality risk and model survival
   (PhenoAge Gompertz model; needs age), which of two people has higher mortality risk, eGFR and kidney stage, China-PAR
-  10-year cardiovascular risk, body fat from tape measurements, methylation or proteomic clocks. Also: what papers say
+  10-year cardiovascular risk, body fat from tape measurements, methylation or proteomic clocks, the age band of a
+  bulk RNA-seq profile (any GTEx tissue), age from a plasma Olink profile, which of two omics profiles looks older. Also: what papers say
   about a drug, supplement, diet or gene (NMN, rapamycin, fasting); whether an intervention (caloric restriction,
   fasting, exercise, rapamycin, supplements) suits a given person; whether a lab change is real or within normal
   variation; and (research) whether a clock readout differs between two groups of a public methylation dataset.
@@ -19,7 +20,7 @@ description: >-
 
 ## 怎么调用
 
-有 MCP 工具（`assess`、`run_method`、`find_methods`、`read_method`、`advise_intervention`、`query_evidence`、`review_change`、`review_trend`、`plan_experiment`，研究用途的 `fetch_geo_series`、`series_clocks`、`list_annotations`、`contrast_groups`）就直接用。没有就用命令行，按顺序试：
+有 MCP 工具（`assess`、`expression_age`、`protein_age`、`compare_age`、`run_method`、`find_methods`、`read_method`、`advise_intervention`、`query_evidence`、`review_change`、`review_trend`、`plan_experiment`，研究用途的 `fetch_geo_series`、`series_clocks`、`list_annotations`、`contrast_groups`）就直接用。没有就用命令行，按顺序试：
 
 1. `longevity …`（已安装）。没有的话可以先装：`uv tool install git+https://github.com/zwbao/longevity-skills`
 2. `uvx --from git+https://github.com/zwbao/longevity-skills longevity …`（不安装；第一次要下载）
@@ -31,6 +32,7 @@ description: >-
 
 1. **有个人数据就先 `assess`**：`longevity assess 化验.txt`（或把文本传给 MCP 的 `assess`）。它对文本里的每个人运行数据够用的全部已发表方法；年龄未知时附上参考估计；两份组学并排时判断谁更老。如果上下文里已经有"longevity plugin: already computed"这段，就不用再算，直接用里面的数字。
    - 结果的 `unmatched` 是没有方法用到的名字。只是写法不同的，判断它对应库里的哪一项，用 `name_map` 再调一次。
+   - 文本里有表达谱（基因+数值、按表达量分档的基因、或前 N 基因名单）时，组织由你从上下文判断后传 `--tissue`（MCP 的 `tissue`），引擎不猜；结果为 `tissue_needed` 时会列出可用组织。蛋白谱的量纲已知时传 `--protein-scale`，否则看结果里的 `scale_gate`。也可单独用 `longevity expression-age`、`longevity protein-age`、`longevity compare-age --modality transcriptomics --tissue …`。
    - 要一个方法的全部细节或缺项说明：`longevity describe <方法>`、`longevity run <方法> …`。
 2. **问某项干预适不适合这个人**：`longevity advise 热量限制 --age 52 --fact bmi=27.5 --condition gout --no-medications`。从用户的话里读出疾病和用药，按命令帮助里的固定取值传入；没有就明确传"无"。结果的 `missing_facts` 是还该问用户的信息。
 3. **查证据**：`longevity evidence NMN`。

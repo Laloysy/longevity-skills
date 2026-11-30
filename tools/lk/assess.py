@@ -20,12 +20,13 @@ from __future__ import annotations
 import time
 from typing import Any, Dict, List, Optional
 
-from . import aliases, compare, panel, reference, store
+from . import aliases, compare, panel, proteome, reference, store, transcriptome
 from .library import Library, LKError
 from .run import run as run_method
 
 SCHEMA = "longevity-assess/1"
-MAX_TEXT = 200_000
+MAX_TEXT = 200_000        # lab-panel scanning limit
+MAX_OMICS_TEXT = 3_000_000  # a whole transcriptome as text
 
 
 def _round(value: Any) -> Any:
@@ -74,12 +75,15 @@ def _reference(lib: Library, person: Dict[str, Any], rows: List[Dict[str, Any]],
 def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) -> Dict[str, Any]:
     start = time.monotonic()
     text = store.resolve(payload) if (payload.get("panel_text") or payload.get("panel_ref")) else None
-    if text is not None and len(text) > MAX_TEXT:
+    if text is not None and len(text) > MAX_OMICS_TEXT:
         raise LKError("the text is too long to scan; pass the measurements instead", "bad_input", 3)
+    long_text = text is not None and len(text) > MAX_TEXT  # only omics profiles are read from very long text
     name_map = payload.get("name_map") or {}
     if not isinstance(name_map, dict):
         raise LKError("name_map must be an object {name in the text: name the library knows}", "bad_input", 3)
-    if text is not None:
+    if long_text:
+        people = []
+    elif text is not None:
         people = panel.parse_panel(text)
     elif payload.get("measurements"):
         people = [{"label": None, "age": payload.get("age"), "sex": payload.get("sex"), "rows": payload["measurements"]}]
@@ -113,15 +117,55 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
                            "values_read": len(rows), "published": results, "reference_estimate": ref,
                            "unmatched": list(dict.fromkeys(unmatched))})
     pair = None
-    if text is not None and compare.looks_pairwise_omics(text):
+    if text is not None and not long_text and compare.looks_pairwise_omics(text):
         got = compare.compare_from_payload(lib, {"panel_text": text})
         if got.get("status") == "ok":
             pair = {"method": got.get("method"), "tier": "library_reference", "label_zh": got.get("label_zh"),
                     "reference": got.get("reference"), "readouts": got.get("outputs"), "accuracy": got.get("independent_check")}
-    result = {"schema": SCHEMA, "status": "ok" if any(p["published"] or p["reference_estimate"] for p in out_people) or pair else "nothing_computed",
-              "people": out_people, "pair": pair, "not_run": not_run, **lib.stamp()}
+            if got.get("organage_difference"):
+                pair["organage_difference"] = got["organage_difference"]
+    try:
+        omics = _omics(lib, text, payload) if text is not None else []
+    except LKError as exc:  # a missing omics reference must not stop the lab results
+        omics = [{"kind": "omics", "status": "error", "message": str(exc)}]
+    result = {"schema": SCHEMA, "status": "ok" if any(p["published"] or p["reference_estimate"] for p in out_people) or pair
+              or any(o.get("status") == "ok" for o in omics) else "nothing_computed",
+              "people": out_people, "pair": pair, "omics": omics, "not_run": not_run, **lib.stamp()}
     result["brief"] = brief(result)
     return result
+
+
+def _omics(lib: Library, text: str, payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Expression profiles and Olink profiles found in the text (structure only), one or two of them."""
+    out: List[Dict[str, Any]] = []
+    tissue, bands = payload.get("tissue"), payload.get("bands")
+    two = transcriptome.split_two(text)
+    blocks = list(two) if two else [text]
+    labels = ["A", "B"] if two else [None]
+    profiles = [transcriptome.parse_profile(lib, b) for b in blocks]
+    prots = [proteome.parse_npx(lib, b) for b in blocks]
+    n_gene = [len(p.get("values") or {}) for p in profiles]
+    # an Olink panel: nearly every name with a number is an Olink assay; an expression profile: most are not
+    olink = all(len(pr) >= proteome.MIN_PROTEINS and len(pr) >= 0.6 * max(ng, 1) for pr, ng in zip(prots, n_gene))
+    modality = payload.get("modality") or ("transcriptomics" if tissue else "proteomics" if olink else None)
+    if modality != "proteomics" and all(p.get("kind") in ("values", "bins", "ranked", "bins_unordered") for p in profiles):
+        if two:
+            got = compare.compare_transcriptomes(lib, profiles[0], profiles[1], tissue, bands)
+            out.append({"kind": "transcriptome_pair", **got})
+        for lab, p in zip(labels, profiles):
+            out.append({"kind": "transcriptome", "label": lab, **transcriptome.estimate(lib, p, tissue, bands, payload.get("value_scale"))})
+        return out
+    if compare.looks_pairwise_omics(text):
+        return out  # side-by-side (A: x, B: y) profiles are handled as `pair`
+    if modality == "proteomics" and all(len(p) >= proteome.MIN_PROTEINS for p in prots):
+        for lab, p in zip(labels, prots):
+            out.append({"kind": "proteome", "label": lab, **proteome.protein_age(lib, p, payload.get("protein_scale"), bands)})
+        if two:
+            pairs = {k: (prots[0][k], prots[1][k]) for k in prots[0] if k in prots[1]}
+            got = compare.compare_age(lib, pairs, "proteomics")
+            rel = proteome.relative_pair(lib, prots[0], prots[1])
+            out.append({"kind": "proteome_pair", **got, **({"organage_difference": rel} if rel else {})})
+    return out
 
 
 def brief(result: Dict[str, Any]) -> Optional[str]:
@@ -158,10 +202,64 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
         ro = pair["readouts"]
         lines.append(f"Two profiles compared [age-direction vote, this library's method on a published cohort]: "
                      f"{ro.get('looks_older')} looks older (weighted share for A older {ro.get('weighted_share_for_A_older')}, "
-                     f"{ro.get('features_used')} features used{', low confidence' if ro.get('low_confidence') else ''}).")
+                     f"{ro.get('features_used')} features used{', low confidence' if ro.get('low_confidence') else ''})."
+                     + (f" OrganAge on the difference: A minus B {pair['organage_difference']['years_a_minus_b']:+} y, "
+                        f"P(A older) {pair['organage_difference']['p_a_older']}." if pair.get("organage_difference") else ""))
+    for o in result.get("omics") or []:
+        lines.extend(_omics_lines(o))
     if not lines:
         return None
     return ("longevity plugin: already computed from the measurements in this prompt.\n" + "\n".join(lines) + "\n"
             "Use these numbers rather than judging the values by eye or recomputing by hand. Then weigh them with what the "
             "tools did not see (history, medicines, pregnancy), say which result you relied on and its source, and say so "
             "if you set a result aside.")
+
+
+def _omics_lines(o: Dict[str, Any]) -> List[str]:
+    who = f"Profile {o['label']}" if o.get("label") else "The profile"
+    kind = o.get("kind")
+    if kind == "transcriptome":
+        if o.get("status") != "ok":
+            return [f"{who} (expression): not computed - {o.get('message_zh') or o.get('reason_zh') or o.get('status')}"
+                    + (f" Tissues: {', '.join(o.get('tissues', [])[:70])}." if o.get("status") == "tissue_needed" else "")]
+        ro, inp, card = o["outputs"], o["input"], o["model_card"]
+        cv = next((v for k, v in card.items() if k.startswith("cv_")), {}) or {}
+        return [f"{who} (expression, tissue {o['tissue']}, {inp.get('kind')}, model genes present {inp.get('model_genes_present')}) "
+                f"[GTEx-trained age-band model of this library, same source as GTEx benchmark items but test donors excluded; "
+                f"donor-grouped CV band accuracy {cv.get('band_accuracy')}, MAE {cv.get('mae_years_vs_band_midpoint')} y, pairwise {cv.get('pairwise_accuracy')}]: "
+                f"age estimate {ro['age_estimate']} (90% {ro['interval_90'][0]}-{ro['interval_90'][1]}); band probabilities "
+                + ", ".join(f"{b} {round(p * 100)}%" for b, p in ro["band_probability"].items())
+                + ("; WARNING: the model reading is far outside the GTEx training range for this tissue (wrong tissue, platform or "
+                   "format?), so this result is not reliable" if inp.get("far_outside_training_range") else "")]
+    if kind == "transcriptome_pair":
+        line = (f"Two expression profiles [age-direction vote over non-GTEx published age effects, table '{o.get('reference_table')}'"
+                f"{', across-tissue fallback, low confidence' if not o.get('tissue_specific_table', True) else ''}]: ")
+        if o.get("status") == "ok":
+            ro = o["outputs"]
+            line += f"{ro['looks_older']} looks older (weighted share for A older {ro['weighted_share_for_A_older']}, {ro['features_used']} genes)"
+        else:
+            line += f"not computed - {o.get('message_zh')}"
+        gm = o.get("gtex_model") or {}
+        if gm.get("status") == "ok":
+            line += f"; GTEx-trained model: P(A older) {gm.get('p_a_older')} (CV pairwise accuracy {gm.get('pairwise_check')})"
+        return [line + "."]
+    if kind == "proteome":
+        g = o.get("scale_gate") or {}
+        if o.get("status") != "ok":
+            return [f"{who} (Olink): scale {g.get('scale')}; no age - {o.get('reason_zh') or o.get('message_zh')}"]
+        ro, cov = o["outputs"], o["coverage"]
+        return [f"{who} (Olink, scale gate: {g.get('scale')}, {cov['present']}/{cov['model_proteins']} model proteins, age sensitivity covered {cov['age_sensitivity_share']}) "
+                f"[published OrganAge conventional model, Goeminne 2025 Cell Metab; coverage correction by this library]: "
+                f"age estimate {ro['age_estimate']} (90% {ro['interval_90'][0]}-{ro['interval_90'][1]}; as published {ro['published_prediction']}; "
+                f"{ro['years_vs_ukb_mean_age']:+} y vs the UK Biobank mean age, the only part that counts if the batch was centred)"]
+    if kind == "proteome_pair":
+        line = "Two Olink profiles"
+        if o.get("status") == "ok":
+            ro = o["outputs"]
+            line += (f" [age-direction vote, CKB + UKB-PPP per-protein age effects]: {ro['looks_older']} looks older "
+                     f"(weighted share for A older {ro['weighted_share_for_A_older']}, {ro['features_used']} proteins)")
+        rel = o.get("organage_difference")
+        if rel:
+            line += f"; OrganAge on the difference: A minus B {rel['years_a_minus_b']:+} y, P(A older) {rel['p_a_older']}"
+        return [line + "."]
+    return []

@@ -1,5 +1,10 @@
 """Which of two omics profiles looks older, from published per-feature age directions (a method of this library).
 
+Transcriptomes: genes x tissue age effects from studies that did not use GTEx (data/reference/tx_age_direction_nongtex.csv.gz,
+built by tools/reference/build_tx_direction.py); tissues without their own table use the across-tissue table and are
+flagged low confidence. The GTEx-trained age-band model (transcriptome.py) is reported alongside as a second,
+same-source estimate.
+
 For each protein (Olink NPX) or CpG (methylation beta or M value) that both profiles have, the profile with the higher
 value gets a vote towards "older" when the feature rises with age in the reference cohort, towards "younger" when it
 falls; each vote is weighted by the strength of that feature's age association (|z|). No reference means are needed,
@@ -26,9 +31,16 @@ from . import store
 from .library import Library, LKError
 
 REFS = {
-    "proteomics": {"file": "data/reference/olink_age_direction_ckb.csv.gz",
-                   "source": "Iona et al., Eur J Epidemiol 2025, doi 10.1007/s10654-025-01311-z (China Kadoorie Biobank, n=2,006, CC BY)",
-                   "check": "LongevityBench mini Olink pairwise (public young-vs-old cohort, not UK Biobank; 45 pairs): 39/45 = 87%"},
+    "proteomics": {"file": "data/reference/olink_age_effects_merged.csv.gz",
+                   "source": "inverse-variance merge of Iona et al., Eur J Epidemiol 2025 (China Kadoorie Biobank, n=2,006) and UK Biobank "
+                             "Pharma Proteomics (Sun et al., Nature 2023 ST5; Eldjarn et al., Nature 2023 ST14 where Sun has no row), all CC BY",
+                   "check": "the CKB-only version: LongevityBench mini Olink pairwise 39/45 = 87%; the merged table: constructed pairs in docs/omics-v1.md "
+                            "(not re-run on any benchmark)"},
+    "transcriptomics": {"file": "data/reference/tx_age_direction_nongtex.csv.gz",
+                        "source": "non-GTEx age effects: Peters 2015 blood meta-analysis, Li 2026 LLFS/ILO blood, An 2025 Korean blood, Glass 2013 "
+                                  "TwinsUK skin/adipose/LCL, Xu 2024 AAGMEx adipose/muscle, Su 2015, Zahn 2006, Tumasian 2021 muscle, Rodwell "
+                                  "2004 kidney, Reynolds 2015 MESA monocytes/T cells (all CC BY or CC0)",
+                        "check": "GTEx v10 donors outside the LongevityBench test set, pairs of different age bands: see docs/omics-v1.md"},
     "methylation": {"file": "data/reference/dnam_age_direction_gs.csv.gz",
                     "source": "McCartney et al., Genome Med 2020, doi 10.1186/s13073-019-0693-z; data doi 10.7488/ds/2709 (Generation Scotland, CC BY)",
                     "check": "LongevityBench mini DNAm pairwise (GEO cohorts, 45 pairs): 40/45 = 89%"},
@@ -38,25 +50,49 @@ _PROTEIN_SIG_P = 2.305e-6  # the paper's Bonferroni threshold over principal com
 _NUM = r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?"
 
 
-def _load(lib: Library, modality: str) -> Dict[str, Tuple[float, float, float]]:
-    """feature -> (direction weight: signed |z|, raw slope, p)."""
+def _p_from_z(z: float) -> float:
+    return math.erfc(abs(z) / math.sqrt(2))
+
+
+def _load(lib: Library, modality: str) -> Dict[str, Any]:
+    """proteomics / methylation: feature -> (signed weight z, raw slope, p); transcriptomics: tissue -> gene -> (z, z, p)."""
     key = (str(lib.root), modality)
     if key in _CACHE:
         return _CACHE[key]
     path = lib.root / REFS[modality]["file"]
     if not path.is_file():
         raise LKError(f"reference {REFS[modality]['file']} is missing from this library", "library_broken")
-    table: Dict[str, Tuple[float, float]] = {}
+    table: Dict[str, Any] = {}
     with gzip.open(path, "rt", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             if modality == "proteomics":
-                b, se, p = float(r["sd_per_year"]), float(r["se"]), float(r["p"])
-                if p < 0.05 and se > 0:
-                    table[r["gene"].upper()] = (b / se, b, p)
+                z = float(r["z"])
+                p = _p_from_z(z)
+                if p < 0.05:
+                    table[r["assay"]] = (z, float(r["sd_per_year"]), p)
+            elif modality == "transcriptomics":
+                z = float(r["z"])
+                table.setdefault(r["tissue"], {})[r["gene"]] = (z, z, _p_from_z(z))
             else:
                 table[r["cpg"]] = (float(r["z"]), float(r["m_per_year"]), 0.0)
     _CACHE[key] = table
     return table
+
+
+TX_TABLE_TISSUE = [("whole_blood", "blood"), ("blood", "blood"), ("skin", "skin"), ("adipose", "adipose"), ("muscle", "muscle"),
+                   ("kidney", "kidney"), ("brain", "brain"), ("cells_ebv", "lcl"), ("lcl", "lcl"), ("monocyte", "monocyte"),
+                   ("t_cell", "t_cell"), ("t cell", "t_cell")]
+
+
+def tx_table_for(lib: Library, tissue: Optional[str]) -> Tuple[str, bool]:
+    """(table tissue, has its own table) for a caller's tissue; 'any' = across-tissue fallback."""
+    from . import transcriptome
+    key, _ = transcriptome.resolve_tissue(lib, tissue) if tissue else (None, [])
+    name = key or re.sub(r"[^a-z0-9]+", "_", str(tissue or "").casefold())
+    for prefix, t in TX_TABLE_TISSUE:
+        if name.startswith(prefix.replace(" ", "_")):
+            return t, True
+    return "any", False
 
 
 def parse_pairs(text: str) -> Dict[str, Tuple[float, float]]:
@@ -84,23 +120,34 @@ def _single(text: str) -> Dict[str, float]:
     return out
 
 
-def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: Optional[str] = None) -> Dict[str, Any]:
+def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: Optional[str] = None,
+                tissue: Optional[str] = None) -> Dict[str, Any]:
     if not pairs:
         return {"status": "input_problem", "message_zh": "没有读到两份可以逐项比较的数值（例如 ELN (A: 0.3, B: -0.1) 或两段 Participant A/B）。"}
     if modality is None:
         modality = "methylation" if sum(k.startswith("cg") for k in pairs) > len(pairs) / 2 else "proteomics"
     if modality not in REFS:
-        raise LKError("modality must be proteomics or methylation", "bad_input", 3)
-    ref = _load(lib, modality)
+        raise LKError("modality must be proteomics, methylation or transcriptomics", "bad_input", 3)
+    table_tissue, own_table = None, True
+    if modality == "transcriptomics":
+        table_tissue, own_table = tx_table_for(lib, tissue)
+        ref = _load(lib, modality).get(table_tissue, {})
+    else:
+        ref = _load(lib, modality)
     present = [(k, a, b) for k, (a, b) in pairs.items() if k in ref and a == a and b == b]
-    strict = _PROTEIN_SIG_P if modality == "proteomics" else 1.0
+    strict = {"proteomics": _PROTEIN_SIG_P, "transcriptomics": 2.7e-3}.get(modality, 1.0)  # transcripts: |z| >= 3
     used = [x for x in present if ref[x[0]][2] < strict]
     low_confidence = False
     if len(used) < 5 and len(present) >= 5:  # too few strongly age-related features: fall back to nominal ones, say so
         used, low_confidence = present, True
+    if modality == "transcriptomics" and not own_table:
+        low_confidence = True
     head = {"method": f"age-direction vote ({modality})",
             "label_zh": "本库的方法：按已发表队列里每项随年龄升降的方向投票（不是已发表时钟，只比较谁更“老”，不估年龄）",
             "reference": REFS[modality]["source"], "independent_check": REFS[modality]["check"], **lib.stamp()}
+    if modality == "transcriptomics":
+        head.update({"tissue": tissue, "reference_table": table_tissue, "tissue_specific_table": own_table,
+                     "provenance": "different_cohorts (no GTEx)"})
     if len(used) < 5:
         return {**head, "status": "input_problem",
                 "message_zh": f"两份数据里能在参考表中找到的只有 {len(used)} 项，至少要 5 项。", "features_given": len(pairs)}
@@ -116,12 +163,60 @@ def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: O
             "strongest_features": [{"feature": k, "A": a, "B": b, "rises_with_age": ref[k][0] > 0,
                                     "points_to": ("A" if (a > b) == (ref[k][0] > 0) else "B") if a != b else "tie"}
                                    for k, a, b in top],
-            "caveats_zh": (["强年龄相关的项目不到 5 个，改用名义显著（P<0.05）的项目投票，把握较低。"] if low_confidence else []) + ["两份数据必须用同一平台、同样的标准化方法测得，否则差别可能来自批次而不是年龄。",
+            "caveats_zh": (["这个组织没有专属的年龄方向表，改用跨组织合并表投票，把握较低。"] if modality == "transcriptomics" and not own_table else []) +
+                          (["强年龄相关的项目不到 5 个，改用名义显著（P<0.05）的项目投票，把握较低。"] if low_confidence and own_table else []) + ["两份数据必须用同一平台、同样的标准化方法测得，否则差别可能来自批次而不是年龄。",
                            "只判断谁“看起来”更老；得分接近 0.5 时说明区分不开。不给具体年龄，也不是生物年龄。",
                            f"独立核对（参考队列与题源不重叠）：{REFS[modality]['check']}。"]}
 
 
+def _tx_levels(profile: Dict[str, Any]) -> Tuple[Dict[str, float], bool]:
+    """gene -> comparable level from one parsed expression profile; True when an absent gene means 'lower than listed'."""
+    kind = profile.get("kind")
+    if kind == "values":
+        return dict(profile["values"]), False
+    if kind == "bins":
+        bins = profile["bins"]
+        return {g: float(len(bins) - i) for i, b in enumerate(bins) for g in b}, False
+    if kind == "ranked":
+        r = profile["ranked"]
+        return {g: float(len(r) - i) for i, g in enumerate(r) if g}, True
+    return {}, False
+
+
+def compare_transcriptomes(lib: Library, pa: Dict[str, Any], pb: Dict[str, Any], tissue: Optional[str], bands: Any = None) -> Dict[str, Any]:
+    from . import transcriptome
+    la, ca = _tx_levels(pa)
+    lb, cb = _tx_levels(pb)
+    keys = set(la) | set(lb) if (ca and cb) else set(la) & set(lb)
+    pairs = {k: (la.get(k, 0.0), lb.get(k, 0.0)) for k in keys}
+    out = compare_age(lib, pairs, "transcriptomics", tissue)
+    out["input"] = {"A": pa.get("kind"), "B": pb.get("kind"), "genes_compared": len(pairs)}
+    if tissue:
+        model = transcriptome.compare_two(lib, pa, pb, tissue, bands)
+        out["gtex_model"] = {k: model.get(k) for k in ("status", "p_a_older", "looks_older", "pairwise_check", "provenance")}
+        if model.get("status") == "ok":
+            out["gtex_model"]["A"] = {k: model["A"].get(k) for k in ("outputs", "model_used", "input")}
+            out["gtex_model"]["B"] = {k: model["B"].get(k) for k in ("outputs", "model_used", "input")}
+    else:
+        out["gtex_model"] = {"status": "tissue_needed", "message_zh": "给出组织后还会附上 GTEx 训练的年龄段模型（同源不同人）。"}
+    return out
+
+
 def compare_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
+    from . import proteome, transcriptome
+    modality = payload.get("modality")
+    tissue = payload.get("tissue")
+    if modality == "transcriptomics" or (tissue and modality is None):
+        if payload.get("profile_a") is not None and payload.get("profile_b") is not None:
+            pa = transcriptome.profile_from_payload(lib, payload["profile_a"])
+            pb = transcriptome.profile_from_payload(lib, payload["profile_b"])
+        else:
+            text = store.resolve(payload)
+            two = transcriptome.split_two(text) if isinstance(text, str) else None
+            if not two:
+                return {"status": "input_problem", "message_zh": "没有读到两份表达谱（两段 Sample A / Sample B，或 profile_a / profile_b）。"}
+            pa, pb = transcriptome.parse_profile(lib, two[0]), transcriptome.parse_profile(lib, two[1])
+        return compare_transcriptomes(lib, pa, pb, tissue, payload.get("bands"))
     if payload.get("profile_a") and payload.get("profile_b"):
         a, b = payload["profile_a"], payload["profile_b"]
         if not isinstance(a, dict) or not isinstance(b, dict):
@@ -134,7 +229,22 @@ def compare_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any
         pairs = parse_pairs(store.resolve(payload))
     else:
         raise LKError("give panel_ref, panel_text, or profile_a and profile_b", "bad_input", 3)
-    return compare_age(lib, pairs, payload.get("modality"))
+    if modality is None:
+        modality = "methylation" if pairs and sum(k.startswith("cg") for k in pairs) > len(pairs) / 2 else "proteomics"
+    if modality == "proteomics":
+        named = {}
+        for k, v in pairs.items():
+            n = proteome.norm_name(lib, k) or k
+            named.setdefault(n, v)
+        pairs = named
+    out = compare_age(lib, pairs, modality)
+    if modality == "proteomics" and out.get("status") == "ok":
+        a = {k: v[0] for k, v in pairs.items()}
+        b = {k: v[1] for k, v in pairs.items()}
+        rel = proteome.relative_pair(lib, a, b)
+        if rel:
+            out["organage_difference"] = rel
+    return out
 
 
 def looks_pairwise_omics(text: str) -> bool:
