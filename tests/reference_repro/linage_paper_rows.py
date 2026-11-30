@@ -2,7 +2,10 @@
 
 These are NHANES 1999-2000 participants, so they are also LongevityBench test individuals. They are kept here, at the
 repository root, and not in the skill: the Python wheel (pyproject.toml packs only tools/lk, skills/, data/, registry/,
-schema/ and a few files) and the `longevity` plugin (source ./agent) do not carry tests/. Nothing in skills/ names them.
+schema/ and a few files) and the `longevity` plugin (source ./agent) do not carry tests/. Nothing in skills/ names them,
+and tools/ci/guard.py (local test-individual check) allows such ids only under tests/reference_repro/.
+Caveat: the marketplace's other plugin, `longevity-skills`, has source ./ (the whole repository), so a host that
+installs that plugin does receive this file.
 
 Sources, all from the paper's supplementary information (CC BY 4.0):
 - measured values: the data matrix MOESM8 (NHANES SI units), the row of each subject;
