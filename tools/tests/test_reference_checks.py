@@ -25,4 +25,4 @@ def test_protein_exclusion_check_reports_shapes_not_ids():
     out = exclusion_check(["101_D0"], ["Sample_5", "KT00001", "1234567890"])
     assert out["shared_shapes"] == [] and "cannot show" in out["note"]
     assert "Sample_5" not in str(out) and "KT00001" not in str(out)
-    assert exclusion_check(["Sample_9"], ["Sample_5"])["shared_shapes"] == ["a_9"]
+    assert exclusion_check(["Sample_7"], ["Sample_5"])["shared_shapes"] == ["a_9"]

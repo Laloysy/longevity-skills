@@ -208,14 +208,16 @@ def main():
     train, test = load(CYCLES_TRAIN), load(CYCLES_TEST)
     print("train", len(train), "test", len(test), flush=True)
     model = fit(train)
-    lb_like = ["albumin", "alkaline_phosphatase", "urea", "creatinine", "glucose", "total_bilirubin", "uric_acid",
+    # 21 common items: chemistry, lipids, CRP, blood count with differential, HbA1c, BMI. Reported for the record only;
+    # no runtime path reads it (tools/lk/reference.py shows "all", "phenoage_9" and "routine_checkup_cn").
+    chemistry_cbc_21 = ["albumin", "alkaline_phosphatase", "urea", "creatinine", "glucose", "total_bilirubin", "uric_acid",
                "total_cholesterol", "hdl", "crp", "wbc", "rbc", "mcv", "rdw", "neutrophil_pct", "lymphocyte_pct",
                "monocyte_pct", "eosinophil_pct", "basophil_pct", "hba1c", "bmi"]
     phenoage9 = ["albumin", "alkaline_phosphatase", "creatinine", "glucose", "crp", "lymphocyte_pct", "mcv", "rdw", "wbc"]
     routine_cn = ["albumin", "alt", "ast", "ggt", "total_bilirubin", "creatinine", "urea", "uric_acid", "glucose",
                   "total_cholesterol", "triglycerides", "hdl", "wbc", "rbc", "hemoglobin", "platelets", "mcv", "rdw",
                   "lymphocyte_pct", "neutrophil_pct", "bmi"]
-    sets = {"all": list(FEATURES), "longevitybench_like": lb_like, "phenoage_9": phenoage9, "routine_checkup_cn": routine_cn}
+    sets = {"all": list(FEATURES), "chemistry_cbc_21": chemistry_cbc_21, "phenoage_9": phenoage9, "routine_checkup_cn": routine_cn}
     val = evaluate(model, test, sets)
     print(json.dumps(val, indent=1))
     meta = {"name": "nhanes-age-reference", "fitted_on": "NHANES 2011-2012, 2013-2014, 2015-2016 (adults 18+, not pregnant)",
