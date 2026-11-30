@@ -1,0 +1,429 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "montreal-cognitive-assessment",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "method",
+  "domains": [
+    "认知与脑"
+  ],
+  "topic": [
+    "brain_cognition",
+    "screening_prevention"
+  ],
+  "blurb_zh": "把专业施测后的MoCA分项得分相加，按受教育年数校正，核对原文认知筛查切点。",
+  "intents": [
+    "cognition_dementia"
+  ],
+  "triage": {
+    "reason_zh": "人体原始验证论文明确印出完整MoCA分项满分、教育校正规则和筛查切点，可计算个人得分；已复现分项满分合计。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.1111/j.1532-5415.2005.53221.x",
+    "title": "The Montreal Cognitive Assessment, MoCA: a brief screening tool for mild cognitive impairment.",
+    "title_zh": "蒙特利尔认知评估：轻度认知障碍的简短筛查工具",
+    "journal": "Journal of the American Geriatrics Society",
+    "year": 2005,
+    "authors": "Nasreddine 等",
+    "article_url": "https://agsjournals.onlinelibrary.wiley.com/doi/10.1111/j.1532-5415.2005.53221.x",
+    "supplements": [],
+    "card_notes": [
+      "全文已核对作者所在Concordia大学公开的五页期刊PDF；计分依据为第697–698页。",
+      "复现范围为印出的分项满分合计为总满分，不是十三项齐全的个人病例；原文未提供这样的病例。",
+      "2019年勘误只更新作者联系方式；正文和可访问期刊页面未列补充文件或代码数据仓库，Europe PMC标记hasSuppl=N。",
+      "仅接收原版完整量表已判定的分项分数；中文字段名不是经过验证的中文版施测材料。"
+    ],
+    "summary_zh": "这项研究在人类老年人中开发并验证了简短的认知筛查工具，发现它能够识别部分常用认知检查未检出的轻度认知障碍。个人报告只汇总已判定的分项得分、作教育校正并核对原文切点，不计算个人患病概率或认知疾病诊断。",
+    "summary_status": "draft"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "marker",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true
+  },
+  "inputs_status": "verified",
+  "inputs": [
+    {
+      "key": "trail_making_score",
+      "label_zh": "交替连线",
+      "aliases": [
+        "Trail Making B",
+        "MoCA 交替连线"
+      ],
+      "unit": "score",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已完成原版完整MoCA施测后的整数分项得分；不是原始回答或正确次数，未含教育加分。"
+    },
+    {
+      "key": "cube_copy_score",
+      "label_zh": "立方体复制",
+      "aliases": [
+        "Cube copy",
+        "MoCA 立方体复制"
+      ],
+      "unit": "score",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已完成原版完整MoCA施测后的整数分项得分；不是原始回答或正确次数，未含教育加分。"
+    },
+    {
+      "key": "clock_drawing_score",
+      "label_zh": "画钟",
+      "aliases": [
+        "Clock drawing",
+        "MoCA 画钟"
+      ],
+      "unit": "score",
+      "accept": {},
+      "range": [
+        0,
+        3
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已完成原版完整MoCA施测后的整数分项得分；不是原始回答或正确次数，未含教育加分。"
+    },
+    {
+      "key": "naming_score",
+      "label_zh": "命名",
+      "aliases": [
+        "Naming",
+        "MoCA 命名"
+      ],
+      "unit": "score",
+      "accept": {},
+      "range": [
+        0,
+        3
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已完成原版完整MoCA施测后的整数分项得分；不是原始回答或正确次数，未含教育加分。"
+    },
+    {
+      "key": "digits_forward_score",
+      "label_zh": "数字顺背",
+      "aliases": [
+        "Digits forward",
+        "MoCA 数字顺背"
+      ],
+      "unit": "score",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已完成原版完整MoCA施测后的整数分项得分；不是原始回答或正确次数，未含教育加分。"
+    },
+    {
+      "key": "digits_backward_score",
+      "label_zh": "数字倒背",
+      "aliases": [
+        "Digits backward",
+        "MoCA 数字倒背"
+      ],
+      "unit": "score",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已完成原版完整MoCA施测后的整数分项得分；不是原始回答或正确次数，未含教育加分。"
+    },
+    {
+      "key": "vigilance_score",
+      "label_zh": "持续注意",
+      "aliases": [
+        "Sustained attention",
+        "MoCA 持续注意"
+      ],
+      "unit": "score",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已完成原版完整MoCA施测后的整数分项得分；不是原始回答或正确次数，未含教育加分。"
+    },
+    {
+      "key": "serial_subtraction_score",
+      "label_zh": "连续减法",
+      "aliases": [
+        "Serial subtraction",
+        "MoCA 连续减法"
+      ],
+      "unit": "score",
+      "accept": {},
+      "range": [
+        0,
+        3
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已完成原版完整MoCA施测后的整数分项得分；不是原始回答或正确次数，未含教育加分。"
+    },
+    {
+      "key": "sentence_repetition_score",
+      "label_zh": "句子复述",
+      "aliases": [
+        "Sentence repetition",
+        "MoCA 句子复述"
+      ],
+      "unit": "score",
+      "accept": {},
+      "range": [
+        0,
+        2
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已完成原版完整MoCA施测后的整数分项得分；不是原始回答或正确次数，未含教育加分。"
+    },
+    {
+      "key": "verbal_fluency_score",
+      "label_zh": "词语流畅性",
+      "aliases": [
+        "Phonemic fluency",
+        "MoCA 词语流畅性"
+      ],
+      "unit": "score",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已完成原版完整MoCA施测后的整数分项得分；不是原始回答或正确次数，未含教育加分。"
+    },
+    {
+      "key": "abstraction_score",
+      "label_zh": "抽象",
+      "aliases": [
+        "Abstraction",
+        "MoCA 抽象"
+      ],
+      "unit": "score",
+      "accept": {},
+      "range": [
+        0,
+        2
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已完成原版完整MoCA施测后的整数分项得分；不是原始回答或正确次数，未含教育加分。"
+    },
+    {
+      "key": "delayed_recall_score",
+      "label_zh": "延迟回忆",
+      "aliases": [
+        "Delayed recall",
+        "MoCA 延迟回忆"
+      ],
+      "unit": "score",
+      "accept": {},
+      "range": [
+        0,
+        5
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已完成原版完整MoCA施测后的整数分项得分；不是原始回答或正确次数，未含教育加分。"
+    },
+    {
+      "key": "orientation_score",
+      "label_zh": "定向",
+      "aliases": [
+        "Orientation",
+        "MoCA 定向"
+      ],
+      "unit": "score",
+      "accept": {},
+      "range": [
+        0,
+        6
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已完成原版完整MoCA施测后的整数分项得分；不是原始回答或正确次数，未含教育加分。"
+    },
+    {
+      "key": "education_years",
+      "label_zh": "受教育年数",
+      "aliases": [
+        "Years of education",
+        "教育年限",
+        "教育年数"
+      ],
+      "unit": "a",
+      "accept": {
+        "year": 1
+      },
+      "range": [
+        0,
+        40
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "实际受教育年数，可含小数。0–40为防误填范围，不是原文临床适用界限。"
+    },
+    {
+      "key": "age",
+      "label_zh": "实足年龄",
+      "aliases": [
+        "Age",
+        "年龄"
+      ],
+      "unit": "a",
+      "accept": {
+        "year": 1
+      },
+      "range": [
+        18,
+        120
+      ],
+      "required": false,
+      "from": "profile",
+      "flag": "--age",
+      "note_zh": "可选成人年龄，不参与计分；18–120仅为输入防错范围。原研究为老年人，未报告全样本年龄极值。"
+    },
+    {
+      "key": "sex",
+      "label_zh": "性别",
+      "required": false,
+      "from": "profile",
+      "flag": "--sex",
+      "note_zh": "可选上下文，不参与计分；男/女/其他/未知或male/female/other/unknown。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "trail_making_score",
+      "label_zh": "交替连线得分",
+      "unit": "score"
+    },
+    {
+      "key": "cube_copy_score",
+      "label_zh": "立方体复制得分",
+      "unit": "score"
+    },
+    {
+      "key": "clock_drawing_score",
+      "label_zh": "画钟得分",
+      "unit": "score"
+    },
+    {
+      "key": "naming_score",
+      "label_zh": "命名得分",
+      "unit": "score"
+    },
+    {
+      "key": "digits_forward_score",
+      "label_zh": "数字顺背得分",
+      "unit": "score"
+    },
+    {
+      "key": "digits_backward_score",
+      "label_zh": "数字倒背得分",
+      "unit": "score"
+    },
+    {
+      "key": "vigilance_score",
+      "label_zh": "持续注意得分",
+      "unit": "score"
+    },
+    {
+      "key": "serial_subtraction_score",
+      "label_zh": "连续减法得分",
+      "unit": "score"
+    },
+    {
+      "key": "sentence_repetition_score",
+      "label_zh": "句子复述得分",
+      "unit": "score"
+    },
+    {
+      "key": "verbal_fluency_score",
+      "label_zh": "词语流畅性得分",
+      "unit": "score"
+    },
+    {
+      "key": "abstraction_score",
+      "label_zh": "抽象得分",
+      "unit": "score"
+    },
+    {
+      "key": "delayed_recall_score",
+      "label_zh": "延迟回忆得分",
+      "unit": "score"
+    },
+    {
+      "key": "orientation_score",
+      "label_zh": "定向得分",
+      "unit": "score"
+    },
+    {
+      "key": "moca_raw_score",
+      "label_zh": "MoCA原始总分",
+      "unit": "score"
+    },
+    {
+      "key": "education_bonus_score",
+      "label_zh": "实际教育加分",
+      "unit": "score"
+    },
+    {
+      "key": "moca_adjusted_score",
+      "label_zh": "MoCA教育校正总分",
+      "unit": "score"
+    },
+    {
+      "key": "screening_category",
+      "label_zh": "原文筛查切点结果",
+      "note_zh": "below_cutoff为校正分低于26，at_or_above_cutoff为达到或高于26；不是诊断。"
+    }
+  ],
+  "validation": {
+    "status": "reproduced",
+    "examples": [
+      {
+        "locator": "p. 697, Montreal Cognitive Assessment: printed task maxima and total ceiling",
+        "quote": "a one-page 30-point test administered in 10 minutes.",
+        "values": [
+          30
+        ],
+        "tolerance": "整数完全一致；输入同段印出的十三项满分，复现30分上限。不是完整患者病例复现。",
+        "test": "tests/test_manifest.py::test_printed_maximum"
+      }
+    ]
+  }
+}
