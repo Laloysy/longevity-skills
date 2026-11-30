@@ -417,6 +417,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/alcohol-burden-of-proof/` — 见「饮食与营养」。
 
+## 癌症风险与筛查
+
+- `skills/plcom2012-lung-cancer-risk/` — 用吸烟史、年龄和病史估计六年肺癌风险。
+
 ## 睡眠
 
 - `skills/insomnia-severity-index/` — 用过去两周七项失眠自评分计算ISI总分及严重程度筛查分档。

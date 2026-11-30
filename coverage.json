@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 138,
+  "reference_covered": 139,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -1037,7 +1037,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 12,
+          "papers": 13,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-consumption-thresholds",
@@ -1049,10 +1049,11 @@
             "frax-uk-risk-lookup",
             "gbd-alcohol-tmrel-nde",
             "modifiable-risk-factor-score",
+            "plcom2012-lung-cancer-risk",
             "smoking-burden-of-proof",
             "smoking-cessation-mortality-lookup"
           ],
-          "latest": "2026-11-29",
+          "latest": "2026-11-30",
           "reference": 6,
           "covered": 2,
           "missing": [
@@ -3274,7 +3275,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 9,
+          "papers": 10,
           "skills": [
             "audit-c",
             "fib4-hiv-hcv",
@@ -3283,12 +3284,13 @@
             "genome-wide-polygenic-score",
             "montreal-cognitive-assessment",
             "new-chinese-diabetes-risk-score",
+            "plcom2012-lung-cancer-risk",
             "sarc-f",
             "stop-bang"
           ],
           "latest": "2026-11-30",
           "reference": 7,
-          "covered": 0,
+          "covered": 1,
           "missing": [
             {
               "id": "screening-prevention-method-amap-hcc",
@@ -3348,18 +3350,6 @@
               "by": [],
               "doi": [
                 "10.1093/jnci/81.24.1879"
-              ]
-            },
-            {
-              "id": "screening-prevention-method-plcom2012",
-              "item": "PLCOm2012 lung cancer risk model",
-              "item_zh": "PLCOm2012 肺癌风险模型",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1056/nejmoa1211776"
               ]
             },
             {
