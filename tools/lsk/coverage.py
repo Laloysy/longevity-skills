@@ -168,6 +168,11 @@ def build(manifests: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
         doi = normalize_doi((row.get("source") or {}).get("doi") or "")
         if layer in LAYERS and doi and _substantive(row):
             held[layer].add(doi)
+        elif layer == "background" and doi and _substantive(row):
+            # A review's rows are narrative by design; the review itself is still in the library.
+            held["mechanism"].add(doi)
+            if "human" in (row.get("species") or []):
+                held["population"].add(doi)
         if not row.get("topic") or layer is None:
             unlabelled["claims"] += 1
             continue
