@@ -24,7 +24,9 @@
     "nhanes-age-reference": "none (fitted on 2011-2016)",
     "olink-age-direction-ckb": "none",
     "dnam-age-direction-gs": "none",
-    "accelerated-biological-aging-risk": "none (PhenoAge was trained on NHANES III)"
+    "accelerated-biological-aging-risk": "none (PhenoAge was trained on NHANES III)",
+    "lab-age-v2": "same source, different individuals and cycles: NHANES 2003-2016 training, 2017-2018 held out; the benchmark's NHANES 1999-2000/2001-2002 participants are never read (their SEQNs are also checked against the exclusion list)",
+    "survival-v2": "same source, different individuals and cycles: NHANES 2003-2018 with linked mortality; 1999-2002 never read"
    }
   },
   {
@@ -65,7 +67,9 @@
    "answer_sources": [],
    "library_overlap": {
     "accelerated-biological-aging-risk": "none (trained on NHANES III)",
-    "principal-component-clinical-aging": "check before use: LinAge was trained on NHANES 1999-2000"
+    "principal-component-clinical-aging": "check before use: LinAge was trained on NHANES 1999-2000",
+    "lab-age-v2": "same source, different cycles (2003-2018); not used by the comparison",
+    "survival-v2": "same source, different cycles: trained on 2003-2018; the comparison cohort 2001-2002 is never used for fitting, tuning or feature choice"
    }
   }
  ]

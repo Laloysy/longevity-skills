@@ -54,14 +54,22 @@ CONDITIONS = ("type_1_diabetes", "type_2_diabetes", "eating_disorder", "underwei
               "volume_depletion", "hypotension", "raynaud", "cold_urticaria", "epilepsy", "lactose_intolerance",
               "ketogenic_diet_or_caloric_restriction", "regular_resistance_training", "gluten_or_wheat_intolerance",
               "pulmonary_hypertension", "pleural_or_pericardial_effusion", "peripheral_neuropathy", "autonomic_neuropathy",
-              "vertebral_fracture", "cirrhosis")
+              "vertebral_fracture", "cirrhosis",
+              # used by survival-v2 (clinical_v2.CONDITION_TERMS)
+              "diabetes", "myocardial_infarction", "angina", "stroke", "cancer_history", "copd", "emphysema",
+              "chronic_bronchitis", "hypertension")
 MEDICATIONS = ("insulin", "sulfonylurea", "sglt2_inhibitor", "anticoagulant", "antiplatelet", "immunosuppressant",
                "cyp3a4_inhibitor", "cyp3a4_inducer", "statin", "antihypertensive", "diuretic", "thiazide", "digoxin", "nsaid",
                "chemotherapy", "live_vaccine_planned",
                # added with the rules table
                "metformin", "glp1_agonist", "qt_prolonging_drug", "acid_reducer", "glucocorticoid", "iodinated_contrast_planned",
                "estrogen", "testosterone", "calcineurin_inhibitor", "orlistat", "lithium", "carbonic_anhydrase_inhibitor",
-               "cyp3a4_substrate")
+               "cyp3a4_substrate",
+               # used by survival-v2 (clinical_v2.MEDICATION_TERMS)
+               "oral_antidiabetic", "dpp4_inhibitor", "ace_inhibitor", "arb", "beta_blocker", "calcium_channel_blocker",
+              "loop_diuretic", "antianginal", "nitrate", "inhaled_respiratory", "bronchodilator",
+              "inhaled_corticosteroid", "opioid", "antidepressant", "antineoplastic", "endocrine_cancer_therapy",
+              "corticosteroid", "thyroid_hormone")
 OPS = {"<": lambda a, b: a < b, "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, ">=": lambda a, b: a >= b}
 LEVELS = ("avoid", "caution", "monitor")
 # fact -> {unit as written (lower case): factor to the fact's unit}. Used for facts given as {"value", "unit"} and for

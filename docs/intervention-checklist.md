@@ -163,6 +163,43 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | live_vaccine_planned | 计划接种减毒活疫苗：黄热病、麻腮风、水痘、带状疱疹活疫苗等 |
 | iodinated_contrast_planned | 计划做使用碘造影剂的检查（增强 CT、血管造影） |
 
+## 四之二、生存模型 v2 另用的病史与用药词（`assess`/`estimate-age` 的 `--condition`、`--medication`）
+
+这些词供生存模型 v2 使用，也可传给 `advise`。**注意读法**：只要传了任何一项病史，模型就把它覆盖的其余病史当作"没有"（结果的 `background_used` 会写明）。所以要么把用户提到的病史全部传入，要么一项都不传（模型按人群平均处理），不要只传一部分。
+
+| 取值 | 含义 |
+|---|---|
+| diabetes | 糖尿病（1 型或 2 型，任何时间确诊） |
+| myocardial_infarction | 心肌梗死（心梗），任何时间 |
+| angina | 心绞痛，任何时间确诊 |
+| stroke | 脑卒中（中风），任何时间 |
+| cancer_history | 恶性肿瘤病史（不含非黑色素瘤皮肤癌），任何时间 |
+| copd | 慢性阻塞性肺疾病 |
+| emphysema | 肺气肿 |
+| chronic_bronchitis | 慢性支气管炎 |
+| hypertension | 高血压（确诊，无论是否控制） |
+
+| 取值 | 含义 |
+|---|---|
+| oral_antidiabetic | 口服降糖药（不限种类） |
+| dpp4_inhibitor | DPP-4 抑制剂（如西格列汀） |
+| ace_inhibitor | 血管紧张素转换酶抑制剂（如依那普利） |
+| arb | 血管紧张素受体拮抗剂（如缬沙坦） |
+| beta_blocker | β 受体阻滞剂（如美托洛尔） |
+| calcium_channel_blocker | 钙通道阻滞剂（如氨氯地平） |
+| loop_diuretic | 袢利尿剂（如呋塞米） |
+| antianginal | 抗心绞痛药 |
+| nitrate | 硝酸酯类（如硝酸甘油） |
+| inhaled_respiratory | 吸入用呼吸系统药物（不限种类） |
+| bronchodilator | 支气管扩张剂 |
+| inhaled_corticosteroid | 吸入糖皮质激素 |
+| opioid | 阿片类镇痛药 |
+| antidepressant | 抗抑郁药 |
+| antineoplastic | 抗肿瘤药 |
+| endocrine_cancer_therapy | 肿瘤内分泌治疗（如他莫昔芬、芳香化酶抑制剂） |
+| corticosteroid | 全身用糖皮质激素（口服或注射） |
+| thyroid_hormone | 甲状腺激素（如左甲状腺素） |
+
 ## 五、引擎返回什么
 
 - `checks`：所有可能适用的注意事项，每条有等级（avoid / caution / monitor）、是否适用（true / unknown / not_checkable）、理由、出处与原文引语。

@@ -7,7 +7,7 @@ import json
 import sys
 from typing import Any, Dict, List, Optional
 
-from . import advise, assess, cohort, compare, evidence, geo, methods, noise, panel, reference, series, store
+from . import advise, assess, clinical_v2, cohort, compare, evidence, geo, methods, noise, panel, reference, series, store
 from .library import Library, LKError, open_library
 from .run import parse_measurement
 from .run import run as run_method
@@ -207,6 +207,62 @@ def _hook(lib: Library, compute: bool = True) -> int:
     return 0
 
 
+def _split_person(text: str):
+    """'A:diabetes' -> ('A', 'diabetes'); 'diabetes' -> (None, 'diabetes')."""
+    import re as _re
+    m = _re.match(r"^\s*([A-Za-z0-9甲乙丙丁])\s*[:：]\s*(.+)$", text or "")
+    if m and len(m.group(1)) == 1:
+        return m.group(1).upper(), m.group(2).strip()
+    return None, (text or "").strip()
+
+
+def _assess_facts(spec: Dict[str, Any], a: Any) -> None:
+    """Command-line age, sex and background into assess's payload (person_facts for labelled people)."""
+    facts: Dict[Any, Dict[str, Any]] = {}
+
+    def slot(label):
+        return facts.setdefault(label, {})
+
+    def bg(label):
+        return slot(label).setdefault("background", {})
+    if a.profile:
+        try:
+            prof = json.loads(open(a.profile, encoding="utf-8").read())
+        except (OSError, json.JSONDecodeError) as exc:
+            raise LKError(f"--profile: {exc}", "bad_input", 3) from exc
+        if isinstance(prof.get("person_facts"), dict):
+            for k, v in prof["person_facts"].items():
+                slot(str(k).upper()).update(v)
+        else:
+            slot(None).update({k: prof[k] for k in ("age", "sex", "background") if k in prof})
+    for raw in a.age:
+        lab, v = _split_person(raw)
+        try:
+            slot(lab)["age"] = float(v)
+        except ValueError as exc:
+            raise LKError(f"--age {raw}: not a number", "usage", 2) from exc
+    for raw in a.sex:
+        lab, v = _split_person(raw)
+        slot(lab)["sex"] = {"男": "male", "女": "female", "m": "male", "f": "female"}.get(v.lower(), v.lower())
+    for flag, key in (("condition", "conditions"), ("medication", "medications")):
+        for raw in getattr(a, flag):
+            lab, v = _split_person(raw)
+            bg(lab).setdefault(key, []).append(v.lower())
+        for raw in getattr(a, "no_" + flag + "s"):
+            bg(raw.strip().upper() or None).setdefault(key, [])
+    for flag, key in (("rx_count", "rx_count"), ("smoking", "smoking"), ("self_rated_health", "self_rated_health"),
+                      ("activity_limited", "activity_limited"), ("education", "education")):
+        for raw in getattr(a, flag):
+            lab, v = _split_person(raw)
+            bg(lab)[key] = v
+    if a.bands:
+        spec["bands"] = a.bands
+    if None in facts:
+        spec.update(facts.pop(None))
+    if facts:
+        spec["person_facts"] = {k: v for k, v in facts.items()}
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     for stream in (sys.stdout, sys.stderr):  # JSON with Chinese text must not depend on the console code page
         if hasattr(stream, "reconfigure"):
@@ -397,6 +453,23 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--reference", choices=["auto", "always", "never"], default="auto",
                            help="reference age estimate: auto = only when the person's age is not given")
             p.add_argument("--brief", action="store_true", help="print only the plain-text digest")
+            p.add_argument("--bands", help="option ranges as numbers: age bands when age is unknown (e.g. '18-30,30-45,45+'), "
+                                           "years-until-death bands when age is known (default '0-5,5-10,10-15,15+')")
+            p.add_argument("--age", action="append", default=[], metavar="[A:]YEARS", help="age, optionally for person A of several")
+            p.add_argument("--sex", action="append", default=[], metavar="[A:]male|female")
+            p.add_argument("--condition", action="append", default=[], metavar="[A:]TERM",
+                           help="history for survival v2; once any is given, unlisted modelled conditions count as absent. Terms: "
+                                + ", ".join(clinical_v2.NEW_CONDITIONS))
+            p.add_argument("--no-conditions", action="append", nargs="?", const="", default=[], metavar="A", help="none of the modelled conditions")
+            p.add_argument("--medication", action="append", default=[], metavar="[A:]TERM",
+                           help="prescription medicine classes; unlisted classes count as not taken. Terms: " + ", ".join(clinical_v2.NEW_MEDICATIONS))
+            p.add_argument("--no-medications", action="append", nargs="?", const="", default=[], metavar="A")
+            p.add_argument("--rx-count", action="append", default=[], metavar="[A:]N", help="number of prescription medicines")
+            p.add_argument("--smoking", action="append", default=[], metavar="[A:]never|former|current")
+            p.add_argument("--self-rated-health", action="append", default=[], metavar="[A:]excellent|very_good|good|fair|poor")
+            p.add_argument("--activity-limited", action="append", default=[], metavar="[A:]yes|no")
+            p.add_argument("--education", action="append", default=[], metavar="[A:]high_school|...")
+            p.add_argument("--profile", help="JSON file: {age, sex, background:{...}} for one person or {person_facts: {A: {...}, B: {...}}}")
             a = p.parse_args(rest)
             if a.hook:
                 return _hook(lib)
@@ -407,6 +480,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     spec["name_map"] = json.loads(a.name_map)
                 except json.JSONDecodeError as exc:
                     raise LKError(f"--name-map is not JSON: {exc}", "bad_input", 3) from exc
+            _assess_facts(spec, a)
             out = assess.assess(lib, spec)
             if a.brief:
                 sys.stdout.write((out.get("brief") or "") + "\n")
