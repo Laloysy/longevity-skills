@@ -140,8 +140,10 @@ TOOLS: List[Dict[str, Any]] = [
                     "Pass panel_text (any language; several people are estimated one by one) or measurements, and sex. "
                     "Also: blood DNA methylation. Text (or a file) with CpG ids and values (beta, percent or M, any layout; "
                     "any subset of CpGs) returns an age posterior over 0-110 years from a model this library fitted on public "
-                    "whole-blood GEO series (estimate, 90% interval, band probabilities, CpGs used, informative or not); pass "
-                    "prior_age when the context implies an age range (pregnant: 15-50, newborn cord blood: 0-1).",
+                    "whole-blood GEO series (estimate, 90% interval, band probabilities, CpGs used, informative or not, evidence "
+                    "level). prior_age only from facts about the population the sample was taken from (for example 'an adult "
+                    "cohort': 18-110), never from answer choices or age bands being asked about; the result without the prior "
+                    "is reported beside it and a prior the data contradict is flagged.",
      "inputSchema": {"type": "object", "properties": {
          "panel_text": {"type": "string"},
          "panel_ref": {"type": "string", "description": "id of the prompt saved by the prompt hook; use instead of copying long data"},
@@ -149,14 +151,16 @@ TOOLS: List[Dict[str, Any]] = [
          "sex": {"type": "string", "enum": ["male", "female"]},
          "file": {"type": "string", "description": "path to a text file of CpG values"},
          "values": {"type": "object", "additionalProperties": {"type": "number"}, "description": "{cg id: value}"},
-         "prior_age": {"type": "string", "description": "methylation only: age interval implied by the context, e.g. '15-50', '0-1', '65+'"},
+         "prior_age": {"type": "string", "description": "methylation only: age interval known from the population the sample comes from "
+                                                       "(not from answer choices or bands), e.g. '18-110' for an adult cohort, '65+'"},
          "bands": {"type": "string", "description": "age ranges you want probabilities for, e.g. '18-30, 30-45, 45-60, 60-75, 75+' "
                                                     "(a shared edge belongs to the higher band); default decades"}}}},
     {"name": "compare_age",
      "description": "Which of two plasma proteomic (Olink NPX), blood methylation (CpG beta/M) or bulk RNA-seq profiles looks "
                     "older. Votes over every feature both profiles have, using its direction of change with age in published "
                     "cohorts (proteins: China Kadoorie Biobank + UK Biobank-PPP, inverse-variance merged; CpGs: Generation "
-                    "Scotland; transcripts: non-GTEx studies per tissue, across-tissue fallback flagged low confidence), "
+                    "Scotland (two EWAS) + NSPHS, inverse-variance merged, each sample first put on the M scale from its own "
+                    "beta / percent / M reading, and fused with both samples' age posteriors; transcripts: non-GTEx studies per tissue, across-tissue fallback flagged low confidence), "
                     "weighted by association strength. Proteins also get the published OrganAge model applied to the "
                     "difference; transcripts with a tissue also get the GTEx-trained age-band model's P(A older). Both profiles "
                     "must come from the same platform. Pass panel_text (e.g. 'ELN (A: 0.31, B: -0.12); ...', a table with a name "
@@ -177,7 +181,9 @@ TOOLS: List[Dict[str, Any]] = [
     {"name": "expression_age",
      "description": "Age band of one bulk RNA-seq profile (or P(A older) for two) from this library's GTEx-trained model "
                     "(GTEx v10 public TPM, every sample of a held-out donor list excluded; same source, different "
-                    "individuals). Takes gene -> expression, expression bins (highest first) or an ordered top-N gene list. "
+                    "individuals); one model per tissue on complete profiles. Takes gene -> expression, expression bins (highest "
+                    "first) or an ordered gene list; partial inputs are mapped onto that model by a general partial-rank "
+                    "method, and the cross-validation shown is for the input form given. "
                     "The tissue must be given. Returns band probabilities (GTEx decades or `bands`), an estimate, a 90% interval, "
                     "what was matched, and the model card with donor-grouped cross-validation results.",
      "inputSchema": {"type": "object", "properties": {

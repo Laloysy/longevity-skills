@@ -6,12 +6,18 @@ residual SD, and the CpG's loadings on 12 shared factors of the residuals (cell 
 that move many CpGs together), all fitted on public whole-blood GEO series (model card in the JSON beside the
 parameters). Given any subset of a person's CpGs, each age on a 0-110 grid is scored by the Gaussian factor-model
 likelihood of the residuals (Woodbury identity: a shared deviation is counted once, not once per CpG), then divided by
-a temperature chosen on whole training series held out in turn (never on test individuals). The posterior (times an optional prior interval the host derives from the text, e.g. pregnancy or
-newborn cord blood) gives a point estimate (posterior median), a 90% interval, the probability of any age band, and,
-for two samples, P(A is older than B).
+a temperature chosen on whole training series held out in turn (never on test individuals). The posterior gives a
+point estimate (posterior median), a 90% interval, the probability of any age band, and, for two samples, P(A is older
+than B). An optional prior interval (`prior_age`) may come only from facts about the population the sample was taken
+from (for example an adult cohort); never from answer choices or bands someone asks about. The result without the prior
+is always reported beside it, and a prior the data contradict is flagged.
 
-Values may be beta (0-1), percent (0-100) or M values; the scale is judged from the numbers and, when the numbers
-alone cannot tell, from which reading fits the blood reference; when neither settles it the method abstains.
+Values may be beta (0-1), percent (0-100) or M values; the scale is judged from the bulk of the numbers (2nd-98th
+percentiles, so a stray value does not decide it; more than max(1, 2%) values outside the chosen scale is refused) and,
+when the numbers alone cannot tell, from which reading fits the
+blood reference; when neither settles it the method abstains. Values outside the chosen scale, NaN and inf drop only
+their own CpG. Degenerate input (all values equal or nearly so) and input that fits no age of the blood reference
+(median |z| above MISFIT_ABSTAIN at its best age) are refused with the reason.
 
 Standard library only.
 """
@@ -33,6 +39,13 @@ META_FILE = "data/reference/dnam_partial_age_blood.json"
 GRID = list(range(0, 111))
 DEFAULT_BANDS = [(f"{a}-{a + 9}", a, a + 9) for a in range(0, 90, 10)] + [("90+", 90, 110)]
 MAX_CPGS = 5000  # above this, the most age-informative CpGs (by the stored score) are used, not the values
+# Refuse when the values fit no age of the reference: median |z| at the best age above this. Chosen on the training
+# series (random draws of 5-3000 CpGs per person from GSE87571, GSE36054, GSE62924, GSE83334: largest value 2.98);
+# the external series was not used to choose it (docs/dnam-partial-age.md).
+MISFIT_ABSTAIN = 3.0
+MIN_SPREAD_M = 0.05  # M units: values whose robust spread is below this are degenerate (all equal or nearly so)
+WIDE_INTERVAL = 50   # years: a 90% interval this wide without a prior says little about age
+SCALE_RANGE = {"beta": (0.0, 1.0), "percent": (0.0, 100.0), "m_value": (-15.0, 15.0)}
 _CACHE: Dict[str, Any] = {}
 _CG = re.compile(r"\bcg\d{8}(?:_[A-Z]{2}\d+)?\b", re.I)  # Illumina ids, matched whatever the case
 _NUM = re.compile(r"(?<![A-Za-z0-9_.:\-])[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?%?(?![A-Za-z0-9_:])")
@@ -160,43 +173,66 @@ def _to_m(beta: float) -> float:
     return math.log2(b / (1 - b))
 
 
+def _quantile_of(vals: List[float], q: float) -> float:
+    v = sorted(vals)
+    return v[min(len(v) - 1, max(0, int(round(q * (len(v) - 1)))))]
+
+
+def _bulk_range(vals: List[float]) -> Tuple[float, float]:
+    """The range of the bulk of the values: 2nd-98th percentile with 10 or more values, else min-max."""
+    if len(vals) >= 10:
+        return _quantile_of(vals, 0.02), _quantile_of(vals, 0.98)
+    return min(vals), max(vals)
+
+
+def _convert(values: Dict[str, float], scale: str) -> Dict[str, float]:
+    """M values for a scale; values outside the scale's range are left out (their CpG only)."""
+    lo, hi = SCALE_RANGE[scale]
+    keep = {k: v for k, v in values.items() if lo <= v <= hi}
+    if scale == "beta":
+        return {k: _to_m(v) for k, v in keep.items()}
+    if scale == "percent":
+        return {k: _to_m(v / 100) for k, v in keep.items()}
+    return {k: max(-10.0, min(10.0, v)) for k, v in keep.items()}
+
+
 def _readings(values: Dict[str, float]) -> Dict[str, Dict[str, float]]:
-    """The readings the numbers allow. All in 0-1: beta (with fewer than 10 values M is also possible); negatives:
-    M; above 15: percent; between 1 and 15 with no negatives: percent or M."""
-    vals = list(values.values())
-    lo, hi = min(vals), max(vals)
-    beta = lambda: {k: _to_m(v) for k, v in values.items()}  # noqa: E731
-    pct = lambda: {k: _to_m(v / 100) for k, v in values.items()}  # noqa: E731
-    mval = lambda: {k: max(-10.0, min(10.0, v)) for k, v in values.items()}  # noqa: E731
+    """The readings the bulk of the numbers allow. All in 0-1: beta or M (decided by the fit to the reference);
+    negatives: M; above 15: percent; between 1 and 15 with no negatives: percent or M."""
+    lo, hi = _bulk_range(list(values.values()))
     if lo < 0:
-        return {"m_value": mval()} if lo >= -15 and hi <= 15 else {}
+        return {"m_value": _convert(values, "m_value")} if lo >= -15 and hi <= 15 else {}
     if hi <= 1:
-        return {"beta": beta()} if len(vals) >= 10 else {"beta": beta(), "m_value": mval()}
+        return {"beta": _convert(values, "beta"), "m_value": _convert(values, "m_value")}
     if hi <= 15:
-        return {"percent": pct(), "m_value": mval()}
-    return {"percent": pct()} if hi <= 100 else {}
+        return {"percent": _convert(values, "percent"), "m_value": _convert(values, "m_value")}
+    return {"percent": _convert(values, "percent")} if hi <= 100 else {}
 
 
-def judge_scale(values: Dict[str, float], params) -> Tuple[Optional[str], Dict[str, float], str]:
-    """(scale, M values, reason). Rules first; the blood reference breaks ties; abstain when it cannot."""
+def judge_scale(values: Dict[str, float], params, stated: Optional[str] = None) -> Tuple[Optional[str], Dict[str, float], str]:
+    """(scale, M values, reason). A scale written with the data (a % sign) or stated by the caller is used as given;
+    otherwise rules on the bulk of the numbers first, the blood reference breaks ties, abstain when it cannot."""
     vals = list(values.values())
-    lo, hi = min(vals), max(vals)
+    lo, hi = _bulk_range(vals)
+    if stated in SCALE_RANGE:
+        why = {"percent": "数值带百分号（或宿主指定为百分比），按百分比读", "beta": "宿主指定按 beta 值读",
+               "m_value": "宿主指定按 M 值读"}[stated]
+        return stated, _convert(values, stated), why
     readings = _readings(values)
     if not readings:
-        return None, {}, f"数值范围 {lo:g} 到 {hi:g} 既不是 beta（0–1）、百分比（0–100），也不是 M 值（约 −15 到 15）"
+        return None, {}, f"大部分数值的范围 {lo:g} 到 {hi:g} 既不是 beta（0–1）、百分比（0–100），也不是 M 值（约 −15 到 15）"
     if len(readings) == 1:
         name = next(iter(readings))
-        why = {"beta": "所有数值在 0–1 之间，按 beta 值读", "percent": "有大于 15 的数值且都在 0–100，按百分比读",
-               "m_value": "有负值，按 M 值（log2 比值）读"}[name]
+        why = {"percent": "大部分数值大于 15 且在 0–100 之间，按百分比读", "m_value": "有负值，按 M 值（log2 比值）读"}[name]
         return name, readings[name], why
-    # ambiguous by range: which reading sits closer to the blood reference at its best-fitting age
+    # ambiguous by range (0-1: beta or M; 1-15: percent or M): which reading sits closer to the blood reference
     fit = {name: _misfit(m, params) for name, m in readings.items()}
     ranked = sorted(fit.items(), key=lambda kv: kv[1])
     best, second = ranked[0], ranked[1]
     if best[1] < 0.6 * second[1]:
         return best[0], readings[best[0]], (f"数值范围本身判断不了是 {'/'.join(readings)}；按哪种读法更贴合血液参考判断为 {best[0]}"
                                             f"（中位偏离 {best[1]:.2f} 对 {second[1]:.2f}）")
-    return None, {}, f"数值范围判断不了是 {'、'.join(readings)}，与参考的贴合程度也相近，不作估计；请注明数值类型"
+    return None, {}, f"数值范围判断不了是 {'、'.join(readings)}，与参考的贴合程度也相近（{best[1]:.2f} 对 {second[1]:.2f}），不作估计；请注明数值类型"
 
 
 def _misfit(m: Dict[str, float], params) -> float:
@@ -226,7 +262,12 @@ def parse_prior(value: Any) -> Optional[Tuple[float, float]]:
     if value in (None, "", []):
         return None
     if isinstance(value, (list, tuple)) and len(value) == 2:
-        lo, hi = float(value[0]), float(value[1])
+        try:
+            lo, hi = float(value[0]), float(value[1])
+        except (TypeError, ValueError):
+            raise LKError(f"prior age {value!r}: give two numbers [low, high]", "bad_input", 3) from None
+    elif not isinstance(value, (str, int, float)) or isinstance(value, bool):
+        raise LKError(f"prior age {value!r}: use 20-45, 60+ or <18", "bad_input", 3)
     else:
         p = str(value).strip().replace("–", "-").replace("~", "-").replace(" to ", "-")
         if re.fullmatch(r"\d+(?:\.\d+)?\s*-\s*\d+(?:\.\d+)?", p):
@@ -237,9 +278,9 @@ def parse_prior(value: Any) -> Optional[Tuple[float, float]]:
             lo, hi = 0.0, float(p.lstrip("< "))
         else:
             raise LKError(f"prior age {value!r}: use 20-45, 60+ or <18", "bad_input", 3)
-    if not 0 <= lo <= hi <= 120:
-        raise LKError(f"prior age {value!r} must satisfy 0 <= low <= high <= 120", "bad_input", 3)
-    return lo, min(hi, 110.0)
+    if not (math.isfinite(lo) and math.isfinite(hi)) or not 0 <= lo <= hi <= 110:
+        raise LKError(f"prior age {value!r} must lie within 0-110 years (low <= high)", "bad_input", 3)
+    return lo, hi
 
 
 def log_prior(prior: Optional[Tuple[float, float]], soft: float) -> List[float]:
@@ -352,17 +393,33 @@ def _quantile(p: List[float], q: float) -> int:
 
 
 def summarise(p: List[float], bands=None) -> Dict[str, Any]:
+    """Point estimate, 90% interval and band probabilities. most_likely_band is the band with the highest probability;
+    densest_band_per_year divides by the band's width (an open band such as 90+ counts up to 110 years); a note says
+    when the bands leave part of 0-110 uncovered."""
     from .reference import band_of, parse_bands
     custom = parse_bands(bands) or DEFAULT_BANDS
     band_p = {lab: 0.0 for lab, _lo, _hi in custom}
+    outside = 0.0
     for a, v in zip(GRID, p):
         lab = band_of(a, custom)
         if lab:
             band_p[lab] += v
+        else:
+            outside += v
     band_p = {k: round(v, 3) for k, v in band_p.items()}
-    return {"age_estimate": _quantile(p, 0.5), "posterior_mean": round(sum(a * v for a, v in zip(GRID, p)), 1),
-            "interval_90": [_quantile(p, 0.05), _quantile(p, 0.95)], "most_likely_age": GRID[p.index(max(p))],
-            "band_probability": band_p, "most_likely_band": max(band_p, key=band_p.get)}
+    width = {lab: min(hi, GRID[-1]) - lo + 1 for lab, lo, hi in custom}
+    density = {lab: band_p[lab] / max(1, width[lab]) for lab in band_p}
+    out = {"age_estimate": _quantile(p, 0.5), "posterior_mean": round(sum(a * v for a, v in zip(GRID, p)), 1),
+           "interval_90": [_quantile(p, 0.05), _quantile(p, 0.95)], "most_likely_age": GRID[p.index(max(p))],
+           "band_probability": band_p, "most_likely_band": max(band_p, key=band_p.get),
+           "densest_band_per_year": max(density, key=density.get)}
+    open_bands = {lab: f"{lo}-{GRID[-1]} ({width[lab]} years)" for lab, lo, hi in custom if hi >= GRID[-1]}
+    if open_bands:
+        out["open_band_widths"] = open_bands
+    if outside > 0.005:
+        out["bands_uncovered_probability"] = round(outside, 3)
+        out["bands_note_zh"] = f"给定的年龄段没有覆盖 0–110 岁的全部，约 {outside:.0%} 的概率落在这些年龄段之外。"
+    return out
 
 
 def p_older(pa: List[float], pb: List[float]) -> float:
@@ -398,11 +455,37 @@ def _head(lib: Library, meta: Dict[str, Any]) -> Dict[str, Any]:
             "model_card": short, **lib.stamp()}
 
 
-def posterior(lib: Library, values: Dict[str, float], prior: Any = None) -> Dict[str, Any]:
-    """The working core: returns status, the posterior list and what was read (no band summary)."""
+def _clean(values: Dict[str, Any]) -> Tuple[Dict[str, float], int]:
+    """Finite numbers only; NaN, inf and non-numbers drop their own CpG (the count is reported)."""
+    out, dropped = {}, 0
+    for k, v in values.items():
+        try:
+            x = float(v)
+        except (TypeError, ValueError):
+            dropped += 1
+            continue
+        if isinstance(v, bool) or not math.isfinite(x):
+            dropped += 1
+            continue
+        out[k] = x
+    return out, dropped
+
+
+def _spread(xs: List[float]) -> float:
+    """Robust spread: median absolute deviation from the median."""
+    med = _quantile_of(xs, 0.5)
+    return _quantile_of([abs(x - med) for x in xs], 0.5)
+
+
+def posterior(lib: Library, values: Dict[str, float], prior: Any = None, scale: Optional[str] = None) -> Dict[str, Any]:
+    """The working core: returns status, the posterior list (with and without the prior) and what was read."""
     meta = load_meta(lib)
     _CACHE_KNOTS[0] = meta["knots"]
-    info: Dict[str, Any] = {"cpgs_read": len(values)}
+    pr = parse_prior(prior)  # a malformed prior is the caller's error whatever the data
+    values, dropped = _clean(values)
+    info: Dict[str, Any] = {"cpgs_read": len(values) + dropped}
+    if dropped:
+        info["cpgs_dropped_not_finite"] = dropped
     if not values:
         return {"status": "input_problem", "input": info, "message_zh": "没有读到“cg 编号 + 数值”的甲基化数据。"}
     params = load_params(lib, set(values))
@@ -410,76 +493,159 @@ def posterior(lib: Library, values: Dict[str, float], prior: Any = None) -> Dict
     if len(params) < meta["min_cpgs"]:
         return {"status": "input_problem", "input": info,
                 "message_zh": f"读到 {len(values)} 个位点，参考模型里有的只有 {len(params)} 个，至少要 {meta['min_cpgs']} 个。"}
-    scale, m, why = judge_scale(values, params)
-    info["scale"] = {"judged": scale, "reason_zh": why}
-    if scale is None:
+    matched = {k: v for k, v in values.items() if k in params}
+    scale_, m, why = judge_scale(matched, params, scale)
+    info["scale"] = {"judged": scale_, "reason_zh": why}
+    if scale_ is None:
         return {"status": "abstained", "input": info, "message_zh": f"量纲不明，不作估计：{why}。"}
-    m = {k: v for k, v in m.items() if k in params}
+    out_of_range = len(matched) - len(m)
+    if out_of_range:
+        info["cpgs_dropped_out_of_scale"] = out_of_range
+    if out_of_range > max(1, int(0.02 * len(matched))):  # more than a stray value: the whole profile is off its scale
+        return {"status": "abstained", "input": info, "reason": "out_of_scale",
+                "message_zh": f"按 {scale_} 读时有 {out_of_range} 个数值超出范围（不止个别异常值）：数据可能整体乘过系数、加过常数或混用了量纲，不作估计。"}
+    if len(m) < meta["min_cpgs"]:
+        return {"status": "abstained", "input": info,
+                "message_zh": f"按 {scale_} 读时只有 {len(m)} 个数值在合理范围内，至少要 {meta['min_cpgs']} 个，不作估计。"}
+    if _spread(list(m.values())) < MIN_SPREAD_M:
+        return {"status": "abstained", "input": info, "reason": "degenerate_input",
+                "message_zh": "各位点的数值几乎相同（例如全为 0、全为 0.5 或同一个数）：不像一份实测的甲基化数据，不作估计。"}
     if len(m) > MAX_CPGS:
         keep = sorted(m, key=lambda k: -params[k][4])[:MAX_CPGS]
         m = {k: m[k] for k in keep}
         info["cpgs_capped_to"] = MAX_CPGS
+    misfit = _misfit(m, params)
+    info["misfit_median_abs_z"] = round(misfit, 2)
+    if misfit > MISFIT_ABSTAIN:
+        return {"status": "abstained", "input": info, "reason": "misfit",
+                "message_zh": f"数值与血液参考在任何年龄都对不上（最贴合年龄处的中位 |z| 为 {misfit:.2f}，超过 {MISFIT_ABSTAIN}）："
+                              "可能不是全血、量纲有误（例如整体乘过系数）或经过了别的标准化，不作估计。"}
     n = len(m)
     t = temperature(meta, n)
     ll = log_likelihood(meta, m, params)
-    pr = parse_prior(prior)
     lp = log_prior(pr, meta["prior_soft_years"])
     p = _normalise([a + b / t for a, b in zip(lp, ll)])
+    p_free = _normalise([b / t for b in ll]) if pr else p
     prior_p = _normalise(lp)
-    info.update({"cpgs_used": n, "temperature": round(t, 2)})
-    return {"status": "ok", "p": p, "prior_p": prior_p, "prior": pr, "input": info,
-            "misfit": round(_misfit(m, params), 2)}
+    info.update({"cpgs_used": n, "temperature": round(t, 2), "information_score": round(sum(params[k][4] for k in m), 3)})
+    return {"status": "ok", "p": p, "p_without_prior": p_free, "prior_p": prior_p, "prior": pr, "input": info,
+            "misfit": round(misfit, 2)}
 
 
-def estimate(lib: Library, values: Dict[str, float], prior: Any = None, bands: Any = None) -> Dict[str, Any]:
+def estimate(lib: Library, values: Dict[str, float], prior: Any = None, bands: Any = None,
+             scale: Optional[str] = None) -> Dict[str, Any]:
     meta = load_meta(lib)
     head = _head(lib, meta)
-    got = posterior(lib, values, prior)
+    got = posterior(lib, values, prior, scale)
     if got["status"] != "ok":
-        return {**head, "status": got["status"], "input": got["input"], "message_zh": got["message_zh"]}
+        return {**head, "status": got["status"], "input": got["input"], "message_zh": got["message_zh"],
+                **({"reason": got["reason"]} if got.get("reason") else {})}
     s = summarise(got["p"], bands)
     pri = summarise(got["prior_p"], bands)
     width, prior_width = s["interval_90"][1] - s["interval_90"][0], pri["interval_90"][1] - pri["interval_90"][0]
     uninformative = width >= meta["uninformative_ratio"] * prior_width
     n_used = got["input"]["cpgs_used"]
-    threshold = (meta.get("evidence") or {}).get("min_cpgs_for_estimate")
-    corroborating = threshold is None or n_used < threshold
+    ev = meta.get("evidence") or {}
+    min_n, min_info = ev.get("min_cpgs_for_estimate"), ev.get("min_info_for_estimate")
+    info_used = got["input"]["information_score"]
+    corroborating = min_n is None or n_used < min_n or (min_info is not None and info_used < min_info)
     caveats = []
+    extra: Dict[str, Any] = {}
     if uninformative:
         caveats.append("这些位点给出的 90% 区间不比先验窄，年龄信息不足（uninformative）：读数基本反映先验。")
     if got["misfit"] > meta["misfit_warn"]:
         caveats.append(f"数值与血液参考整体偏离较大（中位 |z| {got['misfit']}）：可能不是全血、标准化方式不同或量纲有误，结果把握低。")
+    if got["input"].get("cpgs_dropped_out_of_scale"):
+        caveats.append(f"有 {got['input']['cpgs_dropped_out_of_scale']} 个数值超出所判量纲的范围（个别异常值），只去掉了这些位点。")
+    if got["input"].get("cpgs_dropped_not_finite"):
+        caveats.append(f"有 {got['input']['cpgs_dropped_not_finite']} 个数值不是有限数（NaN、inf 或非数字），只去掉了这些位点。")
     if corroborating:
-        caveats.append(("外部验证中，用到的位点在这个数量级时（" + str(n_used) + " 个）误差没有比“一律猜训练集中位数”好 2 岁以上，"
-                        "本结果只能作旁证。") if threshold is not None else "外部验证中本方法的误差没有比“一律猜训练集中位数”好 2 岁以上，只能作旁证。")
+        why = []
+        if min_n is not None and n_used < min_n:
+            why.append(f"用到的位点（{n_used} 个）少于 {min_n} 个")
+        if min_info is not None and info_used < min_info:
+            why.append(f"这些位点的年龄信息量合计（{info_used:g}）低于 {min_info:g}")
+        caveats.append(("、".join(why) or "没有可用的证据阈值") + "：在训练系列之间的留出检验里，这种情况下误差没有比“一律猜其余系列的年龄中位数”"
+                       "好 2 岁以上，本结果只能作旁证。")
+    if not got["prior"] and width >= WIDE_INTERVAL:
+        caveats.append(f"没有年龄先验时 90% 区间宽达 {width} 岁：这些位点对年龄的信息有限，点估计只能粗看。")
+    if got["prior"]:
+        free = summarise(got["p_without_prior"], bands)
+        lo, hi = got["prior"]
+        conflict = free["interval_90"][1] < lo - meta["prior_soft_years"] or free["interval_90"][0] > hi + meta["prior_soft_years"]
+        extra["without_prior"] = {k: free[k] for k in ("age_estimate", "interval_90", "band_probability", "most_likely_band")}
+        extra["prior_conflict"] = conflict
+        if conflict:
+            caveats.append(f"先验 {lo:g}–{hi:g} 岁与数据冲突：不加先验时 90% 区间是 {free['interval_90'][0]}–{free['interval_90'][1]} 岁。"
+                           "请核对先验是否真来自样本所属人群的事实。")
+        caveats.append("先验只能来自样本所属人群的事实（例如成人队列），不能来自待选的答案或年龄段；不含先验的结果见 without_prior。")
+    if s.get("bands_note_zh"):
+        caveats.append(s["bands_note_zh"])
     caveats += ["这是“这些位点像多少岁的血”，不是生物年龄；和实际年龄的差没有验证过与健康结局的关系。",
-                f"外部验证（{meta['model_card']['external_validation']['series']}）见模型卡；结果的误差随位点数和位点年龄相关性变化很大。"]
+                f"外部验证（{meta['model_card']['external_validation']['series']}，成人全血）见模型卡；结果的误差随位点数和位点年龄相关性变化很大。"]
     return {**head, "status": "ok", "evidence_level": "corroborating_only" if corroborating else "estimate",
-            "outputs": {**s, "cpgs_used": got["input"]["cpgs_used"], "informative": not uninformative,
+            "outputs": {**s, "cpgs_used": n_used, "information_score": info_used, "informative": not uninformative,
                         **({"uninformative": True} if uninformative else {}),
                         "prior_interval_90": pri["interval_90"] if got["prior"] else None,
-                        "prior_age": list(got["prior"]) if got["prior"] else None},
-            "input": got["input"], "caveats_zh": caveats}
+                        "prior_age": list(got["prior"]) if got["prior"] else None, **extra},
+            "input": got["input"], "caveats_zh": caveats,
+            "summary_zh": "；".join(caveats[:-2]) if len(caveats) > 2 else ""}
 
 
 def compare_pair(lib: Library, a: Dict[str, float], b: Dict[str, float], vote_share: Optional[float],
-                 prior_a: Any = None, prior_b: Any = None) -> Optional[Dict[str, Any]]:
+                 prior_a: Any = None, prior_b: Any = None, scales: Optional[List[Optional[str]]] = None) -> Optional[Dict[str, Any]]:
     """P(A older) from the two posteriors and, when the direction vote ran, the fused probability."""
     meta = load_meta(lib)
-    ga, gb = posterior(lib, a, prior_a), posterior(lib, b, prior_b)
-    if ga["status"] != "ok" or gb["status"] != "ok" or ga["input"]["scale"]["judged"] != gb["input"]["scale"]["judged"]:
-        why = ga.get("message_zh") or gb.get("message_zh") or "两份数据的量纲判断不一致"
+    scales = scales or [None, None]
+    ga, gb = posterior(lib, a, prior_a, scales[0]), posterior(lib, b, prior_b, scales[1])
+    if ga["status"] != "ok" or gb["status"] != "ok":  # each sample is read on its own scale; both must be readable
+        why = ga.get("message_zh") or gb.get("message_zh")
         return {"status": "not_computed", "message_zh": why}
     p = p_older(ga["p"], gb["p"])
     out = {"status": "ok", "p_A_older_posterior": round(p, 3),
            "A": summarise(ga["p"]), "B": summarise(gb["p"]),
-           "cpgs_used": [ga["input"]["cpgs_used"], gb["input"]["cpgs_used"]]}
+           "cpgs_used": [ga["input"]["cpgs_used"], gb["input"]["cpgs_used"]],
+           "scales": [ga["input"]["scale"]["judged"], gb["input"]["scale"]["judged"]]}
     fusion = meta.get("fusion") or {}
     if vote_share is not None and fusion.get("use"):
         lg = lambda x: math.log(min(max(x, 1e-4), 1 - 1e-4) / (1 - min(max(x, 1e-4), 1 - 1e-4)))  # noqa: E731
         z = fusion["w_vote"] * lg(vote_share) + fusion["w_posterior"] * lg(p)
         out["p_A_older_fused"] = round(1 / (1 + math.exp(-z)), 3)
     return out
+
+
+def to_m_values(lib: Library, values: Dict[str, Any], stated: Optional[str] = None) -> Tuple[Optional[str], Dict[str, float], str]:
+    """One sample's values on the M scale, judged on its own (beta, percent or M): (scale, cpg -> M, reason). Values
+    outside the scale and non-finite values drop their CpG; (None, {}, reason) when the scale cannot be told."""
+    meta = load_meta(lib)
+    _CACHE_KNOTS[0] = meta["knots"]
+    clean, _ = _clean(values)
+    if not clean:
+        return None, {}, "没有数值"
+    params = load_params(lib, set(clean))
+    return judge_scale(clean, params, stated)
+
+
+def percent_marked(text: Any) -> bool:
+    """True when most CpG values in the text carry a % sign: the values are percentages whatever their range."""
+    if not isinstance(text, str):
+        return False
+    lines = [ln for ln in re.split(r"[\n;|]", text) if _CG.search(ln)]
+    if not lines:
+        return False
+    marked = sum(1 for ln in lines if re.search(r"\d\s*%", ln))
+    return marked >= 0.8 * len(lines)
+
+
+def _stated_scale(payload: Dict[str, Any], text: Any) -> Optional[str]:
+    v = payload.get("value_scale")
+    if v not in (None, ""):
+        key = {"beta": "beta", "percent": "percent", "pct": "percent", "%": "percent", "m": "m_value", "m_value": "m_value",
+               "mvalue": "m_value"}.get(str(v).strip().casefold())
+        if key is None:
+            raise LKError(f"value_scale {v!r} for methylation: use beta, percent or m_value", "bad_input", 3)
+        return key
+    return "percent" if percent_marked(text) else None
 
 
 def estimate_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -490,9 +656,22 @@ def estimate_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, An
                 text = fh.read()
         except OSError as exc:
             raise LKError(f"cannot read {payload['file']}: {exc}", "bad_input", 3) from exc
-    if payload.get("values") and isinstance(payload["values"], dict):
-        values = {_base(k): float(v) for k, v in payload["values"].items() if _CG.fullmatch(str(k))}
-    elif text is not None or payload.get("people") is not None:
+    parse_prior(payload.get("prior_age"))  # a malformed prior is refused before anything else
+    if payload.get("values") is not None:
+        if not isinstance(payload["values"], dict):
+            raise LKError("values must be an object {cg id: number}", "bad_input", 3)
+        values = {}
+        for k, v in payload["values"].items():
+            if not _CG.fullmatch(str(k)):
+                continue
+            if isinstance(v, bool) or not isinstance(v, (int, float)):
+                try:
+                    v = float(v)
+                except (TypeError, ValueError):
+                    raise LKError(f"values[{k!r}] = {v!r} is not a number", "bad_input", 3) from None
+            values[_base(k)] = float(v)
+        return estimate(lib, values, payload.get("prior_age"), payload.get("bands"), _stated_scale(payload, None))
+    if text is not None or payload.get("people") is not None:
         from .compare import read_two, pairs_of
         two = read_two(text, payload.get("people"))
         if two and not two.get("status"):
@@ -501,14 +680,16 @@ def estimate_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, An
                 if two["layout"] == "blocks":
                     from .compare import _single
                     each = [{k: v for k, v in _single(t).items() if k.startswith("cg")} for t in two["texts"]]
+                    scales = [_stated_scale(payload, t) for t in two["texts"]]
                 else:
                     each = [{k: v[i] for k, v in pairs.items()} for i in (0, 1)]
+                    scales = [_stated_scale(payload, text)] * 2
                 return {"status": "per_person", "labels": {"A": two["labels"][0], "B": two["labels"][1], "where": two.get("where")},
-                        "people": [{"label": lab, **estimate(lib, vals, payload.get("prior_age"), payload.get("bands"))}
-                                   for lab, vals in zip(two["labels"], each)]}
+                        "people": [{"label": lab, **estimate(lib, vals, payload.get("prior_age"), payload.get("bands"), sc)}
+                                   for lab, vals, sc in zip(two["labels"], each, scales)]}
         if text is None:
             raise LKError("people must hold two samples", "bad_input", 3)
         values = parse_values(text)
     else:
         raise LKError("give panel_text, panel_ref, file, people or values {cg id: value}", "bad_input", 3)
-    return estimate(lib, values, payload.get("prior_age"), payload.get("bands"))
+    return estimate(lib, values, payload.get("prior_age"), payload.get("bands"), _stated_scale(payload, text))

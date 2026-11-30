@@ -2,28 +2,38 @@
 
 Steps (each writes into --work, which is outside the repository):
   prepare   read each public GEO series (beta values) into M values for autosomal cg probes, with chronological age
-  fit       per-CpG reference curves on the training series; temperature and pair-fusion weights calibrated by
-            leaving out one whole training series at a time; writes data/reference/dnam_partial_age_blood.*
+  fit       checks the exclusion list against every series it reads (always, cached or not); per-CpG reference
+            curves on the training series; temperature, pair-fusion weights and the evidence thresholds chosen by
+            leaving out one whole training series at a time; writes data/reference/dnam_partial_age_blood.csv.gz and
+            the calibration (with the run parameters) into --work
+  validate  the finished model on the external series (never used for fitting, calibration or any threshold): MAE,
+            90% interval coverage, decade accuracy against "always guess the training median", accuracy by evidence
+            level, with and without an age prior, and paired comparison accuracy; checks the exclusion list again
   card      writes data/reference/dnam_partial_age_blood.json (engine settings and the model card)
-  validate  the finished model on the external series (never used for fitting or calibration): MAE, 90% interval
-            coverage, decade accuracy against "always guess the training median", and paired comparison accuracy
 
 Model (must match tools/lk/dnam_age.py):
   F(age)  Horvath's transform: log(age+1) - log(21) below 20 years, (age - 20) / 21 above
   mean    mu_c(age) = b0 + b1 F + sum_k b_k max(0, F - F(knot_k)), knots at 1, 4, 10, 20, 35, 50, 65, 80 years
           (least squares with a small ridge on the hinge terms)
-  sd      residual SD per CpG (weighted), floored at 0.05
+  sd      one residual SD per CpG (series-weighted root mean square of the residuals; constant over age), floored at 0.05
   factors residual z-scores z_c = (M_c - mu_c(age)) / sd_c are correlated (cell mixture, batch, shared biology): a
           12-factor model z ~ N(0, Lambda Lambda' + Psi) from the top principal components of the training residuals
   score   log L(age) = -0.5 [z' Psi^-1 z - u' (I + Lambda' Psi^-1 Lambda)^-1 u], u = Lambda' Psi^-1 z (Woodbury), values
           clipped to the reference range +- 4 SD; divided by a temperature T(n) chosen on left-out training series
           by the log score of the true age
-Kept CpGs: the most age-informative ones by mean Fisher information per year (d mu / d age)^2 / sd^2 over 0-100.
+Kept CpGs: --keep CpGs (120,000 in the shipped model) with the largest mean Fisher information per year,
+mean over 0-100 years of (mu_c(age + 1) - mu_c(age))^2 / sd_c^2, among CpGs measured in a large adult series.
+Evidence thresholds: a result is labelled `estimate` only when both the number of CpGs used and their summed
+information score reach the thresholds chosen on the left-out training series (see choose_evidence); below either one
+it is `corroborating_only`.
 A first version scored CpGs independently (Student t, no factors); within one series that gave a mean error of
 8-13 years against 3 years for the factor model, because shared deviations (cell mixture) were counted once per CpG.
 
-Leakage rules: no series or sample on the LongevityBench exclusion list is read (checked by series and GSM here
-and by metadata in ~/longevity-bench-eval/dnam/scripts/leak_check.py); no derived table built from such series.
+Leakage rules: no series or sample on the exclusion list (a held-out test list read from outside the repository) is
+used. `prepare` refuses such series and samples; `fit` and `validate` intersect every series they load (cached files
+included) with the list again and stop on any hit, and record the check in their output. Re-submissions under other
+series ids are checked by metadata in ~/longevity-bench-eval/dnam/scripts/leak_check.py; no derived table built from
+excluded series is used.
 
 Needs numpy and pandas.
 """
@@ -60,7 +70,7 @@ MAX_CPGS = 5000  # same cap as tools/lk/dnam_age.py
 TRAIN = {
     "GSE40279": {"files": ["GSE40279_series_matrix.txt.gz"], "kind": "series_matrix", "what": "Hannum 2013, whole blood, 656 adults 19-101"},
     "GSE87571": {"files": ["GSE87571_matrix1of2.prefix.txt.gz"], "kind": "pairs_title",
-                 "what": "Johansson 2013 NSPHS, whole blood, 14-94 y"},
+                 "what": "Johansson 2013 NSPHS, whole blood, 14-86 y in the part read"},
     "GSE42861": {"files": ["GSE42861_series_matrix.txt.gz"], "kind": "series_matrix", "what": "Liu 2013 EIRA, peripheral blood leukocytes, RA cases and controls 18-70 y"},
     "GSE36054": {"files": ["GSE36054_series_matrix.txt.gz"], "kind": "series_matrix", "what": "Alisch 2012, blood leukocytes, children 1-17 y"},
     "GSE83334": {"files": ["GSE83334_series_matrix.txt.gz"], "kind": "series_matrix", "what": "Perez 2019, cord blood at birth and blood at 5 y"},
@@ -141,6 +151,29 @@ def ages_for(gse: str, samples):
 def exclusion(path: Path):
     ex = json.loads(path.read_text())
     return set(ex["geo_series"]), set(ex["geo_gsm"])
+
+
+def leak_check(exclusion_path: Path, loaded: dict) -> dict:
+    """Intersect every loaded series (name and sample ids) with the exclusion list; stop on any hit. Runs on every
+    fit and validate, whether the series came from a fresh read or a cached .npz."""
+    ex_series, ex_gsm = exclusion(exclusion_path)
+    report = {}
+    for gse, s in loaded.items():
+        if gse in ex_series:
+            sys.exit(f"leak check: series {gse} is on the exclusion list")
+        hits = len(set(map(str, s["samples"])) & ex_gsm)
+        if hits:
+            sys.exit(f"leak check: {hits} samples of {gse} are on the exclusion list")
+        report[gse] = {"samples": int(len(s["samples"])), "on_exclusion_list": 0}
+    meta = exclusion_path.parent.parent / "dnam" / "leak_check_report.json"  # re-submission check by metadata
+    if meta.is_file():
+        rep = json.loads(meta.read_text())
+        for gse in loaded:
+            r = rep.get(gse)
+            if r and (r.get("gsm_in_exclusion") or r.get("title_matches") or r.get("description_matches") or r.get("series_excluded")):
+                sys.exit(f"leak check: metadata report flags {gse}")
+            report[gse]["metadata_report"] = "clean" if r else "not in report"
+    return {"exclusion_series": len(ex_series), "exclusion_samples": len(ex_gsm), "series": report}
 
 
 def autosomal_cg(nsphs_table: Path):
@@ -348,6 +381,7 @@ class Model:
         if len(pos) > MAX_CPGS:
             top = np.argsort(-self.info[pos], kind="stable")[:MAX_CPGS]
             pos, m = pos[top], m[top]
+        self.last_info = float(self.info[pos].sum())  # summed information score of the CpGs used
         m = np.clip(m, self.lo[pos], self.hi[pos])
         z = (m[:, None] - self.mu[pos]) / self.sd[pos][:, None]  # n x 111
         pi = 1 / self.psi[pos]
@@ -390,7 +424,7 @@ def simulate(model, s, rng, k_list, max_people=300):
                 pick = rng.choice(s["m"].shape[1], k, replace=False)
             ll, n = model.loglik(s["cpgs"][pick], s["m"][j, pick])
             if n >= 3:
-                rows.append({"k": k, "n": n, "age": float(s["ages"][j]), "ll": ll})
+                rows.append({"k": k, "n": n, "info": model.last_info, "age": float(s["ages"][j]), "ll": ll})
     return rows
 
 
@@ -522,6 +556,8 @@ def fit(a):
     t0 = time.time()
     rng = np.random.default_rng(20261130)
     series = {g: load_series(a.work, g) for g in TRAIN if (a.work / f"{g}.npz").exists()}
+    leak = leak_check(a.exclusion, series)
+    print("leak check passed:", json.dumps(leak), flush=True)
     names = list(series)
     global ANCHORS
     ANCHORS = [g for g in ANCHORS if g in series]
@@ -543,6 +579,8 @@ def fit(a):
     T_table, T_detail = calibrate_T(rows, weights)  # detail rows: n, T, k, log score, coverage
     print("temperature", T_table, flush=True)
     loso = loso_metrics(rows, T_table)
+    evidence = choose_evidence(rows, T_table, ages, groups)
+    print("evidence thresholds", json.dumps({k: v for k, v in evidence.items() if k != "by_series"}), flush=True)
     for g in names:
         if len(np.unique(series[g]["ages"])) < 5:
             continue  # pairs need an age spread
@@ -564,7 +602,8 @@ def fit(a):
     model = build_model(Y, ages, groups, have, cpgs, a.keep)
     write_params(a.out_params, model)
     keep = model.cpgs
-    calib = {"temperature_table": T_table, "temperature_detail": T_detail, "loso": loso,
+    calib = {"temperature_table": T_table, "temperature_detail": T_detail, "loso": loso, "evidence": evidence,
+             "leak_check": leak, "run": run_parameters(a),
              "pairs_loso": {"vote_accuracy_by_table": vote_acc, "chosen_table": chosen, "fusion_weights": w.tolist(),
                             "fusion_accuracy": fus, "use_fusion": bool(use_fusion)},
              "training": {g: {"n": int(len(series[g]["ages"])), "age_min": float(series[g]["ages"].min()),
@@ -573,6 +612,60 @@ def fit(a):
              "fit_seconds": round(time.time() - t0)}
     (a.work / "calibration.json").write_text(json.dumps(calib, indent=1))
     print(f"done in {time.time() - t0:.0f}s", flush=True)
+
+
+def run_parameters(a) -> dict:
+    return {"keep": a.keep, "pairs": a.pairs, "seed_fit": 20261130, "seed_validate": 7, "k_list": K_LIST, "pair_k": PAIR_K,
+            "direction_current": Path(a.direction_current).name, "direction_variants": [Path(p).name for p in a.direction_variants],
+            "direction_choice": a.direction_choice, "factors": N_FACTORS, "knots": KNOTS, "max_cpgs": MAX_CPGS}
+
+
+def choose_evidence(rows, T_table, ages, groups, gap=2.0, min_spread=5.0, info_bins=8):
+    """Evidence thresholds from the left-out training series only (no external data).
+    Baseline for a left-out series: always guessing the median age of the other training series (the same baseline the
+    external check uses). Only series with an age spread (SD >= min_spread years) can test anything; a series of
+    newborns only is beaten by any estimate.
+      min_cpgs  the median CpGs used at the smallest draw size from which, at every larger draw size, the mean error
+                in every such series is at least `gap` years below its baseline;
+      min_info  the same rule on the summed information score: rows of each series in `info_bins` equal-count bins of
+                that score; the lowest bin edge from which every higher bin passes, the largest over the series."""
+    spread = [g for g in sorted(set(r["series"] for r in rows)) if np.std(ages[groups == g]) >= min_spread]
+    base = {g: float(np.median(ages[groups != g])) for g in spread}
+    err = []
+    for r in rows:
+        if r["series"] in base:
+            med, _lo, _hi = summary(post_from(r["ll"], temperature(T_table, r["n"])))
+            err.append((r["series"], r["k"], r["n"], r["info"], abs(med - r["age"]), abs(base[r["series"]] - r["age"])))
+    by_k = {}
+    for g in spread:
+        for k in sorted({e[1] for e in err if e[0] == g}, key=lambda x: (x == 0, x)):
+            ek = [e for e in err if e[0] == g and e[1] == k]
+            by_k.setdefault(str(k), {})[g] = {"median_cpgs": int(np.median([e[2] for e in ek])),
+                                              "mae": round(float(np.mean([e[4] for e in ek])), 2),
+                                              "baseline_mae": round(float(np.mean([e[5] for e in ek])), 2)}
+    ks = sorted(by_k, key=lambda k: max(v["median_cpgs"] for v in by_k[k].values()))
+    ok = [all(v["mae"] <= v["baseline_mae"] - gap for v in by_k[k].values()) for k in ks]
+    min_cpgs = None
+    for i, k in enumerate(ks):
+        if all(ok[i:]):
+            min_cpgs = max(5, max(v["median_cpgs"] for v in by_k[k].values()))
+            break
+    info_edges, by_info = {}, {}
+    for g in spread:
+        eg = sorted((e for e in err if e[0] == g), key=lambda e: e[3])
+        bins = [eg[i * len(eg) // info_bins:(i + 1) * len(eg) // info_bins] for i in range(info_bins)]
+        res = [(b[0][3], float(np.mean([e[4] for e in b])), float(np.mean([e[5] for e in b]))) for b in bins if b]
+        by_info[g] = [{"info_from": round(lo, 3), "mae": round(m, 2), "baseline_mae": round(bm, 2)} for lo, m, bm in res]
+        edge = None
+        for i in range(len(res)):
+            if all(m <= bm - gap for _, m, bm in res[i:]):
+                edge = res[i][0]
+                break
+        info_edges[g] = edge
+    min_info = None if any(v is None for v in info_edges.values()) else round(max(info_edges.values()), 3)
+    return {"min_cpgs_for_estimate": min_cpgs, "min_info_for_estimate": min_info, "series_used": spread,
+            "baseline": "always guessing the median age of the other training series", "gap_years": gap,
+            "by_draw_size": by_k, "by_info_bin": by_info, "info_edge_by_series": info_edges}
 
 
 def loso_metrics(rows, T_table):
@@ -616,18 +709,29 @@ def decade(x):
     return min(int(x // 10), 9)
 
 
+def log_prior(lo, hi, soft=3.0):
+    """the engine's prior: flat inside [lo, hi], Gaussian shoulders (sd `soft` years) outside (tools/lk/dnam_age.log_prior)."""
+    d = np.where(GRID < lo, lo - GRID, np.where(GRID > hi, GRID - hi, 0.0))
+    return -0.5 * (d / soft) ** 2
+
+
 def validate(a):
     t0 = time.time()
     rng = np.random.default_rng(7)
     calib = json.loads((a.work / "calibration.json").read_text())
     T_table = calib["temperature_table"]
+    ev = calib.get("evidence") or {}
     model = read_params(a.out_params)
     s = load_series(a.work, "GSE246337")
+    leak = leak_check(a.exclusion, {"GSE246337": s})
     median_guess = calib["training_median_age"]
     schemes = {f"random_{k}": k for k in (50, 100, 200, 500, 2000)}
-    res = {}
+    # priors the host may give from population facts: none, the cohort's own population (adults), and a wrong one
+    priors = {"none": None, "adults_18_plus": (18, 110), "wrong_children_0_17": (0, 17)}
+    res, by_level, prior_res = {}, {"estimate": [], "corroborating_only": []}, {}
     for name, k in list(schemes.items()) + [("extreme_100_high_100_low", None)]:
         errs, cov, dec, ns, base, base_dec, unin = [], [], [], [], [], [], []
+        pr_rows = {pn: [] for pn in priors}
         for j in range(len(s["ages"])):
             if k is None:
                 order = np.argsort(s["m"][j])
@@ -635,11 +739,23 @@ def validate(a):
             else:
                 pick = rng.choice(s["m"].shape[1], k, replace=False)
             ll, n = model.loglik(s["cpgs"][pick], s["m"][j, pick])
+            info = model.last_info
             age = float(s["ages"][j])
             if n < 3:
                 med, lo, hi = int(round(median_guess)), 5, 105
             else:
                 med, lo, hi = summary(post_from(ll, temperature(T_table, n)))
+                level = "estimate" if (ev.get("min_cpgs_for_estimate") is not None and n >= ev["min_cpgs_for_estimate"]
+                                       and (ev.get("min_info_for_estimate") is None or info >= ev["min_info_for_estimate"])) \
+                    else "corroborating_only"
+                if k is not None:
+                    by_level[level].append((abs(med - age), abs(median_guess - age)))
+                if name in ("random_100", "random_500"):
+                    for pn, pv in priors.items():
+                        lp = None if pv is None else log_prior(*pv)
+                        pm, plo, phi = summary(post_from(ll, temperature(T_table, n), lp))
+                        conflict = pv is not None and (hi < pv[0] - 3 or lo > pv[1] + 3)  # no-prior interval misses the prior
+                        pr_rows[pn].append((abs(pm - age), plo - 0.5 <= age <= phi + 0.5, conflict))
             errs.append(abs(med - age))
             cov.append(lo - 0.5 <= age <= hi + 0.5)
             dec.append(decade(med) == decade(age))
@@ -651,17 +767,23 @@ def validate(a):
                      "median_ae": round(float(np.median(errs)), 2), "coverage_90": round(float(np.mean(cov)), 3),
                      "decade_accuracy": round(float(np.mean(dec)), 3), "uninformative_share": round(float(np.mean(unin)), 3),
                      "baseline_mae": round(float(np.mean(base)), 2), "baseline_decade_accuracy": round(float(np.mean(base_dec)), 3)}
-        print(name, res[name], flush=True)
+        if any(pr_rows.values()):
+            prior_res[name] = {pn: {"mae": round(float(np.mean([x[0] for x in v])), 2), "coverage_90": round(float(np.mean([x[1] for x in v])), 3),
+                                    "conflict_flagged": round(float(np.mean([x[2] for x in v])), 3)} for pn, v in pr_rows.items() if v}
+        print(name, res[name], prior_res.get(name, ""), flush=True)
+    levels = {lv: {"people_draws": len(v), "mae": round(float(np.mean([x[0] for x in v])), 2) if v else None,
+                   "baseline_mae": round(float(np.mean([x[1] for x in v])), 2) if v else None} for lv, v in by_level.items()}
     refs = {"gs": load_direction(a.direction_current), **{Path(p).name.split(".")[0]: load_direction(Path(p)) for p in a.direction_variants}}
     pr = pair_rows(model, T_table, s, make_pairs(s, rng, a.pairs, PAIR_K), refs)
     w = np.array(calib["pairs_loso"]["fusion_weights"])
     chosen = calib["pairs_loso"]["chosen_table"]
     pairs = {"chosen_table": chosen, "by_table": {nm: pair_accuracy(pr, f"vote_{nm}") for nm in refs},
              "fusion": pair_accuracy(pr, f"vote_{chosen}", w), "fusion_weights": w.tolist()}
-    print(json.dumps(pairs), flush=True)
+    print(json.dumps(pairs), json.dumps(levels), flush=True)
     out = {"series": "GSE246337", "people": int(len(s["ages"])), "age_range": [float(s["ages"].min()), float(s["ages"].max())],
-           "cpgs_on_array_after_qc": int(s["m"].shape[1]), "training_median_age": median_guess, "single": res, "pairs": pairs,
-           "seconds": round(time.time() - t0)}
+           "cpgs_on_array_after_qc": int(s["m"].shape[1]), "training_median_age": median_guess, "single": res,
+           "by_evidence_level": levels, "prior": prior_res, "pairs": pairs, "leak_check": leak,
+           "run": {"seed": 7, "pairs": a.pairs}, "seconds": round(time.time() - t0)}
     (a.work / "validation.json").write_text(json.dumps(out, indent=1))
 
 
@@ -670,12 +792,7 @@ def card(a):
     calib = json.loads((a.work / "calibration.json").read_text())
     val = json.loads((a.work / "validation.json").read_text())
     single = val["single"]
-    passing = sorted((v["median_cpgs_matched"], v["mae"] <= v["baseline_mae"] - 2) for k, v in single.items() if k.startswith("random_"))
-    threshold = None
-    for i, (n, ok) in enumerate(passing):
-        if all(x[1] for x in passing[i:]):
-            threshold = max(n, 5)
-            break
+    ev = calib["evidence"]  # chosen on the left-out training series; the external series plays no part
     pl = calib["pairs_loso"]
     size = a.out_params.stat().st_size
     rnd = {k: v for k, v in single.items()}
@@ -690,14 +807,19 @@ def card(a):
         "knots": KNOTS, "factors": N_FACTORS, "clip_sd": CLIP, "sd_floor": FLOOR, "min_cpgs": 5, "prior_soft_years": 3.0,
         "uninformative_ratio": 0.9, "misfit_warn": 2.5,
         "temperature": {"table": calib["temperature_table"],
-                        "how": "per CpG count, the smallest divisor of the summed log likelihood whose 90% intervals cover 90% "
-                               "of people in a training series left out of the fit (each series weighted equally)"},
+                        "how": "per CpG draw size, the divisor of the summed log likelihood that minimises the mean log score "
+                               "-log P(true age +- 1 year) of people in training series left out of the fit (each series weighted "
+                               "equally; 160 candidates on a log grid from 1 to 3000), interpolated on log CpG count and kept "
+                               "non-decreasing; the 90% coverage reported beside it comes from the same left-out results"},
         "fusion": {"use": pl["use_fusion"], "w_vote": round(pl["fusion_weights"][0], 4), "w_posterior": round(pl["fusion_weights"][1], 4),
                    "how": "logistic regression without intercept on logit(vote share) and logit(posterior P(A older)), fitted on "
                           "pairs within left-out training series; used only if it was at least as accurate as the vote at every CpG count"},
-        "evidence": {"min_cpgs_for_estimate": threshold,
-                     "rule": "below this many CpGs used, the external MAE was not 2 years better than always guessing the training "
-                             "median, so results are labelled corroborating only"},
+        "evidence": {"min_cpgs_for_estimate": ev["min_cpgs_for_estimate"], "min_info_for_estimate": ev["min_info_for_estimate"],
+                     "rule": "chosen on training series left out in turn (no external data): below this many CpGs used, or below "
+                             "this summed information score, the left-out mean error was not 2 years better than always guessing "
+                             "the median age of the other training series in every left-out series with an age spread, so results "
+                             "are labelled corroborating only",
+                     "series_used": ev["series_used"]},
         "parameters": {"file": str(a.out_params), "cpgs": calib["kept"], "bytes": size,
                        "columns": "cpg, mean spline coefficients b0..b9, residual SD, unique variance psi, factor loadings l0..l"
                                   f"{N_FACTORS - 1}, information score"},
@@ -706,14 +828,26 @@ def card(a):
             "what": "age posterior from any subset of whole-blood CpG values (Illumina 27K/450K/EPIC probe ids)",
             "training_series": {g: v for g, v in calib["training"].items()},
             "training_median_age": calib["training_median_age"],
-            "exclusion": "every series and sample of the LongevityBench test list (16 GEO series, 869 samples) excluded by "
-                         "series id and sample id; training series checked for re-submitted samples by title, description, "
-                         "contributor and super-series; no derived table built from those series is used",
+            "exclusion": "every series and sample on an exclusion list of individuals kept out of this library's training (16 GEO "
+                         "series, 869 samples) excluded by series id and sample id, checked again on every fit and validation run; training series checked for re-submitted "
+                         "samples by title, description, contributor and super-series; no derived table built from those "
+                         "series is used",
+            "leak_check": {"fit": calib.get("leak_check"), "validate": val.get("leak_check")},
+            "run_parameters": calib.get("run"),
+            "notes": ["The fusion weights and the choice of direction table both use pairs from the left-out training series, "
+                      "GSE87571 (NSPHS) included; the NSPHS cohort is also a source of one direction table, so the two "
+                      "choices share that series.",
+                      "Temperature and the reported left-out coverage come from the same left-out results; that coverage is "
+                      "likely optimistic.",
+                      "The external check is one series of adult whole blood (18-90 years); children, newborns and other "
+                      "tissues have only the left-out training results."],
+            "evidence_selection_leave_one_series_out": {k: v for k, v in ev.items() if k in ("by_draw_size", "info_edge_by_series")},
             "calibration_leave_one_series_out": calib["loso"],
             "external_validation": {"series": val["series"], "people": val["people"], "age_range": val["age_range"],
                                     "platform": "Illumina EPIC v2 (GPL33022); probes from the first part of the deposited "
                                                 "matrix in probe-id order",
                                     "cpgs_after_qc": val["cpgs_on_array_after_qc"], "single": single,
+                                    "by_evidence_level": val.get("by_evidence_level"), "prior": val.get("prior"),
                                     "pairs": val["pairs"], "summary": summary},
         },
     }

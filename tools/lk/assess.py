@@ -645,8 +645,13 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
                          + (f", prior {o['prior_age'][0]:g}-{o['prior_age'][1]:g}" if o.get("prior_age") else "")
                          + "; band probabilities " + ", ".join(f"{b} {round(pr * 100)}%" for b, pr in o["band_probability"].items() if pr >= 0.01)
                          + (f"; external check {ext.get('summary')}" if ext.get("summary") else "") + "."
-                         + ("" if o.get("prior_age") else " If the context implies an age range (pregnancy, newborn cord blood, "
-                            "an elderly cohort), estimate_age with prior_age multiplies it in."))
+                         + (f" Caveats: {m['summary_zh']}" if m.get("summary_zh") else "")
+                         + (f" Without the prior: {o['without_prior']['age_estimate']} y (90% {o['without_prior']['interval_90'][0]}-"
+                            f"{o['without_prior']['interval_90'][1]}){'; the prior conflicts with the data' if o.get('prior_conflict') else ''}."
+                            if o.get("without_prior") else "")
+                         + ("" if o.get("prior_age") else " If facts about the population the sample comes from bound the age "
+                            "(for example an adult-only cohort), estimate_age with prior_age multiplies that in; answer choices "
+                            "or bands being asked about are not such facts."))
         else:
             lines.append(f"{who}: age posterior not computed ({inp.get('cpgs_read', 0)} CpGs read, "
                          f"{inp.get('cpgs_matched', 0)} in the reference): {m.get('message_zh')}")

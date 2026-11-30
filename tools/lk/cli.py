@@ -28,7 +28,7 @@ longevity: methods, evidence and within-person variation from the longevity-skil
   longevity assess labs.txt                            run everything a pasted panel allows, per person, in one call
   longevity detect labs.txt                            which methods a pasted panel completes, per person
   longevity estimate-age --panel-file labs.txt         what age the labs look like (reference model, not a paper)
-  longevity estimate-age --panel-file cpgs.txt --prior-age 18-45   what age any set of blood CpG values looks like
+  longevity estimate-age --panel-file cpgs.txt         what age any set of blood CpG values looks like
   longevity compare-age --panel-file two.txt           which of two protein/methylation/expression profiles looks older
   longevity expression-age --tissue whole_blood x.txt  age band of an RNA-seq profile (GTEx-trained reference model)
   longevity protein-age olink.txt                      age from an Olink profile (published OrganAge model, scale gate)
@@ -334,7 +334,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                                    "Library reference models, not published methods.")
             p.add_argument("--panel-file", help="pasted panel or CpG values as text (several people are estimated one by one); - for stdin")
             p.add_argument("--panel-ref", help="id of the prompt saved by the prompt hook")
-            p.add_argument("--prior-age", help="methylation only: an age interval the context implies, e.g. 18-45, 60+, <1")
+            p.add_argument("--prior-age", help="methylation only: an age interval known from the population the sample comes from "
+                                                "(e.g. 18-110 for an adult cohort, 65+); never from answer choices or bands. "
+                                                "The result without it is reported beside it")
             p.add_argument("--sex")
             p.add_argument("--bands", help="age ranges you want probabilities for, e.g. '18-30,30-45,45-60,60-75,75+' (default decades)")
             p.add_argument("-m", "--measurement", action="append", default=[], metavar="ITEM=VALUE UNIT")

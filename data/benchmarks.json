@@ -11,7 +11,7 @@
    "test_data": [
     "NHANES 1999-2000 (and per the paper 2001-2002) participants",
     "16 GEO methylation series: GSE102177, GSE103911, GSE105123, GSE107459, GSE107737, GSE112696, GSE20067, GSE34639, GSE37008, GSE59065, GSE61496, GSE79329, GSE87582, GSE87640, GSE98876, GSE99624",
-    "GTEx (162 donors)",
+    "GTEx: 146 donors (the count of gtex_donors in the exclusion list longevitybench_test_individuals.json, kept outside the repository; earlier versions of this file said 162, which did not match that list)",
     "PRIDE PAD000022: Olink Explore 3072 plasma, 78 people aged 18-22 or 55-65 (per the paper's Methods; not UK Biobank)",
     "OpenGenes",
     "SynergyAge"
@@ -29,7 +29,7 @@
     "accelerated-biological-aging-risk": "none for fitting: PhenoAge's coefficients come from NHANES III and are copied from the paper. One audit check on 2026-10-24 read NHANES 1999-2000 and 2001-2002 public files (which include the test individuals) to compute a population correlation; it did not agree with the paper and was not used as evidence or to change anything (see the skill's validation gap_zh)",
     "lab-age-v2": "same source, different individuals and cycles: NHANES 2003-2016 training, 2017-2018 held out; 1999-2000 and 2001-2002 are not used for fitting, tuning or feature choice (the loader refuses 1999-2000 and every training SEQN is checked against the exclusion list); 2001-2002 is read only by tools/reference/compare_mortality_2001.py for the final mortality comparison, which does not use this model",
     "survival-v2": "same source, different individuals and cycles: NHANES 2003-2018 with linked mortality; 1999-2000 never loaded; 2001-2002 read only once the model was final, by tools/reference/compare_mortality_2001.py, to score it (results do not feed back into fitting)",
-    "gtex-tx-age-models": "same source, different individuals: GTEx v10 is the benchmark's GTEx source; every sample of its 146 GTEx test donors was removed before fitting (list kept outside the repository)",
+    "gtex-tx-age-models": "same source, different individuals: GTEx v10 is the benchmark's GTEx source; every sample of its 146 GTEx test donors was removed before fitting (list kept outside the repository). One model per tissue on complete profiles; no models for ranked-list or binned inputs (those are mapped onto it by the general partial-rank method)",
     "gtex-tx-age-validation": "same as gtex-tx-age-models (cross-validation within the non-test donors)",
     "tx-age-direction-nongtex": "none (no GTEx study used)",
     "tx-age-effects-nongtex": "none (no GTEx study used)",
@@ -37,8 +37,8 @@
     "olink-age-effects-merged": "none, different cohorts: UK Biobank-PPP (Sun 2023, Eldjarn 2023) and CKB; the benchmark's Olink items come from PRIDE PAD000022 (Explore 3072, 78 people); the two UKB papers analyse the same participants and enter once per protein",
     "olink-organage-goeminne2025": "none, different cohorts: trained on UK Biobank; the benchmark's Olink items come from PRIDE PAD000022; never fitted or calibrated on any small Olink cohort (its check uses the MGH COVID-19 Explore 1536 cohort on Mendeley, a different deposit, panel and population)",
     "dnam-partial-age-blood": "none: its 16 GEO series and 869 samples excluded by series and sample id; training series checked for re-submitted samples (title, description, contributor, super-series)",
-    "dnam-partial-age-blood-card": "none (settings and validation from the same non-test series and GSE246337)",
-    "dnam-age-direction": "none (Generation Scotland and NSPHS are not on GEO)",
+    "dnam-partial-age-blood-card": "none: temperature, fusion weights and evidence thresholds chosen on the non-test training series left out in turn; GSE246337 used only for the external check, not for any choice",
+    "dnam-age-direction": "none: Generation Scotland (McCartney 2020, Bernabeu 2023) is not on GEO; NSPHS (Johansson 2013) is on GEO as GSE87571, which is not one of the 16 test series; only its published per-CpG summary table was used",
     "principal-component-clinical-aging": "trained on 1999-2000, i.e. the test individuals: held out in evaluation mode (held_out_skills); the authors' two printed subjects are test individuals, so the skill's own tests use made-up people and the reproduction inputs stay in tests/reference_repro/ (not shipped)"
    }
   },

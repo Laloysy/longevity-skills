@@ -106,7 +106,7 @@ def tx_table_for(lib: Library, tissue: Optional[str]) -> Tuple[str, bool]:
 _LAB = (r"(?:(?:sample|participant|person|subject|donor|individual|patient|profile)[ _-]?)?(?:[A-Za-z]|\d{1,2})|[甲乙]|"
         r"(?:样本|患者|受试者)?[甲乙AB12]")
 _INLINE = re.compile(rf"(?<![A-Za-z0-9_.\-])([A-Za-z][A-Za-z0-9_.\-]*)\s*\(\s*({_LAB})\s*[:=：]\s*({_NUM})\s*[,;，；]\s*({_LAB})\s*[:=：]\s*({_NUM})", re.I)
-_CG_INLINE = re.compile(rf"\b(cg\d{{8}})(?:_[A-Za-z]{{2}}\d+)?\b.{{0,300}}?(?<![A-Za-z0-9_])({_LAB})\s*[:=：]\s*({_NUM})\s*[,;，；]\s*({_LAB})\s*[:=：]\s*({_NUM})", re.I | re.S)
+_CG_INLINE = re.compile(rf"\b(cg\d{{8}})(?:_[A-Za-z]{{2}}\d+)?\b[^\n]{{0,300}}?(?<![A-Za-z0-9_])({_LAB})\s*[:=：]\s*({_NUM})\s*[,;，；]\s*({_LAB})\s*[:=：]\s*({_NUM})", re.I)  # one line only
 _CG_ID = re.compile(r"cg\d{8}", re.I)
 _ENSEMBL = re.compile(r"ENS[A-Z]*G\d+(?:\.\d+)?", re.I)
 
@@ -245,8 +245,29 @@ def _single(text: str) -> Dict[str, float]:
     return out
 
 
+def _methylation_on_m(lib: Library, pairs: Dict[str, Tuple[float, float]], scales: Optional[List[Optional[str]]] = None
+                      ) -> Tuple[Optional[Dict[str, Tuple[float, float]]], Dict[str, Any]]:
+    """Both samples on the M scale, each judged on its own (one may be percent and the other beta); a CpG dropped from
+    either side (out of its scale, NaN) leaves the vote. None when either sample's scale cannot be told."""
+    from . import dnam_age
+    scales = scales or [None, None]
+    got = [dnam_age.to_m_values(lib, {k: v[i] for k, v in pairs.items() if k.startswith("cg")}, scales[i]) for i in (0, 1)]
+    info = {"A": {"judged": got[0][0], "reason_zh": got[0][2]}, "B": {"judged": got[1][0], "reason_zh": got[1][2]}}
+    if got[0][0] is None or got[1][0] is None:
+        # the reference cannot place the CpGs (e.g. none of them is in the age model); when both samples allow exactly
+        # the same readings they are taken to share one scale, the vote only compares them, and the output says so
+        raw = [{k: v[i] for k, v in pairs.items() if k.startswith("cg")} for i in (0, 1)]
+        cand = [set(dnam_age._readings(dnam_age._clean(r)[0])) if r else set() for r in raw]
+        if cand[0] and cand[0] == cand[1] and scales[0] == scales[1]:
+            info["assumed_same_scale"] = True
+            return {k: v for k, v in pairs.items() if k.startswith("cg")}, info
+        return None, info
+    ma, mb = got[0][1], got[1][1]
+    return {k: (ma[k], mb[k]) for k in ma if k in mb}, info
+
+
 def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: Optional[str] = None,
-                tissue: Optional[str] = None) -> Dict[str, Any]:
+                tissue: Optional[str] = None, scales: Optional[List[Optional[str]]] = None) -> Dict[str, Any]:
     if not pairs:
         return {"status": "input_problem", "message_zh": "没有读到两份可以逐项比较的数值（例如 ELN (A: 0.3, B: -0.1) 或两段 Participant A/B）。"}
     if modality is None:
@@ -254,12 +275,19 @@ def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: O
     if modality not in REFS:
         raise LKError("modality must be proteomics, methylation or transcriptomics", "bad_input", 3)
     table_tissue, own_table = None, True
+    raw_pairs, scale_info = pairs, None
+    if modality == "methylation":  # vote on the M scale: each sample converted from its own scale first
+        pairs, scale_info = _methylation_on_m(lib, pairs, scales)
+        if pairs is None:
+            return {"method": "age-direction vote (methylation)", "status": "abstained", "scale": scale_info, **lib.stamp(),
+                    "message_zh": "至少一份甲基化数据的量纲判断不了（beta、百分比还是 M 值），不能把两份放到同一尺度上投票："
+                                  + "；".join(f"{k}：{v['reason_zh']}" for k, v in scale_info.items() if v["judged"] is None)}
     if modality == "transcriptomics":
         table_tissue, own_table = tx_table_for(lib, tissue)
         ref = _load(lib, modality).get(table_tissue, {})
     else:
         ref = _load(lib, modality)
-    present = [(k, a, b) for k, (a, b) in pairs.items() if k in ref and a == a and b == b]
+    present = [(k, a, b) for k, (a, b) in pairs.items() if k in ref and a == a and b == b and abs(a) != float("inf") and abs(b) != float("inf")]
     strict = {"proteomics": _PROTEIN_SIG_P, "transcriptomics": 2.7e-3}.get(modality, 1.0)  # transcripts: |z| >= 3
     used = [x for x in present if ref[x[0]][2] < strict]
     low_confidence = False
@@ -281,7 +309,7 @@ def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: O
     total = older_a + older_b
     share_a = older_a / total if total else 0.5
     top = sorted(used, key=lambda x: -abs(ref[x[0]][0]))[:8]
-    age_post = _age_posterior(lib, pairs, share_a) if modality == "methylation" else None
+    age_post = _age_posterior(lib, raw_pairs, share_a, scales) if modality == "methylation" else None
     p_a = None
     if age_post and age_post.get("status") == "ok":
         p_a = age_post.get("p_A_older_fused", age_post.get("p_A_older_posterior"))
@@ -293,13 +321,16 @@ def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: O
                         **({"p_A_older": p_a} if p_a is not None else {}),
                         "features_used": len(used), "features_given": len(pairs), "low_confidence": low_confidence},
             **({"age_posterior": age_post} if age_post else {}),
+            **({"scale": scale_info} if scale_info else {}),
             "strongest_features": [{"feature": k, "A": a, "B": b, "rises_with_age": ref[k][0] > 0,
                                     "points_to": ("A" if (a > b) == (ref[k][0] > 0) else "B") if a != b else "neither"}
                                    for k, a, b in top],
             "caveats_zh": (["这个组织没有专属的年龄方向表，改用跨组织合并表投票，把握较低。"] if modality == "transcriptomics" and not own_table else []) +
-                          (["强年龄相关的项目不到 5 个，改用名义显著（P<0.05）的项目投票，把握较低。"] if low_confidence and own_table else []) + ["两份数据必须用同一平台、同样的标准化方法测得，否则差别可能来自批次而不是年龄。",
+                          (["强年龄相关的项目不到 5 个，改用名义显著（P<0.05）的项目投票，把握较低。"] if low_confidence and own_table else []) +
+                          (["两份甲基化数据的量纲各自判断不了，但数值范围相同，按同一量纲直接比较；若两份量纲其实不同，结果不可信。"]
+                           if (scale_info or {}).get("assumed_same_scale") else []) + ["两份数据必须用同一平台、同样的标准化方法测得，否则差别可能来自批次而不是年龄。",
                            "looks_older 总是给出倾向的一方；得分离 0.5 越近把握越低（见 confidence）。不给具体年龄，也不是生物年龄。",
-                           f"独立核对（参考队列与题源不重叠）：{REFS[modality]['check']}。"]}
+                           f"独立核对（核对数据与参考队列不重叠）：{REFS[modality]['check']}。"]}
 
 
 def lean(score: float, tiebreak: List[Tuple[float, bool]] = ()) -> str:
@@ -352,13 +383,15 @@ def compare_transcriptomes(lib: Library, pa: Dict[str, Any], pb: Dict[str, Any],
     return out
 
 
-def _age_posterior(lib: Library, pairs: Dict[str, Tuple[float, float]], share_a: float) -> Optional[Dict[str, Any]]:
-    """Both samples' age posteriors (dnam_age) and P(A older), fused with the vote when that was validated to help."""
+def _age_posterior(lib: Library, pairs: Dict[str, Tuple[float, float]], share_a: float,
+                   scales: Optional[List[Optional[str]]] = None) -> Optional[Dict[str, Any]]:
+    """Both samples' age posteriors (dnam_age, each sample on its own scale) and P(A older), fused with the vote when
+    that was validated to help."""
     from . import dnam_age
     try:
         a = {k: v[0] for k, v in pairs.items() if k.startswith("cg")}
         b = {k: v[1] for k, v in pairs.items() if k.startswith("cg")}
-        got = dnam_age.compare_pair(lib, a, b, share_a)
+        got = dnam_age.compare_pair(lib, a, b, share_a, scales=scales)
     except LKError as exc:
         return {"status": "not_computed", "message_zh": str(exc)}
     if got and got.get("status") == "ok":
@@ -449,7 +482,11 @@ def compare_two_profiles(lib: Library, two: Dict[str, Any], modality: Optional[s
         out = compare_transcriptomes(lib, pa, pb, tissue, bands)
     else:
         pairs = pairs_of(lib, two, modality)
-        out = compare_age(lib, pairs, modality)
+        scales = None
+        if modality == "methylation" and two["layout"] == "blocks":
+            from .dnam_age import percent_marked
+            scales = ["percent" if percent_marked(t) else None for t in two["texts"]]
+        out = compare_age(lib, pairs, modality, scales=scales)
         if modality == "proteomics" and out.get("status") == "ok":
             rel = proteome.relative_pair(lib, {k: v[0] for k, v in pairs.items()}, {k: v[1] for k, v in pairs.items()})
             if rel:
