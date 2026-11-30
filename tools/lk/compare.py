@@ -248,22 +248,33 @@ def _single(text: str) -> Dict[str, float]:
 def _methylation_on_m(lib: Library, pairs: Dict[str, Tuple[float, float]], scales: Optional[List[Optional[str]]] = None
                       ) -> Tuple[Optional[Dict[str, Tuple[float, float]]], Dict[str, Any]]:
     """Both samples on the M scale, each judged on its own (one may be percent and the other beta); a CpG dropped from
-    either side (out of its scale, NaN) leaves the vote. None when either sample's scale cannot be told."""
+    either side (out of its scale, NaN) leaves the vote. Before any vote both samples pass the same gates as a single
+    sample's age posterior (dnam_age.gate: scale, values off their scale, degenerate values, misfit to blood); when
+    either fails, None (the whole comparison abstains) and the reasons in info["gate"]."""
     from . import dnam_age
     scales = scales or [None, None]
-    got = [dnam_age.to_m_values(lib, {k: v[i] for k, v in pairs.items() if k.startswith("cg")}, scales[i]) for i in (0, 1)]
-    info = {"A": {"judged": got[0][0], "reason_zh": got[0][2]}, "B": {"judged": got[1][0], "reason_zh": got[1][2]}}
-    if got[0][0] is None or got[1][0] is None:
-        # the reference cannot place the CpGs (e.g. none of them is in the age model); when both samples allow exactly
-        # the same readings they are taken to share one scale, the vote only compares them, and the output says so
-        raw = [{k: v[i] for k, v in pairs.items() if k.startswith("cg")} for i in (0, 1)]
-        cand = [set(dnam_age._readings(dnam_age._clean(r)[0])) if r else set() for r in raw]
-        if cand[0] and cand[0] == cand[1] and scales[0] == scales[1]:
-            info["assumed_same_scale"] = True
-            return {k: v for k, v in pairs.items() if k.startswith("cg")}, info
+    raw = [{k: v[i] for k, v in pairs.items() if k.startswith("cg")} for i in (0, 1)]
+    gates = [dnam_age.gate(lib, raw[i], scales[i]) for i in (0, 1)]
+    info: Dict[str, Any] = {"A": {"judged": gates[0]["scale"], "reason_zh": gates[0]["scale_reason_zh"]},
+                            "B": {"judged": gates[1]["scale"], "reason_zh": gates[1]["scale_reason_zh"]},
+                            "gate": {"A": gates[0]["status"], "B": gates[1]["status"]}}
+    info["_posteriors"] = [g.get("posterior") for g in gates]
+    failed = [(side, g) for side, g in zip("AB", gates) if g["status"] == "failed"]
+    if failed:
+        info["failed_zh"] = "；".join(f"{side}：{g['message_zh']}" for side, g in failed)
         return None, info
-    ma, mb = got[0][1], got[1][1]
-    return {k: (ma[k], mb[k]) for k in ma if k in mb}, info
+    if all(g["status"] == "ok" for g in gates):
+        ma, mb = gates[0]["m"], gates[1]["m"]
+        return {k: (ma[k], mb[k]) for k in ma if k in mb}, info
+    # the reference cannot tell the scale of either sample (e.g. none of the CpGs is in the age model): only when
+    # both samples allow exactly the same readings, were stated the same way and are not degenerate are they taken
+    # to share one scale; the vote then only compares them, and the output says so
+    if (all(g["status"] == "scale_unknown" for g in gates) and gates[0]["readings"] == gates[1]["readings"]
+            and scales[0] == scales[1]):
+        info["assumed_same_scale"] = True
+        return {k: v for k, v in pairs.items() if k.startswith("cg")}, info
+    info["failed_zh"] = "；".join(f"{side}：{g['scale_reason_zh']}" for side, g in zip("AB", gates) if g["status"] != "ok")
+    return None, info
 
 
 def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: Optional[str] = None,
@@ -278,10 +289,11 @@ def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: O
     raw_pairs, scale_info = pairs, None
     if modality == "methylation":  # vote on the M scale: each sample converted from its own scale first
         pairs, scale_info = _methylation_on_m(lib, pairs, scales)
+        posteriors = scale_info.pop("_posteriors", None)
         if pairs is None:
             return {"method": "age-direction vote (methylation)", "status": "abstained", "scale": scale_info, **lib.stamp(),
-                    "message_zh": "至少一份甲基化数据的量纲判断不了（beta、百分比还是 M 值），不能把两份放到同一尺度上投票："
-                                  + "；".join(f"{k}：{v['reason_zh']}" for k, v in scale_info.items() if v["judged"] is None)}
+                    "message_zh": "两份甲基化数据至少有一份过不了单份估计的同一套检查（量纲、超出量纲的数值、数值几乎相同、"
+                                  "与血液参考对不上），不投票、不给方向：" + scale_info.get("failed_zh", "")}
     if modality == "transcriptomics":
         table_tissue, own_table = tx_table_for(lib, tissue)
         ref = _load(lib, modality).get(table_tissue, {})
@@ -309,7 +321,7 @@ def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: O
     total = older_a + older_b
     share_a = older_a / total if total else 0.5
     top = sorted(used, key=lambda x: -abs(ref[x[0]][0]))[:8]
-    age_post = _age_posterior(lib, raw_pairs, share_a, scales) if modality == "methylation" else None
+    age_post = _age_posterior(lib, raw_pairs, share_a, scales, posteriors) if modality == "methylation" else None
     p_a = None
     if age_post and age_post.get("status") == "ok":
         p_a = age_post.get("p_A_older_fused", age_post.get("p_A_older_posterior"))
@@ -393,14 +405,14 @@ def compare_transcriptomes(lib: Library, pa: Dict[str, Any], pb: Dict[str, Any],
 
 
 def _age_posterior(lib: Library, pairs: Dict[str, Tuple[float, float]], share_a: float,
-                   scales: Optional[List[Optional[str]]] = None) -> Optional[Dict[str, Any]]:
+                   scales: Optional[List[Optional[str]]] = None, posteriors: Optional[List[Any]] = None) -> Optional[Dict[str, Any]]:
     """Both samples' age posteriors (dnam_age, each sample on its own scale) and P(A older), fused with the vote when
     that was validated to help."""
     from . import dnam_age
     try:
         a = {k: v[0] for k, v in pairs.items() if k.startswith("cg")}
         b = {k: v[1] for k, v in pairs.items() if k.startswith("cg")}
-        got = dnam_age.compare_pair(lib, a, b, share_a, scales=scales)
+        got = dnam_age.compare_pair(lib, a, b, share_a, scales=scales, posteriors=posteriors)
     except LKError as exc:
         return {"status": "not_computed", "message_zh": str(exc)}
     if got and got.get("status") == "ok":
@@ -533,10 +545,35 @@ def compare_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any
         raise LKError("give panel_ref, panel_text, people, or profile_a and profile_b", "bad_input", 3)
     two = read_two(text, payload.get("people"))
     if not two:
-        return {"status": "input_problem",
-                "message_zh": "没有读到两份可以逐项比较的数据：可以写成 名称 (A: 数值, B: 数值)、两列数值的表格、"
-                              "两段带标签的数据（Sample A / Sample B、甲/乙 等），或用 people 分别传入。"}
+        return {"status": "input_problem", "message_zh": _why_not_two(text, payload.get("people"))}
     return compare_two_profiles(lib, two, modality, tissue, payload.get("bands"))
+
+
+def _why_not_two(text: Any, people: Any) -> str:
+    """The specific reason no two profiles were found: one person, three or more, or no layout recognised."""
+    from . import panel
+    generic = ("没有读到两份可以逐项比较的数据：可以写成 名称 (A: 数值, B: 数值)、两列数值的表格、"
+               "两段带标签的数据（Sample A / Sample B、甲/乙 等），或用 people 分别传入。")
+    if isinstance(people, list):
+        n = len(people)
+        if n == 1:
+            return "people 里只有 1 个人：比较需要恰好两个人。只看一个人的年龄请用 estimate_age（甲基化、化验）或 protein_age / expression_age。"
+        if n > 2:
+            return (f"people 里有 {n} 个人：一次只比较两个人，三人及以上不做两两比较。请只传入要比较的两个人"
+                    f"（{', '.join(str(p.get('label')) for p in people[:6] if isinstance(p, dict))}）。")
+        return generic
+    if isinstance(text, str):
+        found = panel.split_people(text) if len(text) <= 4_000_000 else []
+        labels = [str(p["label"]) for p in found if p["label"] is not None]
+        if len(labels) > 2:
+            return (f"文本里标出了 {len(labels)} 个人（{', '.join(labels[:6])}）：一次只比较两个人，三人及以上不做两两比较。"
+                    "请只传入要比较的两段，或用 people 传入两个人。")
+        if not labels and (got := read_columns(text)) and got.get("status") == "too_many_columns":
+            return f"表格里每行有 {got['columns']} 列数值；一次只比较两份，请用 people 分别传入。"
+        if not labels:
+            return ("文本里只读到 1 份数据（没有标出两个人）：比较需要两份。只看一个人的年龄请用 estimate_age 或 protein_age / "
+                    "expression_age；要比较两个人，请写成 Sample A / Sample B 两段，或用 people 分别传入。")
+    return generic
 
 
 def looks_pairwise_omics(text: str) -> bool:

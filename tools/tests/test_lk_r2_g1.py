@@ -69,7 +69,7 @@ def test_nothing_computed_when_the_pair_could_not_be_compared():
     ("Me:\nx 1\nMy wife:\nx 2", ["Me", "My wife"]),
     ("我：\nx 1\n我老公：\nx 2", ["我", "我老公"]),
     ("我爸：\nx 1\n我：\nx 2", ["我爸", "我"]),
-    ("患者一：\nx 1\n患者二：\nx 2", ["一", "二"]),
+    ("患者一：\nx 1\n患者二：\nx 2", ["患者一", "患者二"]),  # R3 L3-P2-9: the label stays as written
     ("Sample Mom:\nx 1\nSample Kid:\nx 2", ["Mom", "Kid"]),
     ("Donor OLD\nx 1\nDonor young\nx 2", ["OLD", "young"]),
     ("Participant A: x 1; y 2 Participant B: x 3", ["A", "B"]),

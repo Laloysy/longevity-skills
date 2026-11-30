@@ -7,6 +7,7 @@ Standard library only.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from . import panel
@@ -19,12 +20,13 @@ def split_people(text: str) -> List[Tuple[str, str, int]]:
     """(label, body, offset) for every labelled person, in order of appearance; [] when fewer than two are labelled
     or a label is marked twice (the caller then asks for `people`)."""
     marks = panel.person_marks(text) if isinstance(text, str) else []
-    if len(marks) < 2 or len({m[2] for m in marks}) != len(marks):
+    if len(marks) < 2 or len({panel.label_key(m[2]) for m in marks}) != len(marks):
         return []
     return [(p["label"], p["text"], p["offset"]) for p in panel.split_people(text)]
 
 
 def _key(label: str) -> Optional[Tuple[int, int]]:
+    label = re.sub(r"^(?:患者|病人|受试者|参与者|对象|样本|供者|个体)(?=[一二三四五六七八九十]$)", "", label)
     if label in _ORDER:
         return (0, _ORDER[label])
     if label.isdigit():
@@ -52,6 +54,9 @@ def two_people(text: str, people: Any = None) -> Optional[Dict[str, Any]]:
             raise LKError("people must be a list of {label, text}", "bad_input", 3)
         found = [(panel.norm_label(p.get("label")) if p.get("label") not in (None, "") else str(i + 1), p["text"], -1)
                  for i, p in enumerate(people)]
+        if len({panel.label_key(f[0]) for f in found}) != len(found):
+            from .library import LKError
+            raise LKError("people: a label is used twice (labels that differ only in case are the same person)", "bad_input", 3)
         source = "people (given by the caller)"
     else:
         found = split_people(text)

@@ -45,7 +45,13 @@ _LABEL_STOPWORDS = {"history", "information", "info", "name", "names", "id", "id
                     "line", "processed", "received", "description", "comments", "comment", "remarks", "code", "no", "number",
                     "class", "category", "label", "labels", "tube", "volume", "quality", "storage", "site", "batch",
                     "类型", "编号", "来源", "信息", "姓名", "名称", "状态", "采集", "日期", "时间", "情况", "结果", "资料", "备注",
-                    "号", "条码", "部位", "科室", "床号"}
+                    "号", "条码", "部位", "科室", "床号",
+                    # header fields of a single person's report ("患者性别：男", "Sample tissue: whole blood"): never a person
+                    "年龄", "性别", "体重", "身高", "血压", "主诉", "诊断", "组织", "平台", "类型", "标本", "样本类型", "民族",
+                    "职业", "住址", "地址", "电话", "体温", "脉搏", "呼吸", "心率", "血型", "病史", "既往史", "现病史", "芯片",
+                    "tissue", "platform", "array", "chip", "assay", "kit", "method", "specimen", "material", "weight", "height",
+                    "bmi", "bp", "temperature", "pulse", "diagnosis", "complaint", "ethnicity", "race", "occupation", "address",
+                    "phone", "email", "sample", "samples", "blood", "serum", "plasma", "visit", "test", "tests", "panel"}
 _BOLD = r"(?:\*\*|__)?"
 PERSON_MARK = re.compile(
     rf"(?<![A-Za-z]){_BOLD}[ \t]*{PERSON_KEYWORDS}[ \t]*[-_#]?[ \t]*(?:(?P<label>{_SHORT_LABEL})|(?P<word>{_WORD_LABEL}))"
@@ -54,11 +60,18 @@ PERSON_MARK = re.compile(
     re.I | re.M)
 _RELATIONS_ZH = (r"我(?:的)?(?:老公|老婆|丈夫|妻子|爱人|先生|太太|爸爸|妈妈|父亲|母亲|爸|妈|哥哥|姐姐|弟弟|妹妹|儿子|女儿)|我|"
                  r"老公|老婆|丈夫|妻子|爱人|爸爸|妈妈|父亲|母亲")
-_RELATIONS_EN = r"me|myself|my[ \t]+(?:husband|wife|father|mother|dad|mom|mum|partner|son|daughter|brother|sister)|husband|wife"
+_RELATIONS_EN = (r"me|myself|my[ \t]+(?:husband|wife|father|mother|dad|mom|mum|partner|son|daughter|brother|sister)|husband|wife|"
+                 r"mother|father|dad|mom|mum")
 PERSON_LINE_MARK = re.compile(
     rf"^[ \t>#*\-•]*{_BOLD}[ \t]*(?:(?P<letter>[A-Z])(?![A-Za-z0-9])|(?P<zh>[甲乙丙丁戊])|(?P<num>\d{{1,2}})(?=[ \t]*{_BOLD}[ \t]*[:：][ \t]*{_BOLD}[ \t]*$)|"
     rf"(?P<rel>{_RELATIONS_ZH})|(?P<rel_en>{_RELATIONS_EN})(?![A-Za-z]))"
     rf"[ \t]*{_BOLD}[ \t]*(?:[(（](?P<note>[^()（）\n]{{0,40}})[)）])?[ \t]*{_BOLD}[ \t]*(?:[:：]|(?P<comma>[,，](?=[ \t]*\S)))[ \t]*{_BOLD}",
+    re.M | re.I)
+# a label alone on its line in bold or as a heading, without a colon: "**A**", "## A", "### Mom", "**患者一**"
+PERSON_HEADING = re.compile(
+    rf"^[ \t>]*(?:#{{1,6}}[ \t]+{_BOLD}|(?:\*\*|__))[ \t]*"
+    rf"(?P<label>(?-i:[A-Z])|\d{{1,2}}|[甲乙丙丁戊]|{_RELATIONS_ZH}|{_RELATIONS_EN})"
+    rf"[ \t]*(?:[(（](?P<note>[^()（）\n]{{0,40}})[)）])?[ \t]*{_BOLD}[ \t]*$",
     re.M | re.I)
 _LABEL_SEX = {"male": ["老公", "丈夫", "先生", "爸", "父亲", "哥哥", "弟弟", "儿子", "husband", "father", "dad", "son", "brother"],
               "female": ["老婆", "妻子", "太太", "妈", "母亲", "姐姐", "妹妹", "女儿", "wife", "mother", "mom", "mum", "daughter", "sister"]}
@@ -70,6 +83,13 @@ def norm_label(label: str) -> str:
     return s.upper() if re.fullmatch(r"[A-Za-z]", s) else s
 
 
+def label_key(label: Any) -> str:
+    """The one comparison rule for person labels across the engine (text, people, person_facts, --age LABEL:..):
+    labels that differ only in case are the same person ('Mom' = 'mom', 'A' = 'a'). Shown as first written, a single
+    ASCII letter in upper case."""
+    return norm_label(label).casefold()
+
+
 _norm_label = norm_label  # older name
 
 
@@ -79,25 +99,36 @@ def short_label(label: str) -> str:
     return norm_label(s or str(label))
 
 
-def person_marks(text: str) -> List[Tuple[int, int, str, str]]:
-    """(start, end, label, note) of every person mark, in order; [] when fewer than two different people are marked.
+_ZH_KEYWORD = re.compile(r"患者|病人|受试者|参与者|对象|样本|供者|个体")
 
-    Keyword marks ("Participant A:") win over line marks ("A:", "我：") when they name two or more people."""
-    if not isinstance(text, str):
-        return []
+
+def _is_stop_word(word: str) -> bool:
+    """A word after a person keyword that names a field of one person's report, not a person: header words
+    ("患者性别", "Sample tissue") and the name of any lab or body measurement ("患者血压", "受试者体重", "Subject BMI")."""
+    w = word.strip()
+    return w.casefold() in _LABEL_STOPWORDS or bool(aliases.analyte_any(w))
+
+
+def _raw_marks(text: str) -> List[Tuple[int, int, str, str, bool]]:
+    """(start, end, label, note, weak) of every candidate person mark; keyword marks win over line marks. A weak mark (a
+    word after a keyword, or a bare letter, number or relation at the start of a line) is a person only when data, an
+    age or a sex follows it."""
     kw = []
     for m in PERSON_MARK.finditer(text):
         if m.group("word") is not None:
             word = m.group("word")
             alone = m.group("eol") is not None and (m.start() == 0 or text[:m.start()].rstrip(" \t*#>-").endswith("\n")
                                                      or not text[:m.start()].strip(" \t*#>-"))
-            if word.casefold() in _LABEL_STOPWORDS or not (m.group("colon") or alone):
+            if _is_stop_word(word) or not (m.group("colon") or alone):
                 continue
-            label = word
+            label, is_word = word, True
         else:
-            label = m.group("label")
-        kw.append((m.start(), m.end(), norm_label(label), m.group("note") or ""))
-    if len({x[2] for x in kw}) >= 2:
+            label, is_word = m.group("label"), False
+            kwd = _ZH_KEYWORD.search(m.group(0))
+            if kwd and re.fullmatch(r"[一二三四五六七八九十]", label):
+                label = kwd.group(0) + label  # "患者一" stays "患者一"
+        kw.append((m.start(), m.end(), norm_label(label), m.group("note") or "", is_word))
+    if len({label_key(x[2]) for x in kw}) >= 2:
         return kw
     bare = []
     for m in PERSON_LINE_MARK.finditer(text):
@@ -108,22 +139,97 @@ def person_marks(text: str) -> List[Tuple[int, int, str, str]]:
             continue
         if m.group("letter") and aliases.analyte_any(m.group("letter")) and re.match(r"[ \t]*[-+]?\d", text[m.end():]):
             continue  # "K: 4.1 mmol/L" is potassium, not person K
-        bare.append((m.start(), m.end(), norm_label(re.sub(r"[ \t]+", " ", lab)), m.group("note") or ""))
-    if len({x[2] for x in bare}) >= 2:
-        return bare
-    return []
+        weak = not m.group("zh")  # a bare letter, number or relation ("Mother: diabetes") is a person only with data
+        bare.append((m.start(), m.end(), norm_label(re.sub(r"[ \t]+", " ", lab)), m.group("note") or "", weak))
+    taken = {b[0] for b in bare}
+    for m in PERSON_HEADING.finditer(text):  # "**A**", "## B" alone on a line
+        if m.start() not in taken:
+            lab = m.group("label")
+            bare.append((m.start(), m.end(), norm_label(lab), m.group("note") or "", not re.fullmatch(r"[甲乙丙丁戊]", lab)))
+    bare.sort()
+    return bare if len({label_key(x[2]) for x in bare}) >= 2 else []
+
+
+# what counts as data in a person's part: a lab or body row, a feature id with a value, or a list of feature ids
+_ID_ONLY_LINE = re.compile(r"^[ \t>*\-•\d.)]*(?:cg\d{6,10}|ENSG\d{6,}(?:\.\d+)?|[A-Z][A-Z0-9]{1,12}(?:[-.][A-Z0-9]{1,6})?)[ \t]*$", re.M)
+
+
+_FEATURE_VALUE = re.compile(r"(?<![A-Za-z0-9_.\-])[A-Za-z][A-Za-z0-9_.\-]*\s*(?:\(\s*|[:=：\t]\s*|[ ]+)[-+]?\d+(?:\.\d+)?(?![\d.])")
+
+
+def _has_data(part: str) -> bool:
+    if _ID_VALUE.search(part) or len(_ID_ONLY_LINE.findall(part)) >= 3 or len(_FEATURE_VALUE.findall(part[:20000])) >= 3:
+        return True
+    saved = list(_PREFIXES)
+    try:
+        return bool(parse_rows(part[:20000]))
+    finally:
+        _PREFIXES[:] = saved
+
+
+def _has_age_or_sex(part: str) -> bool:
+    return _age(part) is not None or _sex(part) is not None
+
+
+def person_marks(text: str) -> List[Tuple[int, int, str, str]]:
+    """(start, end, label, note) of every person mark, in order; [] when fewer than two different people are marked.
+
+    Keyword marks ("Participant A:") win over line marks ("A:", "我：") when they name two or more people. A mark only
+    starts a person when the part under it holds data (lab or body rows, feature values or a feature list):
+      - under a weak mark (a word after a keyword, or a bare letter, number or relation), a part with neither data nor an age or
+        sex is not a person (a header such as "Sample tissue: whole blood", "H: 172 cm", "Q: my labs"); its text stays
+        with the part before it;
+      - a part with an age or sex but no data ("Patient Li: 男，58岁" above the labs) is joined to the next part, unless
+        the next part states its own age or sex (then the two are different people, as in "A: male 40; B: female 70").
+    Labels that differ only in case are one person (label_key)."""
+    if not isinstance(text, str):
+        return []
+    marks = _raw_marks(text)
+    if not marks:
+        return []
+    changed = True
+    while changed and len({label_key(m[2]) for m in marks}) >= 2:
+        changed = False
+        bodies: Dict[str, List[str]] = {}
+        for i, (a, b, lab, note, _w) in enumerate(marks):
+            end = marks[i + 1][0] if i + 1 < len(marks) else len(text)
+            bodies.setdefault(label_key(lab), []).append(note + "\n" + text[b:end])
+        joined = {k: "\n".join(v) for k, v in bodies.items()}
+        data = {k: _has_data(v) for k, v in joined.items()}
+        weak = {label_key(m[2]) for m in marks if m[4]} - {label_key(m[2]) for m in marks if not m[4]}
+        for i, m in enumerate(marks):
+            k = label_key(m[2])
+            if data[k]:
+                continue
+            if not _has_age_or_sex(joined[k]):
+                if k not in weak:
+                    continue
+                marks = [x for x in marks if label_key(x[2]) != k]  # not a person: its text joins the part before
+                changed = True
+                break
+            nxt = next((x for x in marks[i + 1:] if label_key(x[2]) != k), None)
+            if nxt is not None and not _has_age_or_sex(joined[label_key(nxt[2])]):
+                # age and sex only: joined to the next part (the next mark's label, this mark's position)
+                marks = [(x[0], x[1], nxt[2], (x[3] + " " + nxt[3]).strip(), x[4]) if label_key(x[2]) == k else x
+                         for x in marks if x is not nxt]
+                changed = True
+                break
+    if len({label_key(m[2]) for m in marks}) < 2:
+        return []
+    return [m[:4] for m in marks]
 
 
 def split_people(text: str) -> List[Dict[str, Any]]:
     """[{label, text, offset}] in the order the people first appear; one entry with label None (offset 0) when the text
-    marks fewer than two people. Text under the same label in several places is joined; offset is the first mark."""
+    marks fewer than two people. Text under the same label in several places (compared by label_key) is joined;
+    offset is the first mark, the label as first written."""
     marks = person_marks(text)
     if not marks:
         return [{"label": None, "text": text, "offset": 0}]
     out: Dict[str, Dict[str, Any]] = {}
     for i, (a, b, lab, note) in enumerate(marks):
         end = marks[i + 1][0] if i + 1 < len(marks) else len(text)
-        entry = out.setdefault(lab, {"label": lab, "parts": [], "offset": a})
+        entry = out.setdefault(label_key(lab), {"label": lab, "parts": [], "offset": a})
         entry["parts"].append((note + "\n" if note else "") + text[b:end])
     return [{"label": e["label"], "text": "\n".join(e["parts"]), "offset": e["offset"]} for e in out.values()]
 
@@ -148,13 +254,19 @@ def conflicting_ids(text: str) -> List[Dict[str, Any]]:
 
 
 # ---- age and sex of the person described -----------------------------------------------------------------------------
+# after "I'm 45" / "I am 45": a height, a weight or a duration is not the age ("I'm 5'10\"", "I am 6 foot", "I'm 70kg",
+# "I am 4 years into treatment", "I am 18 months pregnant")
+_NOT_AGE_AFTER = (r"(?!\s*(?:['’′\"″]|kg|kilo|lb|pound|cm|mm|m\b|ft|feet|foot|inch|in\b|%|mg|st\b|stone|times|days?|weeks?|"
+                  r"months?|hours?|(?:years?|yrs?)\s+(?:into|of|since|on|with|post|after|out|in\b|clean|sober|married|"
+                  r"treated|diagnosed|smoke|free)))")
 _AGE = [re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d+)?)[-\s]*(?:year|yr)s?[-\s]*old", re.I),
         re.compile(r"\bage[d]?\s*[:=：]?\s*(\d{1,3}(?:\.\d+)?)\b", re.I),
         re.compile(r"(?:年龄|年纪)\s*[:：=]?\s*(\d{1,3}(?:\.\d+)?)"),
         re.compile(r"(?<![\d.])(\d{1,3})\s*(?:周岁|岁)"),
         re.compile(r"(?:^|[\s,，;；(（])(\d{1,3})\s*(?:y/o|yo|y\.o\.)\b", re.I),
-        re.compile(r"\bI(?:'|’)?m\s+(?:now\s+)?(\d{1,3})(?!\d|\.\d)(?!\s*(?:kg|kilo|lb|pound|cm|mm|m\b|ft|feet|inch|in\b|%|mg|st\b|stone|times|days?|weeks?|months?|hours?))", re.I),
-        re.compile(r"\bI\s+am\s+(?:now\s+)?(\d{1,3})(?!\d|\.\d)(?!\s*(?:kg|kilo|lb|pound|cm|mm|m\b|ft|feet|inch|in\b|%|mg|st\b|stone|times|days?|weeks?|months?|hours?))", re.I),
+        re.compile(rf"\bI(?:'|’)?m\s+(?:now\s+)?(\d{{1,3}})(?!\d|\.\d){_NOT_AGE_AFTER}", re.I),
+        re.compile(rf"\bI\s+am\s+(?:now\s+)?(\d{{1,3}})(?!\d|\.\d){_NOT_AGE_AFTER}", re.I),
+        re.compile(rf"\b(?:he|she)\s+is\s+(?:now\s+)?(\d{{1,3}})(?!\d|\.\d){_NOT_AGE_AFTER}", re.I),
         re.compile(r"我(?:今年|现在|目前)?\s*(\d{1,3})\s*(?:周岁|岁)"),
         re.compile(r"(?:\b(?:male|female|man|woman|M|F)\b|[男女](?:性)?)\s*[,，/]?\s*(\d{2,3})(?:\s*(?:years?|yrs?|y)\b|(?=\s*[,，;；。.\n]|$))", re.I)]
 # words that make a clause about someone else (a relative) or about a duration, not the person's own age or sex
@@ -165,6 +277,11 @@ _DURATION = re.compile(r"\b(?:for|since|ago|of|history|duration|later|earlier|be
 _SELF_SEX = [(re.compile(r"(?:性别|sex|gender)\s*[:：=]?\s*(男|女|male|female|m|f)\b", re.I), None),
              (re.compile(r"\b(female|woman|girl|lady)\b", re.I), "female"),
              (re.compile(r"\b(male|man|boy|gentleman)\b", re.I), "male"),
+             # "M 45", "F/45", "45 yo M", "45M", "45/F"; "He is 50" / "She is 50"
+             (re.compile(r"(?<![A-Za-z0-9])([MF])\s*[/,，]?\s*\d{1,3}(?![\d.])(?!\s*(?:mg|kg|g\b|ml|mmol|umol|%))"), None),
+             (re.compile(r"(?<![\d.])\d{1,3}\s*(?:y/?o|y\.o\.|yrs?|years?(?:\s+old)?|岁)?\s*[/,，-]?\s*([MF])(?![A-Za-z0-9])"), None),
+             (re.compile(r"\b(he)\s+is\s+\d{1,3}\b", re.I), "male"),
+             (re.compile(r"\b(she)\s+is\s+\d{1,3}\b", re.I), "female"),
              (re.compile(r"(?<![男女])(女)(?:性|士)?(?![儿友孩婿装])"), "female"),
              (re.compile(r"(?<![男女])(男)(?:性|士)?(?![友孩人装])"), "male")]
 _CLAUSE_END = re.compile(r"[.;。；!?！？\n]|,\s+(?=[A-Za-z])|，")
@@ -395,10 +512,13 @@ def parse_people(people: Any) -> List[Dict[str, Any]]:
         if not isinstance(p, dict) or not isinstance(p.get("text"), str) or not p["text"].strip():
             raise LKError(f"people[{i}] must be an object with a non-empty text", "bad_input", 3)
         label = p.get("label")
-        label = str(label).strip() if label not in (None, "") else str(i + 1)
-        if label in seen:
-            raise LKError(f"people: label {label!r} is used twice", "bad_input", 3)
-        seen.add(label)
+        if label is not None and not isinstance(label, (str, int)) or isinstance(label, bool):
+            raise LKError(f"people[{i}].label must be text", "bad_input", 3)
+        label = norm_label(label) if label not in (None, "") and str(label).strip() else str(i + 1)
+        if label_key(label) in seen:
+            raise LKError(f"people: label {label!r} is used twice (labels that differ only in case are the same person)",
+                          "bad_input", 3)
+        seen.add(label_key(label))
         out.append(parse_person(p["text"], label))
     return out
 

@@ -585,11 +585,15 @@ def estimate(lib: Library, values: Dict[str, float], prior: Any = None, bands: A
 
 
 def compare_pair(lib: Library, a: Dict[str, float], b: Dict[str, float], vote_share: Optional[float],
-                 prior_a: Any = None, prior_b: Any = None, scales: Optional[List[Optional[str]]] = None) -> Optional[Dict[str, Any]]:
-    """P(A older) from the two posteriors and, when the direction vote ran, the fused probability."""
+                 prior_a: Any = None, prior_b: Any = None, scales: Optional[List[Optional[str]]] = None,
+                 posteriors: Optional[List[Any]] = None) -> Optional[Dict[str, Any]]:
+    """P(A older) from the two posteriors and, when the direction vote ran, the fused probability. `posteriors` are
+    the two posterior() results already computed by the gate (no prior), reused instead of computed again."""
     meta = load_meta(lib)
     scales = scales or [None, None]
-    ga, gb = posterior(lib, a, prior_a, scales[0]), posterior(lib, b, prior_b, scales[1])
+    pre = posteriors if posteriors and prior_a is None and prior_b is None else [None, None]
+    ga = pre[0] or posterior(lib, a, prior_a, scales[0])
+    gb = pre[1] or posterior(lib, b, prior_b, scales[1])
     if ga["status"] != "ok" or gb["status"] != "ok":  # each sample is read on its own scale; both must be readable
         why = ga.get("message_zh") or gb.get("message_zh")
         return {"status": "not_computed", "message_zh": why}
@@ -604,6 +608,48 @@ def compare_pair(lib: Library, a: Dict[str, float], b: Dict[str, float], vote_sh
         z = fusion["w_vote"] * lg(vote_share) + fusion["w_posterior"] * lg(p)
         out["p_A_older_fused"] = round(1 / (1 + math.exp(-z)), 3)
     return out
+
+
+def gate(lib: Library, values: Dict[str, Any], stated: Optional[str] = None) -> Dict[str, Any]:
+    """The checks a sample must pass before it takes part in a two-sample vote: the same as a single sample's
+    posterior (scale, values off their scale, degenerate values, misfit to blood). status:
+      ok             passed; "m" holds the values on the M scale (every CpG, not capped), "posterior" the posterior
+      scale_unknown  too few CpGs in the age model to judge, or the scale cannot be told; not degenerate under any
+                     reading ("readings" lists the readings the range allows)
+      failed         degenerate, off its scale, misfit, or nothing readable; "message_zh" says why"""
+    meta = load_meta(lib)
+    _CACHE_KNOTS[0] = meta["knots"]
+    clean, _dropped = _clean(values)
+    if not clean:
+        return {"status": "failed", "scale": None, "scale_reason_zh": "没有数值", "message_zh": "没有可用的数值。"}
+    got = posterior(lib, clean, None, stated)
+    sc = (got.get("input") or {}).get("scale") or {}
+    if got["status"] == "ok":
+        params = load_params(lib, set(clean))
+        scale_, m, why = judge_scale(clean, params, stated)
+        if scale_ is None:  # the posterior judged it on the matched CpGs; use the same reading for every CpG
+            scale_ = sc.get("judged")
+            m = _convert(clean, scale_)
+        return {"status": "ok", "scale": sc.get("judged"), "scale_reason_zh": sc.get("reason_zh") or why, "m": m,
+                "posterior": got}
+    few = got["status"] == "input_problem" and (got.get("input") or {}).get("cpgs_matched", 0) < meta["min_cpgs"]
+    unknown_scale = got["status"] == "abstained" and "judged" in sc and sc.get("judged") is None
+    if few or unknown_scale:
+        # the model cannot judge: the range alone may still fix the scale; degenerate values fail under any reading
+        readings = _readings(clean) if stated not in SCALE_RANGE else {stated: _convert(clean, stated)}
+        if not readings:
+            return {"status": "failed", "scale": None, "scale_reason_zh": sc.get("reason_zh") or "数值范围不像任何一种量纲",
+                    "message_zh": "数值范围不像 beta（0–1）、百分比（0–100）或 M 值（约 −15 到 15）。"}
+        if any(_spread(list(r.values())) < MIN_SPREAD_M for r in readings.values() if r):
+            return {"status": "failed", "scale": None, "scale_reason_zh": "数值几乎相同",
+                    "message_zh": "各位点的数值几乎相同（例如全为 0.5）：不像一份实测的甲基化数据。"}
+        if len(readings) == 1:
+            name = next(iter(readings))
+            return {"status": "ok", "scale": name, "scale_reason_zh": f"按数值范围读作 {name}", "m": readings[name]}
+        return {"status": "scale_unknown", "scale": None, "readings": sorted(readings),
+                "scale_reason_zh": sc.get("reason_zh") or f"参考模型里的位点太少，数值范围判断不了是 {'、'.join(sorted(readings))}"}
+    return {"status": "failed", "scale": sc.get("judged"), "scale_reason_zh": sc.get("reason_zh") or "",
+            "message_zh": got.get("message_zh") or "没有通过检查。"}
 
 
 def to_m_values(lib: Library, values: Dict[str, Any], stated: Optional[str] = None) -> Tuple[Optional[str], Dict[str, float], str]:

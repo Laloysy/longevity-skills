@@ -255,7 +255,7 @@ def validate(payload: Any) -> Dict[str, Any]:
         for label, facts in pf.items():
             where = f"person_facts[{label}]"
             key = panel.norm_label(label)
-            if key.casefold() in {k.casefold() for k in clean}:
+            if panel.label_key(key) in {panel.label_key(k) for k in clean}:
                 raise _bad(f"person_facts: label {label!r} is given twice (labels are compared without regard to case)")
             clean[key] = {**facts, "age": _age_value(facts.get("age"), where), "sex": _sex_value(facts.get("sex"), where)}
             _check_background(facts.get("background"), where)
@@ -281,8 +281,8 @@ def _facts_for(payload: Dict[str, Any], label: Optional[str], single: bool) -> D
     by = payload.get("person_facts") or {}
     facts: Dict[str, Any] = {}
     if label is not None:
-        want = str(label).casefold()
-        facts = dict(next((v for k, v in by.items() if str(k).casefold() == want), None) or {})
+        want = panel.label_key(label)
+        facts = dict(next((v for k, v in by.items() if panel.label_key(k) == want), None) or {})
     if single:
         for k in ("age", "sex", "background"):
             if payload.get(k) is not None and facts.get(k) is None:
@@ -447,24 +447,41 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
                      "values, so not used")
     methyl = (text is not None and dnam_age.looks_like_methylation(text)) or any(
         dnam_age.looks_like_methylation(p["text"]) for p in omics_people)
+    # how many people the input describes, lab and omics alike: a global age, sex or background is applied only when
+    # there is exactly one (a lab person next to a methylation person is two people)
+    marked_labels: List[str] = []
+    if given_people is not None:
+        n_total = len(given_people)
+    elif text is not None and not long_text:
+        marked = panel.split_people(text)
+        marked_labels = [str(m["label"]) for m in marked if m["label"] is not None]
+        n_total = max(len(people), len(marked) if marked[0]["label"] is not None else 1,
+                      2 if (omics_text or methyl) and compare.looks_pairwise_omics(text) else 1)
+    else:
+        n_total = max(1, len(people))
     include_reference = payload.get("include_reference") or "auto"
     library_models = payload.get("library_models") or "auto"
-    if len(people) > 1 and any(payload.get(k) is not None for k in ("age", "sex", "background")):
+    if n_total > 1 and any(payload.get(k) is not None for k in ("age", "sex", "background")):
         given = ", ".join(k for k in ("age", "sex", "background") if payload.get(k) is not None)
-        notes.append(f"{given} given without a person label while the text describes {len(people)} people "
-                     f"({', '.join(str(p['label']) for p in people)}): not applied to anyone. Give them per person "
-                     f"(person_facts, or --age LABEL:60 on the command line)")
-    known_labels = {str(p.get("label")).casefold() for p in people if p.get("label") is not None}
-    known_labels |= {str(p["label"]).casefold() for p in omics_people}
+        names = ([str(p["label"]) for p in people if p.get("label") is not None] + [str(p["label"]) for p in omics_people]
+                 + marked_labels)
+        names = list(dict.fromkeys(names))
+        notes.append(f"{given} given without a person label while the input describes {n_total} people"
+                     + (f" ({', '.join(names)})" if names else "") + ": not applied to anyone. Give them per person "
+                     "(person_facts, or --age LABEL:60 on the command line)")
+    known_labels = {panel.label_key(p.get("label")) for p in people if p.get("label") is not None}
+    known_labels |= {panel.label_key(p["label"]) for p in omics_people}
+    if text is not None and not long_text:
+        known_labels |= {panel.label_key(m["label"]) for m in panel.split_people(text) if m["label"] is not None}
     for label in payload.get("person_facts") or {}:
-        if len(people) + len(omics_people) > 1 and str(label).casefold() not in known_labels:
+        if n_total > 1 and panel.label_key(label) not in known_labels:
             notes.append(f"person_facts for {label!r}: no person with that label in the text "
                          f"({', '.join(sorted(str(p.get('label')) for p in people)) or 'none'}); not applied")
     from .methods import methods as list_methods
     out_people, not_run = [], []
     v2_raw: List[Dict[str, Any]] = []
     for person in people:
-        facts = _facts_for(payload, person.get("label"), len(people) == 1)
+        facts = _facts_for(payload, person.get("label"), n_total == 1)
         person = dict(person)
         who = f"person {person['label']}" if person.get("label") else "the person"
         if facts.get("age") is not None:
@@ -547,9 +564,24 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
         methylation = methylation or None
     meth_ok = bool(methylation) and any(m.get("status") == "ok" for m in methylation)
     pair_v2 = _pair_v2(lib, v2_raw, out_people, payload.get("bands")) if len(v2_raw) == 2 and library_models != "never" else None
-    if len(v2_raw) > 2:
-        notes.append(f"{len(v2_raw)} people: no pairwise comparison is made for three or more people; to compare two of "
-                     "them, call assess with just those two (people=[{label, text}, {label, text}])")
+    if max(n_total, len(v2_raw)) > 2:
+        notes.append(f"{max(n_total, len(v2_raw))} people: no pairwise comparison is made for three or more people; to compare "
+                     "two of them, call assess with just those two (people=[{label, text}, {label, text}])")
+    elif n_total == 2 and pair is None and pair_v2 is None and not any(o.get("kind", "").endswith("_pair") for o in omics):
+        kinds: Dict[str, set] = {}
+        for p in out_people:
+            if p.get("values_read"):
+                kinds.setdefault(str(p["label"]), set()).add("lab values")
+        for m in methylation or []:
+            kinds.setdefault(str(m.get("label")), set()).add("methylation")
+        for o in omics:
+            if o.get("kind") in ("transcriptome", "proteome"):
+                kinds.setdefault(str(o.get("label")), set()).add({"transcriptome": "expression", "proteome": "Olink proteins"}[o["kind"]])
+        if len(kinds) == 2:
+            (la, ka), (lb, kb) = kinds.items()
+            if not ka & kb:
+                notes.append(f"{la} has {', '.join(sorted(ka))} and {lb} has {', '.join(sorted(kb))}: different kinds of data, so "
+                             "the two are not compared; each result stands on its own")
     computed = (any(any(ok(r) for r in p["published"]) or ok(p["reference_estimate"]) or ok(p["lab_age_v2"])
                     or ok(p["survival_v2"]) for p in out_people)
                 or ok(pair) or ok(pair_v2) or meth_ok or any(ok(x) for x in omics))

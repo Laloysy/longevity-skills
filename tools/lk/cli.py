@@ -261,8 +261,11 @@ def _split_person(text: str):
 def _assess_facts(spec: Dict[str, Any], a: Any) -> None:
     """Command-line age, sex and background into assess's payload (person_facts for labelled people)."""
     facts: Dict[Any, Dict[str, Any]] = {}
+    spelled: Dict[str, Any] = {}  # label_key -> the label as first written ('--age mom:60 --sex Mom:female' is one person)
 
     def slot(label):
+        if label is not None:
+            label = spelled.setdefault(panel.label_key(label), label)
         return facts.setdefault(label, {})
 
     def bg(label):

@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from tools.lk import compare  # noqa: E402
+from r3_fixtures import young_old  # noqa: E402
 from tools.lk.library import Library  # noqa: E402
 
 LIB = Library(ROOT)
@@ -20,15 +21,23 @@ def _strongest(modality, n=30):
 
 
 def test_profile_shifted_along_age_directions_looks_older():
-    for modality in ("proteomics", "methylation"):
-        feats = _strongest(modality)
-        older = {k: (1.0 if w > 0 else -1.0) for k, (w, _b, _p) in feats}
-        younger = {k: -v for k, v in older.items()}
-        out = compare.compare_from_payload(LIB, {"profile_a": younger, "profile_b": older})
-        assert out["status"] == "ok" and out["outputs"]["looks_older"] == "B", (modality, out)
-        assert out["outputs"]["weighted_share_for_A_older"] == 0.0
-        swapped = compare.compare_from_payload(LIB, {"profile_a": older, "profile_b": younger})
-        assert swapped["outputs"]["looks_older"] == "A"
+    feats = _strongest("proteomics")
+    older = {k: (1.0 if w > 0 else -1.0) for k, (w, _b, _p) in feats}
+    younger = {k: -v for k, v in older.items()}
+    out = compare.compare_from_payload(LIB, {"profile_a": younger, "profile_b": older})
+    assert out["status"] == "ok" and out["outputs"]["looks_older"] == "B", out
+    assert out["outputs"]["weighted_share_for_A_older"] == 0.0
+    swapped = compare.compare_from_payload(LIB, {"profile_a": older, "profile_b": younger})
+    assert swapped["outputs"]["looks_older"] == "A"
+    # methylation: since R3 (E3-P0-3) each sample must pass the single-sample checks before it votes, so a +-1 profile
+    # (degenerate, fits no blood) abstains; realistic blood profiles drawn from the reference curves are used instead
+    _cp, young, old = young_old()
+    out = compare.compare_from_payload(LIB, {"profile_a": young, "profile_b": old})
+    assert out["status"] == "ok" and out["outputs"]["looks_older"] == "B", out
+    swapped = compare.compare_from_payload(LIB, {"profile_a": old, "profile_b": young})
+    assert swapped["outputs"]["looks_older"] == "A"
+    flat = {k: (1.0 if w > 0 else -1.0) for k, (w, _b, _p) in _strongest("methylation")}
+    assert compare.compare_from_payload(LIB, {"profile_a": {k: -v for k, v in flat.items()}, "profile_b": flat})["status"] == "abstained"
 
 
 def test_text_formats_are_read():
@@ -36,9 +45,8 @@ def test_text_formats_are_read():
     text = "; ".join(f"{k} (A: {1.0 if w > 0 else -1.0:.2f}, B: {-1.0 if w > 0 else 1.0:.2f}, A much higher)" for k, (w, _b, _p) in feats)
     out = compare.compare_from_payload(LIB, {"panel_text": "Top proteins: " + text})
     assert out["outputs"]["looks_older"] == "A" and out["outputs"]["features_used"] == 12
-    cpgs = _strongest("methylation", 12)
-    text = " | ".join(f"{k} (chr1:1, +, OpenSea). In GENE body. Beta. A: {0.6 if w > 0 else 0.4}, B: {0.4 if w > 0 else 0.6}, A higher."
-                      for k, (w, _b, _p) in cpgs)
+    _cp, young, old = young_old()  # realistic blood values (see above); the layout under test is the inline one
+    text = " | ".join(f"{k} (chr1:1, +, OpenSea). In GENE body. Beta. A: {old[k]:.3f}, B: {young[k]:.3f}, A higher." for k in young)
     out = compare.compare_from_payload(LIB, {"panel_text": text})
     assert out["outputs"]["looks_older"] == "A" and out["method"].endswith("(methylation)")
     blocks = ("Participant A:\n" + "; ".join(f"{k} ({1.0 if w > 0 else -1.0})" for k, (w, _b, _p) in feats)

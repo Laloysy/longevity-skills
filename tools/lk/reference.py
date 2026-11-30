@@ -326,12 +326,28 @@ def _with_v2(lib: Library, v1: Dict[str, Any], rows: List[Dict[str, Any]], sex: 
 
 
 def _methylation_people(lib: Library, people_in: List[Dict[str, Any]], payload: Dict[str, Any]) -> Dict[str, Any]:
-    """Explicit people whose texts hold CpG values: one methylation age posterior each (any number of people)."""
+    """Explicit people, routed one by one: a text with CpG values gets the methylation age posterior, a lab panel the
+    lab age (v1 and v2). People with different kinds of data are not compared, and the result says so."""
     from . import assess, dnam_age
-    out = []
+    out, kinds = [], []
+    bands = payload.get("bands")
     for parsed, given in zip(panel.parse_people(people_in), people_in):
-        out.extend(assess._methylation_single(lib, parsed["label"], given["text"], payload))
-    return {"status": "per_person", "people": out}
+        if dnam_age.looks_like_methylation(given["text"]):
+            out.extend(assess._methylation_single(lib, parsed["label"], given["text"], payload))
+            kinds.append("methylation")
+        else:
+            sex = aliases.norm_sex(payload.get("sex")) if len(people_in) == 1 else None
+            sex = sex or parsed["sex"]
+            rows = [r for r in parsed["rows"] if assess.is_lab_row(r)]
+            out.append({"label": parsed["label"], **_with_v2(lib, estimate_age(lib, rows, sex, bands), rows, sex, bands)})
+            kinds.append("lab values")
+    result: Dict[str, Any] = {"status": "per_person", "people": out}
+    if len(people_in) > 2:
+        result["note"] = "three or more people: no pairwise comparison; call again with the two to compare"
+    elif len(set(kinds)) > 1:
+        result["note"] = (f"{out[0].get('label')} has {kinds[0]} and {out[-1].get('label')} has {kinds[-1]}: different kinds "
+                          "of data, so the two are not compared; each result stands on its own")
+    return result
 
 
 def estimate_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
