@@ -212,8 +212,18 @@ def check_interventions() -> List[str]:
                             errors.append(f"{at}: population_condition {term!r} is not in the vocabulary")
                     if row.get("direction") not in _DIRECTIONS:
                         errors.append(f"{at}: direction {row.get('direction')!r} not one of {sorted(_DIRECTIONS)}")
+                if kind == "human_evidence":
+                    for cond in row.get("population_when") or []:
+                        why = advise.condition_problem(cond)
+                        if why:
+                            errors.append(f"{at}: population_when: {why}")
                 if kind != "cautions":
                     continue
+                if row.get("level") == "not_studied":
+                    known = {h.get("id") for h in item.get("human_evidence") or []}
+                    limits = row.get("limits")
+                    if not isinstance(limits, list) or any(x != "*" and x not in known for x in limits):
+                        errors.append(f"{at}: limits must list this intervention's human_evidence ids (or '*')")
                 rid = row.get("id")
                 if not rid or rid in row_ids:
                     errors.append(f"{at}: caution id {rid!r} missing or duplicated")
@@ -239,16 +249,27 @@ def check_interventions() -> List[str]:
                         if (not number and fold(shown[0]) not in quotes) or (number and not any(n in quotes for n in number)):
                             errors.append(f"{at}: threshold {shown[0]!r} does not appear in its quotes; quote the span that prints it "
                                           "or give printed with the threshold as printed")
-    for index, row in enumerate(data.get("thresholds") or []):
-        at = f"{where}: thresholds[{index}] {row.get('id')}"
+    for section, index, row in [("thresholds", i, r) for i, r in enumerate(data.get("thresholds") or [])] + \
+            [("classifications", i, r) for i, r in enumerate(data.get("classifications") or [])]:
+        at = f"{where}: {section}[{index}] {row.get('id')}"
         used.add(row.get("source"))
+        for extra in row.get("also") or []:
+            used.add(extra.get("source"))
+            if extra.get("verified") is not True or extra.get("verified_by") not in ("quote_match", "person"):
+                errors.append(f"{at}: an also quote is not verified against its source")
         if row.get("source") not in sources:
             errors.append(f"{at}: source {row.get('source')!r} is not in sources")
         if row.get("verified") is not True or row.get("verified_by") not in ("quote_match", "person"):
             errors.append(f"{at}: not verified against its source (run intervention_sources check --stamp)")
-        if row.get("condition") not in advise.CONDITIONS:
+        if section == "classifications":
+            if row.get("fact") not in advise.NUMERIC or not row.get("class_zh"):
+                errors.append(f"{at}: a classification names a numeric fact and a class")
+        elif row.get("sets") is not None:
+            if not row["sets"] or any(k not in advise.BOOLEAN or not isinstance(v, bool) for k, v in row["sets"].items()):
+                errors.append(f"{at}: a threshold sets only yes/no facts")
+        elif row.get("condition") not in advise.CONDITIONS:
             errors.append(f"{at}: condition {row.get('condition')!r} is not in the vocabulary")
-        quotes = fold(str(row.get("quote") or ""))
+        quotes = fold(" ".join([str(row.get("quote") or "")] + [str(x.get("quote") or "") for x in row.get("also") or []]))
         for cond in row.get("when") or []:
             why = advise.condition_problem(cond)
             if why:

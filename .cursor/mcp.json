@@ -7,9 +7,9 @@
       ]
     },
     "opengenes": {
-      "command": "uvx",
+      "command": "python3",
       "args": [
-        "opengenes-mcp"
+        "${workspaceFolder}/skills/opengenes/scripts/serve_mcp.py"
       ],
       "env": {
         "MCP_PORT": "3001",
@@ -18,9 +18,9 @@
       }
     },
     "synergy-age": {
-      "command": "uvx",
+      "command": "python3",
       "args": [
-        "synergy-age-mcp"
+        "${workspaceFolder}/skills/synergy-age/scripts/serve_mcp.py"
       ],
       "env": {
         "MCP_PORT": "3002",

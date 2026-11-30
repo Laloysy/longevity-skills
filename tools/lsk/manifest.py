@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import jsonschema_lite, units
-from .common import INTENTS, KIT_SOURCE, SCHEMA, read_json, skill_dirs, write_json
+from .common import INTENTS, KIT_SOURCE, ROOT, SCHEMA, read_json, skill_dirs, write_json
 from .doi import normalize_doi
 
 KEY_ORDER = [
@@ -213,6 +213,28 @@ def _check_validation(skill_dir: Path, manifest: Dict[str, Any]) -> List[str]:
         errors.append(f"{name}: a {status} tier A skill declares its inputs (inputs_status verified)")
     examples = block.get("examples") or []
     comparisons = block.get("comparisons") or []
+    test_root = skill_dir
+    if block.get("examples_ref"):
+        # The printed example is a benchmark test individual: the examples (and their test) live in the repository's
+        # tests/reference_repro/, which no skill copy, package or plugin carries.
+        test_root = ROOT
+        if examples:
+            errors.append(f"{name}: validation has both examples and examples_ref; keep one")
+        ref = ROOT / block["examples_ref"]
+        examples = None
+        if not ref.is_file():
+            errors.append(f"{name}: examples_ref {block['examples_ref']} does not exist")
+        else:
+            try:
+                examples = read_json(ref)
+            except ValueError as error:
+                errors.append(f"{name}: {block['examples_ref']} is not valid JSON: {error}")
+        if examples is None:
+            examples = []
+        elif not (isinstance(examples, list) and all(isinstance(e, dict) and {"locator", "quote", "values", "test"} <= set(e)
+                                                     for e in examples)):
+            errors.append(f"{name}: {block['examples_ref']} must be a list of examples (locator, quote, values, test)")
+            examples = []
     if status == "reproduced" and not examples:
         errors.append(f"{name}: validation reproduced needs at least one printed example")
     if status == "reproduced_secondary":
@@ -230,7 +252,7 @@ def _check_validation(skill_dir: Path, manifest: Dict[str, Any]) -> List[str]:
         missing = numbers_missing(example["quote"], example["values"])
         if missing:
             errors.append(f"{where}: quote does not contain {', '.join(str(item) for item in missing)}; copy the printed text")
-        errors += _check_named_test(skill_dir, where, example)
+        errors += _check_named_test(test_root, where, example)
     for number, item in enumerate(comparisons, start=1):
         where = f"{name}: validation comparison {number}"
         if item["kind"] == "implementation" and not re.search(r"\d+\.\d+|\b[0-9a-f]{7,40}\b", item["source"]):

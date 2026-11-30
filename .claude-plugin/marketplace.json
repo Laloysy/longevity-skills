@@ -9,8 +9,23 @@
   "plugins": [
     {
       "name": "longevity-skills",
-      "source": "./",
-      "description": "Longevity and ageing methods for agents, updated weekly from new papers."
+      "source": "./skills",
+      "description": "Longevity and ageing methods for agents, updated weekly from new papers.",
+      "strict": false,
+      "skills": "./",
+      "author": {
+        "name": "zwbao"
+      },
+      "homepage": "https://github.com/zwbao/longevity-skills",
+      "repository": "https://github.com/zwbao/longevity-skills",
+      "license": "MIT for the code; some bundled data keep their own licences, including non-commercial ones (see THIRD_PARTY_NOTICES.md)",
+      "keywords": [
+        "longevity",
+        "ageing",
+        "biological age",
+        "geroscience",
+        "evidence"
+      ]
     },
     {
       "name": "longevity",

@@ -11,6 +11,8 @@ description: >-
 
 Read the OpenGenes MCP tools. The server is `opengenes` in `.cursor/mcp.json` (`uvx opengenes-mcp`, package 0.2.0, upstream `longevity-genie/opengenes-mcp` `02accbd`). The database is read-only and refreshes from Hugging Face on startup.
 
+Start the server through `python3 "$SKILL/scripts/serve_mcp.py"` (`$SKILL` is the directory of this file), which runs `uvx opengenes-mcp`. In evaluation mode (`LONGEVITY_EVAL` set to a benchmark that holds this database out, see `data/benchmarks.json`) it does not start and exits 4; do not start `uvx opengenes-mcp` another way then.
+
 ## Order
 
 1. `get_schema_info`

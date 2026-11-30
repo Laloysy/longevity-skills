@@ -39,6 +39,9 @@ jobs:
       - name: The longevity skill (coach and deep analysis)
         run: python -m pytest -q tests/coach tests/deep
 
+      - name: Reproductions kept in the repository only (tests/reference_repro, not shipped)
+        run: python -m pytest -q tests/reference_repro
+
       - name: Skill tests (one process per skill)
         run: python -m tools.lsk test --jobs 4
 

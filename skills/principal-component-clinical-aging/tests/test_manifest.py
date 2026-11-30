@@ -1,6 +1,6 @@
 """LinAge on two made-up people, the inputs skill.json declares, and how wrong input is refused.
 
-The reproduction of the authors' printed values is tests/test_paper_examples.py. Here the expected LinAge of each
+The reproduction of the authors' printed values is in the repository's tests/reference_repro/ (not shipped). Here the expected LinAge of each
 made-up person is recomputed independently from the 61 published parameters (presets.PARAMS) with the model equation
 of the Methods, and pinned to the value the script gave once the reproduction passed.
 """
@@ -23,8 +23,8 @@ MANIFEST = json.loads((ROOT / "skill.json").read_text(encoding="utf-8"))
 TOL = 1e-9
 
 # Two made-up people (not NHANES participants): plausible values chosen for this test. The paper's own subjects,
-# whose printed LinAge the script reproduces to 1e-9 years, are in tests/test_paper_examples.py; their raw inputs are
-# kept outside the skill (repository root, tests/reference_repro/).
+# whose printed LinAge the script reproduces to 1e-9 years, and that test are kept outside the skill (repository root,
+# tests/reference_repro/).
 SYNTH_MALE = {
     "pulse_per_min": 72, "sbp_mmhg": 131, "dbp_mmhg": 82, "bmi_kg_m2": 27.4, "iron_umol_l": 18.2,
     "tibc_umol_l": 60.5, "tsat_pct": 30, "ferritin_ug_l": 150, "folate_nmol_l": 25.0, "b12_pmol_l": 350.0,

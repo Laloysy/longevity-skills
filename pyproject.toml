@@ -52,5 +52,7 @@ exclude = ["**/__pycache__", "**/*.pyc"]
 "LICENSE" = "longevity_kit/library/LICENSE"
 "THIRD_PARTY_NOTICES.md" = "longevity_kit/library/THIRD_PARTY_NOTICES.md"
 
+# tests/reference_repro/ holds a paper's printed example whose subjects are benchmark test individuals: repository only,
+# never in a distribution (the wheel's only-include above leaves it out; tools/tests/test_packaging.py checks both).
 [tool.hatch.build.targets.sdist]
-exclude = [".github", ".cursor", ".claude-plugin", "agent", "**/__pycache__"]
+exclude = [".github", ".cursor", ".claude-plugin", "agent", "**/__pycache__", "tests/reference_repro"]

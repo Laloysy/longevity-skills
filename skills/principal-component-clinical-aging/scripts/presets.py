@@ -22,6 +22,12 @@ from __future__ import annotations
 
 import math
 
+import evaluation_guard
+
+# LinAge was fitted on NHANES 1999-2000; while a benchmark built on those participants is evaluated, the formula is
+# not available even to a host that imports this module directly (data/benchmarks.json, held_out_skills).
+evaluation_guard.enforce("principal-component-clinical-aging")
+
 BOUNDARY = (
     "这是研究复现意义上的个人读出，不是诊断，也不是治疗建议。不能据此开始或停止任何药物。"
     "单项权重是死亡风险模型里的统计权重，不是改善目标。体检不增删方法算出的名单。"
@@ -112,7 +118,7 @@ HEAVY_SMOKER_SCORE = 3
 LDL_TG_DIVISOR = 5.0
 
 # Methods and linAge.R popPCFIfs1(): 22 yes/no items, index = number of yes / 22.
-# (key, label, NHANES 1999-2000 item the paper used, as the NHANES codebook words it)
+# (key, label, NHANES 1999-2000 questionnaire item the paper used, in NHANES's own wording)
 COMORBIDITIES = (
     ("hypertension", "高血压", "BPQ020 医生说过有高血压"),
     ("diabetes_mellitus", "糖尿病", "DIQ010 医生说过有糖尿病，包括临界糖尿病"),

@@ -1460,6 +1460,82 @@
    },
    "text_sha256": "ba0f58e982cc9942276e3683656ae2d0a5e3e76fc7d34700e7ff1af1691d67db",
    "retrieved_on": "2026-11-30"
+  },
+  "espen2022_geriatrics_practical": {
+   "title": "ESPEN practical guideline: Clinical nutrition and hydration in geriatrics",
+   "publisher": "Clinical Nutrition (ESPEN)",
+   "year": 2022,
+   "kind": "guideline",
+   "doi": "10.1016/j.clnu.2022.01.024",
+   "pmid": "35306388",
+   "url": "https://www.espen.org/files/ESPEN-Guidelines/ESPEN_practical_guideline_Clinical_nutrition_and_hydration_in_geriatrics.pdf",
+   "fetch": {
+    "url": "https://www.espen.org/files/ESPEN-Guidelines/ESPEN_practical_guideline_Clinical_nutrition_and_hydration_in_geriatrics.pdf",
+    "format": "pdf"
+   },
+   "text_sha256": "ba18781db0e41013180fa22093cf99ca3a47935a3fb5d60c3b24c271c093c96b",
+   "retrieved_on": "2026-11-30"
+  },
+  "who_menopause": {
+   "title": "Menopause (fact sheet)",
+   "publisher": "World Health Organization",
+   "year": 2024,
+   "kind": "fact_sheet",
+   "doi": null,
+   "pmid": null,
+   "url": "https://www.who.int/news-room/fact-sheets/detail/menopause",
+   "fetch": {
+    "url": "https://www.who.int/news-room/fact-sheets/detail/menopause",
+    "format": "html"
+   },
+   "text_sha256": "7d3d121d40e8d2284814335190e0d3971408b34fd903588643b689d62ec30062",
+   "retrieved_on": "2026-11-30"
+  },
+  "msd_hypocalcemia": {
+   "title": "Hypocalcemia (MSD Manual Professional Version)",
+   "publisher": "Merck & Co. (MSD Manuals)",
+   "year": 2024,
+   "kind": "reference",
+   "doi": null,
+   "pmid": null,
+   "url": "https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/electrolyte-disorders/hypocalcemia",
+   "fetch": {
+    "url": "https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/electrolyte-disorders/hypocalcemia",
+    "format": "html"
+   },
+   "text_sha256": "1ac5a2b0fef9c7b655d1bc601189fc6cc6e3261c0677418ab95a91d093af1360",
+   "retrieved_on": "2026-11-30"
+  },
+  "cochrane_omega3_2020": {
+   "title": "Omega-3 fatty acids for the primary and secondary prevention of cardiovascular disease (Cochrane review, abstract)",
+   "publisher": "Cochrane Database Syst Rev",
+   "year": 2020,
+   "kind": "meta-analysis",
+   "doi": "10.1002/14651858.CD003177.pub5",
+   "pmid": "32114706",
+   "url": "https://europepmc.org/article/MED/32114706",
+   "fetch": {
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:32114706%20AND%20SRC:MED&resultType=core&format=json",
+    "format": "text"
+   },
+   "text_sha256": "2c5d9ed5fc7c1f8115c17346d847f87877c3475683ef8d2726ad7896462848bc",
+   "retrieved_on": "2026-11-30"
+  },
+  "cn_bmi_PMC8393035": {
+   "title": "Weight Status and Self-Perception of Weight Among Women of Childbearing Age - China, 2015 (states the WS/T 428-2013 adult BMI criteria)",
+   "publisher": "China CDC Weekly",
+   "year": 2021,
+   "kind": "secondary_statement_of_standard",
+   "doi": "10.46234/ccdcw2021.056",
+   "pmid": null,
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8393035/",
+   "fetch": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8393035/",
+    "format": "html"
+   },
+   "note_zh": "WS/T 428—2013 原文 PDF（国家卫健委网站）为扫描件，无法逐字核对，改用中国疾控中心周报转述该标准界值的原文",
+   "text_sha256": "55ce7da06632b240c9b07572727076060178202aaaa4d0798a11766e584fafb5",
+   "retrieved_on": "2026-11-30"
   }
  },
  "interventions": [
@@ -1494,8 +1570,51 @@
      "quote": "CR had larger decreases in cardiometabolic risk factors and in daily energy expenditure adjusted for weight change, without adverse effects on quality of life.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：按证据分级重新核对：CALERIE 2 为人体随机试验，体重下降与心血管代谢危险因素下降都是人体获益终点（不是生物标志物），由 surrogate_only 改为 benefit；寿命与临床结局仍无证据，状态说明不变"
+     "change_zh": "2026-11-30：按证据分级重新核对：CALERIE 2 为人体随机试验，体重下降与心血管代谢危险因素下降都是人体获益终点（不是生物标志物），由 surrogate_only 改为 benefit；寿命与临床结局仍无证据，状态说明不变；2026-11-30（第二轮）：写明纳入人群：CALERIE 2 只纳入 21–50 岁（女性 21–47 岁）、BMI 22 至 <28 的成人；超出此范围的人不推获益，年龄或 BMI 未知时追问（女性 47 岁以上由 caloric_restriction.female_over_47 标注）",
+     "id": "caloric_restriction.e1",
+     "population_when": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 21,
+       "unit": "years"
+      },
+      {
+       "field": "age",
+       "op": "<=",
+       "value": 50,
+       "unit": "years"
+      },
+      {
+       "field": "bmi",
+       "op": ">=",
+       "value": 22,
+       "unit": "kg/m2"
+      },
+      {
+       "field": "bmi",
+       "op": "<",
+       "value": 28,
+       "unit": "kg/m2"
+      }
+     ],
+     "also": [
+      {
+       "source": "calerie2_nct",
+       "quote": "healthy, non-obese men aged 21-50 (inclusive) and women aged 21-47 (inclusive)",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "calerie2_nct",
+       "quote": "Body mass index (BMI) must be greater than or equal to 22 and less than 28",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "verified_on": "2026-11-30"
     },
     {
      "claim_zh": "CALERIE 2：热量限制组腰椎和股骨颈骨密度下降显著多于对照组",
@@ -1508,7 +1627,8 @@
      "quote": "The small bone mineral density decreases (lumbar spine and femoral neck) in the CR group significantly exceeded those in the AL control group.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "caloric_restriction.e2"
     }
    ],
    "cautions": [
@@ -1531,7 +1651,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.underweight",
@@ -1624,7 +1747,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.planning_pregnancy",
@@ -1643,7 +1769,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.child",
@@ -1664,7 +1793,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.age_over_50",
@@ -1685,7 +1817,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.older_muscle_loss",
@@ -1860,7 +1995,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.insulin",
@@ -1891,7 +2029,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.sulfonylurea",
@@ -1922,7 +2063,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.gallstones",
@@ -1941,7 +2085,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.systolic_bp",
@@ -1962,7 +2109,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.diastolic_bp",
@@ -1983,7 +2133,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.cardiovascular_disease",
@@ -2002,7 +2155,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.heart_failure",
@@ -2021,7 +2177,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.liver_disease",
@@ -2040,7 +2199,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.depression",
@@ -2059,7 +2221,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.glucocorticoid",
@@ -2078,7 +2243,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.active_cancer",
@@ -2097,7 +2265,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.chronic_kidney_disease",
@@ -2116,7 +2287,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.unexplained_weight_loss",
@@ -2157,7 +2331,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.low_ferritin",
@@ -2191,7 +2368,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "caloric_restriction.e1"
+     ]
     },
     {
      "id": "caloric_restriction.anaemia",
@@ -2335,6 +2515,241 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
+    },
+    {
+     "id": "caloric_restriction.female_over_47",
+     "level": "not_studied",
+     "applies_when": [
+      {
+       "field": "sex",
+       "op": "is",
+       "value": "female"
+      },
+      {
+       "field": "age",
+       "op": ">",
+       "value": 47,
+       "unit": "years"
+      }
+     ],
+     "reason_zh": "CALERIE 2 只纳入 21–47 岁女性，47 岁以上女性的长期热量限制未经该试验研究",
+     "reason_en": "CALERIE 2 enrolled women aged 21-47 only; CR in women over 47 was not studied by that trial",
+     "source": "calerie2_nct",
+     "quote": "healthy, non-obese men aged 21-50 (inclusive) and women aged 21-47 (inclusive)",
+     "limits": [
+      "caloric_restriction.e1"
+     ],
+     "change_zh": "2026-11-30（第二轮）：新增：CALERIE 2 女性年龄上限 47 岁，原表只按 50 岁标注",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "caloric_restriction.insulin_medicine_review",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "medication",
+       "op": "has",
+       "value": "insulin"
+      }
+     ],
+     "reason_zh": "NICE NG246：采用低能量或极低能量饮食时，应复核正在使用的药物并讨论需要的调整；饮食期间（尤其体重快速下降时）药物剂量可能需要改变。正在使用胰岛素者开始热量限制前应先由医生复核降糖药剂量",
+     "reason_en": "NICE NG246: review medicines and discuss changes when starting a low- or very-low-energy diet; doses may need altering, especially with rapid weight loss. People on insulin should have their glucose-lowering doses reviewed first",
+     "monitor": [
+      "血糖（低血糖）"
+     ],
+     "source": "nice_ng246_diet",
+     "quote": "Review any medicines they are taking and discuss any changes that may need to be made.",
+     "also": [
+      {
+       "source": "nice_ng246_diet",
+       "quote": "Dosages may need to be altered for people on these diets, especially if rapid weight loss occurs, so it is important for healthcare professionals to review any existing medicines and discuss any changes that may be needed.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "change_zh": "2026-11-30（第二轮）：新增（L-P0-2）：原 caloric_restriction.insulin 只以 CALERIE 2 排除标准为依据，已降为证据未覆盖；指南层面的风险（限能量时需调整药物）由 NICE NG246 原文单独立为 caution",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "caloric_restriction.sulfonylurea_medicine_review",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "medication",
+       "op": "has",
+       "value": "sulfonylurea"
+      }
+     ],
+     "reason_zh": "NICE NG246：采用低能量或极低能量饮食时，应复核正在使用的药物并讨论需要的调整；饮食期间（尤其体重快速下降时）药物剂量可能需要改变。正在使用磺脲类或格列奈类者开始热量限制前应先由医生复核降糖药剂量",
+     "reason_en": "NICE NG246: review medicines and discuss changes when starting a low- or very-low-energy diet; doses may need altering, especially with rapid weight loss. People on sulfonylurea should have their glucose-lowering doses reviewed first",
+     "monitor": [
+      "血糖（低血糖）"
+     ],
+     "source": "nice_ng246_diet",
+     "quote": "Review any medicines they are taking and discuss any changes that may need to be made.",
+     "also": [
+      {
+       "source": "nice_ng246_diet",
+       "quote": "Dosages may need to be altered for people on these diets, especially if rapid weight loss occurs, so it is important for healthcare professionals to review any existing medicines and discuss any changes that may be needed.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "change_zh": "2026-11-30（第二轮）：新增（L-P0-2）：原 caloric_restriction.sulfonylurea 只以 CALERIE 2 排除标准为依据，已降为证据未覆盖；指南层面的风险（限能量时需调整药物）由 NICE NG246 原文单独立为 caution",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "caloric_restriction.child_nice",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "child_or_adolescent"
+      }
+     ],
+     "reason_zh": "NICE NG246：儿童和青少年的饮食干预应以健康饮食为主，而不是过度限制的饮食；热量限制属于限制性饮食，未成年人应先由医生评估",
+     "reason_en": "NICE NG246: dietary approaches for children and young people should focus on healthy eating rather than overly restrictive diets",
+     "source": "nice_ng246_diet",
+     "quote": "Focus on healthy eating rather than on overly restrictive diets.",
+     "also": [
+      {
+       "source": "nice_ng246_diet",
+       "quote": "1.16.4 Ensure that dietary approaches for children and young people keep their total energy intake at or below the recommended daily calorie intake for their age and sex, depending on their level of overweight or obesity and any weight-related comorbidities.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "change_zh": "2026-11-30（第二轮）：新增（L-P0-2）：原 caloric_restriction.child 只以试验排除儿童为依据，已降为证据未覆盖；指南层面的风险由 NICE NG246 1.16.4 原文单独立为 caution",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "caloric_restriction.older_not_obese_espen",
+     "level": "avoid",
+     "applies_when": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 65,
+       "unit": "years"
+      },
+      {
+       "field": "bmi",
+       "op": "<",
+       "value": 30,
+       "unit": "kg/m2"
+      }
+     ],
+     "reason_zh": "ESPEN 老年营养指南（2022）：老年人（65 岁及以上）一般应避免饮食限制，减重饮食只在伴有体重相关健康问题的肥胖老人中考虑；超重老人应避免减重饮食，以免肌肉丢失和功能下降",
+     "reason_en": "ESPEN geriatric guideline (2022): dietary restrictions should generally be avoided in older persons (65+); weight-reducing diets only for obese older persons with weight-related problems; avoid them in overweight older persons",
+     "source": "espen2022_geriatrics_practical",
+     "quote": "Dietary restrictions should generally be avoided, and weight-reducing diets shall only be considered in obese older persons with weight-related health problems and combined with physical exercise.",
+     "also": [
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "79) In overweight older persons, weight-reducing diets shall be avoided in order to prevent loss of muscle mass and accompanying functional decline.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "Older persons, usually defined by an age of 65 years or older",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "who_gho_bmi",
+       "quote": "Obesity among adults, BMI >= 30",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "change_zh": "2026-11-30（第二轮）：新增（L-P0-2）：原 caloric_restriction.age_over_50 只以 CALERIE 2 年龄上限为依据（证据未覆盖）；ESPEN 2022 对 65 岁及以上非肥胖者的减重饮食写 shall be avoided，单独立为 avoid",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "caloric_restriction.older_obese_espen",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 65,
+       "unit": "years"
+      },
+      {
+       "field": "bmi",
+       "op": ">=",
+       "value": 30,
+       "unit": "kg/m2"
+      }
+     ],
+     "reason_zh": "ESPEN 老年营养指南（2022）：肥胖老人只有在逐一权衡获益与风险后才考虑减重饮食，且能量限制只能是适度的，以求缓慢减重、保留肌肉",
+     "reason_en": "ESPEN geriatric guideline (2022): in obese older persons, weight-reducing diets only after individual weighing of benefits and risks, with only moderate energy restriction",
+     "source": "espen2022_geriatrics_practical",
+     "quote": "80) In obese older persons with weight-related health problems, weight-reducing diets shall only be considered after careful and individual weighing of benefits and risks.",
+     "also": [
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "81) If weight reduction is considered in obese older persons, energy restriction shall be only moderate in order to achieve a slow weight reduction and preserve muscle mass.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "Older persons, usually defined by an age of 65 years or older",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "who_gho_bmi",
+       "quote": "Obesity among adults, BMI >= 30",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "change_zh": "2026-11-30（第二轮）：新增（L-P0-2）：与 caloric_restriction.older_not_obese_espen 同出 ESPEN 2022，肥胖老人为 caution",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "caloric_restriction.frailty_espen",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "frailty"
+      }
+     ],
+     "reason_zh": "ESPEN 老年营养指南（2022）：高龄和衰弱者对任何应激都更脆弱，是否减重需要格外慎重",
+     "reason_en": "ESPEN geriatric guideline (2022): very old and frail persons are more vulnerable to any stress; decisions about weight loss need particular care",
+     "source": "espen2022_geriatrics_practical",
+     "quote": "As very old and frail persons are more vulnerable to any kind of stress, decisions for or against weight loss require particular care in this population",
+     "change_zh": "2026-11-30（第二轮）：新增（L-P1-10 恢复提示）：caloric_restriction.frailty 收窄为慢性肾病后，非肾病的衰弱者失去提示；改用 ESPEN 2022 不限肾病的原文恢复为 caution",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
     }
    ],
    "monitoring": [
@@ -2380,7 +2795,8 @@
     "time-restricted eating",
     "16:8 fasting",
     "time-restricted feeding",
-    "IF"
+    "IF",
+    "TRE"
    ],
    "names_zh": [
     "间歇性禁食",
@@ -2389,7 +2805,10 @@
     "隔日禁食",
     "限时进食",
     "16:8 进食",
-    "间歇性能量限制"
+    "间歇性能量限制",
+    "间歇禁食",
+    "间断性禁食",
+    "限时饮食"
    ],
    "kind": "lifestyle",
    "category": "diet",
@@ -2407,9 +2826,54 @@
      "population_en": "adults with or without obesity in RCTs",
      "source": "if_nma_bmj2025",
      "quote": "All intermittent fasting and continuous energy restriction diet strategies reduced body weight when compared with ad-libitum diet.",
-     "change_zh": "2026-11-30：按证据分级重新核对：随机试验荟萃分析显示相对随意饮食体重下降，属人体获益；改用写明对照的原文，由 surrogate_only 改为 benefit",
+     "change_zh": "2026-11-30：按证据分级重新核对：随机试验荟萃分析显示相对随意饮食体重下降，属人体获益；改用写明对照的原文，由 surrogate_only 改为 benefit；2026-11-30（第二轮）：写明纳入人群：网络荟萃分析排除了儿童与孕妇研究，获益只推到成人；纳入研究的人群为正常体重、超重或肥胖及若干代谢病，没有体重过低者，获益不推到 BMI <18.5 的人",
      "verified": true,
      "verified_by": "quote_match",
+     "id": "intermittent_fasting.e1",
+     "population_when": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 18,
+       "unit": "years"
+      },
+      {
+       "field": "bmi",
+       "op": ">=",
+       "value": 18.5,
+       "unit": "kg/m2"
+      }
+     ],
+     "also": [
+      {
+       "source": "if_nma_bmj2025",
+       "quote": "We excluded studies of children or pregnant women",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "unicef_crc",
+       "quote": "a child means every human being below the age of eighteen years",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "if_nma_bmj2025",
+       "quote": "Underlying disease status (no. of studies) Healthy (n=5), hypertension (n=1), metabolic syndrome (n=8), multiple sclerosis (n=2), NAFLD/MAFLD (n=8), normal weight (n=8), overweight/obese (n=54)",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "who_gho_bmi",
+       "quote": "Underweight among adults, BMI < 18.5",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
      "verified_on": "2026-11-30"
     },
     {
@@ -2423,7 +2887,8 @@
      "quote": "Each produces mild to moderate weight loss (3-8% loss from baseline) over short durations (8-12 weeks) with no significant differences in weight loss when compared with continuous calorie restriction (215,216).",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "intermittent_fasting.e2"
     }
    ],
    "cautions": [
@@ -2820,7 +3285,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "intermittent_fasting.child",
@@ -2841,7 +3307,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "intermittent_fasting.e1"
+     ]
     },
     {
      "id": "intermittent_fasting.eating_disorder",
@@ -2895,7 +3364,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；引语写的是正在服用抗抑郁/抗焦虑药，条件由抑郁症改为用药 antidepressant"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；引语写的是正在服用抗抑郁/抗焦虑药，条件由抑郁症改为用药 antidepressant",
+     "limits": []
     },
     {
      "id": "intermittent_fasting.recent_cardiac_event",
@@ -2914,7 +3384,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "intermittent_fasting.months_since_cardiac_event",
@@ -2935,7 +3406,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "intermittent_fasting.coronary_heart_disease",
@@ -2954,7 +3426,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "intermittent_fasting.stroke_history",
@@ -3006,7 +3479,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "intermittent_fasting.liver_disease",
@@ -3025,7 +3499,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "intermittent_fasting.active_cancer",
@@ -3044,7 +3519,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "intermittent_fasting.immunosuppressed",
@@ -3091,7 +3567,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "intermittent_fasting.chronic_dialysis",
@@ -3213,6 +3690,34 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.child_nice",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "child_or_adolescent"
+      }
+     ],
+     "reason_zh": "NICE NG246：儿童和青少年的饮食干预应以健康饮食为主，而不是过度限制的饮食；间歇性禁食属于限制性饮食，未成年人应先由医生评估",
+     "reason_en": "NICE NG246: dietary approaches for children and young people should focus on healthy eating rather than overly restrictive diets",
+     "source": "nice_ng246_diet",
+     "quote": "Focus on healthy eating rather than on overly restrictive diets.",
+     "also": [
+      {
+       "source": "nice_ng246_diet",
+       "quote": "1.16.4 Ensure that dietary approaches for children and young people keep their total energy intake at or below the recommended daily calorie intake for their age and sex, depending on their level of overweight or obesity and any weight-related comorbidities.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "change_zh": "2026-11-30（第二轮）：新增（L-P0-2）：原 intermittent_fasting.child 只以试验排除儿童为依据，已降为证据未覆盖；指南层面的风险由 NICE NG246 1.16.4 原文单独立为 caution",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
     }
    ],
    "monitoring": [
@@ -3259,14 +3764,19 @@
     "LCHF",
     "keto",
     "low carb",
-    "low-carb"
+    "low-carb",
+    "low-carbohydrate",
+    "low carbohydrate diet"
    ],
    "names_zh": [
     "生酮饮食",
     "低碳水饮食",
     "极低碳水饮食",
     "低碳饮食",
-    "生酮"
+    "生酮",
+    "低碳水",
+    "低碳",
+    "低碳水化合物饮食"
    ],
    "kind": "lifestyle",
    "category": "diet",
@@ -3289,7 +3799,8 @@
      "verified_on": "2026-11-30",
      "population_condition": [
       "type_2_diabetes"
-     ]
+     ],
+     "id": "ketogenic_low_carb.e1"
     },
     {
      "claim_zh": "同一荟萃分析：12 个月时生活质量和 LDL 胆固醇出现有临床意义但无统计学意义的恶化",
@@ -3302,7 +3813,8 @@
      "quote": "Participants experienced no significant difference in quality of life at six months but did experience clinically important, but not statistically significant, worsening of quality of life and low density lipoprotein cholesterol at 12 months.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "ketogenic_low_carb.e2"
     },
     {
      "claim_zh": "ADA 引用的 6 项 ≥12 个月 RCT 荟萃分析：低碳水饮食改善血脂但未改善血糖管理",
@@ -3315,7 +3827,8 @@
      "quote": "Additionally, a systematic review and meta-analysis of six RCTs at least 12 months in duration and including a total of 524 participants with type 2 diabetes reported that a low-carbohydrate eating pattern was beneficial for lipids but not glycemic management (standardized mean difference -0.11, 95% CI -0.33 to 0.11, P = 0.32) (100).",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "ketogenic_low_carb.e3"
     }
    ],
    "cautions": [
@@ -3723,6 +4236,37 @@
      "quote": "Dietary protein supplementation significantly enhanced changes in muscle strength and size during prolonged RET in healthy adults.",
      "verified": true,
      "verified_by": "quote_match",
+     "id": "high_protein.e1",
+     "population_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "regular_resistance_training"
+      },
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 18,
+       "unit": "years"
+      }
+     ],
+     "also": [
+      {
+       "source": "morton2018_protein_ma",
+       "quote": "Dietary protein supplementation significantly enhanced changes in muscle strength and size during prolonged RET in healthy adults.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "unicef_crc",
+       "quote": "a child means every human being below the age of eighteen years",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "change_zh": "2026-11-30（第二轮）：写明纳入人群：荟萃分析的获益限于进行抗阻训练的健康成人；不做抗阻训练的人不推获益，是否训练未知时追问",
      "verified_on": "2026-11-30"
     },
     {
@@ -3736,7 +4280,8 @@
      "quote": "Increasing age reduces and training experience increases the efficacy of protein supplementation during RET.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "high_protein.e2"
     }
    ],
    "cautions": [
@@ -3844,7 +4389,8 @@
      "quote": "In a meta-analysis of people with CKD without diabetes,477 a low-protein diet compared with a normal-protein diet in participants with CKD G3a and G3b (9 studies) or CKD G4 (1 study) found little or no difference in mortality or eGFR decline and little or no difference in the number of participants who reached kidn",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "low_protein.e1"
     },
     {
      "claim_zh": "KDIGO 引用的荟萃分析：CKD G4–G5 非糖尿病患者极低蛋白饮食可能减少进入肾衰竭的人数",
@@ -3860,7 +4406,8 @@
      "verified_on": "2026-11-30",
      "population_condition": [
       "chronic_kidney_disease"
-     ]
+     ],
+     "id": "low_protein.e2"
     }
    ],
    "cautions": [
@@ -4084,7 +4631,8 @@
       "overweight_or_obesity",
       "type_2_diabetes"
      ],
-     "change_zh": "2026-11-30：按证据分级重新核对：随机试验荟萃分析显示体重、HbA1c、LDL 下降，属心血管代谢危险因素获益；该荟萃分析只纳入超重或 2 型糖尿病成人，获益只对这两类人计入"
+     "change_zh": "2026-11-30：按证据分级重新核对：随机试验荟萃分析显示体重、HbA1c、LDL 下降，属心血管代谢危险因素获益；该荟萃分析只纳入超重或 2 型糖尿病成人，获益只对这两类人计入",
+     "id": "plant_based_vegan.e1"
     },
     {
      "claim_zh": "同一荟萃分析：纯素饮食对血压、HDL 和甘油三酯无影响",
@@ -4097,7 +4645,8 @@
      "quote": "We identified no effect on blood pressure, high-density lipoprotein cholesterol, and triglycerides.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "plant_based_vegan.e2"
     }
    ],
    "cautions": [
@@ -4468,7 +5017,8 @@
      "quote": "Results: Adverse and serious adverse events were similar across all groups. Visceral adiposity did not change significantly (ηp2 = 0.001, p = 0.942), and changes in blood biomarkers remained within normal ranges.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "rapamycin.e1"
     },
     {
      "claim_zh": "PEARL 作者结论：48 周低剂量间歇用药在健康人中相对安全，疗效尚待更充分确立。",
@@ -4481,7 +5031,8 @@
      "quote": "Conclusions: Low-dose, intermittent rapamycin administration over 48 weeks is relatively safe in healthy, normative-aging adults, and was associated with significant improvements in lean tissue mass and pain in women.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "rapamycin.e2"
     }
    ],
    "cautions": [
@@ -4701,7 +5252,7 @@
       {
        "field": "condition",
        "op": "has",
-       "value": "liver_disease"
+       "value": "hepatic_impairment"
       }
      ],
      "reason_zh": "说明书规定肝功能损害者需减少维持剂量，并建议监测血药谷浓度。",
@@ -4713,6 +5264,7 @@
      "quote": "The maintenance dose of sirolimus should be reduced in patients with hepatic impairment",
      "verified": true,
      "verified_by": "quote_match",
+     "change_zh": "2026-11-30（第二轮）：条件按原文收窄：原文为 hepatic impairment（肝功能受损），由任何肝病（liver_disease，含脂肪肝等）收窄为 hepatic_impairment；只说肝病时为未知，需确认肝功能",
      "verified_on": "2026-11-30"
     },
     {
@@ -4828,7 +5380,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "*"
+     ]
     },
     {
      "id": "rapamycin.dose_above_studied",
@@ -4849,7 +5404,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "rapamycin.trial_excl_anaemia",
@@ -4870,7 +5426,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "rapamycin.trial_excl_low_platelets",
@@ -4891,7 +5448,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "rapamycin.trial_excl_egfr_30",
@@ -4912,7 +5470,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "rapamycin.trial_excl_hba1c_7",
@@ -4933,7 +5492,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "rapamycin.trial_excl_type1",
@@ -4952,7 +5512,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "rapamycin.trial_excl_insulin",
@@ -4971,7 +5532,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "rapamycin.trial_excl_heart_failure",
@@ -4990,7 +5552,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；引语为 NYHA III–IV 级，适用于任何心衰时仅作为证据未覆盖提示"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；引语为 NYHA III–IV 级，适用于任何心衰时仅作为证据未覆盖提示",
+     "limits": []
     },
     {
      "id": "rapamycin.trial_excl_chemotherapy",
@@ -5009,7 +5572,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "rapamycin.trial_excl_active_cancer",
@@ -5028,7 +5592,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "rapamycin.trial_excl_glucocorticoid",
@@ -5047,7 +5612,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "rapamycin.trial_excl_ldl",
@@ -5068,7 +5634,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "rapamycin.trial_age_below_50",
@@ -5089,7 +5656,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "rapamycin.trial_age_above_85",
@@ -5110,7 +5678,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "rapamycin.moderate_cyp3a4_inhibitor",
@@ -5223,7 +5792,8 @@
      "quote": "Although responses to PRT varied, placebo gained more lean body mass (p = .003) and thigh muscle mass (p < .001) than metformin.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "metformin.e1"
     },
     {
      "claim_zh": "MILES 随机交叉试验（约 70 岁，n=14，6 周）：降低餐后血糖与胰岛素，并改变肌肉与脂肪组织基因表达，仅为替代指标。",
@@ -5236,7 +5806,8 @@
      "quote": "As expected, metformin therapy lowered 2-hour glucose, insulin AUC, and insulin secretion compared to placebo.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "metformin.e2"
     }
    ],
    "cautions": [
@@ -5339,7 +5910,7 @@
       {
        "field": "condition",
        "op": "has",
-       "value": "liver_disease"
+       "value": "hepatic_impairment"
       }
      ],
      "reason_zh": "说明书：肝功能损害者不推荐使用（乳酸酸中毒风险）。",
@@ -5348,6 +5919,7 @@
      "quote": "Metformin hydrochloride tablets are not recommended in patients with hepatic impairment.",
      "verified": true,
      "verified_by": "quote_match",
+     "change_zh": "2026-11-30（第二轮）：条件按原文收窄：原文为 hepatic impairment（肝功能受损），由任何肝病（liver_disease，含脂肪肝等）收窄为 hepatic_impairment；只说肝病时为未知，需确认肝功能",
      "verified_on": "2026-11-30"
     },
     {
@@ -5505,7 +6077,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "*"
+     ]
     },
     {
      "id": "metformin.dose_above_label_max",
@@ -5619,7 +6194,8 @@
      "population_condition": [
       "type_2_diabetes"
      ],
-     "change_zh": "2026-11-30：按证据分级重新核对：随机双盲试验 HbA1c 下降属危险因素获益，只对 2 型糖尿病计入（处方药倾向不变）"
+     "change_zh": "2026-11-30：按证据分级重新核对：随机双盲试验 HbA1c 下降属危险因素获益，只对 2 型糖尿病计入（处方药倾向不变）",
+     "id": "acarbose.e1"
     }
    ],
    "cautions": [
@@ -5834,7 +6410,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "*"
+     ]
     },
     {
      "id": "acarbose.under_18",
@@ -5855,7 +6434,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "*"
+     ]
     },
     {
      "id": "acarbose.dose_above_label_max",
@@ -5955,7 +6537,8 @@
      "verified_on": "2026-11-30",
      "population_condition": [
       "type_2_diabetes"
-     ]
+     ],
+     "id": "sglt2_inhibitor.e1"
     },
     {
      "claim_zh": "DAPA-CKD（慢性肾病，含非糖尿病者）：达格列净降低 eGFR 持续下降≥50%、终末期肾病、心血管或肾性死亡复合终点（HR 0.61）。",
@@ -5971,7 +6554,8 @@
      "verified_on": "2026-11-30",
      "population_condition": [
       "chronic_kidney_disease"
-     ]
+     ],
+     "id": "sglt2_inhibitor.e2"
     },
     {
      "claim_zh": "DAPA-HF 与 DELIVER（心力衰竭）：达格列净降低心血管死亡、心衰住院或紧急心衰就诊复合终点。",
@@ -5987,7 +6571,8 @@
      "verified_on": "2026-11-30",
      "population_condition": [
       "heart_failure"
-     ]
+     ],
+     "id": "sglt2_inhibitor.e3"
     }
    ],
    "cautions": [
@@ -6267,7 +6852,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "sglt2_inhibitor.e1"
+     ]
     },
     {
      "id": "sglt2_inhibitor.t2d_egfr_below_30",
@@ -6468,7 +7056,8 @@
      "quote": "The study demonstrated non-inferiority of testosterone gel, 1.62% versus placebo because the upper bound of 95% CI was less than the pre-specified risk margin, of 1.5 for MACE (Hazard Ratio 0.96 [95% CI: 0.78, 1.17]).",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "testosterone.e1"
     },
     {
      "claim_zh": "女性共识声明：基于随机试验荟萃分析，睾酮仅对绝经后性欲减退障碍有益（每月平均多一次满意性事件），总体幸福感无改善。",
@@ -6481,7 +7070,8 @@
      "quote": "Available data show no effect of testosterone therapy on general wellbeing (Level I, Grade A).",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "testosterone.e2"
     }
    ],
    "cautions": [
@@ -6709,7 +7299,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "testosterone.hemoglobin_above_160",
@@ -6730,7 +7321,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "testosterone.psa_above_3",
@@ -6755,7 +7347,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "testosterone.vte",
@@ -6839,7 +7432,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "testosterone.unstable_angina",
@@ -6858,7 +7452,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "testosterone.severe_luts",
@@ -7018,7 +7613,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "testosterone.under_18",
@@ -7038,7 +7634,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "*"
+     ]
     },
     {
      "id": "testosterone.chronic_lung_disease",
@@ -7076,7 +7675,8 @@
      "change_zh": "2026-11-30：新增。试验排除标准，作为证据未覆盖标注",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "limits": []
     },
     {
      "id": "testosterone.hematocrit_54",
@@ -7190,6 +7790,50 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
+    },
+    {
+     "id": "testosterone.kidney_disease_oedema",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "chronic_kidney_disease"
+      }
+     ],
+     "reason_zh": "说明书：原有心脏、肾脏或肝脏疾病者用睾酮可能出现严重水肿（伴或不伴充血性心衰）；此条针对原有肾脏疾病",
+     "reason_en": "Label: oedema, with or without congestive heart failure, may be a serious complication in patients with preexisting cardiac, renal or hepatic disease (chronic_kidney_disease)",
+     "monitor": [
+      "水肿、体重"
+     ],
+     "source": "label_testosterone",
+     "quote": "Edema, with or without congestive heart failure, may be a serious complication in patients with preexisting cardiac, renal, or hepatic disease",
+     "change_zh": "2026-11-30（第二轮）：新增（L-P0-2）：testosterone.egfr_below_30 只以 TRAVERSE 排除标准为依据（证据未覆盖）；说明书对原有肾病者的水肿警示单独立为 caution",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "testosterone.liver_disease_oedema",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "liver_disease"
+      }
+     ],
+     "reason_zh": "说明书：原有心脏、肾脏或肝脏疾病者用睾酮可能出现严重水肿（伴或不伴充血性心衰）；此条针对原有肝脏疾病",
+     "reason_en": "Label: oedema, with or without congestive heart failure, may be a serious complication in patients with preexisting cardiac, renal or hepatic disease (liver_disease)",
+     "monitor": [
+      "水肿、体重"
+     ],
+     "source": "label_testosterone",
+     "quote": "Edema, with or without congestive heart failure, may be a serious complication in patients with preexisting cardiac, renal, or hepatic disease",
+     "change_zh": "2026-11-30（第二轮）：新增（L-P0-2）：与肾病一条同出说明书警示，原有肝病者同样适用",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
     }
    ],
    "monitoring": [
@@ -7269,7 +7913,8 @@
      "quote": "The absolute excess risk of events included in the \"global index\" was 19 per 10,000 women-years. There was no difference between the groups in terms of all-cause mortality.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "menopausal_hormone_therapy.e1"
     },
     {
      "claim_zh": "NAMS 引用 2015 年 Cochrane 荟萃分析：60 岁以上或绝经超过 10 年开始用药，对冠心病和全因死亡均无影响。",
@@ -7282,7 +7927,8 @@
      "quote": "For women who initiated hormone therapy more than 10 years from menopause onset or aged older than 60 years, a 2015 Cochrane meta-analysis found no evidence that hormone therapy had an effect on CHD (RR, 1.07; 95% CI, 0.96-1.20) or all-cause mortality (RR, 1.06; 95% CI, 0.95-1.18)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "menopausal_hormone_therapy.e2"
     },
     {
      "claim_zh": "NAMS 引用 WHI 亚组：双侧卵巢切除后的较年轻女性单用雌激素全因死亡降低（HR 0.68），为亚组结果。",
@@ -7295,7 +7941,8 @@
      "quote": "younger women with BO assigned to CEE alone showed a significant reduction in all-cause mortality compared with placebo (HR, 0.68; 95% CI, 0.48-0.96)",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "menopausal_hormone_therapy.e3"
     }
    ],
    "cautions": [
@@ -7717,7 +8364,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "*"
+     ]
     },
     {
      "id": "menopausal_hormone_therapy.male",
@@ -7846,7 +8496,8 @@
      "verified_on": "2026-11-30",
      "population_condition": [
       "coronary_heart_disease"
-     ]
+     ],
+     "id": "hiit.e1"
     },
     {
      "claim_zh": "多项系统综述与荟萃分析显示，与中等强度有氧训练相比，HIIT 短期提高峰值摄氧量更多，安全性相当。",
@@ -7862,7 +8513,8 @@
      "verified_on": "2026-11-30",
      "population_condition": [
       "coronary_heart_disease"
-     ]
+     ],
+     "id": "hiit.e2"
     },
     {
      "claim_zh": "Generation 100 随机试验（70–77 岁，五年）：运动组合并后与对照组全因死亡率无差异；HIIT 单独分析 HR 0.63（95% CI 0.33–1.20），无统计学意义。",
@@ -7875,7 +8527,8 @@
      "quote": "All cause mortality did not differ between the control group and combined MICT and HIIT group.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "hiit.e3"
     },
     {
      "claim_zh": "儿童肥胖的随机试验荟萃分析：HIIT 提高峰值摄氧量的效果优于中等强度持续训练。",
@@ -7888,7 +8541,8 @@
      "quote": "HIIT also showed more positive effects on VO2peak (SMD = 0.468, 95% CI: 0.040 to 0.897, p = 0.006) than MICT.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "hiit.e4"
     }
    ],
    "cautions": [
@@ -8759,7 +9413,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：这是前瞻性队列研究的荟萃分析（关联），不是人体随机试验证据，design 改为 cohort_meta-analysis，不再支撑可以考虑"
+     "change_zh": "2026-11-30：这是前瞻性队列研究的荟萃分析（关联），不是人体随机试验证据，design 改为 cohort_meta-analysis，不再支撑可以考虑",
+     "id": "resistance_training.e1"
     },
     {
      "claim_zh": "剂量反应呈 J 形：每周约 30–60 分钟时风险降低最大，更大量的额外获益不明确。",
@@ -8773,7 +9428,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：同上：队列研究的剂量反应荟萃分析"
+     "change_zh": "2026-11-30：同上：队列研究的剂量反应荟萃分析",
+     "id": "resistance_training.e2"
     },
     {
      "claim_zh": "2 型糖尿病成人中，抗阻训练使肌力提高约 50%，HbA1c 降低 0.57%。",
@@ -8790,7 +9446,8 @@
      "population_condition": [
       "type_2_diabetes"
      ],
-     "change_zh": "2026-11-30：按证据分级重新核对：2 型糖尿病成人中肌力提高、HbA1c 下降属人体获益（危险因素与身体功能），只对 2 型糖尿病计入"
+     "change_zh": "2026-11-30：按证据分级重新核对：2 型糖尿病成人中肌力提高、HbA1c 下降属人体获益（危险因素与身体功能），只对 2 型糖尿病计入",
+     "id": "resistance_training.e3"
     },
     {
      "claim_zh": "Cochrane 综述（121 项随机试验，6700 名老年人）：渐进抗阻训练改善身体功能，对肌力有大的正向作用",
@@ -8804,7 +9461,8 @@
      "change_zh": "2026-11-30：新增。随机试验荟萃分析的身体功能获益，替代被降级的队列证据",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "resistance_training.e4"
     },
     {
      "claim_zh": "随机试验荟萃分析：耐力训练与动态抗阻训练均降低收缩压和舒张压（血压正常者亦有下降）",
@@ -8815,9 +9473,27 @@
      "population_en": "healthy adults in randomised trials (normal BP, prehypertension, hypertension)",
      "source": "cornelissen2013_bp",
      "quote": "Endurance, dynamic resistance, and isometric resistance training lower SBP and DBP, whereas combined training lowers only DBP.",
-     "change_zh": "2026-11-30：新增。血压属心血管代谢危险因素，随机试验荟萃分析",
+     "change_zh": "2026-11-30：新增。血压属心血管代谢危险因素，随机试验荟萃分析；2026-11-30（第二轮）：写明纳入人群：荟萃分析只纳入 18 岁及以上健康成人",
      "verified": true,
      "verified_by": "quote_match",
+     "id": "resistance_training.e5",
+     "population_when": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 18,
+       "unit": "years"
+      }
+     ],
+     "also": [
+      {
+       "source": "cornelissen2013_bp",
+       "quote": "investigating the effects of exercise on BP in healthy adults (age >=18 years)",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
      "verified_on": "2026-11-30"
     }
    ],
@@ -9610,7 +10286,8 @@
      "population_condition": [
       "type_2_diabetes"
      ],
-     "change_zh": "2026-11-30：原文为 is associated with（关联），属观察性证据，design 改为 cohort_meta-analysis，不再支撑可以考虑"
+     "change_zh": "2026-11-30：原文为 is associated with（关联），属观察性证据，design 改为 cohort_meta-analysis，不再支撑可以考虑",
+     "id": "endurance_training.e1"
     },
     {
      "claim_zh": "有氧运动改善 2 型糖尿病血糖控制，尤其每周至少 150 分钟时。",
@@ -9627,7 +10304,8 @@
      "population_condition": [
       "type_2_diabetes"
      ],
-     "change_zh": "2026-11-30：按证据分级重新核对：有氧运动改善 2 型糖尿病血糖控制属心血管代谢危险因素获益，只对 2 型糖尿病计入"
+     "change_zh": "2026-11-30：按证据分级重新核对：有氧运动改善 2 型糖尿病血糖控制属心血管代谢危险因素获益，只对 2 型糖尿病计入",
+     "id": "endurance_training.e2"
     },
     {
      "claim_zh": "Generation 100 随机试验：中等强度持续训练组相对对照组全因死亡 HR 1.24（0.73–2.10），无获益。",
@@ -9640,7 +10318,8 @@
      "quote": "When MICT and HIIT were analysed separately, with the control group as reference (observed mortality of 4.7%), an absolute risk reduction of 1.7 percentage points was observed after HIIT (hazard ratio 0.63, 95% confidence interval 0.33 to 1.20) and an absolute increased risk of 1.2 percentage points after MICT (1.24, 0.73 to 2.10).",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "endurance_training.e3"
     },
     {
      "claim_zh": "随机试验荟萃分析：耐力训练与动态抗阻训练均降低收缩压和舒张压（血压正常者亦有下降）",
@@ -9651,9 +10330,27 @@
      "population_en": "healthy adults in randomised trials (normal BP, prehypertension, hypertension)",
      "source": "cornelissen2013_bp",
      "quote": "Endurance, dynamic resistance, and isometric resistance training lower SBP and DBP, whereas combined training lowers only DBP.",
-     "change_zh": "2026-11-30：新增。血压属心血管代谢危险因素，随机试验荟萃分析",
+     "change_zh": "2026-11-30：新增。血压属心血管代谢危险因素，随机试验荟萃分析；2026-11-30（第二轮）：写明纳入人群：荟萃分析只纳入 18 岁及以上健康成人",
      "verified": true,
      "verified_by": "quote_match",
+     "id": "endurance_training.e4",
+     "population_when": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 18,
+       "unit": "years"
+      }
+     ],
+     "also": [
+      {
+       "source": "cornelissen2013_bp",
+       "quote": "investigating the effects of exercise on BP in healthy adults (age >=18 years)",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
      "verified_on": "2026-11-30"
     }
    ],
@@ -10403,7 +11100,8 @@
      "quote": "Their findings included a 66% risk reduction [HR 0.34 (0.16-0.71), p = 0.004] of dementia, a 65% risk reduction [HR 0.35 (0.14-0.90), p = 0.03] of Alzheimer's disease, a 63% risk reduction [HR 0.37 (0.18-0.75), p = 0.005] of sudden cardiac death, and a 40% risk reduction [HR 0.60 (0.46-0.80), p < 0.001] of all-cause mortality [38, 39].",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "sauna.e1"
     },
     {
      "claim_zh": "晚期心衰多中心随机试验（n=149）：两周远红外桑拿（Waon 疗法）后 6 分钟步行距离、心胸比和 NYHA 分级改善，BNP 无改善。",
@@ -10419,7 +11117,8 @@
      "verified_on": "2026-11-30",
      "population_condition": [
       "heart_failure"
-     ]
+     ],
+     "id": "sauna.e2"
     }
    ],
    "cautions": [
@@ -10697,7 +11396,8 @@
      "quote": "A negative binomial regression model showed a 29% reduction in sickness absence for (hot-to-) cold shower regimen compared to the control group (incident rate ratio: 0.71, P = 0.003). For illness days there was no significant group effect.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "cold_exposure.e1"
     },
     {
      "claim_zh": "冷水暴露心理结局的荟萃分析：现有证据不能确认其改善情绪、抑郁、压力或幸福感。",
@@ -10710,7 +11410,8 @@
      "quote": "Conclusion The available evidence does not establish that CWE improves mood, depressive symptoms, perceived stress, wellbeing, or related outcomes.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "cold_exposure.e2"
     }
    ],
    "cautions": [
@@ -10867,7 +11568,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "cold_exposure.type_2_diabetes",
@@ -10886,7 +11588,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "cold_exposure.age_over_65",
@@ -10907,7 +11610,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     }
    ],
    "monitoring": [
@@ -10956,7 +11660,8 @@
      "quote": "Here we provide the evidence in a 2 x 6-week randomized, double-blind, placebo-controlled, crossover clinical trial that chronic supplementation with the NAD+ precursor vitamin, nicotinamide riboside (NR), is well tolerated and effectively stimulates NAD+ metabolism in healthy middle-aged and older adults.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "nicotinamide_riboside.e1"
     },
     {
      "claim_zh": "荟萃分析认为现有证据不支持用 NMN 或 NR 维持60岁以上成人的肌肉量与功能。",
@@ -10969,7 +11674,8 @@
      "quote": "Current evidence does not support NMN and NR supplementation for preserving muscle mass and function in adults with mean age of over 60 years.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "nicotinamide_riboside.e2"
     },
     {
      "claim_zh": "帕金森病患者每日 3000 mg NR 共4周耐受良好，血 NAD+ 最多升高约5倍；临床评分改善与左旋多巴服药间隔混杂。",
@@ -10982,7 +11688,8 @@
      "quote": "NR therapy was well tolerated with no moderate or severe adverse events, and no significant difference in mild adverse events.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "nicotinamide_riboside.e3"
     }
    ],
    "cautions": [
@@ -11084,7 +11791,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "*"
+     ]
     },
     {
      "id": "nicotinamide_riboside.ckd_not_studied",
@@ -11103,7 +11813,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "nicotinamide_riboside.liver_not_studied",
@@ -11122,7 +11833,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "nicotinamide_riboside.recent_cardiac_event_not_studied",
@@ -11141,7 +11853,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "nicotinamide_riboside.bmi_over_40_not_studied",
@@ -11162,7 +11875,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "nicotinamide_riboside.neoplastic_not_studied",
@@ -11181,7 +11895,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     }
    ],
    "monitoring": [
@@ -11228,7 +11943,8 @@
      "quote": "No significant effects were observed on body weight, BMI, fasting glucose, HbA1c, lipid profiles, or systolic blood pressure.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "nmn.e1"
     },
     {
      "claim_zh": "荟萃分析显示 NMN 对老年人骨骼肌指数、握力、步速与起坐测试均无显著作用。",
@@ -11241,7 +11957,8 @@
      "quote": "Additionally, our narrative synthesis showed that NMN did not improve knee extension strength, SPPB, or thigh muscle mass.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "nmn.e2"
     },
     {
      "claim_zh": "EFSA 汇总的人体干预研究中，NMN 对血浆 NMN 及 NAD 代谢物的作用结果不一。",
@@ -11254,7 +11971,8 @@
      "quote": "Human intervention studies, including one conducted by the applicant (Huang et al., 2022), have investigated the effect of the NF at doses up to 900 mg/day given for up to 12 weeks on plasma levels of β-NMN and/or NAD and its metabolites as compared to a placebo, with variable results",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "nmn.e3"
     }
    ],
    "cautions": [
@@ -11313,7 +12031,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "*"
+     ]
     },
     {
      "id": "nmn.breastfeeding_not_assessed",
@@ -11341,7 +12062,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "*"
+     ]
     },
     {
      "id": "nmn.under_18",
@@ -11362,7 +12086,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "*"
+     ]
     },
     {
      "id": "nmn.statin_not_studied",
@@ -11381,7 +12108,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "nmn.cardiopulmonary_not_studied",
@@ -11400,7 +12128,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "nmn.heart_failure_not_studied",
@@ -11419,7 +12148,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "nmn.smoker_not_studied",
@@ -11438,7 +12168,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "nmn.bmi_over_35_not_studied",
@@ -11459,7 +12190,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "nmn.underweight_not_studied",
@@ -11480,7 +12212,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     }
    ],
    "monitoring": [
@@ -11526,7 +12259,8 @@
      "quote": "In this randomized clinical trial, longer-term spermidine supplementation in participants with subjective cognitive decline did not modify memory and biomarkers compared with placebo.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "spermidine.e1"
     },
     {
      "claim_zh": "每日 15 mg 亚精胺5天未升高血浆和唾液亚精胺，仅升高血浆精胺。",
@@ -11539,7 +12273,8 @@
      "quote": "Compared with a placebo, spermidine supplementation significantly increased spermine levels in the plasma, but it did not affect spermidine or putrescine levels.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "spermidine.e2"
     }
    ],
    "cautions": [
@@ -11562,7 +12297,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "spermidine.wheat_intolerance_not_studied",
@@ -11581,7 +12317,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "spermidine.bleeding_disorder_not_studied",
@@ -11600,7 +12337,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "spermidine.anticoagulant_not_studied",
@@ -11619,7 +12357,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "spermidine.cancer_not_studied",
@@ -11638,7 +12377,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "spermidine.stroke_not_studied",
@@ -11657,7 +12397,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "spermidine.heart_failure_not_studied",
@@ -11676,7 +12417,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "spermidine.under_18_not_studied",
@@ -11697,7 +12439,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     }
    ],
    "monitoring": []
@@ -11731,7 +12474,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：按证据分级重新核对：血脂终点属危险因素，但同类随机试验结论不一致（MedlinePlus 汇总代谢综合征患者血脂未改善），定为 mixed"
+     "change_zh": "2026-11-30：按证据分级重新核对：血脂终点属危险因素，但同类随机试验结论不一致（MedlinePlus 汇总代谢综合征患者血脂未改善），定为 mixed",
+     "id": "resveratrol.e1"
     },
     {
      "claim_zh": "NIH MedlinePlus 汇总试验后指出，代谢综合征患者口服白藜芦醇似乎不能降低血压、血糖或胆固醇。",
@@ -11744,7 +12488,8 @@
      "quote": "Taking resveratrol by mouth doesn't seem to lower blood pressure, blood sugar, or cholesterol in people with metabolic syndrome.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "resveratrol.e2"
     }
    ],
    "cautions": [
@@ -11949,7 +12694,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "*"
+     ]
     }
    ],
    "monitoring": []
@@ -11984,7 +12732,8 @@
      "quote": "Physical function evaluated as 6-min walk distance, 4-m gait speed, and chair-stands time was significantly and clinically-meaningfully improved (p < .05). Pulmonary function, clinical chemistries, frailty index (FI-LAB), and reported health were unchanged.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "dasatinib_quercetin.e1"
     },
     {
      "claim_zh": "糖尿病肾病先导研究：D+Q 在11天内降低脂肪组织衰老细胞负荷。",
@@ -11997,7 +12746,8 @@
      "quote": "D + Q reduced adipose tissue senescent cell burden within 11 days, with decreases in p16INK4A-and p21CIP1-expressing cells, cells with senescence-associated β-galactosidase activity, and adipocyte progenitors with limited replicative potential.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "dasatinib_quercetin.e2"
     }
    ],
    "cautions": [
@@ -12222,7 +12972,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "dasatinib_quercetin.pulmonary_hypertension",
@@ -12360,7 +13111,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "dasatinib_quercetin.egfr_below_15",
@@ -12381,7 +13133,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "dasatinib_quercetin.liver_disease",
@@ -12412,7 +13165,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "dasatinib_quercetin.immunosuppressed",
@@ -12431,7 +13185,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "dasatinib_quercetin.calcineurin_inhibitor",
@@ -12450,7 +13205,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "dasatinib_quercetin.active_cancer",
@@ -12469,7 +13225,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "dasatinib_quercetin.active_infection",
@@ -12488,7 +13245,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "dasatinib_quercetin.anaemia",
@@ -12600,7 +13358,8 @@
      "quote": "IL-6 decreased in T (p = 0.006), TF (p = 0.001), and F (p = 0.013) groups. TNF-α decreased in all intervention groups (F, TP, and TF) (p = 0.002).",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "fisetin.e1"
     },
     {
      "claim_zh": "TROFFi 方案指出，漆黄素能否减少衰老细胞并改善体能尚未经研究。",
@@ -12613,7 +13372,8 @@
      "quote": "However, whether fisetin can reduce Sncs and, in turn, improve physical function in postmenopausal breast cancer survivors has not been studied.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "fisetin.e2"
     }
    ],
    "cautions": [
@@ -12634,7 +13394,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.cyp3a4_inhibitor",
@@ -12653,7 +13414,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；引语写的是强效 CYP3A4 抑制剂，条件改为 strong_cyp3a4_inhibitor"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；引语写的是强效 CYP3A4 抑制剂，条件改为 strong_cyp3a4_inhibitor",
+     "limits": []
     },
     {
      "id": "fisetin.cyp3a4_inducer",
@@ -12672,7 +13434,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；引语写的是窄治疗窗 CYP 底物，条件由诱导剂改为 cyp3a4_substrate"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；引语写的是窄治疗窗 CYP 底物，条件由诱导剂改为 cyp3a4_substrate",
+     "limits": []
     },
     {
      "id": "fisetin.calcineurin_inhibitor",
@@ -12691,7 +13454,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.anticoagulant",
@@ -12719,7 +13483,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.antiplatelet",
@@ -12738,7 +13503,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.statin",
@@ -12757,7 +13523,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.digoxin",
@@ -12776,7 +13543,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.lithium",
@@ -12795,7 +13563,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.glucocorticoid",
@@ -12814,7 +13583,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.acid_reducer",
@@ -12833,7 +13603,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.sulfonylurea",
@@ -12852,7 +13623,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.sglt2",
@@ -12871,7 +13643,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.insulin",
@@ -12890,7 +13663,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.chemotherapy",
@@ -12909,7 +13683,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.active_cancer",
@@ -12928,7 +13703,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.active_infection",
@@ -12947,7 +13723,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.liver_disease",
@@ -12966,7 +13743,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.ckd",
@@ -12985,7 +13763,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.egfr_below_15",
@@ -13006,7 +13785,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "fisetin.planned_surgery",
@@ -13025,7 +13805,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     }
    ],
    "monitoring": [
@@ -13086,7 +13867,8 @@
      "quote": "Conclusion Vitamin D supplementation did not reduce invasive cancer incidence or cardiovascular events.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "vitamin_d.e1"
     },
     {
      "claim_zh": "VITAL 骨折辅助研究：补充维生素 D3 未降低骨折风险。",
@@ -13099,7 +13881,8 @@
      "quote": "CONCLUSIONS Vitamin D3 supplementation did not result in a significantly lower risk of fractures than placebo among generally healthy midlife and older adults who were not selected for vitamin D deficiency, low bone mass, or osteoporosis.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "vitamin_d.e2"
     },
     {
      "claim_zh": "D2d：糖尿病高危人群每日 4000 IU 维生素 D3，未显著降低糖尿病发生。",
@@ -13112,7 +13895,8 @@
      "quote": "CONCLUSIONS Among persons at high risk for type 2 diabetes not selected for vitamin D insufficiency, vitamin D3 supplementation at a dose of 4000 IU per day did not result in a significantly lower risk of diabetes than placebo.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "vitamin_d.e3"
     },
     {
      "claim_zh": "VITAL 未见高钙血症、肾结石或胃肠症状增加。",
@@ -13125,7 +13909,8 @@
      "quote": "Adverse Events There were no significant increases in diagnoses of hypercalcemia, kidney stones, or gastrointestinal symptoms between treatment groups (Table S4, Supplementary Appendix).",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "vitamin_d.e4"
     },
     {
      "claim_zh": "随机试验荟萃分析：补充维生素 D 不影响癌症发生，但癌症总死亡率降低约 12%–13%。",
@@ -13138,7 +13923,8 @@
      "quote": "For example, three meta-analyses of clinical trial evidence found that vitamin D supplementation does not affect cancer incidence but does significantly reduce total cancer mortality rates by 12% to 13% [90-92].",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "vitamin_d.e5"
     }
    ],
    "cautions": [
@@ -13312,7 +14098,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；与 NIH ODS 孕期 UL（4000 IU/日）冲突：说明书为 1970 年代处方制剂措辞，写的是安全性未确立而非已知危害；按证据未覆盖处理，超过 UL 才 caution"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；与 NIH ODS 孕期 UL（4000 IU/日）冲突：说明书为 1970 年代处方制剂措辞，写的是安全性未确立而非已知危害；按证据未覆盖处理，超过 UL 才 caution",
+     "limits": [
+      "*"
+     ]
     },
     {
      "id": "vitamin_d.breastfeeding_high_dose",
@@ -13390,16 +14179,16 @@
     },
     {
      "id": "vitamin_d.statin",
-     "level": "caution",
+     "level": "monitor",
      "applies_when": [
       {
        "field": "medication",
        "op": "has",
-       "value": "statin"
+       "value": "cyp3a4_metabolised_statin"
       }
      ],
-     "reason_zh": "NIH ODS 记载：大剂量维生素 D 可能降低阿托伐他汀、洛伐他汀、辛伐他汀的效力（共用代谢酶）。",
-     "reason_en": "NIH ODS notes high vitamin D intakes might reduce the potency of atorvastatin, lovastatin and simvastatin (shared metabolising enzyme).",
+     "reason_zh": "NIH ODS：大剂量维生素 D（尤其补充剂）可能降低阿托伐他汀、洛伐他汀、辛伐他汀的效力（共用代谢酶）；原文用词为 might，只点名这三种他汀",
+     "reason_en": "NIH ODS: high vitamin D intakes might reduce the potency of atorvastatin, lovastatin and simvastatin (shared enzyme); only these three are named",
      "monitor": [
       "血脂（LDL-C）"
      ],
@@ -13407,6 +14196,7 @@
      "quote": "In addition, high intakes of vitamin D, especially from supplements, might reduce the potency of atorvastatin (Lipitor), lovastatin (Altoprev and Mevacor), and simvastatin (FloLipid and Zocor), because these statins and vitamin D appear to compete for the same metabolizing enzyme [170-173].",
      "verified": true,
      "verified_by": "quote_match",
+     "change_zh": "2026-11-30（第二轮）：按原文强度与点名的药修正：原文为 might（可能），只要求留意，由 caution 改为 monitor；条件由任何他汀收窄为阿托伐他汀、洛伐他汀、辛伐他汀（cyp3a4_metabolised_statin），只写他汀未说哪种时为未知",
      "verified_on": "2026-11-30"
     },
     {
@@ -13495,7 +14285,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "vitamin_d.liver_not_studied",
@@ -13514,7 +14305,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     },
     {
      "id": "vitamin_d.high_25ohd",
@@ -13611,7 +14403,8 @@
      "quote": "Conclusions Omega-3 fatty acid supplementation did not reduce major cardiovascular events or cancer incidence.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "omega_3.e1"
     },
     {
      "claim_zh": "REDUCE-IT：他汀治疗下甘油三酯 135–499 mg/dL 的心血管病或糖尿病高危患者，每日 4 g 二十碳五烯酸乙酯（处方药，矿物油对照）使心血管事件降低 25%。",
@@ -13628,7 +14421,10 @@
      "population_condition": [
       "coronary_heart_disease",
       "type_2_diabetes"
-     ]
+     ],
+     "id": "omega_3.e2",
+     "product_specific": "处方二十碳五烯酸乙酯（icosapent ethyl）每日 4 g；不适用于普通鱼油或其他 ω-3 产品",
+     "change_zh": "2026-11-30（第二轮）：标注为处方剂型专属：REDUCE-IT 用的是处方二十碳五烯酸乙酯，同剂量 EPA+DHA 的 STRENGTH 试验无获益，获益不推到普通鱼油"
     },
     {
      "claim_zh": "STRENGTH：高危患者每日 4 g EPA+DHA 羧酸制剂（玉米油对照）未减少主要心血管事件。",
@@ -13641,7 +14437,8 @@
      "quote": "Conclusions and Relevance Among statin-treated patients at high cardiovascular risk, the addition of omega-3 CA, compared with corn oil, to usual background therapies resulted in no significant difference in a composite outcome of major adverse cardiovascular events.",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "omega_3.e3"
     },
     {
      "claim_zh": "2020 年 Cochrane 综述（86 项随机试验）：长链 ω-3 使甘油三酯降约 15%，心血管死亡和冠心病事件轻度减少。",
@@ -13654,6 +14451,32 @@
      "quote": "A 2020 Cochrane Review of 86 randomized controlled trials published between 1968 and 2019 found that 0.5 g/day to more than 5 g/day LC omega-3s for 12 to 88 months in a total of 162,796 participants reduced serum triglyceride levels by about 15% and slightly decreased rates of cardiovascular mortality and coronary heart disease events [75].",
      "verified": true,
      "verified_by": "quote_match",
+     "id": "omega_3.e4",
+     "population_when": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 18,
+       "unit": "years"
+      }
+     ],
+     "also": [
+      {
+       "source": "cochrane_omega3_2020",
+       "quote": "Trials were of 12 to 88 months' duration and included adults at varying cardiovascular risk",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "unicef_crc",
+       "quote": "a child means every human being below the age of eighteen years",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "change_zh": "2026-11-30（第二轮）：写明纳入人群：Cochrane 综述纳入的是成人",
      "verified_on": "2026-11-30"
     },
     {
@@ -13667,7 +14490,8 @@
      "quote": "In a double-blind, placebo-controlled trial of 8,179 statin-treated subjects with established cardiovascular disease (CVD) or diabetes plus an additional risk factor for CVD, adjudicated atrial fibrillation or atrial flutter requiring hospitalization for 24 or more hours occurred in 127 (3%) patients treated with VASCEPA compared to 84 (2%) patients receiving placebo [HR= 1.5 (95% CI 1.14, 1.98)].",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "omega_3.e5"
     }
    ],
    "cautions": [
@@ -13764,7 +14588,7 @@
     },
     {
      "id": "omega_3.anticoagulant",
-     "level": "caution",
+     "level": "monitor",
      "applies_when": [
       {
        "field": "medication",
@@ -13772,25 +14596,25 @@
        "value": "anticoagulant"
       }
      ],
-     "reason_zh": "说明书记载合用抗凝或抗血小板药物时出血发生率更高，要求监测出血；鱼油与华法林合用可能使 INR 升高。",
-     "reason_en": "Labels report more bleeding with concomitant antithrombotics and require bleeding monitoring; fish oil may raise INR with warfarin.",
+     "reason_zh": "普通鱼油：NIH ODS 指出与华法林合用可能使 INR 升高，但多数研究显示每日 3–6 g 不明显影响抗凝；处方 EPA 乙酯说明书只要求监测出血。两者都只要求监测",
+     "reason_en": "Ordinary fish oil: NIH ODS says it might raise INR with warfarin though most research finds 3-6 g/day does not; the prescription icosapent ethyl label asks only to monitor for bleeding",
      "monitor": [
       "出血",
       "INR（华法林）"
      ],
-     "source": "supp_vascepa_label",
-     "quote": "Monitor patients receiving VASCEPA and concomitant anticoagulants and/or antiplatelet agents for bleeding.",
+     "source": "supp_ods_omega3",
+     "quote": "Fish oil might prolong clotting times, as indicated by an elevated international normalized ratio (INR), when it is taken with warfarin [199], but most research indicates that doses of 3-6 g/day fish oil do not significantly affect the anticoagulant status of patients taking warfarin [200].",
      "also": [
       {
        "source": "supp_vascepa_label",
-       "quote": "The incidence of bleeding was greater in patients receiving concomitant antithrombotic medications, such as aspirin, clopidogrel, or warfarin.",
+       "quote": "Monitor patients receiving VASCEPA and concomitant anticoagulants and/or antiplatelet agents for bleeding.",
        "verified": true,
        "verified_by": "quote_match",
        "verified_on": "2026-11-30"
       },
       {
-       "source": "supp_ods_omega3",
-       "quote": "Fish oil might prolong clotting times, as indicated by an elevated international normalized ratio (INR), when it is taken with warfarin [199], but most research indicates that doses of 3-6 g/day fish oil do not significantly affect the anticoagulant status of patients taking warfarin [200].",
+       "source": "supp_vascepa_label",
+       "quote": "The incidence of bleeding was greater in patients receiving concomitant antithrombotic medications, such as aspirin, clopidogrel, or warfarin.",
        "verified": true,
        "verified_by": "quote_match",
        "verified_on": "2026-11-30"
@@ -13798,11 +14622,12 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
+     "change_zh": "2026-11-30（第二轮）：按原文定级：说明书原文为 Monitor ... for bleeding，由 caution 改为 monitor；主依据改为适用于普通鱼油的 NIH ODS，处方 EPA 乙酯（Vascepa）说明书移入 also 并在理由中注明剂型",
      "verified_on": "2026-11-30"
     },
     {
      "id": "omega_3.antiplatelet",
-     "level": "caution",
+     "level": "monitor",
      "applies_when": [
       {
        "field": "medication",
@@ -13810,7 +14635,7 @@
        "value": "antiplatelet"
       }
      ],
-     "reason_zh": "说明书记载合用阿司匹林、氯吡格雷等抗血小板药时出血发生率更高，要求定期监测。",
+     "reason_zh": "处方 ω-3 酸乙酯说明书：合用抗凝药或其他影响凝血的药物（如抗血小板药）时应定期监测；处方剂型的说明书，普通鱼油未见更强的要求",
      "reason_en": "Labels report more bleeding with antiplatelet agents such as aspirin or clopidogrel and require periodic monitoring.",
      "monitor": [
       "出血"
@@ -13828,6 +14653,7 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
+     "change_zh": "2026-11-30（第二轮）：按原文定级：原文为 should be monitored periodically，由 caution 改为 monitor（与 omega_3.anticoagulant 一致）",
      "verified_on": "2026-11-30"
     },
     {
@@ -13855,7 +14681,7 @@
       {
        "field": "condition",
        "op": "has",
-       "value": "liver_disease"
+       "value": "hepatic_impairment"
       }
      ],
      "reason_zh": "说明书要求肝功能损害者治疗期间定期监测 ALT 和 AST。",
@@ -13868,6 +14694,7 @@
      "quote": "In patients with hepatic impairment, alanine aminotransferase (ALT) and aspartate aminotransferase (AST) levels should be monitored periodically during therapy with omega-3-acid ethyl esters capsules.",
      "verified": true,
      "verified_by": "quote_match",
+     "change_zh": "2026-11-30（第二轮）：条件按原文收窄：原文为 hepatic impairment（肝功能受损），由任何肝病（liver_disease，含脂肪肝等）收窄为 hepatic_impairment；只说肝病时为未知，需确认肝功能",
      "verified_on": "2026-11-30"
     },
     {
@@ -13889,7 +14716,8 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": []
     }
    ],
    "monitoring": [
@@ -13953,6 +14781,37 @@
      "quote": "Creatine supplementation resulted in greater increases in lean tissue mass (mean difference =1.37 kg [95% CI =0.97-1.76]; p<0.00001), chest press strength (standardized mean difference [SMD] =0.35 [0.16-0.53]; p=0.0002), and leg press strength (SMD =0.24 [0.05-0.43]; p=0.01).",
      "verified": true,
      "verified_by": "quote_match",
+     "id": "creatine.e1",
+     "population_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "regular_resistance_training"
+      },
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 50,
+       "unit": "years"
+      }
+     ],
+     "also": [
+      {
+       "source": "supp_creatine_older_ma",
+       "quote": "we included only studies where the mean age of participants was >=50 years",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "supp_creatine_older_ma",
+       "quote": "Creatine supplementation resulted in greater increases in lean tissue mass",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "change_zh": "2026-11-30（第二轮）：写明纳入人群：荟萃分析只纳入平均年龄 ≥50 岁、在做抗阻训练的老年人；不做抗阻训练或更年轻的人不推获益",
      "verified_on": "2026-11-30"
     },
     {
@@ -13966,7 +14825,8 @@
      "quote": "Additionally, in a study specifically designed to assess the safety of creatine supplementation, American collegiate football players ingesting about 16 g/day of creatine for 5 days and 5-10 g/day for 21 months had no clinically significant differences among creatine users and controls in markers of renal function, muscle and liver enzymes, markers of catabolism, electrolytes, blood lipids, red cell status, lymphocytes, urine volume, clinical urinalysis, or urine specific gravity [22].",
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "id": "creatine.e2"
     }
    ],
    "cautions": [
@@ -14037,7 +14897,10 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）"
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
+     "limits": [
+      "creatine.e1"
+     ]
     },
     {
      "id": "creatine.dose_above_studied",
@@ -14280,21 +15143,29 @@
      "op": "<",
      "value": 15,
      "unit": "ug/L"
-    }
-   ],
-   "unless": [
+    },
     {
      "field": "age",
-     "op": "<",
-     "value": 20,
+     "op": ">=",
+     "value": 5,
      "unit": "years"
     }
    ],
-   "reason_zh": "WHO 2020：成人（20–59 岁）和老年人（60 岁以上）铁蛋白 <15 µg/L 为铁储备耗竭",
+   "reason_zh": "WHO 2020：5 岁及以上（儿童、青少年、成人、老年人）铁蛋白 <15 µg/L 为铁储备耗竭",
    "source": "who2020_ferritin",
    "quote": "Adults (20-59 years) <15 <70 >150 females >200 males >500 Older persons (60+ years) <15 <70",
    "verified": true,
    "verified_by": "quote_match",
+   "also": [
+    {
+     "source": "who2020_ferritin",
+     "quote": "Children (5 to less than 10 years) <15 <70 >150 females >200 males >500d Adolescents (10 to less than 20 years) <15 <70",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    }
+   ],
+   "change_zh": "2026-11-30（第二轮）：按 WHO 年龄段给出：原规则只用于 20 岁及以上，5–19 岁同为 <15 µg/L，另立 5 岁以下 <12 µg/L",
    "verified_on": "2026-11-30"
   },
   {
@@ -14308,11 +15179,279 @@
      "unit": "mmol/L"
     }
    ],
-   "reason_zh": "MSD 手册：血清总钙 >10.4 mg/dL（>2.60 mmol/L）为高钙血症",
+   "reason_zh": "MSD 手册：血清总钙 >10.4 mg/dL（>2.60 mmol/L）为高钙血症；提供白蛋白时按白蛋白每偏离 40 g/L 1 g/dL 校正 0.2 mmol/L（即每 g/L 0.02 mmol/L），未提供时按未校正总钙判断并在 notes 中写明",
    "source": "msd_hypercalcemia",
    "quote": "Hypercalcemia is a total serum calcium concentration > 10.4 mg/dL ( > 2.60 mmol/L)",
    "verified": true,
    "verified_by": "quote_match",
+   "also": [
+    {
+     "source": "msd_hypocalcemia",
+     "quote": "Measured total serum calcium decreases or increases by approximately 0.8 mg/dL (0.2 mmol/L) for every 1 g/dL decrease or increase in albumin.",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "source": "msd_hypocalcemia",
+     "quote": "an albumin concentration of 2.0 g/dL (20 g/L) (normal, 4.0 g/dL [40 g/L])",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    }
+   ],
+   "change_zh": "2026-11-30（第二轮）：总钙按白蛋白校正（L-P2-13）",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "derive.iron_deficiency_under_5",
+   "condition": "iron_deficiency",
+   "when": [
+    {
+     "field": "ferritin",
+     "op": "<",
+     "value": 12,
+     "unit": "ug/L"
+    },
+    {
+     "field": "age",
+     "op": "<",
+     "value": 5,
+     "unit": "years"
+    }
+   ],
+   "reason_zh": "WHO 2020：5 岁以下儿童铁蛋白 <12 µg/L 为铁储备耗竭",
+   "source": "who2020_ferritin",
+   "quote": "Infants and young children (0-23 months) <12 <30 - - Children under 5 years (24-59 months) <12 <30",
+   "change_zh": "2026-11-30（第二轮）：新增：WHO 5 岁以下界值",
+   "verified": true,
+   "verified_by": "quote_match",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "derive.not_pregnant_by_age",
+   "sets": {
+    "pregnant": false,
+    "breastfeeding": false
+   },
+   "when": [
+    {
+     "field": "sex",
+     "op": "is",
+     "value": "female"
+    },
+    {
+     "field": "age",
+     "op": ">=",
+     "value": 60,
+     "unit": "years"
+    }
+   ],
+   "reason_zh": "WHO：绝经后不能妊娠（特殊生育治疗的罕见情况除外），多数女性在 45–55 岁绝经；60 岁及以上女性按未妊娠、未哺乳处理（在 55 岁之上留 5 年余量），用户说明在妊娠或哺乳时以用户所说为准",
+   "source": "who_menopause",
+   "quote": "After menopause, a woman cannot become pregnant, except in rare cases when specialized fertility treatments are used. Most women experience menopause between the ages of 45 and 55 years as a natural part of biological ageing.",
+   "change_zh": "2026-11-30（第二轮）：新增（L-P2-13）：72 岁女性不再追问是否妊娠",
+   "verified": true,
+   "verified_by": "quote_match",
+   "verified_on": "2026-11-30"
+  }
+ ],
+ "classifications": [
+  {
+   "id": "bmi.who.underweight",
+   "fact": "bmi",
+   "scheme_zh": "WHO（成人）",
+   "class_zh": "体重过低",
+   "when": [
+    {
+     "field": "age",
+     "op": ">=",
+     "value": 18,
+     "unit": "years"
+    },
+    {
+     "field": "bmi",
+     "op": "<",
+     "value": 18.5,
+     "unit": "kg/m2"
+    }
+   ],
+   "source": "who_gho_bmi",
+   "quote": "Underweight among adults, BMI < 18.5",
+   "verified": true,
+   "verified_by": "quote_match",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "bmi.who.overweight",
+   "fact": "bmi",
+   "scheme_zh": "WHO（成人）",
+   "class_zh": "超重（未达肥胖）",
+   "when": [
+    {
+     "field": "age",
+     "op": ">=",
+     "value": 18,
+     "unit": "years"
+    },
+    {
+     "field": "bmi",
+     "op": ">=",
+     "value": 25,
+     "unit": "kg/m2"
+    },
+    {
+     "field": "bmi",
+     "op": "<",
+     "value": 30,
+     "unit": "kg/m2"
+    }
+   ],
+   "source": "who_gho_bmi",
+   "quote": "Overweight among adults, BMI >= 25",
+   "verified": true,
+   "verified_by": "quote_match",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "bmi.who.obesity",
+   "fact": "bmi",
+   "scheme_zh": "WHO（成人）",
+   "class_zh": "肥胖",
+   "when": [
+    {
+     "field": "age",
+     "op": ">=",
+     "value": 18,
+     "unit": "years"
+    },
+    {
+     "field": "bmi",
+     "op": ">=",
+     "value": 30,
+     "unit": "kg/m2"
+    }
+   ],
+   "source": "who_gho_bmi",
+   "quote": "Obesity among adults, BMI >= 30",
+   "verified": true,
+   "verified_by": "quote_match",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "bmi.cn.underweight",
+   "fact": "bmi",
+   "scheme_zh": "中国（WS/T 428—2013，成人）",
+   "class_zh": "体重过低",
+   "when": [
+    {
+     "field": "age",
+     "op": ">=",
+     "value": 18,
+     "unit": "years"
+    },
+    {
+     "field": "bmi",
+     "op": "<",
+     "value": 18.5,
+     "unit": "kg/m2"
+    }
+   ],
+   "source": "cn_bmi_PMC8393035",
+   "quote": "(according to the Criteria of Weight for Adults of the health industry standard of China, WS/T 428-2013): Underweight: BMI <18.5 kg/m 2 Normal: 18.5<= BMI <24.0 kg/m 2 Overweight: 24<= BMI <28.0 kg/m 2 Obese: BMI >=28.0 kg/m2",
+   "verified": true,
+   "verified_by": "quote_match",
+   "change_zh": "2026-11-30（第二轮）：新增（L-P2-13）：中国标准与 WHO 并列给出",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "bmi.cn.normal",
+   "fact": "bmi",
+   "scheme_zh": "中国（WS/T 428—2013，成人）",
+   "class_zh": "正常",
+   "when": [
+    {
+     "field": "age",
+     "op": ">=",
+     "value": 18,
+     "unit": "years"
+    },
+    {
+     "field": "bmi",
+     "op": ">=",
+     "value": 18.5,
+     "unit": "kg/m2"
+    },
+    {
+     "field": "bmi",
+     "op": "<",
+     "value": 24,
+     "unit": "kg/m2"
+    }
+   ],
+   "source": "cn_bmi_PMC8393035",
+   "quote": "(according to the Criteria of Weight for Adults of the health industry standard of China, WS/T 428-2013): Underweight: BMI <18.5 kg/m 2 Normal: 18.5<= BMI <24.0 kg/m 2 Overweight: 24<= BMI <28.0 kg/m 2 Obese: BMI >=28.0 kg/m2",
+   "verified": true,
+   "verified_by": "quote_match",
+   "change_zh": "2026-11-30（第二轮）：新增（L-P2-13）：中国标准与 WHO 并列给出",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "bmi.cn.overweight",
+   "fact": "bmi",
+   "scheme_zh": "中国（WS/T 428—2013，成人）",
+   "class_zh": "超重",
+   "when": [
+    {
+     "field": "age",
+     "op": ">=",
+     "value": 18,
+     "unit": "years"
+    },
+    {
+     "field": "bmi",
+     "op": ">=",
+     "value": 24,
+     "unit": "kg/m2"
+    },
+    {
+     "field": "bmi",
+     "op": "<",
+     "value": 28,
+     "unit": "kg/m2"
+    }
+   ],
+   "source": "cn_bmi_PMC8393035",
+   "quote": "(according to the Criteria of Weight for Adults of the health industry standard of China, WS/T 428-2013): Underweight: BMI <18.5 kg/m 2 Normal: 18.5<= BMI <24.0 kg/m 2 Overweight: 24<= BMI <28.0 kg/m 2 Obese: BMI >=28.0 kg/m2",
+   "verified": true,
+   "verified_by": "quote_match",
+   "change_zh": "2026-11-30（第二轮）：新增（L-P2-13）：中国标准与 WHO 并列给出",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "bmi.cn.obesity",
+   "fact": "bmi",
+   "scheme_zh": "中国（WS/T 428—2013，成人）",
+   "class_zh": "肥胖",
+   "when": [
+    {
+     "field": "age",
+     "op": ">=",
+     "value": 18,
+     "unit": "years"
+    },
+    {
+     "field": "bmi",
+     "op": ">=",
+     "value": 28,
+     "unit": "kg/m2"
+    }
+   ],
+   "source": "cn_bmi_PMC8393035",
+   "quote": "(according to the Criteria of Weight for Adults of the health industry standard of China, WS/T 428-2013): Underweight: BMI <18.5 kg/m 2 Normal: 18.5<= BMI <24.0 kg/m 2 Overweight: 24<= BMI <28.0 kg/m 2 Obese: BMI >=28.0 kg/m2",
+   "verified": true,
+   "verified_by": "quote_match",
+   "change_zh": "2026-11-30（第二轮）：新增（L-P2-13）：中国标准与 WHO 并列给出",
    "verified_on": "2026-11-30"
   }
  ]

@@ -37,6 +37,18 @@ def test_every_reference_file_is_listed():
         assert name in listed
 
 
+@pytest.fixture(autouse=True)
+def _restore_evaluation_env():
+    """`--eval` writes $LONGEVITY_EVAL into os.environ directly (cli), which monkeypatch does not track: put it back."""
+    import os
+    saved = os.environ.get("LONGEVITY_EVAL")
+    yield
+    if saved is None:
+        os.environ.pop("LONGEVITY_EVAL", None)
+    else:
+        os.environ["LONGEVITY_EVAL"] = saved
+
+
 def test_benchmarks_name_real_skills_and_sources():
     catalog = {s["name"] for s in json.loads((ROOT / "catalog.json").read_text())["skills"]}
     ids = {s["id"] for s in SOURCES}
@@ -57,7 +69,9 @@ def test_evaluation_mode_holds_out_answer_sources(monkeypatch, capsys):
     assert err.value.code == "excluded_for_evaluation"
     assert "ckd-epi-2021-egfr" in lib.skills, "methods that do not hold the answers stay available"
     monkeypatch.setenv("LONGEVITY_EVAL", "not-a-benchmark")
-    assert Library(ROOT).evaluation is None
+    with pytest.raises(LKError) as err:
+        Library(ROOT).evaluation
+    assert err.value.code == "unknown_benchmark" and err.value.exit_code == 2
     monkeypatch.delenv("LONGEVITY_EVAL")
     assert main(["--library", str(ROOT), "--eval", "longevitybench", "version"]) == 0
     got = capsys.readouterr()
@@ -166,3 +180,65 @@ def test_sources_read_back_match_the_file():
     assert written == len(SOURCES) == len({s["id"] for s in SOURCES})
     paths = {s["path"] for s in SOURCES}
     assert "data/interventions.json" in paths, "the intervention rule table is a data source of advise"
+
+
+def test_evaluation_names_are_case_insensitive_and_unknown_names_stop(monkeypatch, capsys):
+    for given in ("LongevityBench", "LONGEVITYBENCH", " longevitybench "):
+        monkeypatch.setenv("LONGEVITY_EVAL", given)
+        lib = Library(ROOT)
+        assert lib.evaluation == "longevitybench" and "opengenes" not in lib.skills
+    monkeypatch.setenv("LONGEVITY_EVAL", "")
+    assert Library(ROOT).evaluation is None
+    monkeypatch.delenv("LONGEVITY_EVAL")
+    for argv in (["--eval", "longevity-bench"], ["--eval=nope"]):
+        code = main(["--library", str(ROOT), *argv, "methods"])
+        out = json.loads(capsys.readouterr().out)
+        assert code == 2 and out["error"] == "unknown_benchmark", argv
+        monkeypatch.delenv("LONGEVITY_EVAL", raising=False)
+    code = main(["--library", str(ROOT), "--eval", "LongevityBench", "methods"])
+    assert code == 0 and "opengenes" not in capsys.readouterr().out
+    monkeypatch.delenv("LONGEVITY_EVAL", raising=False)
+
+
+def _script(env_value, *args, cwd=None):
+    import os
+    import subprocess
+    env = {k: v for k, v in os.environ.items() if k != "LONGEVITY_EVAL"}
+    if env_value is not None:
+        env["LONGEVITY_EVAL"] = env_value
+    return subprocess.run([sys.executable, *args], capture_output=True, text=True, env=env, timeout=60, cwd=cwd)
+
+
+def test_held_out_skill_scripts_refuse_when_run_directly(tmp_path):
+    """A host that runs a held-out skill's script with python, bypassing the engine, is refused too."""
+    m = tmp_path / "m.csv"
+    m.write_text("item,value,unit\n收缩压,131,mmHg\n", encoding="utf-8")
+    script = str(ROOT / "skills" / LINAGE / "scripts" / "personal_report.py")
+    args = (script, "--measurements", str(m), "--age", "60", "--sex", "male")
+    for value in ("longevitybench", "LongevityBench", "a-typo"):
+        done = _script(value, *args, "--out", str(tmp_path / value))
+        assert done.returncode == 4 and "excluded_for_evaluation" in done.stderr, value
+        assert "longevitybench" not in done.stderr.casefold(), "the refusal does not name the benchmark"
+        assert not (tmp_path / value / "result.json").exists()
+    assert _script("agingagentbench", *args, "--out", str(tmp_path / "aab")).returncode == 0
+    assert _script(None, *args, "--out", str(tmp_path / "none")).returncode == 0
+    # importing the formula directly is refused as well
+    imp = _script("longevitybench", "-c", "import sys; sys.path.insert(0, 'scripts'); import presets",
+                  cwd=str(ROOT / "skills" / LINAGE))
+    assert imp.returncode == 4
+    for skill in ("opengenes", "synergy-age"):
+        done = _script("longevitybench", str(ROOT / "skills" / skill / "scripts" / "serve_mcp.py"))
+        assert done.returncode == 4 and "excluded_for_evaluation" in done.stderr, skill
+
+
+def test_held_out_skill_script_refuses_without_the_benchmark_list(tmp_path):
+    """A skill copied on its own (no data/benchmarks.json around it) does not run in evaluation mode."""
+    import shutil
+    copy = tmp_path / LINAGE
+    shutil.copytree(ROOT / "skills" / LINAGE, copy)
+    m = tmp_path / "m.csv"
+    m.write_text("item,value,unit\n收缩压,131,mmHg\n", encoding="utf-8")
+    args = (str(copy / "scripts" / "personal_report.py"), "--measurements", str(m), "--age", "60", "--sex", "male")
+    done = _script("agingagentbench", *args, "--out", str(tmp_path / "o"))
+    assert done.returncode == 4 and "no data/benchmarks.json" in done.stderr
+    assert _script(None, *args, "--out", str(tmp_path / "o2")).returncode == 0

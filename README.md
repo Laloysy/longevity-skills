@@ -86,7 +86,7 @@ python3 -m pytest -q tools/tests tests/coach tests/deep   # 引擎、教练、�
 
 ## 安装
 
-- **Claude Code**：`/plugin marketplace add zwbao/longevity-skills`，再 `/plugin install longevity-skills@longevity-skills`。之后每次 `/plugin marketplace update` 拿到最新一周的版本。
+- **Claude Code**：`/plugin marketplace add zwbao/longevity-skills`，再 `/plugin install longevity-skills@longevity-skills`。之后每次 `/plugin marketplace update` 拿到最新一周的版本。这个插件的来源是 `skills/` 目录（许可文件 `LICENSE`、`THIRD_PARTY_NOTICES.md` 由 `lsk build` 复制进去），仓库的 `tests/` 不随插件分发。
 - **Cursor**：把 `~/.cursor/skills/<name>` 指到本仓库里的对应目录（不要写到 `~/.cursor/skills-cursor/`）。只想要个人读出时，只链接 `catalog.json` 里 `tier` 为 A 或 tool 的目录。
 - **其他 Agent**：读 `catalog.json`，按 `tier`、`validation_status`（显示时用 `validation_label_zh`）和 `inputs` 选技能。
 - **只要一个入口（推荐给个人助手）**：Claude Code 安装插件 `longevity`（`/plugin install longevity@longevity-skills`；先装好 `longevity` 命令）。它只有一个技能 `longevity` 和 MCP 服务：`agent/skills/longevity/SKILL.md` 开头一张决策表，每行一条命令；会员长期陪伴（原 longevity-coach）在 `agent/skills/longevity/coach/`，整套多组学深度分析（原 longevity-analyst）在 `agent/skills/longevity/deep/`，两者都不是单独的技能，宿主只看到一个入口。Codex、Cursor 的清单在 `agent/.codex-plugin/`、`agent/.cursor-plugin/`；其他 Agent 用 `npx skills add zwbao/longevity-skills --skill longevity`、`longevity` 命令或 `longevity mcp`，见 [docs/lk-cli.md](docs/lk-cli.md)。
