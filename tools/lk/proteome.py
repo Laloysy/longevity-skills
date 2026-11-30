@@ -7,12 +7,15 @@ academic / non-commercial (organAging repository); see data/sources.json.
 
 What this library adds (labelled as its own):
   scale gate   UK Biobank NPX sit near 0 for every protein (intercept 57.1 = the cohort's mean age). The gate reads
-               the profile's overall offset and whether its spread follows the UKB per-protein NPX SDs (NPX scale) or
-               is the same for every protein (standardised, e.g. z-scores):
-                 npx_centred     offset near 0, spread like NPX  -> the model as published
-                 standardised    offset near 0, equal spread     -> values x UKB NPX SD (the authors' rescaling), then the model
+               the profile's overall offset and splits the variance of its deviations into a part that follows the UKB
+               per-protein NPX SDs and a part that is the same for every protein (fit across proteins grouped by SD):
+                 npx_centred     offset near 0, variance follows the SDs, about the UKB size -> the model as published
+                 standardised    offset near 0, equal variance about 1 (z-scores) -> values x UKB NPX SD, then the model
                  offset_levels   values sit far from 0 (other normalisation, e.g. plate-control NPX levels):
                                  per-protein offsets unknown -> no absolute age; two profiles from one batch -> their difference
+                 inconsistent    all values (nearly) equal, a variance far from the UKB size (a multiplied profile), or a
+                                 mix of both parts (per-protein offsets) -> no absolute age; the difference of two profiles
+                                 from one batch only when the variance itself is plausible
   coverage     missing proteins enter at the UKB mean, which pulls the estimate toward 57. From published per-protein
                age slopes (CKB + UKB-PPP, NPX per year) the expected slope of the prediction on age over the proteins
                present (kappa) is known; the corrected estimate rescales the deviation to the full model's slope, and
@@ -99,40 +102,100 @@ def _median(xs: List[float]) -> float:
     return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
 
 
+SPREAD_RANGE = (0.2, 2.5)   # accepted variance of one person's values in units of the UKB per-protein variance (NPX) or of 1 (z)
+NPX_SHARE = 0.72            # NPX: at least 72% of the variance at the median protein follows the UKB SD (else per-protein offsets)
+MIN_SHAPE = 200             # proteins needed to split the variance into its two parts
+STD_SHARE = 0.10            # standardised: at most 10% does
+# Simulated (40 profiles each, full panel / 1,000 proteins): NPX 40/40 and 39/40 read as NPX; z-scores 40/40 and 37/40 as
+# standardised; x3, all-equal and per-protein offsets of SD 0.5 or 2 NPX 40/40 refused; offsets of SD 1 NPX 40/40 and 35/40.
+
+
+def _variance_split(c: List[float], s: List[float]) -> Tuple[float, float]:
+    """Fit var(value) = a * sd^2 + b across proteins grouped by their UKB SD (robust: median of squares per group).
+    NPX on the UKB scale: a ~ 1, b ~ 0; standardised values: a ~ 0, b ~ 1; NPX with per-protein offsets: b > 0;
+    NPX multiplied by k: a ~ k^2."""
+    order = sorted(range(len(c)), key=lambda i: s[i])
+    groups = max(2, min(8, len(c) // 10))
+    xs, ys = [], []
+    for gi in range(groups):
+        idx = order[gi * len(order) // groups:(gi + 1) * len(order) // groups]
+        if not idx:
+            continue
+        xs.append(_median([s[i] ** 2 for i in idx]))
+        ys.append(_median([c[i] ** 2 for i in idx]) / 0.4549)  # median of chi-square(1) = 0.4549
+    n = len(xs)
+    mx, my = sum(xs) / n, sum(ys) / n
+    sxx = sum((x - mx) ** 2 for x in xs)
+    a = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx if sxx > 0 else 0.0
+    b = my - a * mx
+    if a < 0:
+        a, b = 0.0, my
+    elif b < 0:
+        a, b = sum(x * y for x, y in zip(xs, ys)) / max(sum(x * x for x in xs), 1e-12), 0.0
+    return a, b
+
+
 def gate(lib: Library, values: Dict[str, float]) -> Dict[str, Any]:
-    """Scale of one profile: npx_centred | standardised | offset_levels, with the statistics behind it."""
+    """Scale of one profile: npx_centred | standardised | offset_levels | inconsistent, with the statistics behind it.
+
+    The deviations of the profile from the UKB centre are split into a part that follows the UKB per-protein SD and
+    a part that does not. One person on the NPX scale shows the first with about the UKB variance; standardised data
+    show the second with variance about 1. Anything else (all values equal, the whole profile multiplied, offsets that
+    differ per protein) is not a scale the model can read, and only differences within one batch remain usable."""
     d = _data(lib)
-    ks = [k for k in values if k in d["sd"]]
+    ks = [k for k in values if k in d["sd"] and values[k] == values[k] and abs(values[k]) != float("inf")]
     if len(ks) < MIN_PROTEINS:
-        return {"scale": "unknown", "proteins": len(ks), "reason_zh": f"能对上参考的蛋白只有 {len(ks)} 个，判断不了量纲。"}
+        return {"scale": "unknown", "proteins": len(ks), "relative_ok": False,
+                "reason_zh": f"能对上参考的蛋白只有 {len(ks)} 个，判断不了量纲。"}
     v = [values[k] for k in ks]
     med = _median(v)
     pos = sum(1 for x in v if x > 0) / len(v)
-    # does the spread follow the UKB NPX SDs (NPX scale) or not (standardised)? Gaussian log-likelihood per protein,
-    # each shape with its own best overall scale; values beyond 4 robust SDs are capped.
     c = [x - med for x in v]
     s = [d["sd"][k] for k in ks]
-
-    def ll(shape: List[float]) -> float:
-        u = [ci / si for ci, si in zip(c, shape)]
-        mad = _median([abs(x) for x in u]) / 0.6745 or 1e-6
-        uu = [max(-6 * mad, min(6 * mad, x)) for x in u]
-        scale = math.sqrt(sum(x * x for x in uu) / len(uu)) or 1e-6
-        return -sum(math.log(scale * si) for si in shape) - 0.5 * sum(min((x / scale) ** 2, 16.0) for x in u)
-
-    llr = (ll(s) - ll([1.0] * len(s))) / len(s)
-    stats = {"proteins": len(ks), "median": round(med, 3), "share_positive": round(pos, 3), "llr_npx_vs_standardised": round(llr, 4)}
+    a, b = _variance_split(c, s)
+    sd2 = _median([x * x for x in d["sd"].values()])
+    npx_share = a * sd2 / (a * sd2 + b) if a * sd2 + b > 0 else 0.0
+    stats = {"proteins": len(ks), "median": round(med, 3), "share_positive": round(pos, 3),
+             "variance_following_ukb_sd": round(a, 3), "variance_same_for_every_protein": round(b, 3),
+             "share_following_ukb_sd": round(npx_share, 3), "accepted_variance": list(SPREAD_RANGE)}
     limit = OFFSET_SDS * _median(list(d["sd"].values()))
     stats["offset_limit"] = round(limit, 2)
+    lo, hi = SPREAD_RANGE
+    if a * sd2 + b < lo * sd2 * 0.25:
+        return {"scale": "inconsistent", **stats, "relative_ok": False, "flat": True,
+                "reason_zh": "各蛋白数值几乎没有差别（例如全为 0 或同一个数）：不像一个人的实测值，不给年龄。"}
     if abs(med) > limit:
-        return {"scale": "offset_levels", **stats,
+        return {"scale": "offset_levels", **stats, "relative_ok": True,
                 "reason_zh": f"各蛋白数值整体偏离 0（中位数 {med:.2f}）：不是英国生物银行的 NPX 量纲（可能是按板对照定标的 NPX 水平或其他单位），"
                              "每个蛋白的偏移未知，不能给绝对年龄。"}
-    if llr >= 0:
-        return {"scale": "npx_centred", **stats,
-                "reason_zh": "数值在 0 附近、离散程度随各蛋白的 NPX 标准差变化：按 NPX（英国生物银行量纲或按蛋白中心化）处理。"}
-    return {"scale": "standardised", **stats,
-            "reason_zh": "数值在 0 附近、各蛋白离散程度相同：按标准化数据（如 z 分数）处理，先乘回英国生物银行各蛋白的 NPX 标准差。"}
+    sds = sorted(s)
+    if len(c) < MIN_SHAPE or sds[int(0.9 * (len(sds) - 1))] ** 2 < 2.5 * sds[int(0.1 * (len(sds) - 1))] ** 2:
+        # too few proteins, or nearly the same UKB SD for all of them: the two parts cannot be told apart; judge by size
+        total = _median([x * x for x in c]) / 0.4549
+        sd2p = _median([x * x for x in s])
+        fits = {"npx_centred": total / sd2p, "standardised": total}
+        name = min(fits, key=lambda k: abs(math.log(max(fits[k], 1e-9))))
+        stats["shape_identifiable"] = False
+        if lo <= fits[name] <= hi:
+            return {"scale": name, **stats, "relative_ok": True,
+                    "reason_zh": "在场蛋白的 NPX 标准差相近，分不出离散形状，只按幅度判断：" + ("按 NPX 处理。" if name == "npx_centred" else "按标准化数据处理。")}
+        return {"scale": "inconsistent", **stats, "relative_ok": False,
+                "reason_zh": f"幅度既不像 NPX（{fits['npx_centred']:.2f} 倍方差）也不像标准化数据（方差 {fits['standardised']:.2f}），不给年龄。"}
+    if npx_share >= NPX_SHARE:
+        if lo <= a <= hi:
+            return {"scale": "npx_centred", **stats, "relative_ok": True,
+                    "reason_zh": "数值在 0 附近、离散程度随各蛋白的 NPX 标准差变化、幅度与英国生物银行相当：按 NPX 处理。"}
+        return {"scale": "inconsistent", **stats, "relative_ok": False,
+                "reason_zh": f"离散形状像 NPX，但幅度是英国生物银行的 {a:.2f} 倍方差（可接受 {lo}–{hi}）：可能整体乘过系数或用了别的单位，不给年龄。"}
+    if npx_share <= STD_SHARE:
+        if lo <= b <= hi:
+            return {"scale": "standardised", **stats, "relative_ok": True,
+                    "reason_zh": "数值在 0 附近、各蛋白离散程度相同、方差约为 1：按标准化数据（如 z 分数）处理，先乘回英国生物银行各蛋白的 NPX 标准差。"}
+        return {"scale": "inconsistent", **stats, "relative_ok": False,
+                "reason_zh": f"各蛋白离散程度相同，但方差是 {b:.2f}（标准化数据约为 1，可接受 {lo}–{hi}）：量纲不明，不给年龄。"}
+    return {"scale": "inconsistent", **stats, "relative_ok": True,
+            "reason_zh": "偏离里有一部分随各蛋白 NPX 标准差变化、另一部分对每个蛋白都一样：像是每个蛋白各带不同的偏移"
+                         "（不同平台或批次），绝对年龄不可靠，不给数；同一批测得的两份数据仍可比较相对差别。"}
 
 
 def _score(lib: Library, values: Dict[str, float], scale: str) -> Dict[str, Any]:
@@ -149,12 +212,14 @@ def _score(lib: Library, values: Dict[str, float], scale: str) -> Dict[str, Any]
 
 def protein_age(lib: Library, values: Dict[str, float], scale: Optional[str] = None, bands: Any = None) -> Dict[str, Any]:
     d = _data(lib)
-    head = {"method": "organage-conventional-goeminne2025", "tier": "published",
+    head = {"method": "organage-conventional-goeminne2025", "tier": "published", "licence_class": "non_commercial",
             "label_zh": "已发表方法：Goeminne 等 2025 OrganAge 常规（全身）蛋白年龄模型，英国生物银行 Olink 训练；量纲闸门与覆盖校正是本库加的",
             "paper": {"journal": "Cell Metab", "year": 2025, "doi": "10.1016/j.cmet.2024.10.005"},
             "licence": d["doc"].get("licence"), **lib.stamp()}
     g = gate(lib, values)
-    if scale in ("npx", "npx_centred", "centred", "centered"):
+    if g.get("flat"):
+        pass  # no stated scale makes equal values a measurement
+    elif scale in ("npx", "npx_centred", "centred", "centered"):
         g = {**g, "scale": "npx_centred", "reason_zh": "宿主指定：NPX（英国生物银行量纲或按蛋白中心化）。"}
     elif scale in ("standardised", "standardized", "z"):
         g = {**g, "scale": "standardised", "reason_zh": "宿主指定：标准化数据。"}
@@ -163,9 +228,9 @@ def protein_age(lib: Library, values: Dict[str, float], scale: Optional[str] = N
     head["scale_gate"] = g
     if g["scale"] == "unknown":
         return {**head, "status": "input_problem", "message_zh": g["reason_zh"], "proteins_read": len(values)}
-    if g["scale"] == "offset_levels":
-        return {**head, "status": "abstain", "reason_zh": g["reason_zh"] + " 同一批测得的两份数据可以比较相对差别（compare-age）。",
-                "proteins_read": len(values)}
+    if g["scale"] in ("offset_levels", "inconsistent"):
+        return {**head, "status": "abstain", "proteins_read": len(values),
+                "reason_zh": g["reason_zh"] + (" 同一批测得的两份数据可以比较相对差别（compare-age）。" if g.get("relative_ok") else "")}
     sc = _score(lib, values, g["scale"])
     ratio = sc["kappa_cov"] / d["kappa_full"] if d["kappa_full"] else 0.0
     if ratio < 0.2 or len(sc["present"]) < MIN_PROTEINS:
@@ -195,13 +260,15 @@ def protein_age(lib: Library, values: Dict[str, float], scale: Optional[str] = N
                "如果这批数据是按蛋白中心化或标准化过的，绝对数以英国生物银行平均年龄 57.1 岁为锚，只有 years_vs_ukb_mean_age（相对同批中心的偏离）有意义。"]
     if ratio < 0.7:
         caveats.append(f"只覆盖了模型年龄敏感度的 {ratio:.0%}：缺失蛋白按均值填补会把原模型结果拉向 57 岁，校正后区间较宽。")
+    if ratio < 0.999:  # the reading was rescaled for the proteins that are missing: no longer the method as published
+        head["tier"] = "published_with_library_correction"
     return {**head, "status": "ok", "proteins_read": len(values),
             "coverage": {"model_proteins": len(d["coef"]), "present": len(sc["present"]), "weight_share": round(sc["weight_coverage"], 3),
                          "age_sensitivity_share": round(ratio, 3)},
             "outputs": outputs,
             "model_card": {"trained_on": d["doc"].get("trained_on"), "source": d["doc"].get("source"),
                            "published_accuracy": "UKB out-of-fold r 0.94, MAE 2.1 y (paper)",
-                           "library_check": "see docs/omics-v1.md (public MGH COVID-19 Olink Explore 1536 cohort, ages in bands; not a LongevityBench cohort)",
+                           "library_check": "see docs/omics-v1.md (public MGH COVID-19 Olink Explore 1536 cohort, ages in bands)",
                            "tier": "published method; gate and coverage correction are this library's"},
             "caveats_zh": caveats}
 
@@ -213,6 +280,8 @@ def relative_pair(lib: Library, a: Dict[str, float], b: Dict[str, float]) -> Opt
     if len(common) < MIN_PROTEINS:
         return None
     ga, gb = gate(lib, a), gate(lib, b)
+    if not (ga.get("relative_ok") and gb.get("relative_ok")):
+        return None  # e.g. a multiplied or flat profile: differences in years would be off by the same factor
     std = ga["scale"] == "standardised" and gb["scale"] == "standardised"
     diff = sum(d["coef"][k] * (a[k] - b[k]) * (d["sd"].get(k, 1.0) if std else 1.0) for k in common)
     kcov = sum(d["coef"][k] * d["slope"].get(k, 0.0) for k in common)
@@ -223,7 +292,8 @@ def relative_pair(lib: Library, a: Dict[str, float], b: Dict[str, float]) -> Opt
     sigma = math.sqrt(2) * math.sqrt(SIGMA_EXTERNAL ** 2 + miss / ratio ** 2)
     est = diff / ratio
     from .transcriptome import _phi
-    return {"method": "organage-conventional-goeminne2025 (difference of two profiles)", "tier": "published",
+    return {"method": "organage-conventional-goeminne2025 (difference of two profiles)",
+            "tier": "published" if ratio >= 0.999 else "published_with_library_correction", "licence_class": "non_commercial",
             "years_a_minus_b": round(est, 1), "p_a_older": round(_phi(est / sigma), 3),
             "proteins_in_both": len(common), "age_sensitivity_share": round(ratio, 3),
             "scale": {"A": ga.get("scale"), "B": gb.get("scale")},

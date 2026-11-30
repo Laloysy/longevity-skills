@@ -53,7 +53,7 @@ REFS = {
 }
 _CACHE: Dict[Tuple[str, str], Dict[str, Tuple[float, float, float]]] = {}
 _PROTEIN_SIG_P = 2.305e-6  # the paper's Bonferroni threshold over principal components
-_HAS_AB = re.compile(r"\bA:\s*-?\d[^\n]{0,200}?\bB:\s*-?\d|\bA:\s*-?\.\d", re.S)
+_HAS_AB = re.compile(r"[:=：]\s*-?\.?\d[^\n]{0,40}?[,;，；]\s*[^\s:：,;()]{1,24}\s*[:=：]\s*-?\.?\d")
 _NUM = r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?"
 
 
@@ -103,34 +103,144 @@ def tx_table_for(lib: Library, tissue: Optional[str]) -> Tuple[str, bool]:
     return "any", False
 
 
-def parse_pairs(text: str) -> Dict[str, Tuple[float, float]]:
-    """Feature -> (value A, value B) from text such as 'ELN (A: 0.31, B: -0.12)' or 'cg16867657 (...) ... A: 0.73, B: 0.54',
-    or from two blocks 'Participant A: ... GENE (0.3); ...' / 'Participant B: ...'."""
+_LAB = (r"(?:(?:sample|participant|person|subject|donor|individual|patient|profile)[ _-]?)?(?:[A-Za-z]|\d{1,2})|[甲乙]|"
+        r"(?:样本|患者|受试者)?[甲乙AB12]")
+_INLINE = re.compile(rf"(?<![A-Za-z0-9_.\-])([A-Za-z][A-Za-z0-9_.\-]*)\s*\(\s*({_LAB})\s*[:=：]\s*({_NUM})\s*[,;，；]\s*({_LAB})\s*[:=：]\s*({_NUM})", re.I)
+_CG_INLINE = re.compile(rf"\b(cg\d{{8}})(?:_[A-Za-z]{{2}}\d+)?\b.{{0,300}}?(?<![A-Za-z0-9_])({_LAB})\s*[:=：]\s*({_NUM})\s*[,;，；]\s*({_LAB})\s*[:=：]\s*({_NUM})", re.I | re.S)
+_CG_ID = re.compile(r"cg\d{8}", re.I)
+_ENSEMBL = re.compile(r"ENS[A-Z]*G\d+(?:\.\d+)?", re.I)
+
+
+def feature_key(name: str) -> str:
+    """Comparison key of a feature name: CpG ids as 'cg' + digits whatever the case, other names in upper case."""
+    s = str(name).strip()
+    m = _CG_ID.match(s)
+    if m and re.fullmatch(r"cg\d{8}(?:_[A-Za-z]{2}\d+)?", s, re.I):
+        return "cg" + s[2:10]
+    return s.upper()
+
+
+def _short_label(label: str) -> str:
+    s = re.sub(r"(?i)^(?:sample|participant|person|subject|donor|individual|patient|profile|样本|患者|受试者)[ _-]?", "", label.strip())
+    return (s or label).upper()
+
+
+def _ordered(la: str, lb: str, a: float, b: float) -> Tuple[str, str, float, float]:
+    from .omics_labels import order_labelled_pair
+    la, lb = _short_label(la), _short_label(lb)
+    return (lb, la, b, a) if order_labelled_pair(la, lb) else (la, lb, a, b)
+
+
+def read_inline(text: str) -> Optional[Dict[str, Any]]:
+    """Labelled pairs on one line: 'ELN (A: 0.31, B: -0.12)', 'cg16867657 ... A: 0.73, B: 0.54', in any label order."""
+    if not _HAS_AB.search(text):  # the lazy scans below are slow on long text without any labelled value
+        return None
     pairs: Dict[str, Tuple[float, float]] = {}
-    if not _HAS_AB.search(text):  # the lazy cg ... A: scan below is quadratic on long text without any "A:"
-        return _blocks(text)
-    for m in re.finditer(rf"\b(cg\d{{8}})\b.*?\bA:\s*({_NUM}),\s*B:\s*({_NUM})", text, re.S):
-        pairs.setdefault(m.group(1), (float(m.group(2)), float(m.group(3))))
-    for m in re.finditer(rf"\b([A-Za-z][A-Za-z0-9_.\-]*)\s*\(\s*A:\s*({_NUM}),\s*B:\s*({_NUM})", text):
-        if not m.group(1).startswith("cg"):
-            pairs.setdefault(m.group(1).upper(), (float(m.group(2)), float(m.group(3))))
-    if pairs:
-        return pairs
-    return _blocks(text)
+    labels: Dict[Tuple[str, str], int] = {}
+    for rx in (_CG_INLINE, _INLINE):
+        for m in rx.finditer(text):
+            name = feature_key(m.group(1))
+            if rx is _INLINE and name.startswith("cg"):
+                continue
+            la, lb, a, b = _ordered(m.group(2), m.group(4), float(m.group(3)), float(m.group(5)))
+            if la == lb:
+                continue
+            pairs.setdefault(name, (a, b))
+            labels[(la, lb)] = labels.get((la, lb), 0) + 1
+    if len(pairs) < 2:
+        return None
+    (la, lb), _ = max(labels.items(), key=lambda kv: kv[1])
+    return {"layout": "inline", "labels": [la, lb], "pairs": pairs,
+            "where": {"A": f"value labelled '{la}' in each 'name (label: value, label: value)'",
+                      "B": f"value labelled '{lb}' in each 'name (label: value, label: value)'"}}
 
 
-def _blocks(text: str) -> Dict[str, Tuple[float, float]]:
-    blocks = re.split(r"(?im)^\s*(?:participant|individual|person|sample|subject)\s+B\s*[:：]", text)
-    if len(blocks) == 2:
-        a, b = (_single(x) for x in blocks)
-        return {k: (a[k], b[k]) for k in a if k in b}
-    return {}
+def _cells(line: str) -> List[str]:
+    line = line.strip().strip("|")
+    parts = re.split(r"\t|\s*[|,;]\s*", line) if re.search(r"[\t|,;]", line) else line.split()
+    return [c.strip() for c in parts if c.strip()]
+
+
+def read_columns(text: str) -> Optional[Dict[str, Any]]:
+    """A table with a name column and two numeric columns ('gene<TAB>A<TAB>B', 'gene_id gene A B', 'cg... 0.5 0.6').
+    The header row, when present, gives the labels; otherwise the columns are A and B in order."""
+    if len(text) > 4_000_000:
+        return None
+    header: Optional[List[str]] = None
+    rows: List[Tuple[List[str], List[float]]] = []
+    tails: Dict[int, int] = {}
+    for line in text.splitlines():
+        cells = _cells(line)
+        if not cells:
+            continue
+        k = 0
+        while k < len(cells) and re.fullmatch(_NUM, cells[-1 - k]):
+            k += 1
+        if 2 <= k < len(cells):
+            rows.append((cells[:-k], [float(x) for x in cells[-k:]]))
+            tails[k] = tails.get(k, 0) + 1
+        elif k == 0 and not rows and len(cells) >= 3:
+            header = cells
+    if len(rows) < 5:
+        return None
+    k, n = max(tails.items(), key=lambda kv: kv[1])
+    if n < 0.8 * len(rows):
+        return None
+    if k != 2:
+        return {"layout": "columns", "status": "too_many_columns", "columns": k}
+    pairs: Dict[str, Tuple[float, float]] = {}
+    for names, vals in rows:
+        if len(vals) != 2:
+            continue
+        name = next((c for c in reversed(names) if not _ENSEMBL.fullmatch(c)), names[-1])
+        pairs.setdefault(feature_key(name), (vals[0], vals[1]))
+    labels = [_short_label(h) for h in header[-2:]] if header and len(header) >= 3 else ["A", "B"]
+    where = {"A": f"column '{header[-2]}'" if header and len(header) >= 3 else "first numeric column",
+             "B": f"column '{header[-1]}'" if header and len(header) >= 3 else "second numeric column"}
+    from .omics_labels import order_labelled_pair
+    if order_labelled_pair(labels[0], labels[1]):
+        pairs = {f: (b, a) for f, (a, b) in pairs.items()}
+        labels, where = [labels[1], labels[0]], {"A": where["B"], "B": where["A"]}
+    return {"layout": "columns", "labels": labels, "pairs": pairs, "where": where}
+
+
+def read_two(text: Any, people: Any = None) -> Optional[Dict[str, Any]]:
+    """Two profiles in a text, whatever the layout: inline labelled pairs, a two-column table, or two labelled sections
+    ({'layout': 'blocks', 'texts': [a, b]}). A and B follow the real labels, not the order of appearance."""
+    from .omics_labels import two_people
+    if people is not None:
+        got = two_people("", people)
+        return {"layout": "blocks", **got} if got else None
+    if not isinstance(text, str):
+        return None
+    for reader in (read_inline, read_columns):
+        got = reader(text)
+        if got:
+            return got
+    got = two_people(text)
+    return {"layout": "blocks", **got} if got else None
+
+
+def parse_pairs(text: str, people: Any = None) -> Dict[str, Tuple[float, float]]:
+    """Feature -> (value A, value B) from any two-profile layout read_two understands."""
+    got = read_two(text, people)
+    if not got or got.get("status"):
+        return {}
+    if got["layout"] != "blocks":
+        return got["pairs"]
+    a, b = (_single(x) for x in got["texts"])
+    return {k: (a[k], b[k]) for k in a if k in b}
 
 
 def _single(text: str) -> Dict[str, float]:
-    out = {m.group(1).upper(): float(m.group(2)) for m in re.finditer(rf"\b([A-Za-z][A-Za-z0-9_.\-]*)\s*\(\s*({_NUM})\s*\)", text)}
-    for m in re.finditer(rf"\b(cg\d{{8}})\b[^;\n]*?(?:beta|β|value)?\s*[:=]?\s*({_NUM})\s*(?:[;\n]|$)", text, re.I):
-        out.setdefault(m.group(1), float(m.group(2)))
+    """Feature -> value in one profile: 'NAME (0.3)', 'NAME: 0.3', 'NAME = 0.3', 'NAME<TAB>0.3', 'NAME 0.3'; CpG ids in
+    any case and any arrangement the methylation reader understands."""
+    from .dnam_age import parse_values, looks_like_methylation
+    if looks_like_methylation(text):
+        return {feature_key(k): v for k, v in parse_values(text).items()}
+    out: Dict[str, float] = {}
+    for m in re.finditer(rf"(?<![A-Za-z0-9_.\-])([A-Za-z][A-Za-z0-9_.\-]*)\s*(?:\(\s*|[:=：\t]\s*|[ ]+)({_NUM})(?![\d.])", text):
+        out.setdefault(feature_key(m.group(1)), float(m.group(2)))
     return out
 
 
@@ -170,25 +280,42 @@ def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: O
     total = older_a + older_b
     share_a = older_a / total if total else 0.5
     top = sorted(used, key=lambda x: -abs(ref[x[0]][0]))[:8]
-    looks = "A" if share_a > 0.5 else "B" if share_a < 0.5 else "tie"
     age_post = _age_posterior(lib, pairs, share_a) if modality == "methylation" else None
-    if age_post and age_post.get("p_A_older_fused") is not None:
-        p = age_post["p_A_older_fused"]
-        looks = "A" if p > 0.5 else "B" if p < 0.5 else "tie"
+    p_a = None
+    if age_post and age_post.get("status") == "ok":
+        p_a = age_post.get("p_A_older_fused", age_post.get("p_A_older_posterior"))
+    score = p_a if age_post and age_post.get("p_A_older_fused") is not None else share_a
+    looks = lean(score, [(abs(ref[k][0]), (a > b) == (ref[k][0] > 0)) for k, a, b in top if a != b])
     return {**head, "status": "ok",
-            "outputs": {"looks_older": looks,
+            "outputs": {"looks_older": looks, "confidence": confidence(score),
                         "weighted_share_for_A_older": round(share_a, 3),
-                        **({"p_A_older": age_post.get("p_A_older_fused", age_post.get("p_A_older_posterior"))}
-                           if age_post and age_post.get("status") == "ok" else {}),
+                        **({"p_A_older": p_a} if p_a is not None else {}),
                         "features_used": len(used), "features_given": len(pairs), "low_confidence": low_confidence},
             **({"age_posterior": age_post} if age_post else {}),
             "strongest_features": [{"feature": k, "A": a, "B": b, "rises_with_age": ref[k][0] > 0,
-                                    "points_to": ("A" if (a > b) == (ref[k][0] > 0) else "B") if a != b else "tie"}
+                                    "points_to": ("A" if (a > b) == (ref[k][0] > 0) else "B") if a != b else "neither"}
                                    for k, a, b in top],
             "caveats_zh": (["这个组织没有专属的年龄方向表，改用跨组织合并表投票，把握较低。"] if modality == "transcriptomics" and not own_table else []) +
                           (["强年龄相关的项目不到 5 个，改用名义显著（P<0.05）的项目投票，把握较低。"] if low_confidence and own_table else []) + ["两份数据必须用同一平台、同样的标准化方法测得，否则差别可能来自批次而不是年龄。",
-                           "只判断谁“看起来”更老；得分接近 0.5 时说明区分不开。不给具体年龄，也不是生物年龄。",
+                           "looks_older 总是给出倾向的一方；得分离 0.5 越近把握越低（见 confidence）。不给具体年龄，也不是生物年龄。",
                            f"独立核对（参考队列与题源不重叠）：{REFS[modality]['check']}。"]}
+
+
+def lean(score: float, tiebreak: List[Tuple[float, bool]] = ()) -> str:
+    """The side a score for A leans to; an exact 0.5 is broken by the strongest feature that points somewhere, then A."""
+    if score > 0.5:
+        return "A"
+    if score < 0.5:
+        return "B"
+    for _w, to_a in sorted(tiebreak, key=lambda x: -x[0]):
+        return "A" if to_a else "B"
+    return "A"
+
+
+def confidence(score: float) -> str:
+    """How far a share or probability for A is from 0.5: low (< 0.1), medium (< 0.25), high."""
+    d = abs(float(score) - 0.5)
+    return "low" if d < 0.1 else "medium" if d < 0.25 else "high"
 
 
 def _tx_levels(profile: Dict[str, Any]) -> Tuple[Dict[str, float], bool]:
@@ -240,53 +367,126 @@ def _age_posterior(lib: Library, pairs: Dict[str, Tuple[float, float]], share_a:
     return got
 
 
-def compare_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
+def decide_modality(lib: Library, two: Dict[str, Any], modality: Optional[str], tissue: Optional[str]) -> str:
+    """methylation | transcriptomics | proteomics for two profiles: the caller's word first, then CpG ids, then a tissue
+    (only expression has one), then whether nearly every named feature is an Olink assay."""
+    if modality:
+        return modality
     from . import proteome, transcriptome
+    if two["layout"] == "blocks":
+        names = [k for t in two["texts"] for k in _single(t)]
+    else:
+        names = list(two["pairs"])
+    if names and sum(1 for k in names if k.startswith("cg")) > len(names) / 2:
+        return "methylation"
+    if tissue:
+        return "transcriptomics"
+    if two["layout"] == "blocks":
+        kinds = [transcriptome.parse_profile(lib, t).get("kind") for t in two["texts"]]
+        if all(k in ("bins", "ranked", "bins_unordered") for k in kinds):
+            return "transcriptomics"
+    g = transcriptome.genes(lib)
+    n_gene = sum(1 for k in set(names) if g.norm(k))
+    n_prot = sum(1 for k in set(names) if proteome.norm_name(lib, k))
+    return "proteomics" if n_prot >= 0.6 * max(n_gene, 1) else "transcriptomics"
+
+
+def tx_profiles(lib: Library, two: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Two expression profiles (values, bins or ranked) from what read_two found."""
+    from . import transcriptome
+    if two["layout"] == "blocks":
+        return transcriptome.parse_profile(lib, two["texts"][0]), transcriptome.parse_profile(lib, two["texts"][1])
+    g = transcriptome.genes(lib)
+    va: Dict[str, float] = {}
+    vb: Dict[str, float] = {}
+    for k, (a, b) in two["pairs"].items():
+        n = g.norm(k)
+        if n and n not in va:
+            va[n], vb[n] = a, b
+    kind = "values" if len(va) >= 1 else None
+    return {"kind": kind, "values": va}, {"kind": kind, "values": vb}
+
+
+def pairs_of(lib: Library, two: Dict[str, Any], modality: str) -> Dict[str, Tuple[float, float]]:
+    """Feature -> (A, B) for a vote; protein names normalised to the reference's assay names."""
+    if two["layout"] == "blocks":
+        a, b = (_single(x) for x in two["texts"])
+        pairs = {k: (a[k], b[k]) for k in a if k in b}
+    else:
+        pairs = dict(two["pairs"])
+    if modality == "proteomics":
+        from . import proteome
+        named: Dict[str, Tuple[float, float]] = {}
+        for k, v in pairs.items():
+            named.setdefault(proteome.norm_name(lib, k) or k, v)
+        pairs = named
+    return pairs
+
+
+def compare_two_profiles(lib: Library, two: Dict[str, Any], modality: Optional[str], tissue: Optional[str],
+                         bands: Any = None) -> Dict[str, Any]:
+    """Which of two profiles looks older, with the real labels: the vote, plus the GTEx model (expression), the
+    OrganAge difference (Olink) or both age posteriors (methylation)."""
+    from . import proteome
+    from .omics_labels import relabel
+    if two.get("status") == "too_many_columns":
+        return {"status": "input_problem", "message_zh": f"表格里每行有 {two['columns']} 列数值；一次只比较两份，请用 people 分别传入。"}
+    modality = decide_modality(lib, two, modality, tissue)
+    if modality == "transcriptomics":
+        pa, pb = tx_profiles(lib, two)
+        out = compare_transcriptomes(lib, pa, pb, tissue, bands)
+    else:
+        pairs = pairs_of(lib, two, modality)
+        out = compare_age(lib, pairs, modality)
+        if modality == "proteomics" and out.get("status") == "ok":
+            rel = proteome.relative_pair(lib, {k: v[0] for k, v in pairs.items()}, {k: v[1] for k, v in pairs.items()})
+            if rel:
+                out["organage_difference"] = rel
+    out["modality"] = modality
+    out["layout"] = two["layout"]
+    return relabel(out, two["labels"], two.get("where"))
+
+
+def compare_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
+    from . import transcriptome
     modality = payload.get("modality")
+    if modality is not None and modality not in REFS:
+        raise LKError("modality must be proteomics, methylation or transcriptomics", "bad_input", 3)
     tissue = payload.get("tissue")
-    if modality == "transcriptomics" or (tissue and modality is None):
-        if payload.get("profile_a") is not None and payload.get("profile_b") is not None:
-            pa = transcriptome.profile_from_payload(lib, payload["profile_a"])
-            pb = transcriptome.profile_from_payload(lib, payload["profile_b"])
-        else:
-            text = store.resolve(payload)
-            two = transcriptome.split_two(text) if isinstance(text, str) else None
-            if not two:
-                return {"status": "input_problem", "message_zh": "没有读到两份表达谱（两段 Sample A / Sample B，或 profile_a / profile_b）。"}
-            pa, pb = transcriptome.parse_profile(lib, two[0]), transcriptome.parse_profile(lib, two[1])
-        return compare_transcriptomes(lib, pa, pb, tissue, payload.get("bands"))
-    if payload.get("profile_a") and payload.get("profile_b"):
+    if payload.get("profile_a") is not None and payload.get("profile_b") is not None:
         a, b = payload["profile_a"], payload["profile_b"]
+        labels = [str(payload.get("label_a") or "A"), str(payload.get("label_b") or "B")]
+        if modality == "transcriptomics" or (tissue and modality is None):
+            pa, pb = transcriptome.profile_from_payload(lib, a), transcriptome.profile_from_payload(lib, b)
+            from .omics_labels import relabel
+            return relabel({**compare_transcriptomes(lib, pa, pb, tissue, payload.get("bands")), "modality": "transcriptomics"}, labels)
         if not isinstance(a, dict) or not isinstance(b, dict):
             raise LKError("profile_a and profile_b must be objects {feature: value}", "bad_input", 3)
-        norm = lambda k: k if str(k).startswith("cg") else str(k).upper()  # noqa: E731
-        a = {norm(k): float(v) for k, v in a.items()}
-        b = {norm(k): float(v) for k, v in b.items()}
-        pairs = {k: (a[k], b[k]) for k in a if k in b}
-    elif isinstance(store.resolve(payload), str):
-        pairs = parse_pairs(store.resolve(payload))
-    else:
-        raise LKError("give panel_ref, panel_text, or profile_a and profile_b", "bad_input", 3)
-    if modality is None:
-        modality = "methylation" if pairs and sum(k.startswith("cg") for k in pairs) > len(pairs) / 2 else "proteomics"
-    if modality == "proteomics":
-        named = {}
-        for k, v in pairs.items():
-            n = proteome.norm_name(lib, k) or k
-            named.setdefault(n, v)
-        pairs = named
-    out = compare_age(lib, pairs, modality)
-    if modality == "proteomics" and out.get("status") == "ok":
-        a = {k: v[0] for k, v in pairs.items()}
-        b = {k: v[1] for k, v in pairs.items()}
-        rel = proteome.relative_pair(lib, a, b)
-        if rel:
-            out["organage_difference"] = rel
-    return out
+        try:
+            a = {feature_key(k): float(v) for k, v in a.items()}
+            b = {feature_key(k): float(v) for k, v in b.items()}
+        except (TypeError, ValueError) as exc:
+            raise LKError(f"profile values must be numbers: {exc}", "bad_input", 3) from exc
+        two = {"layout": "objects", "labels": labels, "pairs": {k: (a[k], b[k]) for k in a if k in b},
+               "where": {"A": "profile_a", "B": "profile_b"}}
+        return compare_two_profiles(lib, two, modality, tissue, payload.get("bands"))
+    text = store.resolve(payload) if (payload.get("panel_text") or payload.get("panel_ref")) else None
+    if text is None and payload.get("people") is None:
+        raise LKError("give panel_ref, panel_text, people, or profile_a and profile_b", "bad_input", 3)
+    two = read_two(text, payload.get("people"))
+    if not two:
+        return {"status": "input_problem",
+                "message_zh": "没有读到两份可以逐项比较的数据：可以写成 名称 (A: 数值, B: 数值)、两列数值的表格、"
+                              "两段带标签的数据（Sample A / Sample B、甲/乙 等），或用 people 分别传入。"}
+    return compare_two_profiles(lib, two, modality, tissue, payload.get("bands"))
 
 
 def looks_pairwise_omics(text: str) -> bool:
-    if not _HAS_AB.search(text):
+    """True when the text holds two omics profiles side by side (inline labelled pairs or a two-column table)."""
+    if not isinstance(text, str):
         return False
-    return len(re.findall(rf"\(\s*A:\s*{_NUM},\s*B:\s*{_NUM}", text)) >= 10 or \
-        len(re.findall(rf"\bcg\d{{8}}\b.*?\bA:\s*{_NUM},\s*B:\s*{_NUM}", text[:200000], re.S)) >= 10
+    got = read_inline(text)
+    if got and len(got["pairs"]) >= 10:
+        return True
+    got = read_columns(text)
+    return bool(got) and len(got.get("pairs") or {}) >= 10
