@@ -190,6 +190,29 @@ def _globals(argv: List[str]):
     return library, pretty, rest
 
 
+def _without_evaluation_names(lib: Library, obj: Any) -> Any:
+    """The data-source list as shown to a host: names of the evaluation sets the library knows are replaced by a
+    neutral phrase (the list says what each file is and where it came from, not which test it was kept apart from)."""
+    import re as _re
+    try:
+        names = [n for b in lib.read_json("data/benchmarks.json").get("benchmarks", []) for n in (b.get("id"), b.get("name")) if n]
+    except (OSError, ValueError):
+        names = []
+    if not names:
+        return obj
+    pattern = _re.compile("|".join(_re.escape(n) for n in sorted(names, key=len, reverse=True)), _re.I)
+
+    def clean(x: Any) -> Any:
+        if isinstance(x, str):
+            return pattern.sub("an external evaluation set", x)
+        if isinstance(x, list):
+            return [clean(v) for v in x]
+        if isinstance(x, dict):
+            return {k: clean(v) for k, v in x.items()}
+        return x
+    return clean(obj)
+
+
 def _hook(lib: Library, compute: bool = True) -> int:
     """Prompt hook (Claude Code UserPromptSubmit and similar): never blocks, never fails the prompt.
 
@@ -226,12 +249,12 @@ def _hook(lib: Library, compute: bool = True) -> int:
 
 
 def _split_person(text: str):
-    """'A:diabetes' -> ('A', 'diabetes'); '我老公:male' -> ('我老公', 'male'); 'diabetes' -> (None, 'diabetes')."""
+    """'A:diabetes' -> ('A', 'diabetes'); '我老公:male' -> ('我老公', 'male'); 'Mom:60' -> ('Mom', '60');
+    'diabetes' -> (None, 'diabetes'). Any label without a colon in it; a single letter in upper case."""
     import re as _re
-    m = _re.match(r"^\s*([A-Za-z]|\d{1,2}|[^\s:：A-Za-z0-9]{1,6})\s*[:：]\s*(.+)$", text or "")
-    if m:
-        lab = m.group(1)
-        return (lab.upper() if len(lab) == 1 and lab.isalpha() and lab.isascii() else lab), m.group(2).strip()
+    m = _re.match(r"^\s*([^:：]{1,32}?)\s*[:：]\s*(.+)$", text or "")
+    if m and m.group(1).strip():
+        return panel.norm_label(m.group(1)), m.group(2).strip()
     return None, (text or "").strip()
 
 
@@ -251,7 +274,7 @@ def _assess_facts(spec: Dict[str, Any], a: Any) -> None:
             raise LKError(f"--profile: {exc}", "bad_input", 3) from exc
         if isinstance(prof.get("person_facts"), dict):
             for k, v in prof["person_facts"].items():
-                slot(str(k).upper()).update(v)
+                slot(panel.norm_label(k)).update(v)
         else:
             slot(None).update({k: prof[k] for k in ("age", "sex", "background") if k in prof})
     for raw in a.age:
@@ -273,8 +296,7 @@ def _assess_facts(spec: Dict[str, Any], a: Any) -> None:
         if getattr(a, "no_" + flag + "s"):
             bg(None).setdefault(key, [])
         for raw in getattr(a, "no_" + flag + "s_for"):
-            label = raw.strip()
-            bg((label.upper() if len(label) == 1 and label.isascii() else label) or None).setdefault(key, [])
+            bg(panel.norm_label(raw) if raw.strip() else None).setdefault(key, [])
     for flag, key in (("rx_count", "rx_count"), ("smoking", "smoking"), ("self_rated_health", "self_rated_health"),
                       ("activity_limited", "activity_limited"), ("education", "education")):
         for raw in getattr(a, flag):
@@ -305,6 +327,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 0 if argv else 2
         cmd, rest = argv[0], argv[1:]
         lib = open_library(library)
+        if lib.evaluation:
+            sys.stderr.write("longevity: evaluation mode (held-out sources are refused)\n")
         if cmd == "mcp":
             from .mcp import Server
             return Server(lib).serve()
@@ -313,8 +337,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                                    "methods": sum(1 for s in lib.skills.values() if methods.status_of(s)[0] == "runnable")}
         elif cmd == "sources":
             manifest = lib.read_json("data/sources.json")
-            out = {"sources": manifest["sources"], "benchmarks": [{k: b.get(k) for k in ("id", "name", "citation", "answer_sources")}
-                                                                  for b in lib.read_json("data/benchmarks.json")["benchmarks"]], **lib.stamp()}
+            out = {"sources": _without_evaluation_names(lib, manifest["sources"]), **lib.stamp()}
         elif cmd == "find":
             p = Parser(prog="longevity find", description="Match the person's words to intents and methods.")
             p.add_argument("words", nargs="+", help="the person's words, e.g. 我的生物年龄是多少")
@@ -555,7 +578,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--tissue", help="tissue of an expression profile in the text (given by the caller, never guessed)")
             p.add_argument("--value-scale", choices=["tpm", "log1p_tpm", "log2_tpm1"])
             p.add_argument("--protein-scale", choices=["npx", "standardised", "offset_levels"])
-            p.add_argument("--modality", choices=["transcriptomics", "proteomics"], help="what the omics profile is, if known")
+            p.add_argument("--modality", choices=["transcriptomics", "proteomics", "methylation"], help="what the omics profile is, if known")
+            p.add_argument("--prior-age", help="methylation only: an age range known from a fact about the person's population "
+                                               "(e.g. 20-45), never from ranges listed in the question")
             a = p.parse_args(rest)
             if a.hook:
                 return _hook(lib)
@@ -567,7 +592,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 spec["people"] = people
             else:
                 spec["panel_text"] = store.load(a.panel_ref) if a.panel_ref else _read_text(a.file, "file")
-            for k in ("tissue", "bands", "value_scale", "protein_scale", "modality"):
+            for k in ("tissue", "bands", "value_scale", "protein_scale", "modality", "prior_age"):
                 if getattr(a, k):
                     spec[k] = getattr(a, k)
             if a.name_map:
@@ -577,9 +602,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                     raise LKError(f"--name-map is not JSON: {exc}", "bad_input", 3) from exc
             _assess_facts(spec, a)
             out = assess.assess(lib, spec)
+            code = 0 if out.get("status") == "ok" else 3   # nothing computed: the input-problem code (see --help)
             if a.brief:
                 sys.stdout.write((out.get("brief") or "") + "\n")
-                return 0
+                return code
+            _print(out, pretty)
+            return code
         elif cmd == "detect":
             p = Parser(prog="longevity detect", description="Which methods a pasted panel completes, per person.")
             p.add_argument("file", nargs="?", default="-", help="text file, or - for stdin (default)")
