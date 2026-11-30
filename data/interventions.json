@@ -1536,6 +1536,20 @@
    "note_zh": "WS/T 428—2013 原文 PDF（国家卫健委网站）为扫描件，无法逐字核对，改用中国疾控中心周报转述该标准界值的原文",
    "text_sha256": "55ce7da06632b240c9b07572727076060178202aaaa4d0798a11766e584fafb5",
    "retrieved_on": "2026-11-30"
+  },
+  "calerie2_safety": {
+   "title": "Safety of two-year caloric restriction in non-obese healthy individuals (CALERIE 2)",
+   "publisher": "Oncotarget",
+   "year": 2016,
+   "kind": "rct",
+   "doi": "10.18632/oncotarget.8098",
+   "pmid": "26992221",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4991370/",
+   "fetch": {
+    "pmcid": "PMC4991370"
+   },
+   "text_sha256": "47e8f9020be2bb0cec89c29995ced2a850bca366e2f5d069b95ad8571344c33f",
+   "retrieved_on": "2026-11-30"
   }
  },
  "interventions": [
@@ -2750,6 +2764,126 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
+    },
+    {
+     "id": "caloric_restriction.sglt2_inhibitor",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "medication",
+       "op": "has",
+       "value": "sglt2_inhibitor"
+      }
+     ],
+     "reason_zh": "SGLT2 抑制剂说明书把热量摄入减少列为酮症酸中毒的诱因，并要求在伴长时间禁食的手术或操作前停药",
+     "reason_en": "SGLT2 inhibitor labels list reduced caloric intake as a precipitant of ketoacidosis",
+     "source": "label_farxiga",
+     "quote": "Precipitating conditions for diabetic ketoacidosis or other ketoacidosis include under-insulinization due to insulin dose reduction or missed insulin doses, acute febrile illness, reduced caloric intake, ketogenic diet, surgery, volume depletion, and alcohol abuse.",
+     "change_zh": "2026-11-30（第三轮）：新增（E3-P1-1）：按说明书，热量限制合用 SGLT2 抑制剂有酮症酸中毒风险",
+     "also": [
+      {
+       "source": "label_farxiga",
+       "quote": "Withhold FARXIGA for at least 3 days, if possible, prior to surgery or procedures associated with prolonged fasting.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "label_jardiance",
+       "quote": "Withhold JARDIANCE for at least 3 days, if possible, prior to surgery or procedures associated with prolonged fasting.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "monitor": [
+      "酮症酸中毒症状",
+      "血酮"
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "caloric_restriction.infection_fever",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "active_infection"
+      },
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "fever"
+      }
+     ],
+     "reason_zh": "CALERIE 2 安全方案：出现限制能量会干扰治疗或恢复的疾病（如严重感染）时暂停热量限制；活动性感染伴发热时先由医生评估",
+     "reason_en": "CALERIE 2 paused caloric restriction during conditions where it could interfere with treatment or recovery, such as severe infections",
+     "source": "calerie2_safety",
+     "quote": "any other disease or condition where restriction in energy intake could interfere with the treatment or recovery (e.g., severe infections, recovery from trauma or surgery, and similar)",
+     "change_zh": "2026-11-30（第三轮）：新增（L3-P1-2）：原文为\"严重感染\"等情况暂停热量限制；以活动性感染且发热作为可核对的条件",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "caloric_restriction.recent_cardiac_event",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "recent_cardiac_event"
+      }
+     ],
+     "reason_zh": "CALERIE 2 安全方案：新发重大心血管事件须永久停止热量限制；近 6 个月内有心脏事件者先由医生评估",
+     "reason_en": "CALERIE 2 permanently stopped caloric restriction after a major clinical cardiovascular event",
+     "source": "calerie2_safety",
+     "quote": "A number of newly diagnosed diseases and conditions such as cancer, persistent clinical drop in hematocrit, major clinical cardiovascular event, eating or psychiatric disorder, decrease in BMI below 18.5 kg/m2 or excessive bone loss (as defined above) and select clinical laboratory test abnormalities required permanent discontinuation of the CR intervention.",
+     "change_zh": "2026-11-30（第三轮）：新增（L3-P1-2）：使 months_since_cardiac_event 推出的近期心脏事件在热量限制上生效",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "caloric_restriction.active_cancer_calerie",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "active_cancer"
+      }
+     ],
+     "reason_zh": "CALERIE 2 安全方案：新诊断癌症须永久停止热量限制",
+     "reason_en": "CALERIE 2 permanently stopped caloric restriction after a new diagnosis of cancer",
+     "source": "calerie2_safety",
+     "quote": "A number of newly diagnosed diseases and conditions such as cancer, persistent clinical drop in hematocrit, major clinical cardiovascular event, eating or psychiatric disorder, decrease in BMI below 18.5 kg/m2 or excessive bone loss (as defined above) and select clinical laboratory test abnormalities required permanent discontinuation of the CR intervention.",
+     "change_zh": "2026-11-30（第三轮）：新增：同一安全方案原文中癌症与重大心血管事件并列为须永久停止热量限制的情况",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "caloric_restriction.hypoglycaemia_history",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "hypoglycaemia_history"
+      }
+     ],
+     "reason_zh": "斋月禁食风险分层把反复低血糖或无感知低血糖列为极高风险；热量限制同样减少进食，有低血糖史者先由医生评估",
+     "reason_en": "Recurrent or unaware hypoglycaemia is very high risk for fasting (Ramadan recommendations); with caloric restriction a doctor assesses first",
+     "source": "ramadan_ada_easd_2020",
+     "quote": "A history of recurrent hypoglycemia or hypoglycemia unawareness.",
+     "change_zh": "2026-11-30（第三轮）：新增（L3-P1-2）：原文出自糖尿病人群的禁食风险分层，用于热量限制属同类推断（同为减少进食），因此只定为 caution，不定为 avoid",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
     }
    ],
    "monitoring": [
@@ -2796,7 +2930,9 @@
     "16:8 fasting",
     "time-restricted feeding",
     "IF",
-    "TRE"
+    "TRE",
+    "OMAD",
+    "one meal a day"
    ],
    "names_zh": [
     "间歇性禁食",
@@ -2808,7 +2944,8 @@
     "间歇性能量限制",
     "间歇禁食",
     "间断性禁食",
-    "限时饮食"
+    "限时饮食",
+    "一日一餐"
    ],
    "kind": "lifestyle",
    "category": "diet",
@@ -2826,7 +2963,7 @@
      "population_en": "adults with or without obesity in RCTs",
      "source": "if_nma_bmj2025",
      "quote": "All intermittent fasting and continuous energy restriction diet strategies reduced body weight when compared with ad-libitum diet.",
-     "change_zh": "2026-11-30：按证据分级重新核对：随机试验荟萃分析显示相对随意饮食体重下降，属人体获益；改用写明对照的原文，由 surrogate_only 改为 benefit；2026-11-30（第二轮）：写明纳入人群：网络荟萃分析排除了儿童与孕妇研究，获益只推到成人；纳入研究的人群为正常体重、超重或肥胖及若干代谢病，没有体重过低者，获益不推到 BMI <18.5 的人",
+     "change_zh": "2026-11-30：按证据分级重新核对：随机试验荟萃分析显示相对随意饮食体重下降，属人体获益；改用写明对照的原文，由 surrogate_only 改为 benefit；2026-11-30（第二轮）：写明纳入人群：网络荟萃分析排除了儿童与孕妇研究，获益只推到成人；纳入研究的人群为正常体重、超重或肥胖及若干代谢病，没有体重过低者，获益不推到 BMI <18.5 的人；2026-11-30（第三轮）：增加\"人群未代表\"清单（not_represented）：荟萃分析纳入研究的人群（见 also 中的人群构成原文）为健康、正常体重、超重/肥胖、高血压、代谢综合征、多发性硬化、NAFLD/MAFLD、PCOS、糖尿病前期、1 型与 2 型糖尿病，并排除了孕妇；CKD 4–5 期或透析、活动性癌症、近 6 个月内心血管事件、失代偿心衰、妊娠或备孕、肝硬化不在其中，获益不推到这些人",
      "verified": true,
      "verified_by": "quote_match",
      "id": "intermittent_fasting.e1",
@@ -2874,7 +3011,79 @@
        "verified_on": "2026-11-30"
       }
      ],
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "not_represented": [
+      {
+       "when": [
+        {
+         "field": "condition",
+         "op": "has",
+         "value": "ckd_stage_4_5"
+        }
+       ],
+       "zh": "CKD 4–5 期或透析"
+      },
+      {
+       "when": [
+        {
+         "field": "condition",
+         "op": "has",
+         "value": "active_cancer"
+        }
+       ],
+       "zh": "活动性癌症"
+      },
+      {
+       "when": [
+        {
+         "field": "condition",
+         "op": "has",
+         "value": "recent_cardiac_event"
+        }
+       ],
+       "zh": "近 6 个月内心血管事件"
+      },
+      {
+       "when": [
+        {
+         "field": "condition",
+         "op": "has",
+         "value": "decompensated_heart_failure"
+        }
+       ],
+       "zh": "失代偿心衰"
+      },
+      {
+       "when": [
+        {
+         "field": "pregnant",
+         "op": "is",
+         "value": true
+        }
+       ],
+       "zh": "妊娠"
+      },
+      {
+       "when": [
+        {
+         "field": "condition",
+         "op": "has",
+         "value": "planning_pregnancy"
+        }
+       ],
+       "zh": "备孕"
+      },
+      {
+       "when": [
+        {
+         "field": "condition",
+         "op": "has",
+         "value": "cirrhosis"
+        }
+       ],
+       "zh": "肝硬化"
+      }
+     ]
     },
     {
      "claim_zh": "ADA 标准综述：各类间歇性禁食在 8–12 周内带来 3–8% 的轻中度减重，与持续限能量无显著差异",
@@ -3285,8 +3494,26 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
-     "limits": []
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；2026-11-30（第三轮）：该试验是网络荟萃分析（intermittent_fasting.e1）的纳入试验之一（荟萃分析参考文献与试验登记的结果文献对应，见 also），limits 点名 e1",
+     "limits": [
+      "intermittent_fasting.e1"
+     ],
+     "also": [
+      {
+       "source": "if_nma_bmj2025",
+       "quote": "Trepanowski JF, Kroeger CM, Barnosky A, et al. Effects of alternate-day fasting or daily calorie restriction on body composition, fat distribution, and circulating adipokines",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "adf_trepanowski_nct",
+       "quote": "Effects of alternate-day fasting or daily calorie restriction on body composition, fat distribution, and circulating adipokines: Secondary analysis of a randomized controlled trial.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ]
     },
     {
      "id": "intermittent_fasting.child",
@@ -3364,8 +3591,26 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；引语写的是正在服用抗抑郁/抗焦虑药，条件由抑郁症改为用药 antidepressant",
-     "limits": []
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；引语写的是正在服用抗抑郁/抗焦虑药，条件由抑郁症改为用药 antidepressant；2026-11-30（第三轮）：该试验是网络荟萃分析（intermittent_fasting.e1）的纳入试验之一（荟萃分析参考文献与试验登记的结果文献对应，见 also），limits 点名 e1",
+     "limits": [
+      "intermittent_fasting.e1"
+     ],
+     "also": [
+      {
+       "source": "if_nma_bmj2025",
+       "quote": "Trepanowski JF, Kroeger CM, Barnosky A, et al. Effects of alternate-day fasting or daily calorie restriction on body composition, fat distribution, and circulating adipokines",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "adf_trepanowski_nct",
+       "quote": "Effects of alternate-day fasting or daily calorie restriction on body composition, fat distribution, and circulating adipokines: Secondary analysis of a randomized controlled trial.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ]
     },
     {
      "id": "intermittent_fasting.recent_cardiac_event",
@@ -3384,30 +3629,26 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
-     "limits": []
-    },
-    {
-     "id": "intermittent_fasting.months_since_cardiac_event",
-     "level": "not_studied",
-     "applies_when": [
-      {
-       "field": "months_since_cardiac_event",
-       "op": "<",
-       "value": 6,
-       "unit": "months",
-       "printed": "6 months"
-      }
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；2026-11-30（第三轮）：该试验是网络荟萃分析（intermittent_fasting.e1）的纳入试验之一（荟萃分析参考文献与试验登记的结果文献对应，见 also），limits 点名 e1",
+     "limits": [
+      "intermittent_fasting.e1"
      ],
-     "reason_zh": "主要间歇性禁食/限时进食随机试验排除了近 6 个月有心绞痛、心肌梗死或卒中者，安全性未经研究",
-     "reason_en": "The TREATY trial excluded angina, MI or stroke in the past 6 months; not studied",
-     "source": "liu_tre_nct",
-     "quote": "History of serious cardiovascular or cerebrovascular disease (angina, myocardial infarction or stroke) in the past 6 months",
-     "verified": true,
-     "verified_by": "quote_match",
-     "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
-     "limits": []
+     "also": [
+      {
+       "source": "if_nma_bmj2025",
+       "quote": "Liu D, Huang Y, Huang C, et al. Calorie restriction with or without time-restricted eating in weight loss.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "liu_tre_nct",
+       "quote": "Calorie Restriction with or without Time-Restricted Eating in Weight Loss. N Engl J Med. 2022",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ]
     },
     {
      "id": "intermittent_fasting.coronary_heart_disease",
@@ -3426,8 +3667,26 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
-     "limits": []
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；2026-11-30（第三轮）：该试验是网络荟萃分析（intermittent_fasting.e1）的纳入试验之一（荟萃分析参考文献与试验登记的结果文献对应，见 also），limits 点名 e1",
+     "limits": [
+      "intermittent_fasting.e1"
+     ],
+     "also": [
+      {
+       "source": "if_nma_bmj2025",
+       "quote": "Trepanowski JF, Kroeger CM, Barnosky A, et al. Effects of alternate-day fasting or daily calorie restriction on body composition, fat distribution, and circulating adipokines",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "adf_trepanowski_nct",
+       "quote": "Effects of alternate-day fasting or daily calorie restriction on body composition, fat distribution, and circulating adipokines: Secondary analysis of a randomized controlled trial.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ]
     },
     {
      "id": "intermittent_fasting.stroke_history",
@@ -3465,11 +3724,9 @@
      "level": "not_studied",
      "applies_when": [
       {
-       "field": "egfr",
-       "op": "<",
-       "value": 30,
-       "unit": "mL/min/1.73m2",
-       "printed": "eGFR\\<30 ml/min/1.73 m2"
+       "field": "condition",
+       "op": "has",
+       "value": "ckd_stage_4_5"
       }
      ],
      "reason_zh": "限时进食关键试验（TREATY）排除了 eGFR <30 的慢性肾病患者，安全性未经研究",
@@ -3479,8 +3736,26 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
-     "limits": []
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；2026-11-30（第三轮）：该试验是网络荟萃分析（intermittent_fasting.e1）的纳入试验之一（荟萃分析参考文献与试验登记的结果文献对应，见 also），limits 点名 e1；2026-11-30（第三轮）：条件由数值 eGFR<30 改为病况 ckd_stage_4_5（eGFR<30 由阈值推出，\"CKD 4期/5期\"、透析直接对应），只说\"无此病况\"时不再单独追问 eGFR",
+     "limits": [
+      "intermittent_fasting.e1"
+     ],
+     "also": [
+      {
+       "source": "if_nma_bmj2025",
+       "quote": "Liu D, Huang Y, Huang C, et al. Calorie restriction with or without time-restricted eating in weight loss.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "liu_tre_nct",
+       "quote": "Calorie Restriction with or without Time-Restricted Eating in Weight Loss. N Engl J Med. 2022",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ]
     },
     {
      "id": "intermittent_fasting.liver_disease",
@@ -3499,8 +3774,26 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
-     "limits": []
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；2026-11-30（第三轮）：该试验是网络荟萃分析（intermittent_fasting.e1）的纳入试验之一（荟萃分析参考文献与试验登记的结果文献对应，见 also），limits 点名 e1",
+     "limits": [
+      "intermittent_fasting.e1"
+     ],
+     "also": [
+      {
+       "source": "if_nma_bmj2025",
+       "quote": "Liu D, Huang Y, Huang C, et al. Calorie restriction with or without time-restricted eating in weight loss.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "liu_tre_nct",
+       "quote": "Calorie Restriction with or without Time-Restricted Eating in Weight Loss. N Engl J Med. 2022",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ]
     },
     {
      "id": "intermittent_fasting.active_cancer",
@@ -3519,8 +3812,26 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
-     "limits": []
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；2026-11-30（第三轮）：该试验是网络荟萃分析（intermittent_fasting.e1）的纳入试验之一（荟萃分析参考文献与试验登记的结果文献对应，见 also），limits 点名 e1",
+     "limits": [
+      "intermittent_fasting.e1"
+     ],
+     "also": [
+      {
+       "source": "if_nma_bmj2025",
+       "quote": "Lowe DA, Wu N, Rohdin-Bibby L, et al. Effects of time-restricted eating on weight loss and other metabolic parameters in women and men with overweight and obesity: the treat randomized clinical trial.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "treat_nct",
+       "quote": "Effects of Time-Restricted Eating on Weight Loss and Other Metabolic Parameters in Women and Men With Overweight and Obesity: The TREAT Randomized Clinical Trial.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ]
     },
     {
      "id": "intermittent_fasting.immunosuppressed",
@@ -3567,8 +3878,26 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30",
-     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
-     "limits": []
+     "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）；2026-11-30（第三轮）：该试验是网络荟萃分析（intermittent_fasting.e1）的纳入试验之一（荟萃分析参考文献与试验登记的结果文献对应，见 also），limits 点名 e1",
+     "limits": [
+      "intermittent_fasting.e1"
+     ],
+     "also": [
+      {
+       "source": "if_nma_bmj2025",
+       "quote": "Lowe DA, Wu N, Rohdin-Bibby L, et al. Effects of time-restricted eating on weight loss and other metabolic parameters in women and men with overweight and obesity: the treat randomized clinical trial.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "treat_nct",
+       "quote": "Effects of Time-Restricted Eating on Weight Loss and Other Metabolic Parameters in Women and Men With Overweight and Obesity: The TREAT Randomized Clinical Trial.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ]
     },
     {
      "id": "intermittent_fasting.chronic_dialysis",
@@ -3715,6 +4044,480 @@
       }
      ],
      "change_zh": "2026-11-30（第二轮）：新增（L-P0-2）：原 intermittent_fasting.child 只以试验排除儿童为依据，已降为证据未覆盖；指南层面的风险由 NICE NG246 1.16.4 原文单独立为 caution",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.ckd",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "chronic_kidney_disease"
+      }
+     ],
+     "reason_zh": "间歇性禁食综述指出，慢性肾病等慢性病可能增加禁食不良事件（头晕、晕厥、跌倒等）风险，这类人群禁食的反应缺乏研究，目前以谨慎为要",
+     "reason_en": "The intermittent-fasting review lists chronic kidney disease among chronic diseases that may raise the risk of fasting adverse events; little is known in these groups and caution is key",
+     "source": "if_diabetes_mgmt_2019",
+     "quote": "The presence of a chronic disease, including diabetes, may increase the risk of experiencing many of these adverse events, as may other diseases including coronary artery disease, unstable angina, heart failure, atrial fibrillation, prior myocardial infarction, prior stroke or transient ischemic attack, most cancers, chronic obstructive pulmonary disease, pulmonary embolism, asthma, peripheral vascular thromboembolism, chronic kidney disease, and potentially other conditions.",
+     "change_zh": "2026-11-30（第三轮）：新增：规则表已引用的综述原文中这项风险不依附糖尿病，拆成独立规则（此前只在合并 2 型糖尿病或透析时才触发）；原文\"caution is the key\"定为 caution",
+     "also": [
+      {
+       "source": "if_diabetes_mgmt_2019",
+       "quote": "Certainly, exposing such individuals to serious adverse events such as new myocardial infarction, stroke, or death is unwarranted and caution is the key presently given the lack of evidence in these populations.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.coronary_heart_disease_risk",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "coronary_heart_disease"
+      }
+     ],
+     "reason_zh": "间歇性禁食综述指出，冠心病（含既往心肌梗死、心绞痛）等慢性病可能增加禁食不良事件（头晕、晕厥、跌倒等）风险，这类人群禁食的反应缺乏研究，目前以谨慎为要",
+     "reason_en": "The intermittent-fasting review lists coronary artery disease or prior myocardial infarction among chronic diseases that may raise the risk of fasting adverse events; little is known in these groups and caution is key",
+     "source": "if_diabetes_mgmt_2019",
+     "quote": "The presence of a chronic disease, including diabetes, may increase the risk of experiencing many of these adverse events, as may other diseases including coronary artery disease, unstable angina, heart failure, atrial fibrillation, prior myocardial infarction, prior stroke or transient ischemic attack, most cancers, chronic obstructive pulmonary disease, pulmonary embolism, asthma, peripheral vascular thromboembolism, chronic kidney disease, and potentially other conditions.",
+     "change_zh": "2026-11-30（第三轮）：新增：规则表已引用的综述原文中这项风险不依附糖尿病，拆成独立规则（此前只在合并 2 型糖尿病或透析时才触发）；原文\"caution is the key\"定为 caution",
+     "also": [
+      {
+       "source": "if_diabetes_mgmt_2019",
+       "quote": "Certainly, exposing such individuals to serious adverse events such as new myocardial infarction, stroke, or death is unwarranted and caution is the key presently given the lack of evidence in these populations.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.heart_failure",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "heart_failure"
+      }
+     ],
+     "reason_zh": "间歇性禁食综述指出，心力衰竭等慢性病可能增加禁食不良事件（头晕、晕厥、跌倒等）风险，这类人群禁食的反应缺乏研究，目前以谨慎为要",
+     "reason_en": "The intermittent-fasting review lists heart failure among chronic diseases that may raise the risk of fasting adverse events; little is known in these groups and caution is key",
+     "source": "if_diabetes_mgmt_2019",
+     "quote": "The presence of a chronic disease, including diabetes, may increase the risk of experiencing many of these adverse events, as may other diseases including coronary artery disease, unstable angina, heart failure, atrial fibrillation, prior myocardial infarction, prior stroke or transient ischemic attack, most cancers, chronic obstructive pulmonary disease, pulmonary embolism, asthma, peripheral vascular thromboembolism, chronic kidney disease, and potentially other conditions.",
+     "change_zh": "2026-11-30（第三轮）：新增：规则表已引用的综述原文中这项风险不依附糖尿病，拆成独立规则（此前只在合并 2 型糖尿病或透析时才触发）；原文\"caution is the key\"定为 caution",
+     "also": [
+      {
+       "source": "if_diabetes_mgmt_2019",
+       "quote": "Certainly, exposing such individuals to serious adverse events such as new myocardial infarction, stroke, or death is unwarranted and caution is the key presently given the lack of evidence in these populations.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.atrial_fibrillation",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "arrhythmia"
+      }
+     ],
+     "reason_zh": "间歇性禁食综述指出，心律失常（原文为房颤）等慢性病可能增加禁食不良事件（头晕、晕厥、跌倒等）风险，这类人群禁食的反应缺乏研究，目前以谨慎为要",
+     "reason_en": "The intermittent-fasting review lists atrial fibrillation among chronic diseases that may raise the risk of fasting adverse events; little is known in these groups and caution is key",
+     "source": "if_diabetes_mgmt_2019",
+     "quote": "The presence of a chronic disease, including diabetes, may increase the risk of experiencing many of these adverse events, as may other diseases including coronary artery disease, unstable angina, heart failure, atrial fibrillation, prior myocardial infarction, prior stroke or transient ischemic attack, most cancers, chronic obstructive pulmonary disease, pulmonary embolism, asthma, peripheral vascular thromboembolism, chronic kidney disease, and potentially other conditions.",
+     "change_zh": "2026-11-30（第三轮）：新增：规则表已引用的综述原文中这项风险不依附糖尿病，拆成独立规则（此前只在合并 2 型糖尿病或透析时才触发）；原文\"caution is the key\"定为 caution",
+     "also": [
+      {
+       "source": "if_diabetes_mgmt_2019",
+       "quote": "Certainly, exposing such individuals to serious adverse events such as new myocardial infarction, stroke, or death is unwarranted and caution is the key presently given the lack of evidence in these populations.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.stroke_history_risk",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "stroke_history"
+      }
+     ],
+     "reason_zh": "间歇性禁食综述指出，既往卒中或短暂性脑缺血发作等慢性病可能增加禁食不良事件（头晕、晕厥、跌倒等）风险，这类人群禁食的反应缺乏研究，目前以谨慎为要",
+     "reason_en": "The intermittent-fasting review lists prior stroke or TIA among chronic diseases that may raise the risk of fasting adverse events; little is known in these groups and caution is key",
+     "source": "if_diabetes_mgmt_2019",
+     "quote": "The presence of a chronic disease, including diabetes, may increase the risk of experiencing many of these adverse events, as may other diseases including coronary artery disease, unstable angina, heart failure, atrial fibrillation, prior myocardial infarction, prior stroke or transient ischemic attack, most cancers, chronic obstructive pulmonary disease, pulmonary embolism, asthma, peripheral vascular thromboembolism, chronic kidney disease, and potentially other conditions.",
+     "change_zh": "2026-11-30（第三轮）：新增：规则表已引用的综述原文中这项风险不依附糖尿病，拆成独立规则（此前只在合并 2 型糖尿病或透析时才触发）；原文\"caution is the key\"定为 caution",
+     "also": [
+      {
+       "source": "if_diabetes_mgmt_2019",
+       "quote": "Certainly, exposing such individuals to serious adverse events such as new myocardial infarction, stroke, or death is unwarranted and caution is the key presently given the lack of evidence in these populations.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.active_cancer_risk",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "active_cancer"
+      }
+     ],
+     "reason_zh": "间歇性禁食综述指出，癌症等慢性病可能增加禁食不良事件（头晕、晕厥、跌倒等）风险，这类人群禁食的反应缺乏研究，目前以谨慎为要",
+     "reason_en": "The intermittent-fasting review lists most cancers among chronic diseases that may raise the risk of fasting adverse events; little is known in these groups and caution is key",
+     "source": "if_diabetes_mgmt_2019",
+     "quote": "The presence of a chronic disease, including diabetes, may increase the risk of experiencing many of these adverse events, as may other diseases including coronary artery disease, unstable angina, heart failure, atrial fibrillation, prior myocardial infarction, prior stroke or transient ischemic attack, most cancers, chronic obstructive pulmonary disease, pulmonary embolism, asthma, peripheral vascular thromboembolism, chronic kidney disease, and potentially other conditions.",
+     "change_zh": "2026-11-30（第三轮）：新增：规则表已引用的综述原文中这项风险不依附糖尿病，拆成独立规则（此前只在合并 2 型糖尿病或透析时才触发）；原文\"caution is the key\"定为 caution",
+     "also": [
+      {
+       "source": "if_diabetes_mgmt_2019",
+       "quote": "Certainly, exposing such individuals to serious adverse events such as new myocardial infarction, stroke, or death is unwarranted and caution is the key presently given the lack of evidence in these populations.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.chronic_lung_disease",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "chronic_lung_disease"
+      }
+     ],
+     "reason_zh": "间歇性禁食综述指出，慢性阻塞性肺疾病等慢性病可能增加禁食不良事件（头晕、晕厥、跌倒等）风险，这类人群禁食的反应缺乏研究，目前以谨慎为要",
+     "reason_en": "The intermittent-fasting review lists COPD among chronic diseases that may raise the risk of fasting adverse events; little is known in these groups and caution is key",
+     "source": "if_diabetes_mgmt_2019",
+     "quote": "The presence of a chronic disease, including diabetes, may increase the risk of experiencing many of these adverse events, as may other diseases including coronary artery disease, unstable angina, heart failure, atrial fibrillation, prior myocardial infarction, prior stroke or transient ischemic attack, most cancers, chronic obstructive pulmonary disease, pulmonary embolism, asthma, peripheral vascular thromboembolism, chronic kidney disease, and potentially other conditions.",
+     "change_zh": "2026-11-30（第三轮）：新增：规则表已引用的综述原文中这项风险不依附糖尿病，拆成独立规则（此前只在合并 2 型糖尿病或透析时才触发）；原文\"caution is the key\"定为 caution",
+     "also": [
+      {
+       "source": "if_diabetes_mgmt_2019",
+       "quote": "Certainly, exposing such individuals to serious adverse events such as new myocardial infarction, stroke, or death is unwarranted and caution is the key presently given the lack of evidence in these populations.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.vte",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "venous_thromboembolism"
+      }
+     ],
+     "reason_zh": "间歇性禁食综述指出，肺栓塞或外周静脉血栓栓塞等慢性病可能增加禁食不良事件（头晕、晕厥、跌倒等）风险，这类人群禁食的反应缺乏研究，目前以谨慎为要",
+     "reason_en": "The intermittent-fasting review lists pulmonary embolism or peripheral vascular thromboembolism among chronic diseases that may raise the risk of fasting adverse events; little is known in these groups and caution is key",
+     "source": "if_diabetes_mgmt_2019",
+     "quote": "The presence of a chronic disease, including diabetes, may increase the risk of experiencing many of these adverse events, as may other diseases including coronary artery disease, unstable angina, heart failure, atrial fibrillation, prior myocardial infarction, prior stroke or transient ischemic attack, most cancers, chronic obstructive pulmonary disease, pulmonary embolism, asthma, peripheral vascular thromboembolism, chronic kidney disease, and potentially other conditions.",
+     "change_zh": "2026-11-30（第三轮）：新增：规则表已引用的综述原文中这项风险不依附糖尿病，拆成独立规则（此前只在合并 2 型糖尿病或透析时才触发）；原文\"caution is the key\"定为 caution",
+     "also": [
+      {
+       "source": "if_diabetes_mgmt_2019",
+       "quote": "Certainly, exposing such individuals to serious adverse events such as new myocardial infarction, stroke, or death is unwarranted and caution is the key presently given the lack of evidence in these populations.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.hypoglycaemia_history",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "hypoglycaemia_history"
+      }
+     ],
+     "reason_zh": "国际糖尿病与斋月联盟/ADA–EASD 斋月建议把反复低血糖或无感知低血糖列为\"极高风险、不建议禁食\"；规则表此前只在合并 2 型糖尿病时触发，现独立成条",
+     "reason_en": "IDF-DAR/ADA-EASD Ramadan recommendations list recurrent or unaware hypoglycaemia as very high risk for fasting; now a rule of its own",
+     "source": "ramadan_ada_easd_2020",
+     "quote": "A history of recurrent hypoglycemia or hypoglycemia unawareness.",
+     "change_zh": "2026-11-30（第三轮）：新增：原文中低血糖史这一风险此前只与 2 型糖尿病合并触发，拆成独立规则；原文出自糖尿病人群的分层，非糖尿病者有低血糖史时同样先由医生评估（定为 caution，未定为 avoid）",
+     "also": [
+      {
+       "source": "ramadan_ada_easd_2020",
+       "quote": "Very high risk: fasting not recommended Severe hypoglycemia within the 3 months prior to Ramadan.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.sglt2_inhibitor",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "medication",
+       "op": "has",
+       "value": "sglt2_inhibitor"
+      }
+     ],
+     "reason_zh": "SGLT2 抑制剂说明书把热量摄入减少列为酮症酸中毒的诱因，并要求在伴长时间禁食的手术或操作前停药至少 3 天",
+     "reason_en": "SGLT2 inhibitor labels list reduced caloric intake as a precipitant of ketoacidosis and say to withhold the drug before procedures with prolonged fasting",
+     "source": "label_farxiga",
+     "quote": "Precipitating conditions for diabetic ketoacidosis or other ketoacidosis include under-insulinization due to insulin dose reduction or missed insulin doses, acute febrile illness, reduced caloric intake, ketogenic diet, surgery, volume depletion, and alcohol abuse.",
+     "change_zh": "2026-11-30（第三轮）：新增（E3-P1-1）：按说明书，禁食合用 SGLT2 抑制剂有酮症酸中毒风险",
+     "also": [
+      {
+       "source": "label_farxiga",
+       "quote": "Withhold FARXIGA for at least 3 days, if possible, prior to surgery or procedures associated with prolonged fasting.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "label_jardiance",
+       "quote": "Withhold JARDIANCE for at least 3 days, if possible, prior to surgery or procedures associated with prolonged fasting.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "monitor": [
+      "酮症酸中毒症状（恶心、呕吐、腹痛、乏力、呼吸困难）",
+      "血酮"
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.older_not_obese_espen",
+     "level": "avoid",
+     "applies_when": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 65,
+       "unit": "years"
+      },
+      {
+       "field": "bmi",
+       "op": "<",
+       "value": 30,
+       "unit": "kg/m2"
+      }
+     ],
+     "reason_zh": "ESPEN 老年营养指南：老年人一般应避免限制饮食，减重饮食只考虑用于有体重相关健康问题的肥胖老人（WHO 标准 BMI ≥30），且须配合运动",
+     "reason_en": "ESPEN geriatrics: dietary restrictions should generally be avoided in older persons; weight-reducing diets only for obese older persons with weight-related problems, with exercise",
+     "source": "espen2022_geriatrics_practical",
+     "quote": "Dietary restrictions should generally be avoided, and weight-reducing diets shall only be considered in obese older persons with weight-related health problems and combined with physical exercise.",
+     "change_zh": "2026-11-30（第三轮）：新增（E3-P0-5）：与热量限制同一原文、同一等级（avoid）同步到间歇性禁食（间歇性能量限制属限制饮食）",
+     "also": [
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "79) In overweight older persons, weight-reducing diets shall be avoided in order to prevent loss of muscle mass and accompanying functional decline.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "Older persons, usually defined by an age of 65 years or older",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "who_gho_bmi",
+       "quote": "Obesity among adults, BMI >= 30",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.older_obese_espen",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 65,
+       "unit": "years"
+      },
+      {
+       "field": "bmi",
+       "op": ">=",
+       "value": 30,
+       "unit": "kg/m2"
+      }
+     ],
+     "reason_zh": "ESPEN 老年营养指南：肥胖老人只有在逐个权衡获益与风险之后才考虑减重饮食",
+     "reason_en": "ESPEN geriatrics: in obese older persons weight-reducing diets only after careful individual weighing of benefits and risks",
+     "source": "espen2022_geriatrics_practical",
+     "quote": "80) In obese older persons with weight-related health problems, weight-reducing diets shall only be considered after careful and individual weighing of benefits and risks.",
+     "change_zh": "2026-11-30（第三轮）：新增（E3-P0-5）：与热量限制同一原文、同一等级（caution）同步到间歇性禁食",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30",
+     "also": [
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "81) If weight reduction is considered in obese older persons, energy restriction shall be only moderate in order to achieve a slow weight reduction and preserve muscle mass.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "Older persons, usually defined by an age of 65 years or older",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "who_gho_bmi",
+       "quote": "Obesity among adults, BMI >= 30",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ]
+    },
+    {
+     "id": "intermittent_fasting.older_muscle_loss",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 65,
+       "unit": "years",
+       "printed": "65"
+      }
+     ],
+     "reason_zh": "老年人限制能量摄入若不配合运动，容易导致骨骼肌丢失（ESPEN 老年蛋白质与运动建议）",
+     "reason_en": "Restricting energy intake without exercise is likely to cause skeletal muscle loss in older adults (ESPEN protein and exercise recommendations)",
+     "source": "deutz2014_espen_protein_aging",
+     "quote": "Physical exercise is important in weight loss, as restriction of energy intake is otherwise likely to induce loss of skeletal muscle.(78) Taken together, the recommended strategy for management of sarcopenic obesity is a combination of moderate calorie restriction, increased protein intake, and exercise (endurance and resistance training).",
+     "change_zh": "2026-11-30（第三轮）：新增（E3-P0-5）：与热量限制同一原文、同一等级（caution）同步到间歇性禁食（间歇性能量限制）",
+     "monitor": [
+      "体重、肌肉量、握力"
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30",
+     "also": [
+      {
+       "source": "deutz2014_espen_protein_aging",
+       "quote": "Table 1. Practical guidance for optimal dietary protein intake and exercise for older adults above 65 years",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ]
+    },
+    {
+     "id": "intermittent_fasting.sarcopenia",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "sarcopenia"
+      }
+     ],
+     "reason_zh": "肌少症者限制能量摄入可能加重骨骼肌丢失；ESPEN 建议肌少性肥胖以适度限能量、增加蛋白质与运动结合处理",
+     "reason_en": "In sarcopenia, energy restriction may worsen muscle loss; ESPEN combines moderate restriction with protein and exercise",
+     "source": "deutz2014_espen_protein_aging",
+     "quote": "Physical exercise is important in weight loss, as restriction of energy intake is otherwise likely to induce loss of skeletal muscle.(78) Taken together, the recommended strategy for management of sarcopenic obesity is a combination of moderate calorie restriction, increased protein intake, and exercise (endurance and resistance training).",
+     "change_zh": "2026-11-30（第三轮）：新增（E3-P0-5）：与热量限制同一原文、同一等级（caution）同步到间歇性禁食",
+     "monitor": [
+      "肌肉量、握力"
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.advanced_age",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 65,
+       "unit": "years",
+       "printed": "65"
+      }
+     ],
+     "reason_zh": "间歇性禁食临床管理综述：\"高龄成人\"应被劝阻进行间歇性禁食（尤其合并糖尿病时）；综述未给年龄界值，按 ESPEN 对老年人的定义取 65 岁",
+     "reason_en": "The IF management review says adults of advanced age should be dissuaded from intermittent fasting; no age is given, ESPEN's 65 years is used",
+     "source": "if_diabetes_mgmt_2019",
+     "quote": "Furthermore, some populations have unique risks and should be dissuaded from engaging in intermittent fasting, especially if they have diabetes. This includes pregnant and lactating women, young children, adults of advanced age, and older adults who are frail.",
+     "change_zh": "2026-11-30（第三轮）：新增（E3-P0-5）：编码综述原文 \"adults of advanced age… should be dissuaded\"；与同一原文下的哺乳、衰弱两条同为 caution；年龄界值取 ESPEN 定义的 65 岁（原文未给）",
+     "also": [
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "Older persons, usually defined by an age of 65 years or older",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -4168,6 +4971,185 @@
      "reason_en": "The ketogenic consensus lists inability to maintain adequate nutrition as a relative contraindication",
      "source": "kossoff2018_kd_consensus",
      "quote": "Pyruvate carboxylase deficiency Porphyria Relative Inability to maintain adequate nutrition",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "ketogenic_low_carb.older_not_obese_espen",
+     "level": "avoid",
+     "applies_when": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 65,
+       "unit": "years"
+      },
+      {
+       "field": "bmi",
+       "op": "<",
+       "value": 30,
+       "unit": "kg/m2"
+      }
+     ],
+     "reason_zh": "ESPEN 老年营养指南：老年人一般应避免限制饮食（生酮/低碳水属限制饮食）；减重饮食只考虑用于有体重相关健康问题的肥胖老人",
+     "reason_en": "ESPEN geriatrics: dietary restrictions should generally be avoided in older persons",
+     "source": "espen2022_geriatrics_practical",
+     "quote": "Dietary restrictions should generally be avoided, and weight-reducing diets shall only be considered in obese older persons with weight-related health problems and combined with physical exercise.",
+     "change_zh": "2026-11-30（第三轮）：新增（E3-P0-5）：与热量限制同一原文、同一等级（avoid）同步到生酮/低碳水饮食",
+     "also": [
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "79) In overweight older persons, weight-reducing diets shall be avoided in order to prevent loss of muscle mass and accompanying functional decline.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "Older persons, usually defined by an age of 65 years or older",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "who_gho_bmi",
+       "quote": "Obesity among adults, BMI >= 30",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "Dietary restrictions that may limit dietary intake are potentially harmful and should be avoided.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "ketogenic_low_carb.older_obese_espen",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 65,
+       "unit": "years"
+      },
+      {
+       "field": "bmi",
+       "op": ">=",
+       "value": 30,
+       "unit": "kg/m2"
+      }
+     ],
+     "reason_zh": "ESPEN 老年营养指南：肥胖老人只有在逐个权衡获益与风险之后才考虑减重饮食",
+     "reason_en": "ESPEN geriatrics: weight-reducing diets in obese older persons only after careful individual weighing",
+     "source": "espen2022_geriatrics_practical",
+     "quote": "80) In obese older persons with weight-related health problems, weight-reducing diets shall only be considered after careful and individual weighing of benefits and risks.",
+     "change_zh": "2026-11-30（第三轮）：新增（E3-P0-5）：与热量限制同一原文、同一等级（caution）同步到生酮/低碳水饮食",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30",
+     "also": [
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "81) If weight reduction is considered in obese older persons, energy restriction shall be only moderate in order to achieve a slow weight reduction and preserve muscle mass.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "Older persons, usually defined by an age of 65 years or older",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "who_gho_bmi",
+       "quote": "Obesity among adults, BMI >= 30",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ]
+    },
+    {
+     "id": "ketogenic_low_carb.frailty_espen",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "frailty"
+      }
+     ],
+     "reason_zh": "ESPEN 老年营养指南：高龄和衰弱者对各种应激更脆弱，是否减重需格外慎重",
+     "reason_en": "ESPEN geriatrics: very old and frail persons are more vulnerable; weight-loss decisions need particular care",
+     "source": "espen2022_geriatrics_practical",
+     "quote": "As very old and frail persons are more vulnerable to any kind of stress, decisions for or against weight loss require particular care in this population",
+     "change_zh": "2026-11-30（第三轮）：新增（E3-P0-5）：与热量限制同一原文、同一等级（caution）同步到生酮/低碳水饮食",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
+    },
+    {
+     "id": "ketogenic_low_carb.older_muscle_loss",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 65,
+       "unit": "years",
+       "printed": "65"
+      }
+     ],
+     "reason_zh": "ESPEN 老年营养指南：放宽老年人的饮食限制以减少营养不良及相关的去脂体重丢失",
+     "reason_en": "ESPEN geriatrics: liberalise dietary restrictions in older persons to reduce malnutrition and loss of fat-free mass",
+     "source": "espen2022_geriatrics_practical",
+     "quote": "itis good clinical practice to liberalize dietary restrictions in older persons in order to reduce the risk of malnutrition and related loss of fat-free mass",
+     "change_zh": "2026-11-30（第三轮）：新增（E3-P0-5）：对应热量限制的 older_muscle_loss（同为 caution）；生酮/低碳水不一定限能量，故不引用\"限制能量致肌肉丢失\"的原文，改用 ESPEN 关于饮食限制与去脂体重丢失的原文",
+     "monitor": [
+      "体重、肌肉量、握力"
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30",
+     "also": [
+      {
+       "source": "espen2022_geriatrics_practical",
+       "quote": "Older persons, usually defined by an age of 65 years or older",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ]
+    },
+    {
+     "id": "ketogenic_low_carb.sarcopenia",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "sarcopenia"
+      }
+     ],
+     "reason_zh": "ESPEN 老年营养指南：饮食限制增加营养不良与去脂体重丢失风险；肌少症者先由医生评估",
+     "reason_en": "ESPEN geriatrics: dietary restrictions risk malnutrition and loss of fat-free mass; in sarcopenia a doctor assesses first",
+     "source": "espen2022_geriatrics_practical",
+     "quote": "itis good clinical practice to liberalize dietary restrictions in older persons in order to reduce the risk of malnutrition and related loss of fat-free mass",
+     "change_zh": "2026-11-30（第三轮）：新增（E3-P0-5）：对应热量限制的 sarcopenia（同为 caution）；原文对象为老年人，用于未满 65 岁的肌少症属推断，因此只定为 caution",
+     "monitor": [
+      "肌肉量、握力"
+     ],
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
@@ -7834,6 +8816,45 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
+    },
+    {
+     "id": "testosterone.psa_above_4",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "sex",
+       "op": "is",
+       "value": "male"
+      },
+      {
+       "field": "psa",
+       "op": ">",
+       "value": 4.0,
+       "unit": "ng/mL",
+       "printed": "PSA >4 ng/mL"
+      }
+     ],
+     "reason_zh": "睾酮说明书：使用雄激素者前列腺癌风险可能增加，开始前和治疗期间应评估前列腺癌；说明书试验以 PSA >4 ng/mL 为异常",
+     "reason_en": "Testosterone label: androgens may increase prostate cancer risk; evaluate for prostate cancer before and during treatment; the label trial defined abnormal PSA as >4 ng/mL",
+     "source": "label_testosterone",
+     "quote": "Patients treated with androgens may be at increased risk for prostate cancer. Evaluate patients for prostate cancer prior to initiating and during treatment with androgens",
+     "change_zh": "2026-11-30（第三轮）：新增（L3-P2-10）：PSA >3.0 一行按试验排除标准改为 not_studied 后，按说明书补回 PSA 相关的 caution；界值取说明书试验预设的异常 PSA（>4 ng/mL）",
+     "also": [
+      {
+       "source": "label_testosterone",
+       "quote": "defined as (1) average serum PSA >4 ng/mL based on two separate determinations",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "monitor": [
+      "PSA",
+      "前列腺评估"
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
     }
    ],
    "monitoring": [
@@ -10256,13 +11277,17 @@
     "aerobic exercise",
     "aerobic training",
     "moderate-intensity continuous training",
-    "cardio"
+    "cardio",
+    "running",
+    "jogging"
    ],
    "names_zh": [
     "耐力训练",
     "有氧运动",
     "有氧训练",
-    "中等强度持续训练"
+    "中等强度持续训练",
+    "跑步",
+    "慢跑"
    ],
    "kind": "lifestyle",
    "category": "exercise",
@@ -13839,14 +14864,17 @@
     "vitamin D3",
     "cholecalciferol",
     "vitamin D2",
-    "ergocalciferol"
+    "ergocalciferol",
+    "vit D",
+    "vitD"
    ],
    "names_zh": [
     "维生素 D",
     "维生素D",
     "维生素D3",
     "胆钙化醇",
-    "麦角钙化醇"
+    "麦角钙化醇",
+    "维D"
    ],
    "kind": "supplement",
    "category": "supplement",
@@ -14476,8 +15504,25 @@
        "verified_on": "2026-11-30"
       }
      ],
-     "change_zh": "2026-11-30（第二轮）：写明纳入人群：Cochrane 综述纳入的是成人",
-     "verified_on": "2026-11-30"
+     "change_zh": "2026-11-30（第二轮）：写明纳入人群：Cochrane 综述纳入的是成人；2026-11-30（第三轮）：标出剂型与剂量范围（product_note_zh、dose_studied：每日 ≥0.5 g，即 ≥3,500 mg/周；陈述剂量低于此时获益不推到此人）；出血性疾病列入\"人群未代表\"，普通鱼油在有出血性疾病时不再给出可以考虑",
+     "verified_on": "2026-11-30",
+     "dose_studied": {
+      "min_mg_week": 3500,
+      "zh": "长链 ω-3（EPA/DHA）每日 0.5 g 至 5 g 以上，持续 12–88 个月"
+     },
+     "product_note_zh": "证据来自长链 ω-3（EPA/DHA）的随机试验，剂量每日 0.5 g 至 5 g 以上；含普通鱼油补充剂与处方制剂，不区分剂型",
+     "not_represented": [
+      {
+       "when": [
+        {
+         "field": "condition",
+         "op": "has",
+         "value": "bleeding_disorder"
+        }
+       ],
+       "zh": "出血性疾病（综述纳入的是不同心血管风险的成人，没有显示纳入出血性疾病患者；ω-3 可能延长出血时间）"
+      }
+     ]
     },
     {
      "claim_zh": "REDUCE-IT 中二十碳五烯酸乙酯组需住院的房颤/房扑发生率高于安慰剂（3% 对 2%）。",
@@ -14523,7 +15568,9 @@
      ],
      "verified": true,
      "verified_by": "quote_match",
-     "verified_on": "2026-11-30"
+     "verified_on": "2026-11-30",
+     "product_scope_zh": "处方 ω-3 酸乙酯与二十碳五烯酸乙酯（Vascepa）说明书；普通鱼油补充剂没有说明书，此条按处方剂型的记载从严提示",
+     "change_zh": "2026-11-30（第三轮）：标出剂型（product_scope_zh）：房颤复发风险的原文来自处方制剂说明书"
     },
     {
      "id": "omega_3.dose_4g_af",
@@ -14684,7 +15731,7 @@
        "value": "hepatic_impairment"
       }
      ],
-     "reason_zh": "说明书要求肝功能损害者治疗期间定期监测 ALT 和 AST。",
+     "reason_zh": "处方 ω-3 酸乙酯说明书要求肝功能损害者治疗期间定期监测 ALT 和 AST（普通鱼油补充剂的资料没有这项要求，此条只按处方剂型提示）。",
      "reason_en": "The label requires periodic ALT and AST monitoring in hepatic impairment.",
      "monitor": [
       "ALT",
@@ -14694,8 +15741,9 @@
      "quote": "In patients with hepatic impairment, alanine aminotransferase (ALT) and aspartate aminotransferase (AST) levels should be monitored periodically during therapy with omega-3-acid ethyl esters capsules.",
      "verified": true,
      "verified_by": "quote_match",
-     "change_zh": "2026-11-30（第二轮）：条件按原文收窄：原文为 hepatic impairment（肝功能受损），由任何肝病（liver_disease，含脂肪肝等）收窄为 hepatic_impairment；只说肝病时为未知，需确认肝功能",
-     "verified_on": "2026-11-30"
+     "change_zh": "2026-11-30（第二轮）：条件按原文收窄：原文为 hepatic impairment（肝功能受损），由任何肝病（liver_disease，含脂肪肝等）收窄为 hepatic_impairment；只说肝病时为未知，需确认肝功能；2026-11-30（第三轮）：标出剂型（product_scope_zh）：依据是处方剂型说明书，不套用到普通鱼油；等级仍为 monitor，不改变倾向",
+     "verified_on": "2026-11-30",
+     "product_scope_zh": "处方 ω-3 酸乙酯（Lovaza 仿制药）说明书；普通鱼油补充剂没有这项要求"
     },
     {
      "id": "omega_3.child",
@@ -14718,6 +15766,29 @@
      "verified_on": "2026-11-30",
      "change_zh": "2026-11-30：原为 caution；依据只是试验或说明书未纳入/未确立此类人群，属于证据未覆盖，改为 not_studied（不改变倾向，在 evidence_gaps 中说明）",
      "limits": []
+    },
+    {
+     "id": "omega_3.bleeding_disorder",
+     "level": "monitor",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "bleeding_disorder"
+      }
+     ],
+     "reason_zh": "NIH ODS：每日 2–15 g EPA/DHA 可能通过降低血小板聚集延长出血时间；有出血性疾病者需监测出血",
+     "reason_en": "NIH ODS: 2-15 g/day EPA and/or DHA might increase bleeding time by reducing platelet aggregation",
+     "source": "supp_ods_omega3",
+     "quote": "Doses of 2-15 g/day EPA and/or DHA might also increase bleeding time by reducing platelet aggregation [5].",
+     "change_zh": "2026-11-30（第三轮）：新增（L3-P1-2）：原文只说可能延长出血时间，没有要求避免，定为 monitor；获益是否覆盖由 e4 的\"人群未代表\"处理",
+     "monitor": [
+      "出血",
+      "瘀斑"
+     ],
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
     }
    ],
    "monitoring": [
@@ -15251,6 +16322,33 @@
    "source": "who_menopause",
    "quote": "After menopause, a woman cannot become pregnant, except in rare cases when specialized fertility treatments are used. Most women experience menopause between the ages of 45 and 55 years as a natural part of biological ageing.",
    "change_zh": "2026-11-30（第二轮）：新增（L-P2-13）：72 岁女性不再追问是否妊娠",
+   "verified": true,
+   "verified_by": "quote_match",
+   "verified_on": "2026-11-30"
+  },
+  {
+   "id": "derive.ckd_stage_4_5",
+   "condition": "ckd_stage_4_5",
+   "when": [
+    {
+     "field": "egfr",
+     "op": "<",
+     "value": 30,
+     "unit": "mL/min/1.73m2"
+    }
+   ],
+   "absent_when": [
+    {
+     "field": "egfr",
+     "op": ">=",
+     "value": 30,
+     "unit": "mL/min/1.73m2"
+    }
+   ],
+   "reason_zh": "KDIGO 按 GFR 分期：G4 为 15–29、G5 为 <15 mL/min/1.73 m²；eGFR <30 即 G4–G5，≥30 即不是（透析另以病况给出）",
+   "source": "kdigo2024_ckd",
+   "quote": "G4 Severely decreased 15-29 G5 Kidney failure <15",
+   "change_zh": "2026-11-30（第三轮）：新增：使\"CKD 4期/5期\"与 eGFR <30 读法一致",
    "verified": true,
    "verified_by": "quote_match",
    "verified_on": "2026-11-30"

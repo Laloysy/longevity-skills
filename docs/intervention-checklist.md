@@ -7,7 +7,7 @@
 3. **数值带单位填写。** 超出合理范围的数值（如把 g/dL 的血红蛋白 13 当作 g/L）不使用并在 `notes` 中提示；"1,200" 这类可能是千位分隔也可能是小数逗号的写法不使用；是非项只认是/否，"不确定"按未知处理。 数值可以按本清单的单位直接填，也可以连同报告上的单位一起交给引擎换算（命令行 `--fact ferritin=120 ng/mL`，JSON/MCP 写作 `"ferritin": {"value": 120, "unit": "ng/mL"}`）。引擎只换算下表列出的单位，其他单位不使用该数值并在 `notes` 中说明，不会猜测。
 4. **剂量只填用户自己说的。** 用"数值 + 单位 + 频次"填写，引擎换算为每周毫克数后与说明书或已发表人体试验的范围比较。引擎从不建议剂量。
 5. **诊断名称按定义归类。** 用户的说法（"肾不好""血糖高""心梗放过支架"）由宿主对照下面的定义判断归入哪一项；拿不准时不填，并向用户确认。引擎也接受常见的中英文名称（如 stroke、脑梗、肝硬化、华法林、二甲双胍，见 `tools/lk/advise.py` 的 `SYNONYMS`），以及较宽的词（见下文"较宽的词怎样读"）。**无法识别的词不会被忽略**：只要病史（或用药）列表里有一个词引擎不认识，依赖病史（或用药）的所有核对项都按未知处理，并在 `notes` 中写明。
-6. **有些病况由数值直接推出**，阈值都有出处（规则表 `thresholds` 一节）：年龄 <18 岁为 child_or_adolescent（≥18 岁即不是）；成人 BMI <18.5 为 underweight、≥25 为 overweight_or_obesity（WHO）；15–65 岁男性血红蛋白 <130 g/L、非妊娠女性 <120 g/L、孕妇 <105 g/L 为 anaemia（WHO 2024）；铁蛋白 5 岁及以上 <15 µg/L、5 岁以下 <12 µg/L 为 iron_deficiency（WHO 2020 分年龄段）；血清钙 >2.60 mmol/L 为 hypercalcaemia（MSD 手册），同时给了白蛋白时先按白蛋白校正（每低于 40 g/L 1 g/L 加 0.02 mmol/L，MSD 手册），没给白蛋白时按未校正的总钙判断并在 `notes` 中写明。距最近一次心脏事件的月数（months_since_cardiac_event）按本清单的定义直接决定 recent_cardiac_event（<6 个月为有，≥6 个月为没有）。数值只用来推出"有"，不用来推出"没有"（年龄与上述月数除外）。性别为男性时，pregnant 与 breastfeeding 自动按"否"处理；60 岁及以上女性同样按"否"处理（WHO：绝经后不能妊娠，多数女性 45–55 岁绝经；用户说明在妊娠或哺乳时以用户为准），不再追问。BMI 另按 WHO 与中国标准并列给出分类（`facts_used.classifications`），只供宿主说明，不参与规则判断。
+6. **有些病况由数值直接推出**，阈值都有出处（规则表 `thresholds` 一节）：年龄 <18 岁为 child_or_adolescent（≥18 岁即不是）；成人 BMI <18.5 为 underweight、≥25 为 overweight_or_obesity（WHO）；15–65 岁男性血红蛋白 <130 g/L、非妊娠女性 <120 g/L、孕妇 <105 g/L 为 anaemia（WHO 2024）；铁蛋白 5 岁及以上 <15 µg/L、5 岁以下 <12 µg/L 为 iron_deficiency（WHO 2020 分年龄段）；血清钙 >2.60 mmol/L 为 hypercalcaemia（MSD 手册），同时给了白蛋白时先按白蛋白校正（每低于 40 g/L 1 g/L 加 0.02 mmol/L，MSD 手册），没给白蛋白时按未校正的总钙判断并在 `notes` 中写明。距最近一次心脏事件的月数（months_since_cardiac_event）按本清单的定义直接决定 recent_cardiac_event（<6 个月为有，≥6 个月为没有）；已经确定没有近 6 个月内的心脏事件时，按更短月数写的规则（如 3 个月）也随之判定为不适用，不再追问月数。eGFR <30 为 ckd_stage_4_5（KDIGO G4–G5），≥30 即不是。数值只用来推出"有"，不用来推出"没有"（年龄、上述月数与 eGFR 分期除外）。性别为男性时，pregnant 与 breastfeeding 自动按"否"处理（若输入写明男性妊娠或哺乳，或 10 岁以下妊娠，引擎保留输入并在 `notes` 中以 warning 开头提示核对）；60 岁及以上女性同样按"否"处理（WHO：绝经后不能妊娠，多数女性 45–55 岁绝经；用户说明在妊娠或哺乳时以用户为准），不再追问。BMI 另按 WHO 与中国标准并列给出分类（`facts_used.classifications`），只供宿主说明，不参与规则判断。**以 BMI 30 为肥胖界值的规则（ESPEN 老年营养指南的三条）照指南原文按 WHO 标准判断**；BMI 在 28–30 之间（按中国标准 WS/T 428—2013 已属肥胖、按 WHO 未达肥胖）时，引擎不改用中国标准，而在 `notes` 中写明两种标准的差别，由医生结合判断。
 
 命令行示例：
 
@@ -34,7 +34,7 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | --- | --- | --- | --- | --- |
 | bmi | 体重指数 | kg/m2 | kg/m^2 | `--fact bmi=17.5` |
 | weight_kg | 体重 | kg | lb、lbs、磅、斤、公斤、g | `--fact "weight_kg=101 lb"` |
-| egfr | 估算肾小球滤过率 | mL/min/1.73m2 | mL/min | `--fact egfr=24` |
+| egfr | 估算肾小球滤过率 | mL/min/1.73m2 | mL/min/1.73 m²（只写 mL/min 的是清除率，不当作 eGFR，不使用） | `--fact egfr=24` |
 | serum_creatinine | 血清肌酐 | mg/dL | µmol/L | `--fact "serum_creatinine=230 µmol/L"` |
 | hba1c | 糖化血红蛋白 | %（NGSP） | mmol/mol（IFCC，按 NGSP % = 0.09148 × IFCC + 2.152 换算） | `--fact "hba1c=57 mmol/mol"` |
 | fasting_glucose | 空腹血糖 | mmol/L | mg/dL | `--fact fasting_glucose=5.0` |
@@ -55,6 +55,8 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | unintentional_weight_loss_pct | 过去 6–12 个月非刻意的体重下降占原体重的百分比 | % | — | `--fact unintentional_weight_loss_pct=9` |
 | weekly_dose_mg | 用户计划或正在服用的剂量，折算为每周毫克数（一般用下面的剂量参数，由引擎换算） | mg/week | — | `--fact weekly_dose_mg=5` |
 
+数值与单位之间有无空格都可以：命令行统一写作 `--fact "ferritin=120 ng/mL"`（`ferritin=120ng/mL` 也能读）。单位按全库共用的单位表读（`tools/lk/aliases.py`）：mg% 与 mg/100 mL 即 mg/dL，g% 与 g/100 mL、gm/dl 即 g/dL，mcg 即 µg，×10⁹/L 与 G/L 即 10^9/L，公斤、千克即 kg，斤按 0.5 kg。
+
 剂量参数：`--dose-value 数值 --dose-unit mg|g|mcg|IU --dose-per day|week|month [--dose-times 每期次数]`，或 `--dose-every-days N`（每 N 天一次）。IU 只对规则表写明换算系数的干预可用（维生素 D：40 IU = 1 µg）。JSON/MCP 中写作 `"dose": {"value": 5, "unit": "mg", "per": "week"}`。
 
 ## 三、疾病与状态（`--condition`，可重复；全部没有时用 `--no-conditions`）
@@ -70,6 +72,8 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | sarcopenia | 肌少症（医生诊断，或肌量与肌力均低） |
 | osteoporosis | 骨质疏松（骨密度 T 值 ≤ −2.5 或脆性骨折） |
 | chronic_kidney_disease | 慢性肾病（任何分期；同时尽量填 egfr） |
+| ckd_stage_4_5 | 慢性肾病 4–5 期（KDIGO G4–G5，eGFR <30 mL/min/1.73 m²）或透析；填了 eGFR 时引擎自行推出 |
+| ckd_stage_1_3 | 慢性肾病 1–3 期（eGFR ≥30）；表示确定不是 4–5 期 |
 | liver_disease | 慢性肝病：肝硬化、慢性肝炎、脂肪肝、肝功能受损等 |
 | hepatic_impairment | 肝功能受损（医生判定的肝功能不全或肝功能检查明显异常；说明书写 hepatic impairment 的规则只看这一项） |
 | fatty_liver | 脂肪肝（非酒精性或代谢相关脂肪性肝病）；本身不等于肝功能受损 |
@@ -107,7 +111,7 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | sleep_apnoea | 阻塞性睡眠呼吸暂停（不论是否治疗；未治疗时再填 untreated_sleep_apnoea） |
 | untreated_sleep_apnoea | 未治疗的（中重度）阻塞性睡眠呼吸暂停 |
 | chronic_lung_disease | 慢性肺病：慢阻肺、肺气肿、慢性支气管炎、哮喘等 |
-| on_dialysis | 正在接受长期透析（同时填 chronic_kidney_disease） |
+| on_dialysis | 正在接受长期透析（引擎自动带上 chronic_kidney_disease 与 ckd_stage_4_5） |
 | erythrocytosis | 红细胞增多症（同时尽量填 hematocrit） |
 | lower_urinary_tract_symptoms | 严重下尿路症状（排尿困难、尿频尿急明显） |
 | undiagnosed_vaginal_bleeding | 原因未明的异常阴道出血（含绝经后出血） |
@@ -217,12 +221,13 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 ## 五、引擎返回什么
 
 - `checks`：所有可能适用的注意事项，每条有等级（avoid / caution / monitor）、是否适用（true / unknown / not_checkable）、理由、出处与原文引语。
-- `evidence_gaps`："证据未覆盖"的标注（等级 not_studied）：某项试验排除了此类人，或说明书写明此类人群的安全性未确立。它不是禁忌，不会让倾向变成 clinician_first 或 not_advised。每条标注在规则表里写明它针对哪几条获益证据（`limits`；说明书的"未确立"针对全部），只让被点名的获益证据不再推到此人身上：一项单独试验的排除标准不会否掉另一篇荟萃分析的获益。
+- `evidence_gaps`："证据未覆盖"的标注（等级 not_studied）：某项试验排除了此类人，或说明书写明此类人群的安全性未确立。它不是禁忌，不会让倾向变成 clinician_first 或 not_advised。**适用的标注会让每条获益证据都不再推到此人身上，除非那条获益证据用原文写明它的纳入人群确实包括这类人（`represents`）**，因此任何"证据未覆盖"成立时都不会给出"可以考虑"（2026-11-30 第三轮；此前 `limits: []` 的标注不点名任何获益证据，导致过度放宽）。`limits` 仍写明标注已知针对的获益证据：单项试验正是某篇荟萃分析的纳入试验时，点名那篇荟萃分析。
 - `evidence_coverage_unknown`：因缺事实而无法判定是否适用的"证据未覆盖"标注；它会影响倾向时（点名的获益证据本来还可能覆盖此人），所需事实进入 `missing_facts`。
-- `benefit_coverage`：每条随机试验获益证据是否覆盖此人（covered / not_covered / unknown）及原因。获益证据写明纳入人群：`population_condition`（某类患者）与 `population_when`（如 CALERIE 2 的年龄与 BMI 范围、肌酸与高蛋白只限做抗阻训练的人）；只对某一处方剂型成立的获益（如 REDUCE-IT 的处方 EPA 乙酯）标为 `product_specific`，不推到普通产品。
+- `benefit_coverage`：每条随机试验获益证据是否覆盖此人（covered / not_covered / unknown）及原因。获益证据写明纳入人群：`population_condition`（某类患者）与 `population_when`（如 CALERIE 2 的年龄与 BMI 范围、肌酸与高蛋白只限做抗阻训练的人）；只对某一处方剂型成立的获益（如 REDUCE-IT 的处方 EPA 乙酯）标为 `product_specific`，不推到普通产品。获益证据还可写明"人群未代表"清单（`not_represented`：纳入研究里没有这类人，例如间歇性禁食荟萃分析没有 CKD 4–5 期或透析、活动性癌症、近 6 个月内心血管事件、失代偿心衰、妊娠或备孕、肝硬化者；Cochrane ω-3 综述没有出血性疾病患者）与研究过的剂量范围（`dose_studied`，如 ω-3 每日 ≥0.5 g；陈述剂量在范围外时获益不推到此人）。
 - `harm_evidence`：人体研究报告的不良结果（如热量限制的骨密度下降、处方 EPA 的房颤增加），倾向说明里会提示需要一并权衡。
 - `dose_limits`：没给剂量时，与剂量有关的核对项（剂量超过多少时适用、等级）。
-- `missing_facts`：补上后可能改变结论的事实，宿主据此追问。
+- `missing_facts`：补上后可能改变结论的事实，宿主据此追问。只由 avoid、caution 级核对项和获益覆盖判断产生；monitor 级核对项缺的事实只留在该行（monitor 不改变倾向）。
+- `checks[].product_scope_zh`：依据只来自某一剂型（如处方 ω-3 酸乙酯说明书）时写明，不套用到普通补充剂。
 - `lean`：按固定规则得出的倾向：not_advised（有 avoid 适用）、clinician_first（有 caution 适用，或是处方药）、needs_facts（还有 avoid/caution 因缺事实无法判定，或获益证据是否覆盖此人因缺事实无法判定）、reasonable_to_consider（都已判定且都不适用，且至少一条人体随机试验获益证据覆盖此人）、insufficient_human_evidence（都已判定且都不适用，但没有覆盖此人的获益证据：`lean_zh` 会区分"没有这样的证据"和"有证据但纳入人群不包括此人"）。monitor 级不改变倾向，只增加监测项目。
 - `facts_used.conditions_derived`：由数值推出的病况及其阈值出处；`conditions_possible`：较宽的词意味着可能存在、尚待确认的病况；`classifications`：BMI 按 WHO 与中国标准的并列分类。
 - `status: ambiguous`：名称对应多项干预（如 NAD、senolytic、运动、禁食），`candidates` 列出可选项。
@@ -242,6 +247,7 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | cyp3a4_inhibitor / cyp3a4_inducer（未说强度） | 是否强效未知；填 moderate_ 开头的词表示确定不是强效 |
 | copd / emphysema / chronic_bronchitis，吸入用呼吸系统药物 | 有 chronic_lung_disease |
 | hypertension | 是否 uncontrolled_hypertension 未知（填上血压数值可以判断数值规则） |
+| chronic_kidney_disease（慢性肾病，未说分期） | 是否 ckd_stage_4_5 未知（填 eGFR 即可判断）；"CKD 4期""慢性肾病 5 期""CKD G4""stage 4 CKD"读作 ckd_stage_4_5，"CKD 1–3 期"（含 3a、3b）读作 ckd_stage_1_3，"CKD 5D"读作 on_dialysis |
 | cirrhosis | 同时有 liver_disease 与 hepatic_impairment（说明书按 Child-Pugh 分级肝功能受损，Child-Pugh 即肝硬化的分级） |
 | liver_disease（肝病，未说哪种） | 是否肝硬化、是否 hepatic_impairment（肝功能受损）未知 |
 | fatty_liver（脂肪肝） | 有 liver_disease；是否肝功能受损未知，不会直接当作肝功能受损 |
@@ -261,7 +267,9 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 
 ## 六之二、常见叫法
 
-"运动""锻炼""exercise"对应三种训练（hiit、resistance_training、endurance_training），"禁食""断食""fasting"对应间歇性禁食与热量限制：引擎返回 `status: ambiguous` 并列出候选，宿主问清是哪一种再查。"低碳水""低碳"即 ketogenic_low_carb。
+"运动""锻炼""exercise"对应三种训练（hiit、resistance_training、endurance_training），"禁食""断食""fasting"对应间歇性禁食与热量限制：引擎返回 `status: ambiguous` 并列出候选，宿主问清是哪一种再查。"低碳水""低碳"即 ketogenic_low_carb。"跑步""慢跑"即 endurance_training，"vit D""维D"即 vitamin_d，"OMAD""一日一餐"即 intermittent_fasting。地中海饮食、DASH 饮食不在规则表中，返回 `not_in_table`。性别还接受"先生""男的""女的"等说法（全库共用 `aliases.norm_sex`）。
+
+输入上限：干预名称、性别、person 各 200 字符，`panel_text` 20 万字符，病史或用药各 200 条，`measurements` 2000 行；剂量折算后超过每周 7,000,000 mg（每日 1 kg）视为录入错误。超出时报 `bad_input` 并写明原因。`measurements` 必须是对象列表、`panel_text` 必须是文本，`person` 在报告里找不到时报错并列出报告里的人。
 
 ## 七、规则表的分级原则与 2026-11-30 修订
 
@@ -271,5 +279,10 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 - **获益证据**：只有人体随机试验或随机试验的荟萃分析，且终点是临床结局、体重、公认的心血管代谢危险因素（血压、LDL、HbA1c、血糖、甘油三酯）或身体功能与肌力时，才记为 benefit；生物标志物（NAD+、炎症因子、基因表达等）记为 surrogate_only；同类终点结论不一致记为 mixed；队列研究的荟萃分析记为 cohort_meta-analysis，不支撑"可以考虑"。获益只在特定人群中显示时（population_condition），只对该人群计入。
 - **2026-11-30 修订**（每条改动的原因写在该行的 `change_zh` 字段）：注意事项由 429 条变为 458 条。118 条只以试验未纳入、说明书"未确立"或监管机构"未评估"为依据的 caution 改为 not_studied（另新增 1 条），原先按这一模式命中的其余规则逐条核对后保留：主依据本来就是说明书或综述的警示、禁忌或剂量安全量；14 条改用指南、说明书或综述的建议原文作为主依据（如间歇性禁食的孕期改用 NICE NG247 并与热量限制一致为 avoid，糖尿病改用 ADA 2026，哺乳期、衰弱、免疫抑制改用间歇性禁食综述的建议）；27 条条件收窄到引语范围（近期卒中、急性期血栓、未控制心律失常、失代偿心衰、袢利尿剂、强效 CYP3A4 调节剂、KDIGO 要点限于慢性肾病等）；13 条按原文重新定级（达沙替尼合用强效 CYP3A4 抑制剂/诱导剂、抑酸药为 avoid 等）；3 条删除（无原文支持或与其他规则重复）；新增 32 条（雷帕霉素中效/弱效 CYP3A4 调节剂按说明书 7.4 节为 caution，EAU 指南的睾酮禁忌，运动的周围/自主神经病变、肥厚型心肌病等）；人体证据重新分级 10 处、新增 3 条随机试验荟萃分析；新增 `thresholds` 一节（8 条由数值推出病况的阈值）；新增 7 个来源。
 - **2026-11-30 第二轮修订**（每条改动的原因同样写在 `change_zh`）：注意事项由 458 条变为 468 条，未删除。新增 10 条：热量限制合用胰岛素、磺脲类时按 NICE NG246"复核药物并讨论调整"为 caution；热量限制与间歇性禁食用于未成年人按 NICE NG246 1.16.4（以健康饮食为主，不用过度限制的饮食）为 caution；ESPEN 2022 老年营养指南：65 岁及以上非肥胖者减重饮食为 avoid、肥胖者为 caution、衰弱者为 caution（恢复因收窄到慢性肾病而失去的衰弱提示）；睾酮说明书对原有肾病、肝病者的水肿警示为 caution；CALERIE 2 女性年龄上限 47 岁另立证据未覆盖。修改 6 条：vitamin_d.statin 按原文 might 改为 monitor，且只限阿托伐他汀、辛伐他汀、洛伐他汀；ω-3 合用抗凝、抗血小板按说明书 Monitor 改为 monitor，抗凝一条的主依据改为适用于普通鱼油的 NIH ODS；说明书写 hepatic impairment 的三条（二甲双胍、雷帕霉素、ω-3）由任何肝病收窄为肝功能受损，脂肪肝不再直接带入。全部 120 条证据未覆盖写明 `limits`（36 条点名具体获益证据或说明书全部，其余只是单项试验的排除标准，不否掉别的获益）；8 条获益证据写明纳入人群或剂型（CALERIE 2 年龄与 BMI、间歇性禁食荟萃分析限成人且 BMI ≥18.5、高蛋白与肌酸限做抗阻训练、两篇血压荟萃分析与 Cochrane ω-3 限成人、REDUCE-IT 限处方 EPA 乙酯）。thresholds 由 8 条变为 10 条（铁蛋白按 WHO 年龄段、60 岁及以上女性不追问妊娠），高钙血症按白蛋白校正；新增 classifications 一节（BMI 的 WHO 与中国标准并列，7 条）；新增 5 个来源。中国 BMI 标准 WS/T 428—2013 原文 PDF 为扫描件，无法逐字核对，改用中国疾控中心周报对该标准界值的原文转述。
+- **2026-11-30 第三轮修订**（每条改动的原因写在 `change_zh`，引语均经 `intervention_sources.py check --stamp` 核对）：注意事项由 468 条变为 494 条（新增 27 条，删除 1 条），获益证据修改 2 条，thresholds 新增 1 条，新增 1 个来源（CALERIE 2 安全性报告）。
+  - **证据未覆盖不再放宽**：引擎改为任何适用的 not_studied 标注都不再把获益推到此人身上（除非获益行用原文写明纳入了这类人）；间歇性禁食 9 条依据 ADF、TREATY、TREAT 三项试验排除标准的标注，三项试验都是网络荟萃分析的纳入试验，`limits` 改为点名 intermittent_fasting.e1（also 中引用荟萃分析参考文献与试验登记的结果文献）。间歇性禁食荟萃分析新增"人群未代表"清单：CKD 4–5 期或透析、活动性癌症、近 6 个月内心血管事件、失代偿心衰、妊娠或备孕、肝硬化。
+  - **原文已有的风险拆成独立规则**：间歇性禁食综述指出慢性肾病、冠心病、心衰、房颤、既往卒中、癌症、慢阻肺、静脉血栓栓塞可能增加禁食不良事件且"caution is the key"，8 条独立的 caution 不再依附 2 型糖尿病；低血糖史独立成条。eGFR 一条改为病况 ckd_stage_4_5（eGFR <30 由阈值推出），删除与 recent_cardiac_event 重复的月数规则。
+  - **ESPEN 老年营养指南同步**：65 岁及以上非肥胖者 avoid、肥胖者 caution、衰弱 caution、老年肌肉丢失与肌少症 caution，同一原文在热量限制、间歇性禁食、生酮/低碳水下等级一致；生酮不一定限能量，肌肉丢失两条改用 ESPEN 关于饮食限制与去脂体重丢失的原文。间歇性禁食综述 "adults of advanced age… should be dissuaded" 编码为 caution（原文未给年龄，取 ESPEN 定义的 65 岁）。
+  - **其他补充**：热量限制、间歇性禁食合用 SGLT2 抑制剂按说明书"热量摄入减少是酮症酸中毒诱因"为 caution；热量限制合并活动性感染加发热、近期心脏事件、活动性癌症按 CALERIE 2 安全方案为 caution，低血糖史为 caution；睾酮在 PSA >4 ng/mL 时按说明书"开始前评估前列腺癌"为 caution；ω-3 Cochrane 综述一条标出剂型与剂量范围（每日 ≥0.5 g）并把出血性疾病列入人群未代表，出血性疾病另加 monitor；ω-3 肝功能与房颤两条标出依据是处方剂型（`product_scope_zh`）。
 - **维生素 D 孕期两个来源的冲突**：麦角钙化醇处方说明书写孕期每日超过 400 单位"安全性未确立"，NIH ODS 列出的孕期可耐受最高摄入量为每日 4000 IU。说明书是旧处方制剂的措辞，表达的是未经研究而非已知危害，因此 400–4000 IU 记为证据未覆盖（not_studied），超过 4000 IU 才是 caution。
 
