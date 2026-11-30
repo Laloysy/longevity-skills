@@ -1,0 +1,72 @@
+{
+  "id": "china-aqi-breakpoints",
+  "title": "HJ 633—2026 Technical Regulation on Ambient Air Quality Index (AQI): IAQI breakpoints and AQI levels",
+  "title_zh": "HJ 633—2026《环境空气质量指数（AQI）技术规定》空气质量分指数浓度限值与空气质量指数分级",
+  "source": "中华人民共和国生态环境部（Ministry of Ecology and Environment of the PRC）",
+  "url": "https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/jcffbz/202602/t20260225_1144441.shtml",
+  "version": "HJ 633—2026（代替 HJ 633—2012），生态环境部公告 2026 年第 14 号发布，2026-03-01 实施",
+  "retrieved": "2026-11-30",
+  "license": "国家生态环境标准正式文本，由生态环境部官网免费公开（官方文件）。生态环境部网站声明：不得利用本网站内容进行商业性的原版原式转载，不得歪曲和篡改。本表仅摘录限值数据，用于非商业研究。",
+  "license_url": "https://www.mee.gov.cn/home/wzsm/",
+  "file": "hj633_2026_aqi.csv",
+  "rows": 86,
+  "columns": [
+    {
+      "name": "record_type",
+      "description_zh": "记录类型：iaqi_breakpoint（表 3 分指数浓度限值）或 aqi_level（表 1 指数分级）"
+    },
+    {
+      "name": "pollutant",
+      "description_zh": "污染物"
+    },
+    {
+      "name": "averaging_time",
+      "description_zh": "平均时间（原文）；O3“8小时平均”即日报所用日最大 8 小时平均"
+    },
+    {
+      "name": "iaqi",
+      "description_zh": "空气质量分指数（IAQI）"
+    },
+    {
+      "name": "concentration_limit",
+      "description_zh": "与 IAQI 对应的浓度限值；空白表示原表以表注代替数值"
+    },
+    {
+      "name": "unit",
+      "description_zh": "浓度单位（μg/m3 或 mg/m3）"
+    },
+    {
+      "name": "aqi_range",
+      "description_zh": "空气质量指数范围（原文）"
+    },
+    {
+      "name": "aqi_level",
+      "description_zh": "空气质量指数级别"
+    },
+    {
+      "name": "aqi_category",
+      "description_zh": "空气质量指数类别"
+    },
+    {
+      "name": "color",
+      "description_zh": "表示颜色"
+    },
+    {
+      "name": "health_effect",
+      "description_zh": "对健康影响情况（原文）"
+    },
+    {
+      "name": "recommended_action",
+      "description_zh": "建议采取的措施（原文）"
+    },
+    {
+      "name": "footnote",
+      "description_zh": "原表注"
+    }
+  ],
+  "topic": [
+    "environment"
+  ],
+  "subset_zh": "导入表 1（空气质量指数及相关信息）与表 3（空气质量分指数及对应的污染物项目浓度限值）；表 2（敏感人群）及日报、实时报格式表未导入。",
+  "notes_zh": "官方 PDF 为图像版，数值由人工逐格转录自 PDF 第 5–6 页并复核。计算方法（原文要点）：IAQI 按分段线性插值式计算，AQI 取各项 IAQI 的最大值，计算结果全部向上进位取整数；PM10、PM2.5 实时报（1 小时平均）使用表 3 日平均的浓度限值。与 2012 版相比，PM10、PM2.5 分指数浓度限值已调整（例如 PM2.5 在 IAQI 100 处为 60 μg/m3）。2026 版已于 2026-03-01 起取代 HJ 633—2012，故未另行导入 2012 版。"
+}

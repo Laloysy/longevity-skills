@@ -1,0 +1,41 @@
+{
+  "id": "met-compendium-2024",
+  "title": "2024 Adult Compendium of Physical Activities (MET values)",
+  "title_zh": "2024 版成人体力活动纲要（代谢当量值）",
+  "source": "Herrmann SD, Willis EA, Ainsworth BE, et al.; Compendium of Physical Activities (pacompendium.com)",
+  "url": "https://pacompendium.com/adult-compendium/",
+  "doi": "10.1016/j.jshs.2023.10.010",
+  "version": "2024 Adult Compendium (ages 19–59), web tables as published on pacompendium.com",
+  "retrieved": "2026-11-30",
+  "license": "CC BY-NC-ND 4.0 (licence of the source article in J Sport Health Sci 2024;13(1):6–12, per Crossref/publisher record); pacompendium.com itself states no licence or terms. Non-commercial research use; values reproduced verbatim without modification.",
+  "license_url": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
+  "file": "met_compendium_2024_adult.csv",
+  "rows": 1111,
+  "columns": [
+    {
+      "name": "activity_code",
+      "description_zh": "五位具体活动编码，前两位为大类编号"
+    },
+    {
+      "name": "major_heading",
+      "description_zh": "22 个大类之一（英文原名，如 Bicycling、Walking）"
+    },
+    {
+      "name": "activity_description",
+      "description_zh": "活动描述（英文原文）"
+    },
+    {
+      "name": "met_value",
+      "unit": "MET",
+      "description_zh": "标准代谢当量值，1 MET 按 3.5 ml/kg/min 定义"
+    },
+    {
+      "name": "unit",
+      "description_zh": "数值单位，恒为 MET"
+    }
+  ],
+  "topic": [
+    "physical_activity"
+  ],
+  "notes_zh": "数据取自 pacompendium.com 22 个大类网页表格，共 1,111 条；已与网站提供的 PDF（1_2024 Adult Compendium_1_2024）逐条核对编码与数值，仅 19144 一条不一致：网页为 15.8 MET、描述为“10.7 km/h (6.6 mph)”，PDF 为 12.8 MET、描述为“10.7 km/h (5 mph)”，本表采用网页版本。数值为未按年龄、体重、性别校正的标准 MET；网站另提供校正 MET 方法与老年人、轮椅使用者纲要，均未纳入。原论文采用 CC BY-NC-ND 4.0 许可，禁止演绎，故本表未改动任何数值与描述，仅转换为 CSV 格式。"
+}

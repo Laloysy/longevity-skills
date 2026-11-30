@@ -1,0 +1,61 @@
+{
+  "id": "us-dri-summary",
+  "title": "Dietary Reference Intakes (US/Canada) summary tables: vitamins, elements, macronutrients",
+  "title_zh": "美国与加拿大膳食营养素参考摄入量汇总表：维生素、矿物元素、宏量营养素",
+  "source": "Health Canada (tables reproduce the Dietary Reference Intakes reports of the Food and Nutrition Board, National Academies of Sciences, Engineering, and Medicine)",
+  "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables.html",
+  "version": "Health Canada DRI tables; page dates: vitamins 2025-11-19, elements 2025-11-19, macronutrients 2026-11-03 (sodium and potassium values are the 2019 NASEM update; calcium and vitamin D the 2011 update)",
+  "retrieved": "2026-11-30",
+  "license": "Government of Canada terms (Canada.ca): \"Unless otherwise specified you may reproduce the materials in whole or in part for non-commercial purposes, and in any format, without charge or further permission\", with due diligence on accuracy, citation of title and author, and indication that the reproduction is a copy of the version at the source URL. Commercial redistribution requires written permission. Non-commercial research use.",
+  "license_url": "https://www.canada.ca/en/transparency/terms.html",
+  "file": "dri_reference_values.csv",
+  "rows": 2523,
+  "columns": [
+    {
+      "name": "source_table",
+      "description_zh": "来源表格标题（英文原文）"
+    },
+    {
+      "name": "life_stage",
+      "description_zh": "人群类别：Infants、Children、Males、Females、Pregnancy、Lactation；宏量营养素可接受范围表为 Males & Females"
+    },
+    {
+      "name": "age_group",
+      "description_zh": "年龄组（原文写法，如 19–30 y、>70 y）"
+    },
+    {
+      "name": "nutrient",
+      "description_zh": "营养素名称（英文原文）"
+    },
+    {
+      "name": "reference_type",
+      "description_zh": "表格列类型：EAR、RDA/AI、AI、UL、CDRR、AMDR"
+    },
+    {
+      "name": "value",
+      "description_zh": "原表数值，保留千分位逗号与区间写法；ND 表示未确定"
+    },
+    {
+      "name": "value_kind",
+      "description_zh": "该数值的具体类别：RDA/AI 列中原表以粗体标注者记为 RDA、带星号者记为 AI；其他列与列类型相同"
+    },
+    {
+      "name": "unit",
+      "description_zh": "单位（原文，如 mg/day、μg/day (RAE)、g/kg/day、percent of energy）；砷、硅、硫酸盐原表无单位"
+    },
+    {
+      "name": "footnotes",
+      "description_zh": "该数值所涉脚注编号（来自营养素表头、列表头与单元格），以分号分隔"
+    },
+    {
+      "name": "footnote_text",
+      "description_zh": "对应脚注原文，以竖线分隔"
+    }
+  ],
+  "topic": [
+    "diet_nutrition",
+    "drugs_supplements"
+  ],
+  "subset_zh": "收录 Health Canada 三个页面中按生命阶段给出的 8 张主表（维生素 3 张、矿物元素 3 张、宏量营养素 1 张、宏量营养素可接受范围 1 张），共 2,523 个数值。未收录：蛋白质质量评分氨基酸模式表（不按生命阶段给出）、能量需要量估算公式、参考身高体重与单位换算表，以及“饱和脂肪、反式脂肪、胆固醇尽量低，添加糖不超过总能量 25%”等文字建议。",
+  "notes_zh": "美国国家科学院（NASEM）在 NCBI Bookshelf 发布的同名汇总表标注“Copyright 2019 by the National Academy of Sciences. All rights reserved.”，未声明可再分发，故未采用；本表改用加拿大卫生部按非商业复制条款公开的同一套 DRI 汇总表。维生素 A 与维生素 D 的国际单位数值为原表所列，并非本库换算。各值适用于健康人群，原表注明个体可能需要调整。"
+}

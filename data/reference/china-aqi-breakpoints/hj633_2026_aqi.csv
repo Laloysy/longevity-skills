@@ -1,0 +1,87 @@
+record_type,pollutant,averaging_time,iaqi,concentration_limit,unit,aqi_range,aqi_level,aqi_category,color,health_effect,recommended_action,footnote
+iaqi_breakpoint,SO2,日平均,0,0,μg/m3,,,,,,,
+iaqi_breakpoint,SO2,日平均,50,50,μg/m3,,,,,,,
+iaqi_breakpoint,SO2,日平均,100,150,μg/m3,,,,,,,
+iaqi_breakpoint,SO2,日平均,150,475,μg/m3,,,,,,,
+iaqi_breakpoint,SO2,日平均,200,800,μg/m3,,,,,,,
+iaqi_breakpoint,SO2,日平均,300,1600,μg/m3,,,,,,,
+iaqi_breakpoint,SO2,日平均,400,2100,μg/m3,,,,,,,
+iaqi_breakpoint,SO2,日平均,500,2620,μg/m3,,,,,,,
+iaqi_breakpoint,SO2,1小时平均,0,0,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,SO2,1小时平均,50,150,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,SO2,1小时平均,100,500,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,SO2,1小时平均,150,650,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,SO2,1小时平均,200,800,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,SO2,1小时平均,300,,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。 b: SO2 1小时平均浓度值高于800 μg/m3的，IAQI按照200计。
+iaqi_breakpoint,SO2,1小时平均,400,,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。 b: SO2 1小时平均浓度值高于800 μg/m3的，IAQI按照200计。
+iaqi_breakpoint,SO2,1小时平均,500,,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。 b: SO2 1小时平均浓度值高于800 μg/m3的，IAQI按照200计。
+iaqi_breakpoint,NO2,日平均,0,0,μg/m3,,,,,,,
+iaqi_breakpoint,NO2,日平均,50,40,μg/m3,,,,,,,
+iaqi_breakpoint,NO2,日平均,100,80,μg/m3,,,,,,,
+iaqi_breakpoint,NO2,日平均,150,180,μg/m3,,,,,,,
+iaqi_breakpoint,NO2,日平均,200,280,μg/m3,,,,,,,
+iaqi_breakpoint,NO2,日平均,300,565,μg/m3,,,,,,,
+iaqi_breakpoint,NO2,日平均,400,750,μg/m3,,,,,,,
+iaqi_breakpoint,NO2,日平均,500,940,μg/m3,,,,,,,
+iaqi_breakpoint,NO2,1小时平均,0,0,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,NO2,1小时平均,50,100,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,NO2,1小时平均,100,200,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,NO2,1小时平均,150,700,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,NO2,1小时平均,200,1200,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,NO2,1小时平均,300,2340,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,NO2,1小时平均,400,3090,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,NO2,1小时平均,500,3840,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,CO,日平均,0,0,mg/m3,,,,,,,
+iaqi_breakpoint,CO,日平均,50,2,mg/m3,,,,,,,
+iaqi_breakpoint,CO,日平均,100,4,mg/m3,,,,,,,
+iaqi_breakpoint,CO,日平均,150,14,mg/m3,,,,,,,
+iaqi_breakpoint,CO,日平均,200,24,mg/m3,,,,,,,
+iaqi_breakpoint,CO,日平均,300,36,mg/m3,,,,,,,
+iaqi_breakpoint,CO,日平均,400,48,mg/m3,,,,,,,
+iaqi_breakpoint,CO,日平均,500,60,mg/m3,,,,,,,
+iaqi_breakpoint,CO,1小时平均,0,0,mg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,CO,1小时平均,50,5,mg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,CO,1小时平均,100,10,mg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,CO,1小时平均,150,35,mg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,CO,1小时平均,200,60,mg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,CO,1小时平均,300,90,mg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,CO,1小时平均,400,120,mg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,CO,1小时平均,500,150,mg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,O3,8小时平均,0,0,μg/m3,,,,,,,
+iaqi_breakpoint,O3,8小时平均,50,100,μg/m3,,,,,,,
+iaqi_breakpoint,O3,8小时平均,100,160,μg/m3,,,,,,,
+iaqi_breakpoint,O3,8小时平均,150,215,μg/m3,,,,,,,
+iaqi_breakpoint,O3,8小时平均,200,265,μg/m3,,,,,,,
+iaqi_breakpoint,O3,8小时平均,300,800,μg/m3,,,,,,,
+iaqi_breakpoint,O3,8小时平均,400,,μg/m3,,,,,,,c: O3 8小时平均浓度值高于800 μg/m3的，IAQI按照300计。
+iaqi_breakpoint,O3,8小时平均,500,,μg/m3,,,,,,,c: O3 8小时平均浓度值高于800 μg/m3的，IAQI按照300计。
+iaqi_breakpoint,O3,1小时平均,0,0,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,O3,1小时平均,50,160,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,O3,1小时平均,100,200,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,O3,1小时平均,150,300,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,O3,1小时平均,200,400,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,O3,1小时平均,300,800,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,O3,1小时平均,400,1000,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,O3,1小时平均,500,1200,μg/m3,,,,,,,a: SO2、NO2、CO和O3 1小时平均浓度限值仅用于实时报。
+iaqi_breakpoint,PM10,日平均,0,0,μg/m3,,,,,,,
+iaqi_breakpoint,PM10,日平均,50,50,μg/m3,,,,,,,
+iaqi_breakpoint,PM10,日平均,100,120,μg/m3,,,,,,,
+iaqi_breakpoint,PM10,日平均,150,250,μg/m3,,,,,,,
+iaqi_breakpoint,PM10,日平均,200,350,μg/m3,,,,,,,
+iaqi_breakpoint,PM10,日平均,300,420,μg/m3,,,,,,,
+iaqi_breakpoint,PM10,日平均,400,500,μg/m3,,,,,,,
+iaqi_breakpoint,PM10,日平均,500,600,μg/m3,,,,,,,
+iaqi_breakpoint,PM2.5,日平均,0,0,μg/m3,,,,,,,
+iaqi_breakpoint,PM2.5,日平均,50,35,μg/m3,,,,,,,
+iaqi_breakpoint,PM2.5,日平均,100,60,μg/m3,,,,,,,
+iaqi_breakpoint,PM2.5,日平均,150,115,μg/m3,,,,,,,
+iaqi_breakpoint,PM2.5,日平均,200,150,μg/m3,,,,,,,
+iaqi_breakpoint,PM2.5,日平均,300,250,μg/m3,,,,,,,
+iaqi_breakpoint,PM2.5,日平均,400,350,μg/m3,,,,,,,
+iaqi_breakpoint,PM2.5,日平均,500,500,μg/m3,,,,,,,
+aqi_level,,,,,,1～50,一级,优,绿色,空气质量令人满意，基本无空气污染,各类人群可正常活动,
+aqi_level,,,,,,51～100,二级,良,黄色,空气质量可接受，但某些污染物可能对极少数异常敏感人群健康有较弱影响,极少数异常敏感人群应减少户外活动,
+aqi_level,,,,,,101～150,三级,轻度污染,橙色,敏感人群症状有轻度加剧，健康人群出现刺激症状,青少年儿童、老年人及心血管系统疾病、呼吸系统疾病患者应减少长时间、高强度的户外锻炼,
+aqi_level,,,,,,151～200,四级,中度污染,红色,进一步加剧敏感人群症状，可能对健康人群心血管系统、呼吸系统有影响,青少年儿童、老年人及心血管系统疾病、呼吸系统疾病患者避免长时间、高强度的户外锻炼，一般人群适量减少户外运动,
+aqi_level,,,,,,201～300,五级,重度污染,紫色,心血管系统和呼吸系统患者症状显著加剧，运动耐受力降低，健康人群普遍出现症状,青少年儿童、老年人和心血管系统疾病、呼吸系统疾病患者应停留在室内，停止户外运动，一般人群减少户外运动,
+aqi_level,,,,,,＞300,六级,严重污染,褐红色,健康人群运动耐受力降低，有明显强烈症状，提前出现某些疾病,青少年儿童、老年人和病人应当留在室内，避免体力消耗，一般人群应避免户外活动,
