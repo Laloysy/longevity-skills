@@ -207,7 +207,11 @@ def test_doses_become_mg_per_week(verified):
     high = run(intervention="vitamin D", dose={"value": 10000, "unit": "IU", "per": "day"})
     assert high["lean"] == "clinician_first" and any("IU" in n for n in high["notes"])
     assert run(intervention="vitamin D", weekly_dose_mg=0.5)["lean"] == "insufficient_human_evidence"
-    assert "weekly_dose_mg" in run(intervention="vitamin D")["missing_facts"]
+    no_dose = run(intervention="vitamin D")
+    assert "weekly_dose_mg" not in no_dose["missing_facts"] and no_dose["lean"] != "needs_facts", \
+        "an unstated dose does not hold the lean back when only dose rules depend on it"
+    assert no_dose["dose_limits"] and all(d["applies"] == "if_dose_exceeds" for d in no_dose["dose_limits"])
+    assert "剂量" in no_dose["lean_zh"], "the lean states its premise about the dose"
     for bad in ({"value": 5, "unit": "drops", "per": "day"}, {"value": 5, "unit": "mg"}, {"value": "x", "unit": "mg", "per": "day"},
                 {"value": 5, "unit": "mg", "every_days": 0}):
         with pytest.raises(LKError):
@@ -285,7 +289,8 @@ def test_every_vocabulary_term_is_used_by_a_rule_or_mapped():
             used |= {c["value"] for c in rule["applies_when"] if c["field"] in ("condition", "medication")}
         for row in item["human_evidence"]:
             used |= set(row.get("population_condition") or [])
-    used |= {t["condition"] for t in raw.get("thresholds") or []}
+            used |= {c["value"] for c in row.get("population_when") or [] if c["field"] in ("condition", "medication")}
+    used |= {t["condition"] for t in raw.get("thresholds") or [] if t.get("condition")}
 
     def reaches(term, seen=()):
         if term in used:
@@ -302,7 +307,7 @@ def test_every_vocabulary_term_is_used_by_a_rule_or_mapped():
 
 def test_conditions_follow_from_numbers_by_sourced_thresholds():
     table = advise.verified_table(json.loads((ROOT / "data" / "interventions.json").read_text(encoding="utf-8")))
-    assert {t["condition"] for t in table["thresholds"]} >= {"child_or_adolescent", "underweight", "anaemia", "iron_deficiency",
+    assert {t.get("condition") for t in table["thresholds"]} >= {"child_or_adolescent", "underweight", "anaemia", "iron_deficiency",
                                                               "hypercalcaemia", "overweight_or_obesity"}
     assert all(t["quote"] and (t["source"].get("doi") or t["source"].get("url")) for t in table["thresholds"])
 

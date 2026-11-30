@@ -1,7 +1,7 @@
 """Fetch the public sources behind data/interventions.json and check every quote against their text.
 
-Every row of the intervention rules table (a caution, a piece of human evidence, a monitoring item) carries a source
-id and a verbatim quote. This script fetches each source's text (FDA label through openFDA, a trial record from
+Every row of the intervention rules table (a caution, a piece of human evidence, a monitoring item, a threshold, a
+classification, and each `also` quote under them) carries a source id and a verbatim quote. This script fetches each source's text (FDA label through openFDA, a trial record from
 ClinicalTrials.gov, open full text from Europe PMC, or a public web page or PDF), normalises it the same way for
 every source, and checks that each quote is one continuous span of that text. Rows whose quote is found are stamped
 `verified: true, verified_by: "quote_match"` with the date; rows whose quote is not found are stamped
@@ -197,8 +197,12 @@ def rows_of(table: Dict[str, Any]) -> Iterator[Tuple[str, Dict[str, Any]]]:
                 yield where, row
                 for j, extra in enumerate(row.get("also") or []):
                     yield f"{where}.also[{j}]", extra
-    for index, row in enumerate(table.get("thresholds") or []):
-        yield f"thresholds[{index}] {row.get('id')}", row
+    for section in ("thresholds", "classifications"):
+        for index, row in enumerate(table.get(section) or []):
+            where = f"{section}[{index}] {row.get('id')}"
+            yield where, row
+            for j, extra in enumerate(row.get("also") or []):
+                yield f"{where}.also[{j}]", extra
 
 
 def check(table: Dict[str, Any], stamp: bool = False, offline: bool = False) -> List[str]:
