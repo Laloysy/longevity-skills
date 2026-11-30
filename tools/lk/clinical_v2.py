@@ -780,7 +780,7 @@ def survival(lib: Library, rows: List[Dict[str, Any]], age: Any, sex: Optional[s
         idx = next((i for i, s in enumerate(c) if s <= q), None)
         life_q[str(q)] = None if idx is None else round(age_f + idx * STEP, 1)
     return {**head, "status": "ok",
-            "outputs": {"survival_probability": {k: round(v, 4) for k, v in core["survival"].items()},
+            "outputs": {"survival_probability": {k: (round(v, 4) if v >= 0.001 else float(f"{v:.3g}")) for k, v in core["survival"].items()},
                         "population_survival_same_age_sex": core["population_survival"],
                         "band_probability": core["band_probability"], "bands_are": "years from now until death",
                         "bands_total_probability": round(sum(core["band_probability"].values()), 4),

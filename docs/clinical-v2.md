@@ -5,7 +5,7 @@
 | | 化验年龄 v2 | 生存模型 v2 |
 | --- | --- | --- |
 | 适用 | 不知道年龄：这些化验“像多少岁的人” | 知道年龄：今后存活多久 |
-| 输出 | 年龄分布（18–80+ 岁逐岁概率），点估计、中位数、90% 区间、任意年龄段概率、P(A 比 B 老) | 5/10/15/20 年存活概率；任意存活时长分段的概率；每段相对同龄同性别人群的似然比；P(A 比 B 活得久)、P(A 去世时年龄更大) |
+| 输出 | 年龄分布（18–110 岁逐岁概率；80 岁以上见下），点估计、中位数、90% 区间、任意年龄段概率、P(A 比 B 老) | 5/10/15/20 年存活概率；任意存活时长分段的概率；每段相对同龄同性别人群的倍数（字段名 `likelihood_ratio`）；P(A 比 B 活得久)、P(A 去世时年龄更大) |
 | 模型 | LightGBM 多分类（5 岁一段），训练时随机遮蔽输入 | 以实际年龄为时间尺度的惩罚 Cox 模型，样条基线 |
 | 训练 | NHANES 2003–2016（C–I 周期） | NHANES 2003–2004、2007–2018（C、E–J 周期）+ 2019 年公开死亡链接文件 |
 | 留出 | 2017–2018（J） | 2005–2006（D，随访 13–14 年） |
@@ -13,7 +13,7 @@
 | 训练脚本 | `tools/reference/fit_lab_age_v2.py` | `tools/reference/fit_survival_v2.py` |
 | 推理 | `tools/lk/clinical_v2.py`（只用标准库） | 同左 |
 
-旧参考模型 `data/reference/nhanes_age_reference.json`（v1，高斯似然）保留：`estimate-age` 顶层仍是 v1 的输出，`v2` 字段是新模型；`assess` 只在 v2 弃权时退回 v1（`--reference always` 两个都给）。
+旧参考模型 `data/reference/nhanes_age_reference.json`（v1，高斯似然）保留：`estimate-age` 顶层仍是 v1 的输出，`v2` 字段是新模型；`assess` 只在 v2 弃权时退回 v1（`--reference always` 两个都给）。`--reference` 只管 v1；化验年龄 v2 和生存模型 v2 由 `--library-models auto|never`（MCP `library_models`）控制，两者互不影响。v1 给会员看的准确度用全体留出数据（全部项目，或用到约 9 项时的 9 项结果）。
 
 ## 数据与排除
 
@@ -55,7 +55,7 @@
 | 处方药数量 | RXDCOUNT（近 30 天） | `--rx-count N` |
 | 处方药类别（16 类） | RXQ_RX 药物编号 → Multum 分类名 | insulin；metformin / sulfonylurea / sglt2_inhibitor / glp1_agonist / dpp4_inhibitor；statin；antihypertensive / ace_inhibitor / arb / beta_blocker / calcium_channel_blocker / thiazide；loop_diuretic；anticoagulant；antiplatelet；digoxin；antianginal / nitrate；inhaled_respiratory / bronchodilator / inhaled_corticosteroid；opioid；antidepressant；chemotherapy / antineoplastic / endocrine_cancer_therapy；corticosteroid；immunosuppressant；thyroid_hormone |
 
-约定：给了 `--condition`（或 `--no-conditions`），列出的算“有”，其余模型里的病按“无”处理，并在 `background_used` 写明“not in the list … taken as absent”；单项不知道可用 JSON 档案的 `conditions_unknown`。用药同理（`--no-medications` 同时令处方药数为 0）。完全没给的背景按缺失处理（见下）。不在词表里的词（如 gout、nsaid）不报错，列入 `not_modelled`。处方药数据来自 NHANES 近 30 天处方药，阿司匹林等非处方药不在内。
+约定：给了 `--condition`（或 `--no-conditions`），列出的算“有”，其余模型里的病按“无”处理，并在 `background_used` 写明“not in the list … taken as absent”；单项不知道可用 JSON 档案的 `conditions_unknown`。用药同理（`--no-medications` 同时令处方药数为 0）。完全没给的背景按缺失处理（见下）。常见中英文叫法（糖尿病、2 型糖尿病、脑卒中、冠心病、二甲双胍、阿托伐他汀、…普利、…沙坦等）由词表映射到上表的词。出现词表映射不了的词（如 gout、nsaid）时，不把其余项当作“没有”：整组病史（或整组用药）按“未知”处理（条件期望填补），`background_used` 与摘要写明，`problems` 给出 `term_not_recognised`。处方药数据来自 NHANES 近 30 天处方药，阿司匹林等非处方药不在内。
 
 ## 方法
 
@@ -64,7 +64,7 @@
 - 特征 48 项化验与体测（白蛋白、ALP、BUN、肌酐、血糖、总胆红素、尿酸、总胆固醇、甘油三酯、HDL、AST、ALT、GGT、LDH、总蛋白、球蛋白、钠、钾、氯、碳酸氢根、钙、磷、血清铁、血常规 15 项含 MPV、HbA1c、CRP、维生素 B12、BMI、身高、体重、腰围、收缩压、舒张压、脉搏）加性别。
 - 目标：14 个年龄段（18–19、20–24、…、75–79、80+）。LightGBM 多分类，15 叶、学习率 0.05，按训练集内 10% 个体早停（511 轮）。
 - 随机遮蔽：每人另造 5 份遮蔽副本，每份每个特征以 U(0.08, 1) 的保留概率随机保留；每个“块”（血常规分类、血常规、血脂、电解质、肝功能、体测、血压、其他）以 0.25 的概率整块去掉；性别以 0.1 的概率隐去。缺失值由树按训练时学到的方向走，不做填补。
-- 推理：段概率在段内均匀摊到每一岁（80+ 是一点），由此得到均值（点估计）、中位数、90% 区间和任意年龄段概率。两人比较 P(A 比 B 老) 把两个分布视为独立计算，平局算一半。
+- 推理：段概率在段内均匀摊到每一岁。80+ 一段化验分不出年龄（训练年龄在 80 截顶），这部分概率按 80 岁以上的稳态人群年龄分布摊到 80–110 岁：权重正比于从 80 岁活到该岁的概率，取自本库生存模型的同性别平均基线；输出 `p_80_and_over` 并写明这一段不是由化验决定的。由此得到均值（点估计）、中位数、90% 区间和任意年龄段概率（如 90+ 不再恒为 0）。两人比较 P(A 比 B 老) 把两个分布视为独立计算，平局算一半。
 - 树导出为紧凑 JSON（7,154 棵），标准库遍历；与 LightGBM 自身预测的最大差 4.5×10⁻⁷。
 - 缺失与年龄的关系（训练集）：腰围缺失者平均 55.9 岁、有值者 47.6 岁（缺失率 4.8%），其他特征缺失与年龄无明显关系；腰围的这一点自然缺失信息被大量随机遮蔽稀释。
 
@@ -72,9 +72,9 @@
 
 1. 以实际年龄为时间尺度的 Cox 比例风险模型：入组年龄 = 检查时年龄 + 0.5，左截断；按性别分层；Breslow 处理并列；岭惩罚，L-BFGS 求解（`fit_survival_v2.cox_fit`，向量化实现，用 lifelines 拟合左截断模型在这个规模上太慢）。惩罚强度在训练集内随机 15% 个体上按 C 指数挑：取 C 不低于最好值 0.0005 的最强惩罚（结果为 3×10⁻²），使共线的指标（BMI/体重/身高、MCV/MCH/血红蛋白等）系数更稳。
 2. 协变量：48 项化验和体测经对数等变换、标准化并截断在 ±5；其中 18 项（BMI、血压、脉搏、血糖、白细胞、血小板、血红蛋白、钾、钠、白蛋白、肌酐、总胆固醇、ALT、钙、碳酸氢根、体重、腰围）另加平方项以容纳 U 形风险；再加上表中的结构化背景（共 31 项：9 种病、吸烟 2 项、自评健康、功能受限、教育、处方药数、16 类处方药）。线性预测子不含年龄项（年龄是时间尺度）。
-3. 基线：用 Poisson 分段指数模型在人年数据上重拟合，`log h(a, t) = s_性别(a) + lp × (θ + γ·min(t, 15))`。`s` 是实际年龄的线性样条（节点 30、45、60、75、90 岁，90 岁以后线性，即 Gompertz 外推），`t` 是检查后的年数，γ 允许化验的作用随时间变化。拟合得 θ ≈ 0.97、γ ≈ 0.006（作用基本不随时间衰减）。
+3. 基线：用 Poisson 分段指数模型在人年数据上重拟合，`log h(a, t) = s_性别(a) + lp × (θ + γ·min(t, 15))`。`s` 是实际年龄的线性样条（节点 30、45、60、75、90 岁，90 岁以后线性，即 Gompertz 外推），`t` 是检查后的年数，γ 允许化验的作用随时间变化。拟合得 θ ≈ 0.985、γ ≈ 0.0057（与 `tools/reference/survival_v2_validation.json` 的 `baseline` 一致；作用基本不随时间衰减）。
 4. 缺项：不按“正常值”填。对每个性别，用训练数据估计 [年龄, 全部协变量] 的多元正态分布（成对完整协方差，特征值截底保证正定）；推理时把缺项换成给定年龄和已知项下的条件期望，平方项用 E[z²] = μ² + σ²；再把条件方差经线性化传到线性预测子，用 7 点 Gauss-Hermite 求积对存活曲线取平均。训练时缺项用同一方法填补。
-5. 输出：存活曲线按 0.25 年步长积分到 115 岁。区间概率 = S(起点) − S(终点)。人群基础概率：训练人群中同性别、年龄 ±3 岁者线性预测子的 10 个分位点（5%、15%、…、95%）各自算一条曲线后平均；似然比 = 个人区间概率 ÷ 人群区间概率。两人比较用两条曲线积分：P(T_A > T_B)，以及 P(A 去世时年龄 > B 去世时年龄)；不用线性预测子之差。
+5. 输出：存活曲线按 0.25 年步长积分到 121 岁（100 岁的人再过 20 年；超过数据的部分沿基线外推，并在 `caveats_zh` 写明），因此 95 岁以上的 20 年存活不会断崖为 0。区间概率 = S(起点) − S(终点)。人群基础概率：训练人群中同性别、年龄 ±3 岁者线性预测子的 10 个分位点（5%、15%、…、95%）各自算一条曲线后平均；“相对同龄同性别人群的倍数”（字段 `likelihood_ratio`）= 个人区间概率 ÷ 人群区间概率。两人比较用两条曲线积分：P(T_A > T_B)，以及 P(A 去世时年龄 > B 去世时年龄)；不用线性预测子之差。
 6. 方法级弃权：缺年龄、缺性别、年龄超出 18–100 岁。只有年龄性别时照常给出（等同同龄同性别人群平均），并在 `caveats_zh` 写明。
 
 ### 与梯度提升生存模型的比较
@@ -83,13 +83,14 @@
 
 ## 接入
 
-- `longevity assess 文本 [--bands …] [--age [A:]62] [--sex [A:]male] [--condition [A:]词] [--no-conditions [A]] [--medication [A:]词] [--no-medications [A]] [--rx-count [A:]N] [--smoking [A:]…] [--self-rated-health [A:]…] [--activity-limited [A:]yes|no] [--education [A:]…] [--profile 档案.json]`
+- `longevity assess 文本 [--people 分人.json] [--bands …] [--age [A:]62] [--sex [A:]male] [--condition [A:]词] [--no-conditions] [--no-conditions-for A] [--medication [A:]词] [--no-medications] [--no-medications-for A] [--rx-count [A:]N] [--smoking [A:]…] [--self-rated-health [A:]…] [--activity-limited [A:]yes|no] [--education [A:]…] [--profile 档案.json]`
   - 年龄未知：`lab_age_v2`；年龄已知：`survival_v2`；文本里恰好两个人：`pair_v2`（P(A 比 B 老)，或 P(A 活得更久)、P(A 去世时更年长)）。
-  - `--bands`：宿主把选项的区间抄成数值区间。年龄未知时是年龄段（如 `18-30,30-45,45+`）；年龄已知时是“从现在到去世的年数”（默认 `0-5,5-10,10-15,15+`）。相邻区间共用的端点归较高一段。
+  - `--bands`：想看的区间。年龄未知时是年龄段（如 `18-30,30-45,45+`，默认按十岁一段）；年龄已知时是“从现在到去世的年数”（默认常用的 5 年间隔 `0-5,5-10,10-15,15+`）。相邻区间共用的端点归较高一段；在连续的年数上 `<5` 表示 [0, 5)；区间重叠报错；区间合起来不足全部概率时输出里写明覆盖了多少。`most_likely_band` 按每岁概率密度挑（不因区间宽而占优），同时给 `median_band`。
+  - `--people`：宿主已经按人分好的文本，JSON `[{"label": "A", "text": "…"}, …]`（MCP 字段 `people`）；文本里人员标记不清时用它。
   - 档案 JSON：单人 `{"age":…, "sex":…, "background": {"conditions": […], "medications": […], "rx_count": 3, "smoking": "former", "self_rated_health": "fair", "activity_limited": "no", "education": "high_school", "conditions_unknown": […]}}`，多人 `{"person_facts": {"A": {…}, "B": {…}}}`。MCP 的 `assess` 工具接受同样的 `background` 和 `person_facts`。
 - `longevity estimate-age`：顶层保留 v1 输出，新增 `v2`；两人时新增 `pair_v2`。
 - 每个结果都回显：`used`（用了哪些值、原文）、`missing`（缺了哪些、怎么处理）、`problems`（单位不认识、数值离谱、重复不一致）、`not_modelled`（给了但模型没用的信息，以及模型本身不涉及的：家族史、基因、饮食、运动量、饮酒、收入、药物剂量与依从性、病程与严重程度等）、`model_card`（训练数据、排除周期、留出成绩、tier）。
-- 单位缺失时，若只有一种换算落在训练人群范围（0.1%–99.9% 分位，放宽一倍）内，就用它并标注 “unit guessed from the value”；否则报单位问题、不用该项。超出范围的值不用。
+- 写了单位但不认识：报单位问题（`unit_not_recognised`），不用该项，不猜。只有没写单位时，若只有一种换算落在训练人群范围（放宽一倍）内，才用它并标注“单位为推测”；否则报单位问题。超出范围的值不用。同一项出现多次且数值不同：所有方法都不用该项，摘要写明。
 - 输出不含任何“建议回答不确定”之类的提示；结论由宿主结合工具看不到的信息作出。
 
 ## 成绩

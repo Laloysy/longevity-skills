@@ -259,6 +259,11 @@ def analyte_of(name: str) -> Optional[str]:
             if found is None:
                 bare = re.sub(r"\s*[(（][^()（）]*[)）]\s*", " ", str(name)).strip()
                 found = _EN_INDEX.get(_fold(bare)) if bare and bare != str(name) else None
+    if found is None and re.search(r"[\u4e00-\u9fff]", str(name)) and re.search(r"[A-Za-z]", str(name)):
+        # "空腹血糖 GLU", "GLU空腹血糖": the Chinese name and the abbreviation side by side
+        zh = "".join(re.findall(r"[\u4e00-\u9fff]+", str(name)))
+        en = " ".join(re.findall(r"[A-Za-z][A-Za-z0-9%\-]*", str(name)))
+        found = _EN_INDEX.get(_fold(zh)) or _EN_INDEX.get(_fold(en)) or _LIB_INDEX.get(_fold(en))
     return found
 
 

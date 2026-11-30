@@ -105,20 +105,19 @@ _REL_SEX = [(re.compile(r"\b(?:mother|mom|wife|daughter|sister)\b|我妈|妈妈|
 _CLAUSE_END = re.compile(r"[.;。；!?！？\n]|,\s+(?=[A-Za-z])|，")
 
 
-def _clause(text: str, start: int, end: int) -> str:
-    """The clause around a match: from the previous clause boundary to the next one."""
-    a = max((m.end() for m in _CLAUSE_END.finditer(text, 0, start)), default=0)
-    m = _CLAUSE_END.search(text, end)
-    return text[a:m.start() if m else len(text)]
-
-
 def _about_someone_else(text: str, start: int, end: int) -> bool:
-    clause = _clause(text, start, end)
-    return bool(_OTHERS.search(clause))
+    """A relative named earlier in the same clause ("his father died at 80", "父亲 80 岁去世"), or right after the match
+    ("a 10-year-old son", "10岁的儿子")."""
+    clause_start = max((m.end() for m in _CLAUSE_END.finditer(text, 0, start)), default=0)
+    after = text[end:end + 24]
+    first_words = " ".join(after.split()[:2])
+    return bool(_OTHERS.search(text[clause_start:start]) or _OTHERS.match(first_words)
+                or _OTHERS.match(re.sub(r"^\s*的?", "", after)))
 
 
 def _age(text: str) -> Optional[float]:
     """The person's own age: the first age-like phrase that is not about a relative and not a duration."""
+    text = text.translate(_FULLWIDTH)
     found = []
     for pattern in _AGE:
         for m in pattern.finditer(text):
@@ -158,8 +157,8 @@ def _label_sex(label: Optional[str]) -> Optional[str]:
 
 # ---- rows ------------------------------------------------------------------------------------------------------------
 _SKIP_ITEMS = {"age", "aged", "年龄", "年纪", "year", "years", "岁"}
-_NOT_ITEMS = re.compile(r"\b(?:born|birth|year|years|date|dated|sampled|collected|visit|page|tel|phone|id|no)\b|"
-                        r"出生|年份|日期|时间|采样|电话|编号|住院号|门诊号|床号|页", re.I)
+_NOT_ITEMS = re.compile(r"\b(?:born|birth|year|years|date|dated|sampled|collected|visit|page|tel|phone|id|no|age|aged|sex|gender)\b|"
+                        r"出生|年份|日期|时间|采样|电话|编号|住院号|门诊号|床号|页|年龄|年纪|性别", re.I)
 _ALPHA_UNITS = {"g", "mg", "ug", "µg", "μg", "mcg", "ng", "pg", "kg", "lb", "lbs", "cm", "mm", "m", "in", "inch", "inches",
                 "ft", "fl", "l", "dl", "ml", "u", "iu", "mu", "ku", "mmhg", "bpm", "mmol", "umol", "µmol", "μmol", "nmol", "pmol",
                 "meq", "kat", "ukat", "µkat", "sec", "s", "min", "h", "hr", "pct", "percent", "ratio", "g/l", "kpa", "mosm"}
@@ -195,7 +194,7 @@ def _number_text(raw: str) -> Optional[str]:
 
 
 def _keep_item(item: str) -> bool:
-    if not item or item.casefold() in _SKIP_ITEMS or _NOT_ITEMS.search(item):
+    if not item or item.casefold() in _SKIP_ITEMS or _NOT_ITEMS.search(item) or aliases.norm_sex(item):
         return False
     if not re.search(r"[A-Za-z\u4e00-\u9fff]", item):  # a name has a letter or a Chinese character
         return False
@@ -218,7 +217,14 @@ def _unit_of_row(unit: str) -> Optional[str]:
     return u
 
 
+# full-width digits, letters, point, slash, percent and space -> ASCII (the Chinese comma and colon stay: they separate)
+_FULLWIDTH = {**{0xFF10 + i: 0x30 + i for i in range(10)}, **{0xFF21 + i: 0x41 + i for i in range(26)},
+              **{0xFF41 + i: 0x61 + i for i in range(26)}, 0xFF0E: 0x2E, 0xFF0F: 0x2F, 0xFF05: 0x25, 0x3000: 0x20,
+              0xFF0D: 0x2D, 0xFF1D: 0x3D, 0xFF3E: 0x5E}
+
+
 def parse_rows(text: str) -> List[Dict[str, str]]:
+    text = re.sub(r"[|｜]", "\t", text.translate(_FULLWIDTH))  # Markdown and plain-text tables: cells become tab-separated
     rows: List[Dict[str, str]] = []
     taken: List[Tuple[int, int]] = []
     for m in _BP.finditer(text):

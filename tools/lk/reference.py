@@ -203,7 +203,8 @@ def estimate_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], b
     meta = load_model(lib)
     head = {"method": "nhanes-age-reference",
             "label_zh": "自建参考模型（美国 NHANES 2011–2016 公开数据训练，2017–2018 留出验证；不是已发表方法）",
-            "source": meta["fitted_on"], "held_out": meta["held_out"], "validation": meta["validation"],
+            "source": meta["fitted_on"], "held_out": meta["held_out"],
+            "validation": {k: v for k, v in meta["validation"].items() if k in ("all", "phenoage_9", "routine_checkup_cn")},
             **lib.stamp()}
     sex = aliases.norm_sex(sex)
     if sex not in ("male", "female"):
