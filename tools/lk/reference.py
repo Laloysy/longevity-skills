@@ -235,17 +235,34 @@ def estimate_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], b
                            f"{meta['validation'].get('longevitybench_like', {}).get('coverage_90')}。"]}
 
 
+def _with_v2(lib: Library, v1: Dict[str, Any], rows: List[Dict[str, Any]], sex: Optional[str], bands: Any) -> Dict[str, Any]:
+    from . import clinical_v2
+    v2 = clinical_v2.lab_age(lib, rows, sex, bands)
+    return {**v1, "v2": clinical_v2.public(v2)}
+
+
 def estimate_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
+    """v1 (Gaussian reference, kept as the fallback) at the top level and lab age v2 under "v2"."""
+    from . import clinical_v2
     payload = {**payload, "panel_text": store.resolve(payload)}
+    bands = payload.get("bands")
     if payload.get("panel_text") is not None:
         people = panel.parse_panel(str(payload["panel_text"]))
         if len(people) > 1:
-            return {"status": "per_person", "people": [
-                {"label": p["label"], **estimate_age(lib, p["rows"], payload.get("sex") or p["sex"], payload.get("bands"))}
-                for p in people]}
+            out = []
+            for p in people:
+                sex = payload.get("sex") or p["sex"]
+                out.append({"label": p["label"], **_with_v2(lib, estimate_age(lib, p["rows"], sex, bands), p["rows"], sex, bands)})
+            result: Dict[str, Any] = {"status": "per_person", "people": out}
+            if len(out) == 2 and all((x.get("v2") or {}).get("status") == "ok" for x in out):
+                pa = clinical_v2.p_older(out[0]["v2"]["distribution"]["p"], out[1]["v2"]["distribution"]["p"])
+                result["pair_v2"] = {"A": out[0]["label"], "B": out[1]["label"], "p_A_older_than_B": round(pa, 3),
+                                     "method": "lab-age-v2 pairwise", "tier": "library_reference"}
+            return result
         person = people[0]
-        return estimate_age(lib, person["rows"], payload.get("sex") or person["sex"], payload.get("bands"))
+        sex = payload.get("sex") or person["sex"]
+        return _with_v2(lib, estimate_age(lib, person["rows"], sex, bands), person["rows"], sex, bands)
     rows = payload.get("measurements") or []
     if not isinstance(rows, list):
         raise LKError("measurements must be a list of {item, value, unit}", "bad_input", 3)
-    return estimate_age(lib, rows, payload.get("sex"), payload.get("bands"))
+    return _with_v2(lib, estimate_age(lib, rows, payload.get("sex"), bands), rows, payload.get("sex"), bands)

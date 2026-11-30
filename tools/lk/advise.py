@@ -32,10 +32,18 @@ CONDITIONS = ("type_1_diabetes", "type_2_diabetes", "eating_disorder", "underwei
               "chronic_kidney_disease", "liver_disease", "active_cancer", "immunosuppressed", "active_infection",
               "recent_cardiac_event", "heart_failure", "uncontrolled_hypertension", "gout", "gallstones", "kidney_stones",
               "hypercalcaemia", "bleeding_disorder", "planned_surgery", "wound_healing", "hyperlipidaemia", "depression",
-              "child_or_adolescent")
+              "child_or_adolescent",
+              # used by survival-v2 (clinical_v2.CONDITION_TERMS)
+              "diabetes", "coronary_heart_disease", "myocardial_infarction", "angina", "stroke", "cancer_history", "copd",
+              "emphysema", "chronic_bronchitis", "hypertension")
 MEDICATIONS = ("insulin", "sulfonylurea", "sglt2_inhibitor", "anticoagulant", "antiplatelet", "immunosuppressant",
                "cyp3a4_inhibitor", "cyp3a4_inducer", "statin", "antihypertensive", "diuretic", "thiazide", "digoxin", "nsaid",
-               "chemotherapy", "live_vaccine_planned")
+               "chemotherapy", "live_vaccine_planned",
+               # used by survival-v2 (clinical_v2.MEDICATION_TERMS)
+               "metformin", "oral_antidiabetic", "glp1_agonist", "dpp4_inhibitor", "ace_inhibitor", "arb", "beta_blocker",
+               "calcium_channel_blocker", "loop_diuretic", "antianginal", "nitrate", "inhaled_respiratory", "bronchodilator",
+               "inhaled_corticosteroid", "opioid", "antidepressant", "antineoplastic", "endocrine_cancer_therapy", "corticosteroid",
+               "thyroid_hormone")
 OPS = {"<": lambda a, b: a < b, "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, ">=": lambda a, b: a >= b}
 # analyte (as the alias table names it) -> (fact, {unit as written: factor to the fact's unit})
 _FROM_LABS = {"hba1c": ("hba1c", {"%": 1.0}), "ldl": ("ldl", {"mmol/l": 1.0, "mg/dl": 1 / 38.67}),

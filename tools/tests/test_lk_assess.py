@@ -40,6 +40,11 @@ def test_published_methods_the_panel_completes_are_run():
 def test_without_age_the_reference_estimate_is_added_and_labelled():
     out = assess.assess(LIB, {"panel_text": PANEL.replace("55-year-old male", "Male")})
     [person] = out["people"]
+    v2 = person["lab_age_v2"]
+    assert v2["status"] == "ok" and v2["tier"] == "library_reference" and person["reference_estimate"] is None, "v1 is the fallback"
+    assert "lab age v2" in out["brief"] and "not a published method" in out["brief"]
+    out = assess.assess(LIB, {"panel_text": PANEL.replace("55-year-old male", "Male"), "include_reference": "always"})
+    [person] = out["people"]
     ref = person["reference_estimate"]
     assert ref and ref["tier"] == "library_reference" and ref["accuracy"]["mae_years"] > 5
     assert 18 <= ref["readouts"]["age_estimate"] <= 90

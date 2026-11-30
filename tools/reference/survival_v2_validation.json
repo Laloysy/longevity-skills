@@ -1,0 +1,369 @@
+{
+ "training": {
+  "data": "NHANES 2003-2004, 2007-2018 (cycles C, E-J) with the public-use linked mortality file (deaths through 2019-12-31)",
+  "held_out": "NHANES 2005-2006 (D)",
+  "excluded_cycles": "1999-2000 and 2001-2002 never read",
+  "n_people": 35521,
+  "deaths": 3046,
+  "person_years": 277170,
+  "max_follow_up_years": 17.1,
+  "penalizer": 0.03,
+  "penalizer_tuning_c": {
+   "0.0001": 0.8415,
+   "0.001": 0.8415,
+   "0.01": 0.8413,
+   "0.03": 0.8412
+  },
+  "fit_seconds": 35.0,
+  "top_coded_left_out": 2223
+ },
+ "baseline": {
+  "male": {
+   "slopes": [
+    0.020452017858167144,
+    -0.016761438861905942,
+    0.06074398063568268,
+    -4.601193844792954e-05,
+    0.04918179135335531,
+    -0.08783452318243744
+   ],
+   "intercept": -5.553939565781241
+  },
+  "female": {
+   "slopes": [
+    -0.018156407761622716,
+    0.09413779348627035,
+    -0.015408741615863183,
+    0.013527190400444011,
+    0.04640536960327502,
+    0.023130123990574143
+   ],
+   "intercept": -7.985213407451178
+  },
+  "theta": 0.9848016789177994,
+  "gamma": 0.005699637151460103,
+  "knots": [
+   30,
+   45,
+   60,
+   75,
+   90
+  ],
+  "t_cap": 15.0
+ },
+ "summary": {
+  "held_out": "NHANES 2005-2006 (D)",
+  "c_index": {
+   "v2_full": 0.9004971227918326,
+   "v2_labs_body_only": 0.8932185841191458,
+   "age_sex_only": 0.8670004771797466,
+   "n": 4702,
+   "deaths": 895
+  },
+  "c_index_phenoage_subset": {
+   "n": 4607,
+   "phenoage": 0.878629035682439,
+   "v2_full_same_people": 0.8998856350228588,
+   "v2_labs_body_only_same_people": 0.8928521889286776,
+   "age_sex_only_same_people": 0.8668508584450326
+  },
+  "calibration_10y": {
+   "v2_full": {
+    "slope": 1.086,
+    "intercept": 0.175,
+    "mean_pred": 0.1281,
+    "observed": 0.1321,
+    "deciles": [
+     {
+      "pred": 0.004,
+      "obs": 0.0,
+      "n": 471
+     },
+     {
+      "pred": 0.007,
+      "obs": 0.004,
+      "n": 470
+     },
+     {
+      "pred": 0.011,
+      "obs": 0.004,
+      "n": 470
+     },
+     {
+      "pred": 0.016,
+      "obs": 0.013,
+      "n": 470
+     },
+     {
+      "pred": 0.022,
+      "obs": 0.009,
+      "n": 470
+     },
+     {
+      "pred": 0.034,
+      "obs": 0.028,
+      "n": 470
+     },
+     {
+      "pred": 0.059,
+      "obs": 0.055,
+      "n": 470
+     },
+     {
+      "pred": 0.119,
+      "obs": 0.143,
+      "n": 470
+     },
+     {
+      "pred": 0.281,
+      "obs": 0.313,
+      "n": 470
+     },
+     {
+      "pred": 0.727,
+      "obs": 0.752,
+      "n": 471
+     }
+    ]
+   },
+   "v2_labs_body_only": {
+    "slope": 1.087,
+    "intercept": 0.186,
+    "mean_pred": 0.1272,
+    "observed": 0.1321,
+    "deciles": [
+     {
+      "pred": 0.004,
+      "obs": 0.0,
+      "n": 471
+     },
+     {
+      "pred": 0.008,
+      "obs": 0.004,
+      "n": 470
+     },
+     {
+      "pred": 0.013,
+      "obs": 0.002,
+      "n": 470
+     },
+     {
+      "pred": 0.017,
+      "obs": 0.013,
+      "n": 470
+     },
+     {
+      "pred": 0.024,
+      "obs": 0.019,
+      "n": 470
+     },
+     {
+      "pred": 0.036,
+      "obs": 0.03,
+      "n": 470
+     },
+     {
+      "pred": 0.062,
+      "obs": 0.06,
+      "n": 470
+     },
+     {
+      "pred": 0.121,
+      "obs": 0.147,
+      "n": 470
+     },
+     {
+      "pred": 0.287,
+      "obs": 0.315,
+      "n": 470
+     },
+     {
+      "pred": 0.7,
+      "obs": 0.73,
+      "n": 471
+     }
+    ]
+   },
+   "age_sex_only": {
+    "slope": 1.058,
+    "intercept": 0.22,
+    "mean_pred": 0.1217,
+    "observed": 0.1321,
+    "deciles": [
+     {
+      "pred": 0.006,
+      "obs": 0.002,
+      "n": 471
+     },
+     {
+      "pred": 0.012,
+      "obs": 0.006,
+      "n": 472
+     },
+     {
+      "pred": 0.017,
+      "obs": 0.012,
+      "n": 509
+     },
+     {
+      "pred": 0.022,
+      "obs": 0.011,
+      "n": 461
+     },
+     {
+      "pred": 0.028,
+      "obs": 0.035,
+      "n": 451
+     },
+     {
+      "pred": 0.042,
+      "obs": 0.044,
+      "n": 458
+     },
+     {
+      "pred": 0.072,
+      "obs": 0.098,
+      "n": 471
+     },
+     {
+      "pred": 0.132,
+      "obs": 0.147,
+      "n": 470
+     },
+     {
+      "pred": 0.271,
+      "obs": 0.305,
+      "n": 485
+     },
+     {
+      "pred": 0.629,
+      "obs": 0.676,
+      "n": 454
+     }
+    ]
+   }
+  },
+  "band_calibration": {
+   "v2_full": {
+    "bands": [
+     "0-5",
+     "5-10",
+     "10+"
+    ],
+    "pred": [
+     0.0671,
+     0.0611,
+     0.8719
+    ],
+    "obs": [
+     0.0623,
+     0.0698,
+     0.8679
+    ],
+    "by_age": {
+     "18-39": {
+      "n": 1897,
+      "pred_10y_death": 0.014,
+      "obs_10y_death": 0.009,
+      "pred_0_5": 0.007,
+      "obs_0_5": 0.003
+     },
+     "40-59": {
+      "n": 1384,
+      "pred_10y_death": 0.055,
+      "obs_10y_death": 0.056,
+      "pred_0_5": 0.024,
+      "obs_0_5": 0.026
+     },
+     "60-69": {
+      "n": 633,
+      "pred_10y_death": 0.165,
+      "obs_10y_death": 0.182,
+      "pred_0_5": 0.078,
+      "obs_0_5": 0.066
+     },
+     "70-79": {
+      "n": 455,
+      "pred_10y_death": 0.358,
+      "obs_10y_death": 0.378,
+      "pred_0_5": 0.175,
+      "obs_0_5": 0.171
+     },
+     "80-85": {
+      "n": 333,
+      "pred_10y_death": 0.7,
+      "obs_10y_death": 0.721,
+      "pred_0_5": 0.421,
+      "obs_0_5": 0.396
+     }
+    }
+   },
+   "v2_labs_body_only": {
+    "bands": [
+     "0-5",
+     "5-10",
+     "10+"
+    ],
+    "pred": [
+     0.066,
+     0.0612,
+     0.8728
+    ],
+    "obs": [
+     0.0623,
+     0.0698,
+     0.8679
+    ],
+    "by_age": {
+     "18-39": {
+      "n": 1897,
+      "pred_10y_death": 0.014,
+      "obs_10y_death": 0.009,
+      "pred_0_5": 0.007,
+      "obs_0_5": 0.003
+     },
+     "40-59": {
+      "n": 1384,
+      "pred_10y_death": 0.051,
+      "obs_10y_death": 0.056,
+      "pred_0_5": 0.023,
+      "obs_0_5": 0.026
+     },
+     "60-69": {
+      "n": 633,
+      "pred_10y_death": 0.161,
+      "obs_10y_death": 0.182,
+      "pred_0_5": 0.075,
+      "obs_0_5": 0.066
+     },
+     "70-79": {
+      "n": 455,
+      "pred_10y_death": 0.357,
+      "obs_10y_death": 0.378,
+      "pred_0_5": 0.17,
+      "obs_0_5": 0.171
+     },
+     "80-85": {
+      "n": 333,
+      "pred_10y_death": 0.708,
+      "obs_10y_death": 0.721,
+      "pred_0_5": 0.424,
+      "obs_0_5": 0.396
+     }
+    }
+   }
+  },
+  "gbm_comparator": {
+   "c_index": 0.9013,
+   "rounds": 414,
+   "calibration_10y": {
+    "slope": 1.031,
+    "intercept": -0.093,
+    "mean_pred": 0.14,
+    "observed": 0.1321
+   },
+   "note": "risk score only: without a baseline beyond 16 years of follow-up it cannot give 20-year survival"
+  },
+  "clinical_cox_v1": "not available: the library has no earlier clinical Cox model to compare with"
+ }
+}

@@ -18,6 +18,35 @@
    "sha256": "934faa022d11161fad23bc8fd2334fd0d155631d60739c900c944104b888cfbc"
   },
   {
+   "id": "lab-age-v2",
+   "path": "data/reference/lab_age_v2.json.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "化验年龄 v2：常规化验和体测（任意子集）对应的年龄分布（5 岁一段的概率），由此得点估计、90% 区间、任意年龄段概率和两人谁更老的概率",
+   "source": "US NHANES 2003-2004 to 2015-2016 public files (adults 18+, not pregnant); held out 2017-2018; 1999-2002 never read",
+   "licence": "US public domain",
+   "derived_by": "tools/reference/fit_lab_age_v2.py (LightGBM multiclass, random input masking; trees exported to JSON)",
+   "used_by": [
+    "estimate-age",
+    "assess"
+   ],
+   "sha256": "f9fb71d240c9b92298f019bc0c277e227d80e0dca6c2a6d8c6bb8fae71419955"
+  },
+  {
+   "id": "survival-v2",
+   "path": "data/reference/survival_v2.json.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "生存模型 v2：按年龄、性别、化验、体测和结构化病史估计 5–20 年存活概率、存活时长分段概率、相对同龄同性别人群的似然比和两人谁活得更久的概率",
+   "source": "US NHANES 2003-2004 and 2007-2018 public files with the NCHS 2019 public-use linked mortality files; held out 2005-2006; 1999-2002 never read",
+   "licence": "US public domain",
+   "derived_by": "tools/reference/fit_survival_v2.py (penalised Cox on attained age, sex-stratified; spline baseline refit by Poisson; per-sex normal for missing inputs)",
+   "used_by": [
+    "assess"
+   ],
+   "sha256": "ba270f489e809f04ed2affdbd700a1ea3ad45d1bcd9a9b0cd657e65fcacc6dab"
+  },
+  {
    "id": "olink-age-direction-ckb",
    "path": "data/reference/olink_age_direction_ckb.csv.gz",
    "kind": "reference",

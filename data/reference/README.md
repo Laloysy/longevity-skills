@@ -6,10 +6,17 @@ uses them as this library's own method.
 | File | Used by | Source | Licence |
 | --- | --- | --- | --- |
 | `nhanes_age_reference.json` | `estimate-age` | Fitted by `tools/reference/fit_nhanes_age.py` on NHANES 2011-2012, 2013-2014, 2015-2016 (adults, not pregnant); held out 2017-2018 | NHANES: US public domain |
+| `lab_age_v2.json.gz` | `estimate-age` (`v2`), `assess` (age unknown) | Fitted by `tools/reference/fit_lab_age_v2.py` on NHANES 2003-2004 to 2015-2016 (adults, not pregnant); held out 2017-2018; LightGBM trees exported as JSON | NHANES: US public domain |
+| `survival_v2.json.gz` | `assess` (age known) | Fitted by `tools/reference/fit_survival_v2.py` on NHANES 2003-2004 and 2007-2018 with the NCHS 2019 public-use linked mortality files; held out 2005-2006 | NHANES and LMF: US public domain |
 | `olink_age_direction_ckb.csv.gz` | `compare-age` (proteomics) | Iona et al., Eur J Epidemiol 2025, doi 10.1007/s10654-025-01311-z, eTable 5 (sex All, main model, exposure Age); values copied, rounded to 5 significant digits | CC BY 4.0 |
 | `dnam_age_direction_gs.csv.gz` | `compare-age` (methylation) | McCartney et al., Genome Med 2020, doi 10.1186/s13073-019-0693-z; Edinburgh DataShare doi 10.7488/ds/2709, Supplementary Table 1 (autosomes); kept CpGs whose discovery and replication t have the same sign and discovery P < 1e-5; z = (t1 + t2) / sqrt(2) | CC BY 4.0 |
 
-None of the three sources is a LongevityBench source. Checked against the benchmark's own source labels on
+None of these sources is a LongevityBench source. Checked against the benchmark's own source labels on
 2026-11-16: its clinical items are NHANES 1999-2000 participants; its methylation items come from 16 named GEO
 series; its proteomic items come from small public Olink Explore cohorts (not UK Biobank). Generation Scotland and
 China Kadoorie Biobank individual data are not on GEO and are not among those cohorts.
+
+The v2 models never read NHANES 1999-2000 or 2001-2002 for fitting, tuning or choosing features (the training scripts
+refuse to load them, and check every training SEQN against the benchmark's exclusion list). 2001-2002 is read only by
+`tools/reference/compare_mortality_2001.py`, which scores the finished survival model. Method, data, results and
+limits: `docs/clinical-v2.md`.

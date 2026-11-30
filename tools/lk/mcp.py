@@ -41,9 +41,13 @@ TOOLS: List[Dict[str, Any]] = [
      "description": "Run everything the library can compute from a person's data in one call. Give panel_text (a pasted lab "
                     "report or panel in any language, or text with two omics profiles) or panel_ref, or measurements with "
                     "age and sex. For each person it runs every published method the data completes (phenotypic age and "
-                    "mortality, eGFR, cardiovascular risk and others); when age is not given it adds the reference estimate "
-                    "of the age the values look like (this library's model, not a published method); for two omics profiles "
-                    "it says which looks older. Each result names its tier and source. Names no method uses come back as "
+                    "mortality, eGFR, cardiovascular risk and others); when age is not given it adds lab age v2 (the age the "
+                    "values look like, as a distribution); when age is given it adds survival v2 (5-20 year survival, "
+                    "years-until-death band probabilities and likelihood ratios against people of the same age and sex); for "
+                    "two people it adds P(A older) or P(A outlives B); both are this library's models, not published methods. "
+                    "Give history as background {conditions, medications, rx_count, smoking, self_rated_health, "
+                    "activity_limited, education} (or person_facts {A: {age, sex, background}} for several people); "
+                    "for two omics profiles it says which looks older. Each result names its tier and source. Names no method uses come back as "
                     "`unmatched`: if one is only spelled differently, call again with name_map. Use this first; use "
                     "run_method for one method's full detail.",
      "inputSchema": {"type": "object", "properties": {
@@ -53,7 +57,12 @@ TOOLS: List[Dict[str, Any]] = [
          "age": {"type": "number"}, "sex": {"type": "string", "enum": ["male", "female"]},
          "name_map": {"type": "object", "additionalProperties": {"type": "string"}},
          "include_reference": {"type": "string", "enum": ["auto", "always", "never"]},
-         "bands": {"type": "string", "description": "age bands for the reference estimate, e.g. '18-30, 30-45, 45-60, 60-75, 75+'"}}}},
+         "bands": {"type": "string", "description": "option ranges as numbers: age bands when age is unknown ('18-30, 30-45, 75+'), "
+                                                    "years-until-death bands when age is known (default '0-5,5-10,10-15,15+')"},
+         "background": {"type": "object", "description": "conditions (list), medications (list; unlisted classes count as not taken), "
+                                                          "rx_count, smoking (never|former|current), self_rated_health "
+                                                          "(excellent|very_good|good|fair|poor), activity_limited (yes|no), education"},
+         "person_facts": {"type": "object", "description": "{label: {age, sex, background}} for a panel with several people"}}}},
     {"name": "find_methods",
      "description": "Find methods for a question or for the data a person has. Give `text` (the person's words) to match "
                     "intents, and/or `have` (measurement names they have) to see which tier-A methods are complete and what "
@@ -276,7 +285,8 @@ def _text(value: Any, what: str) -> str:
 
 def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     if name == "assess":
-        return assess.assess(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "measurements", "age", "sex", "name_map", "include_reference", "bands")
+        return assess.assess(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "measurements", "age", "sex", "name_map", "include_reference", "bands",
+                                                         "background", "person_facts")
                                    if args.get(k) is not None})
     if name == "find_methods":
         out: Dict[str, Any] = {}

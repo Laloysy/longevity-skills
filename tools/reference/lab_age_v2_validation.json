@@ -1,0 +1,487 @@
+{
+ "schema": "longevity-lab-age-v2/1",
+ "name": "lab-age-v2",
+ "tier": "library_reference",
+ "method": "LightGBM multiclass over 5-year age bins, trained with random masking of inputs (any subset works)",
+ "bins": [
+  18,
+  20,
+  25,
+  30,
+  35,
+  40,
+  45,
+  50,
+  55,
+  60,
+  65,
+  70,
+  75,
+  80
+ ],
+ "features": [
+  "albumin",
+  "alkaline_phosphatase",
+  "urea",
+  "creatinine",
+  "glucose",
+  "total_bilirubin",
+  "uric_acid",
+  "total_cholesterol",
+  "triglycerides",
+  "hdl",
+  "ast",
+  "alt",
+  "ggt",
+  "ldh",
+  "total_protein",
+  "globulin",
+  "sodium",
+  "potassium",
+  "chloride",
+  "bicarbonate",
+  "calcium",
+  "phosphorus",
+  "iron",
+  "wbc",
+  "lymphocyte_pct",
+  "monocyte_pct",
+  "neutrophil_pct",
+  "eosinophil_pct",
+  "basophil_pct",
+  "rbc",
+  "hemoglobin",
+  "hematocrit",
+  "mcv",
+  "mch",
+  "mchc",
+  "rdw",
+  "platelets",
+  "mpv",
+  "hba1c",
+  "crp",
+  "vitamin_b12",
+  "bmi",
+  "height",
+  "weight",
+  "waist",
+  "sbp",
+  "dbp",
+  "pulse",
+  "sex"
+ ],
+ "units": {
+  "albumin": "g/L",
+  "alkaline_phosphatase": "U/L",
+  "urea": "mg/dL BUN",
+  "creatinine": "umol/L",
+  "glucose": "mmol/L",
+  "total_bilirubin": "umol/L",
+  "uric_acid": "umol/L",
+  "total_cholesterol": "mmol/L",
+  "triglycerides": "mmol/L",
+  "hdl": "mmol/L",
+  "ast": "U/L",
+  "alt": "U/L",
+  "ggt": "U/L",
+  "ldh": "U/L",
+  "total_protein": "g/L",
+  "globulin": "g/L",
+  "sodium": "mmol/L",
+  "potassium": "mmol/L",
+  "chloride": "mmol/L",
+  "bicarbonate": "mmol/L",
+  "calcium": "mmol/L",
+  "phosphorus": "mmol/L",
+  "iron": "umol/L",
+  "wbc": "10^9/L",
+  "lymphocyte_pct": "%",
+  "monocyte_pct": "%",
+  "neutrophil_pct": "%",
+  "eosinophil_pct": "%",
+  "basophil_pct": "%",
+  "rbc": "10^12/L",
+  "hemoglobin": "g/dL",
+  "hematocrit": "%",
+  "mcv": "fL",
+  "mch": "pg",
+  "mchc": "g/dL",
+  "rdw": "%",
+  "platelets": "10^9/L",
+  "mpv": "fL",
+  "hba1c": "%",
+  "crp": "mg/L",
+  "vitamin_b12": "pmol/L",
+  "bmi": "kg/m^2",
+  "height": "cm",
+  "weight": "kg",
+  "waist": "cm",
+  "sbp": "mmHg",
+  "dbp": "mmHg",
+  "pulse": "/min",
+  "sex": "1 male, 0 female"
+ },
+ "training": {
+  "data": "NHANES 2003-2004 to 2015-2016 (cycles C-I), adults 18+, not pregnant, took part in the blood draw",
+  "held_out": "NHANES 2017-2018 (J)",
+  "excluded_cycles": "1999-2000 and 2001-2002 never read",
+  "n_train_people": 37303,
+  "n_held_out": 5227,
+  "rounds": 511,
+  "augmentation": "5 masked copies per person; each feature kept with a per-row probability U(0.08,1); blocks dropped with p=0.25; sex hidden with p=0.1",
+  "harmonisation": "see tools/reference/nhanes_v2_data.py docstring",
+  "age_top_code": 80,
+  "fit_seconds": 53.8,
+  "export_max_abs_error": 4.454524620833844e-07
+ },
+ "ranges": {
+  "albumin": [
+   28.0,
+   53.0
+  ],
+  "alkaline_phosphatase": [
+   23.0,
+   255.588
+  ],
+  "urea": [
+   3.0,
+   61.0
+  ],
+  "creatinine": [
+   34.476,
+   578.197
+  ],
+  "glucose": [
+   2.775,
+   24.6739
+  ],
+  "total_bilirubin": [
+   0.972,
+   46.17
+  ],
+  "uric_acid": [
+   117.1815,
+   666.176
+  ],
+  "total_cholesterol": [
+   2.3274,
+   9.9388
+  ],
+  "triglycerides": [
+   0.271,
+   14.6357
+  ],
+  "hdl": [
+   0.4913,
+   3.517
+  ],
+  "ast": [
+   11.0,
+   204.14
+  ],
+  "alt": [
+   7.0,
+   204.75
+  ],
+  "ggt": [
+   5.0,
+   545.77
+  ],
+  "ldh": [
+   56.0,
+   344.0
+  ],
+  "total_protein": [
+   56.0,
+   91.0
+  ],
+  "globulin": [
+   17.0,
+   54.0
+  ],
+  "sodium": [
+   128.0,
+   147.0
+  ],
+  "potassium": [
+   2.9,
+   5.5
+  ],
+  "chloride": [
+   90.0,
+   113.0
+  ],
+  "bicarbonate": [
+   17.0,
+   33.0
+  ],
+  "calcium": [
+   2.021,
+   2.7694
+  ],
+  "phosphorus": [
+   0.6686,
+   1.9697
+  ],
+  "iron": [
+   1.79,
+   46.5991
+  ],
+  "wbc": [
+   2.7,
+   20.5248
+  ],
+  "lymphocyte_pct": [
+   7.1144,
+   69.5424
+  ],
+  "monocyte_pct": [
+   1.7144,
+   19.8856
+  ],
+  "neutrophil_pct": [
+   19.3144,
+   87.6
+  ],
+  "eosinophil_pct": [
+   0.0,
+   19.428
+  ],
+  "basophil_pct": [
+   0.0,
+   4.7856
+  ],
+  "rbc": [
+   2.91,
+   6.6078
+  ],
+  "hemoglobin": [
+   8.0219,
+   18.6
+  ],
+  "hematocrit": [
+   25.1219,
+   54.4781
+  ],
+  "mcv": [
+   60.7438,
+   109.6781
+  ],
+  "mch": [
+   18.6219,
+   38.2
+  ],
+  "mchc": [
+   29.7235,
+   37.3
+  ],
+  "rdw": [
+   11.0,
+   23.6
+  ],
+  "platelets": [
+   65.0,
+   599.0
+  ],
+  "mpv": [
+   5.7,
+   12.1
+  ],
+  "hba1c": [
+   4.1,
+   13.9
+  ],
+  "crp": [
+   0.2,
+   106.518
+  ],
+  "vitamin_b12": [
+   61.254,
+   7922.2942
+  ],
+  "bmi": [
+   15.8,
+   64.8386
+  ],
+  "height": [
+   140.3,
+   197.1
+  ],
+  "weight": [
+   38.9846,
+   190.4156
+  ],
+  "waist": [
+   63.0,
+   161.8922
+  ],
+  "sbp": [
+   82.6667,
+   215.191
+  ],
+  "dbp": [
+   25.3333,
+   112.6667
+  ],
+  "pulse": [
+   42.0,
+   120.01
+  ]
+ },
+ "validation": {
+  "all_features": {
+   "n": 5227,
+   "mae": 7.57,
+   "median_ae": 6.02,
+   "r": 0.869,
+   "coverage_90": 0.952,
+   "mean_interval_width": 33.8,
+   "decade_band_accuracy": 0.485,
+   "decade_band_log_loss": 1.186,
+   "decade_band_mean_p_true": 0.381
+  },
+  "guess_training_mean": {
+   "mae": 16.19
+  },
+  "items_kept_random": {
+   "5": {
+    "n": 5227,
+    "mae": 14.36,
+    "median_ae": 13.35,
+    "r": 0.393,
+    "coverage_90": 0.958,
+    "mean_interval_width": 56.0,
+    "decade_band_accuracy": 0.275,
+    "decade_band_log_loss": 1.688,
+    "decade_band_mean_p_true": 0.204
+   },
+   "9": {
+    "n": 5227,
+    "mae": 13.13,
+    "median_ae": 11.84,
+    "r": 0.519,
+    "coverage_90": 0.955,
+    "mean_interval_width": 52.8,
+    "decade_band_accuracy": 0.317,
+    "decade_band_log_loss": 1.606,
+    "decade_band_mean_p_true": 0.231
+   },
+   "15": {
+    "n": 5227,
+    "mae": 11.73,
+    "median_ae": 10.05,
+    "r": 0.635,
+    "coverage_90": 0.949,
+    "mean_interval_width": 48.3,
+    "decade_band_accuracy": 0.363,
+    "decade_band_log_loss": 1.512,
+    "decade_band_mean_p_true": 0.265
+   },
+   "21": {
+    "n": 5227,
+    "mae": 10.56,
+    "median_ae": 8.96,
+    "r": 0.716,
+    "coverage_90": 0.95,
+    "mean_interval_width": 44.5,
+    "decade_band_accuracy": 0.393,
+    "decade_band_log_loss": 1.428,
+    "decade_band_mean_p_true": 0.293
+   },
+   "all": {
+    "n": 5227,
+    "mae": 7.57,
+    "median_ae": 6.02,
+    "r": 0.869,
+    "coverage_90": 0.952,
+    "mean_interval_width": 33.8,
+    "decade_band_accuracy": 0.485,
+    "decade_band_log_loss": 1.186,
+    "decade_band_mean_p_true": 0.381
+   }
+  },
+  "routine_checkup_30": {
+   "n": 5227,
+   "mae": 8.49,
+   "median_ae": 6.98,
+   "r": 0.814,
+   "coverage_90": 0.956,
+   "mean_interval_width": 39.0,
+   "decade_band_accuracy": 0.469,
+   "decade_band_log_loss": 1.264,
+   "decade_band_mean_p_true": 0.347
+  },
+  "by_sex": {
+   "male": {
+    "n": 2538,
+    "mae": 8.1,
+    "median_ae": 6.43,
+    "r": 0.85,
+    "coverage_90": 0.95,
+    "mean_interval_width": 34.5,
+    "decade_band_accuracy": 0.463,
+    "decade_band_log_loss": 1.229,
+    "decade_band_mean_p_true": 0.37
+   },
+   "female": {
+    "n": 2689,
+    "mae": 7.06,
+    "median_ae": 5.58,
+    "r": 0.887,
+    "coverage_90": 0.954,
+    "mean_interval_width": 33.2,
+    "decade_band_accuracy": 0.506,
+    "decade_band_log_loss": 1.146,
+    "decade_band_mean_p_true": 0.391
+   }
+  },
+  "old_reference_model": {
+   "all_features": {
+    "n": 5227,
+    "mae": 9.74,
+    "median_ae": 7.3,
+    "r": 0.755,
+    "coverage_90": 0.782
+   },
+   "routine_checkup_30": {
+    "n": 5227,
+    "mae": 10.08,
+    "median_ae": 8.1,
+    "r": 0.721,
+    "coverage_90": 0.851
+   }
+  }
+ },
+ "missingness_vs_age": {
+  "crp": {
+   "missing_share": 0.297,
+   "mean_age_missing": 47.7,
+   "mean_age_present": 48.1
+  },
+  "vitamin_b12": {
+   "missing_share": 0.478,
+   "mean_age_missing": 48.0,
+   "mean_age_present": 48.0
+  },
+  "waist": {
+   "missing_share": 0.048,
+   "mean_age_missing": 55.9,
+   "mean_age_present": 47.6
+  },
+  "sbp": {
+   "missing_share": 0.04,
+   "mean_age_missing": 48.3,
+   "mean_age_present": 48.0
+  },
+  "dbp": {
+   "missing_share": 0.044,
+   "mean_age_missing": 50.0,
+   "mean_age_present": 47.9
+  },
+  "pulse": {
+   "missing_share": 0.035,
+   "mean_age_missing": 47.1,
+   "mean_age_present": 48.0
+  }
+ }
+}
