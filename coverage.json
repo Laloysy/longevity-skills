@@ -3285,9 +3285,10 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 7,
+          "papers": 8,
           "skills": [
             "audit-c",
+            "fib4-hiv-hcv",
             "fib4-index",
             "finnish-diabetes-risk-score",
             "genome-wide-polygenic-score",
@@ -3295,7 +3296,7 @@
             "sarc-f",
             "stop-bang"
           ],
-          "latest": "2026-11-29",
+          "latest": "2026-11-30",
           "reference": 7,
           "covered": 0,
           "missing": [
@@ -5668,17 +5669,18 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 7,
+          "papers": 8,
           "skills": [
             "alcohol-burden-of-proof",
             "ckd-epi-2021-egfr",
+            "fib4-hiv-hcv",
             "fruit-vegetable-risk-lookup",
             "hotspot-somatic-sweep",
             "nonoccupational-activity-risk",
             "omniage-mitotic-clonal-hematopoiesis",
             "share-intrinsic-capacity-domains"
           ],
-          "latest": "2026-11-25",
+          "latest": "2026-11-30",
           "reference": 7,
           "covered": 1,
           "missing": [
