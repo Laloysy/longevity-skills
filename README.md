@@ -275,6 +275,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/accelerometry-mortality-dose-response/` — 见「身体活动」。
 
+## 人群相对风险
+
+- `skills/nut-intake-risk-lookup/` — 见「坚果摄入」。
+
 ## 代谢与心血管
 
 - `skills/finnish-diabetes-risk-score/` — 用年龄、腰围、BMI和四项问卷计算原版七项糖尿病风险筛查分数。
@@ -327,6 +331,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 吸烟与疾病风险
 
 - `skills/smoking-burden-of-proof/` — 按当前吸烟者的累计包年或每日支数，在论文印出的暴露点查相对风险与不确定区间。
+
+## 坚果摄入
+
+- `skills/nut-intake-risk-lookup/` — 按日常坚果摄入克数查询论文印出的人群相对风险；点间只展示相邻表值。
 
 ## 多基因评分
 
@@ -387,6 +395,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/smoking-cessation-mortality-lookup/` — 见「吸烟」。
 
+## 抗阻训练
+
+- `skills/protein-ret-breakpoint/` — 见「饮食与营养」。
+
 ## 死亡风险
 
 - `skills/accelerometry-mortality-dose-response/` — 见「身体活动」。
@@ -417,6 +429,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/alcohol-burden-of-proof/` — 见「饮食与营养」。
 
+## 癌症风险与筛查
+
+- `skills/plcom2012-lung-cancer-risk/` — 用吸烟史、年龄和病史估计六年肺癌风险。
+
 ## 睡眠
 
 - `skills/insomnia-severity-index/` — 用过去两周七项失眠自评分计算ISI总分及严重程度筛查分档。
@@ -429,6 +445,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 睡眠与昼夜节律
 
 - `skills/epworth-sleepiness-scale/` — 把已完成ESS问卷的八项分数相加，读出日间容易打瞌睡的程度。
+- `skills/pittsburgh-sleep-quality-index/` — 用过去一个月的睡眠问卷回答计算PSQI七个分量、总分与睡眠质量筛查分组。
 
 ## 糖代谢
 
@@ -444,6 +461,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 ## 肝脏与代谢
 
+- `skills/fib4-hiv-hcv/` — 用年龄、肝酶和血小板计算 HIV/HCV 合并感染原研究的 FIB-4 肝纤维化指数。
 - `skills/fib4-index/` — 用年龄、肝酶和血小板计算脂肪肝成人的 FIB-4 纤维化指数。
 
 ## 肾脏
@@ -479,6 +497,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 认知与脑
 
 - `skills/mini-mental-state/` — 用施测者记录的 MMSE 各项得分计算两部分小计与总分，不作痴呆诊断。
+- `skills/montreal-cognitive-assessment/` — 把专业施测后的MoCA分项得分相加，按受教育年数校正，核对原文认知筛查切点。
 
 ## 跌倒与肌肉
 
@@ -541,6 +560,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/alcohol-burden-of-proof/` — 用自己的每日平均纯酒精摄入量，查阅论文中各疾病相对于无饮酒的风险比及不确定性区间；不推算个人患病概率。
 - `skills/chinese-healthy-eating-index/` — 用每日食物标准份数、总能量、烹调油、钠、添加糖和酒精摄入计算中国健康膳食指数 CHEI。
+- `skills/protein-ret-breakpoint/` — 用体重和每日总蛋白摄入量，对照抗阻训练研究的探索性摄入断点。
 - `skills/vegetable-tmrel-gap/` — 用饮食记录中的蔬菜日均克数，计算与论文蔬菜摄入参考范围的差距。
 - `skills/whole-grain-dose-response/` — 按每日全谷物食品摄入量匹配论文中的群体相对风险及置信区间。
 
@@ -551,6 +571,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 骨质疏松
 
 - `skills/frax-uk-risk-lookup/` — 见「骨折」。
+
+## 骨质疏松与肌少症筛查
+
+- `skills/osta-handgrip-screen/` — 用年龄、体重和优势手平均握力，计算OSTA分档与可能骨肌减少症联合筛查结果。
 
 ## 只收录，不参与个人调度
 
