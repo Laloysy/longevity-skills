@@ -760,7 +760,8 @@ def validate(a):
                     for pn, pv in priors.items():
                         lp = None if pv is None else log_prior(*pv)
                         pm, plo, phi = summary(post_from(ll, temperature(T_table, n), lp))
-                        conflict = pv is not None and (hi < pv[0] - 3 or lo > pv[1] + 3)  # no-prior interval misses the prior
+                        # the engine's rule (dnam_age.PRIOR_CONFLICT_P): >= 90% of the no-prior posterior outside the prior
+                        conflict = pv is not None and float(post_from(ll, temperature(T_table, n))[(GRID < pv[0]) | (GRID > pv[1])].sum()) >= 0.9
                         pr_rows[pn].append((abs(pm - age), plo - 0.5 <= age <= phi + 0.5, conflict))
             est.append(level == "estimate")
             errs.append(abs(med - age))
@@ -805,11 +806,20 @@ def card(a):
     size = a.out_params.stat().st_size
     rnd = {k: v for k, v in single.items()}
     picks = [k for k in ("random_100", "random_500", "random_2000") if k in rnd]
+    lv = val.get("by_evidence_level") or {}
+    est = lv.get("estimate") or {}
+    # the summary cites the results at the thresholds actually shipped: what share of each draw size is labelled
+    # `estimate`, and the error of the results labelled `estimate` (reported after the thresholds were chosen)
     summary = (f"{val['series']} (EPIC v2, {val['people']} people): mean error "
                + " / ".join(str(rnd[k]["mae"]) for k in picks) + " years with "
                + " / ".join(str(rnd[k]["median_cpgs_matched"]) for k in picks) + " CpGs used (100 / 500 / 2000 drawn at random), "
                f"against {rnd[picks[0]]['baseline_mae']} for always guessing the training median; 90% intervals covered "
-               + " / ".join(str(rnd[k]["coverage_90"]) for k in picks))
+               + " / ".join(str(rnd[k]["coverage_90"]) for k in picks)
+               + (f"; at the shipped evidence thresholds ({ev['min_cpgs_for_estimate']} CpGs, information {ev['min_info_for_estimate']}) "
+                  "the share labelled estimate is " + " / ".join(str(rnd[k].get("estimate_share")) for k in picks)
+                  + f", and the {est.get('people_draws')} result(s) labelled estimate have mean error {est.get('mae')} years against {est.get('baseline_mae')} "
+                  f"(training median) and {est.get('own_median_baseline_mae')} (the series' own median)"
+                  if est.get("mae") is not None else ""))
     meta = {
         "schema": "longevity-dnam-partial-age/1",
         "knots": KNOTS, "factors": N_FACTORS, "clip_sd": CLIP, "sd_floor": FLOOR, "min_cpgs": 5, "prior_soft_years": 3.0,

@@ -69,9 +69,9 @@
   "how": "logistic regression without intercept on logit(vote share) and logit(posterior P(A older)), fitted on pairs within left-out training series; used only if it was at least as accurate as the vote at every CpG count"
  },
  "evidence": {
-  "min_cpgs_for_estimate": 6,
-  "min_info_for_estimate": 0.104,
-  "rule": "chosen on training series left out in turn (no external data): below this many CpGs used, or below this summed information score, the left-out mean error was not 2 years better than always guessing the median age of the other training series in every left-out series with an age spread, so results are labelled corroborating only",
+  "min_cpgs_for_estimate": 656,
+  "min_info_for_estimate": 12.117,
+  "rule": "chosen on training series left out in turn (no external data): below this many CpGs used, or below this summed information score, the left-out mean error was not 2 years better than always guessing that left-out series' own median age in every left-out series with an age spread, so results are labelled corroborating only",
   "series_used": [
    "GSE40279",
    "GSE87571"
@@ -216,126 +216,126 @@
      "GSE40279": {
       "median_cpgs": 3,
       "mae": 17.24,
-      "baseline_mae": 37.01
+      "baseline_mae": 11.34
      },
      "GSE87571": {
       "median_cpgs": 3,
       "mae": 16.22,
-      "baseline_mae": 17.06
+      "baseline_mae": 16.94
      }
     },
     "50": {
      "GSE40279": {
       "median_cpgs": 6,
       "mae": 16.45,
-      "baseline_mae": 36.9
+      "baseline_mae": 11.38
      },
      "GSE87571": {
       "median_cpgs": 3,
       "mae": 16.06,
-      "baseline_mae": 19.57
+      "baseline_mae": 16.93
      }
     },
     "100": {
      "GSE40279": {
       "median_cpgs": 13,
       "mae": 16.63,
-      "baseline_mae": 37.08
+      "baseline_mae": 11.43
      },
      "GSE87571": {
       "median_cpgs": 5,
       "mae": 14.64,
-      "baseline_mae": 19.67
+      "baseline_mae": 17.42
      }
     },
     "200": {
      "GSE40279": {
       "median_cpgs": 26,
       "mae": 16.91,
-      "baseline_mae": 37.08
+      "baseline_mae": 11.43
      },
      "GSE87571": {
       "median_cpgs": 9,
       "mae": 13.37,
-      "baseline_mae": 19.57
+      "baseline_mae": 17.41
      }
     },
     "500": {
      "GSE40279": {
       "median_cpgs": 65,
       "mae": 14.96,
-      "baseline_mae": 37.08
+      "baseline_mae": 11.43
      },
      "GSE87571": {
       "median_cpgs": 22,
       "mae": 11.21,
-      "baseline_mae": 19.58
+      "baseline_mae": 17.39
      }
     },
     "1000": {
      "GSE40279": {
       "median_cpgs": 129,
       "mae": 11.66,
-      "baseline_mae": 37.08
+      "baseline_mae": 11.43
      },
      "GSE87571": {
       "median_cpgs": 45,
       "mae": 9.37,
-      "baseline_mae": 19.58
+      "baseline_mae": 17.39
      }
     },
     "2000": {
      "GSE40279": {
       "median_cpgs": 259,
       "mae": 9.86,
-      "baseline_mae": 37.08
+      "baseline_mae": 11.43
      },
      "GSE87571": {
       "median_cpgs": 89,
       "mae": 8.49,
-      "baseline_mae": 19.58
+      "baseline_mae": 17.39
      }
     },
     "5000": {
      "GSE40279": {
       "median_cpgs": 656,
       "mae": 9.21,
-      "baseline_mae": 37.08
+      "baseline_mae": 11.43
      },
      "GSE87571": {
       "median_cpgs": 223,
       "mae": 8.05,
-      "baseline_mae": 19.58
+      "baseline_mae": 17.39
      }
     },
     "20000": {
      "GSE40279": {
       "median_cpgs": 2623,
       "mae": 8.12,
-      "baseline_mae": 37.08
+      "baseline_mae": 11.43
      },
      "GSE87571": {
       "median_cpgs": 893,
       "mae": 6.69,
-      "baseline_mae": 19.58
+      "baseline_mae": 17.39
      }
     },
     "0": {
      "GSE40279": {
       "median_cpgs": 5000,
       "mae": 6.8,
-      "baseline_mae": 37.08
+      "baseline_mae": 11.43
      },
      "GSE87571": {
       "median_cpgs": 2712,
       "mae": 6.36,
-      "baseline_mae": 19.58
+      "baseline_mae": 17.39
      }
     }
    },
    "info_edge_by_series": {
-    "GSE40279": 0.011367466688430179,
-    "GSE87571": 0.10405540737642542
+    "GSE40279": 12.116574834431486,
+    "GSE87571": 0.2707049243512645
    }
   },
   "calibration_leave_one_series_out": {
@@ -418,6 +418,7 @@
      "coverage_90": 0.934,
      "decade_accuracy": 0.132,
      "uninformative_share": 0.078,
+     "estimate_share": 0.0,
      "baseline_mae": 18.41,
      "baseline_decade_accuracy": 0.12
     },
@@ -429,6 +430,7 @@
      "coverage_90": 0.964,
      "decade_accuracy": 0.202,
      "uninformative_share": 0.018,
+     "estimate_share": 0.0,
      "baseline_mae": 18.41,
      "baseline_decade_accuracy": 0.12
     },
@@ -440,6 +442,7 @@
      "coverage_90": 0.972,
      "decade_accuracy": 0.2,
      "uninformative_share": 0.006,
+     "estimate_share": 0.0,
      "baseline_mae": 18.41,
      "baseline_decade_accuracy": 0.12
     },
@@ -451,6 +454,7 @@
      "coverage_90": 0.978,
      "decade_accuracy": 0.26,
      "uninformative_share": 0.004,
+     "estimate_share": 0.0,
      "baseline_mae": 18.41,
      "baseline_decade_accuracy": 0.12
     },
@@ -462,6 +466,7 @@
      "coverage_90": 0.996,
      "decade_accuracy": 0.29,
      "uninformative_share": 0.002,
+     "estimate_share": 0.002,
      "baseline_mae": 18.41,
      "baseline_decade_accuracy": 0.12
     },
@@ -473,20 +478,23 @@
      "coverage_90": 0.966,
      "decade_accuracy": 0.12,
      "uninformative_share": 0.906,
+     "estimate_share": 0.0,
      "baseline_mae": 18.41,
      "baseline_decade_accuracy": 0.12
     }
    },
    "by_evidence_level": {
     "estimate": {
-     "people_draws": 2495,
-     "mae": 13.68,
-     "baseline_mae": 18.39
+     "people_draws": 1,
+     "mae": 16.02,
+     "baseline_mae": 25.02,
+     "own_median_baseline_mae": 26.0
     },
     "corroborating_only": {
-     "people_draws": 5,
-     "mae": 49.02,
-     "baseline_mae": 28.39
+     "people_draws": 2499,
+     "mae": 13.75,
+     "baseline_mae": 18.41,
+     "own_median_baseline_mae": 18.39
     }
    },
    "prior": {
@@ -499,12 +507,12 @@
      "adults_18_plus": {
       "mae": 14.84,
       "coverage_90": 0.956,
-      "conflict_flagged": 0.002
+      "conflict_flagged": 0.004
      },
      "wrong_children_0_17": {
       "mae": 36.12,
       "coverage_90": 0.098,
-      "conflict_flagged": 0.598
+      "conflict_flagged": 0.88
      }
     },
     "random_500": {
@@ -521,7 +529,7 @@
      "wrong_children_0_17": {
       "mae": 35.36,
       "coverage_90": 0.092,
-      "conflict_flagged": 0.726
+      "conflict_flagged": 0.932
      }
     }
    },
@@ -530,74 +538,74 @@
     "by_table": {
      "gs": {
       "50": {
-       "pairs": 500,
-       "vote": 0.658,
-       "posterior": 0.672
+       "pairs": 300,
+       "vote": 0.693,
+       "posterior": 0.68
       },
       "200": {
-       "pairs": 500,
+       "pairs": 300,
        "vote": 0.66,
-       "posterior": 0.748
+       "posterior": 0.717
       },
       "1000": {
-       "pairs": 500,
-       "vote": 0.676,
-       "posterior": 0.88
+       "pairs": 300,
+       "vote": 0.68,
+       "posterior": 0.857
       }
      },
      "dir_gs_nsphs": {
       "50": {
-       "pairs": 500,
-       "vote": 0.664,
-       "posterior": 0.672
+       "pairs": 300,
+       "vote": 0.707,
+       "posterior": 0.68
       },
       "200": {
-       "pairs": 500,
-       "vote": 0.648,
-       "posterior": 0.748
+       "pairs": 300,
+       "vote": 0.647,
+       "posterior": 0.717
       },
       "1000": {
-       "pairs": 500,
-       "vote": 0.666,
-       "posterior": 0.88
+       "pairs": 300,
+       "vote": 0.67,
+       "posterior": 0.857
       }
      },
      "dir_gs_nsphs_gs23": {
       "50": {
-       "pairs": 500,
-       "vote": 0.68,
-       "posterior": 0.672
+       "pairs": 300,
+       "vote": 0.727,
+       "posterior": 0.68
       },
       "200": {
-       "pairs": 500,
-       "vote": 0.65,
-       "posterior": 0.748
+       "pairs": 300,
+       "vote": 0.66,
+       "posterior": 0.717
       },
       "1000": {
-       "pairs": 500,
+       "pairs": 300,
        "vote": 0.69,
-       "posterior": 0.88
+       "posterior": 0.857
       }
      }
     },
     "fusion": {
      "50": {
-      "pairs": 500,
-      "vote": 0.68,
-      "posterior": 0.672,
-      "fused": 0.712
+      "pairs": 300,
+      "vote": 0.727,
+      "posterior": 0.68,
+      "fused": 0.747
      },
      "200": {
-      "pairs": 500,
-      "vote": 0.65,
-      "posterior": 0.748,
-      "fused": 0.76
+      "pairs": 300,
+      "vote": 0.66,
+      "posterior": 0.717,
+      "fused": 0.743
      },
      "1000": {
-      "pairs": 500,
+      "pairs": 300,
       "vote": 0.69,
-      "posterior": 0.88,
-      "fused": 0.862
+      "posterior": 0.857,
+      "fused": 0.867
      }
     },
     "fusion_weights": [
@@ -605,7 +613,7 @@
      0.8804368031679057
     ]
    },
-   "summary": "GSE246337 (EPIC v2, 500 people): mean error 15.05 / 11.43 / 9.75 years with 29 / 148 / 596 CpGs used (100 / 500 / 2000 drawn at random), against 18.41 for always guessing the training median; 90% intervals covered 0.964 / 0.978 / 0.996"
+   "summary": "GSE246337 (EPIC v2, 500 people): mean error 15.05 / 11.43 / 9.75 years with 29 / 148 / 596 CpGs used (100 / 500 / 2000 drawn at random), against 18.41 for always guessing the training median; 90% intervals covered 0.964 / 0.978 / 0.996; at the shipped evidence thresholds (656 CpGs, information 12.117) the share labelled estimate is 0.0 / 0.0 / 0.002, and the 1 result(s) labelled estimate have mean error 16.02 years against 25.02 (training median) and 26.0 (the series' own median)"
   }
  }
 }
