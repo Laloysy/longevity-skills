@@ -9,14 +9,21 @@ Three checks.
      - exam wording: 考场, 考题, 考卷;
      - the time-point key week_6 or the key follow_up;
      - an instruction to emit "uncertain", or uncertain / cannot_tell used as an answer value;
-     - "option ranges" wording (copying a question's answer options into a tool argument);
-     - a benchmark score: a percentage correct / accuracy / 准确率 / 答对 / 成绩 / 门槛 next to a benchmark name or the
-       word benchmark / 基准;
+     - abstain wording: "unsure" / "not sure" as an answer, "cannot be distinguished", "cannot be told apart";
+     - "option ranges" wording, or wording that copies a question's answer choices into a tool argument;
+     - a set or list of the words option / options (skipping a question's option lines);
+     - one survey's codebook labels used as parsing rules ("Blood pres", "rdg", "60 sec. pulse", "kg/m**2",
+       "NHANES codebook"), also when written as regex source (60\s*sec\.\s*pulse);
+     - a benchmark score: a score word (accuracy, score, percent, rank, 准确率, 答对, 名次 ...) and a number next to a
+       benchmark name, the abbreviation LB, or the word benchmark / 基准; or a benchmark name next to a proportion
+       (0.94) or a percentage (82%, 71 percent);
      - in runtime code (tools/lk/) and the host package (agent/) only: a benchmark name (LongevityBench,
-       AgingAgentBench). docs/ and skills/ may name a benchmark (provenance, exclusion), but not its items or scores.
-   The guard's own source and its test are not scanned (they spell the patterns). PENDING lists findings in files that
-   another change is rewriting; they are reported as pending, do not fail the run, and a pending entry that no longer
-   matches is reported so it can be removed.
+       AgingAgentBench), also spelled in pieces ("Longevity" + "Bench", r"longevity[\s_-]*bench", adjacent literals).
+       docs/ and skills/ may name a benchmark (provenance, exclusion), but not its items or scores.
+   Each rule runs only on the lines holding one of its key words (PREFILTER). The guard's own source and its test are
+   not scanned (they spell the patterns). PENDING lists findings in files that another change is rewriting; they are
+   reported as pending, do not fail the run, and a pending entry that no longer matches is reported so it can be
+   removed.
 
 2. Overlap with the benchmark texts (optional, only on a machine that has them):
    ~/longevity-bench-eval/data/benchmark/*.parquet and ~/longevity-bench-eval/jarchow/benchmark_longevity_data.yaml.
@@ -27,12 +34,16 @@ Three checks.
    Needs pyarrow for the parquet; without it that file is skipped and the report says so.
 
 3. Test individuals (optional, only on a machine that has the exclusion list
-   ~/longevity-bench-eval/splits/longevitybench_test_individuals.json). Every NHANES SEQN, GEO GSM and GTEx donor id
-   on the list is hashed (SHA-256, in memory); the whole repository is searched for ids of the same kind (GSM<digits>,
-   GTEX-<donor>[-...], and numbers written as a SEQN: "SEQN 10", "seqn": 10, a SEQN column of a table) and each one is
-   hashed and looked up. A hit is reported by file, line and kind only, never the id. tests/reference_repro/ is the
-   one place allowed to hold test individuals (raw inputs of a paper's printed example, not shipped); its hits are
-   counted separately and do not fail the run.
+   ~/longevity-bench-eval/splits/longevitybench_test_individuals.json). Every id key of the list is covered (ID_KEYS):
+   NHANES SEQN, GEO GSM and GSE, GTEx donors and samples, Olink sample ids; keys that hold no ids (NOT_IDS: survey
+   cycles, gene symbols, the note) are named as such, and an unknown key is reported. The listed ids are hashed
+   (SHA-256, in memory); the whole repository (gzip files unpacked) is searched for ids of the same kind (GSM<digits>,
+   GSE<digits>, GTEX-<donor>[-...], tokens shaped like the listed Olink ids, numbers written as a SEQN: "SEQN 10",
+   "seqn": 10, a table column whose name contains seqn, a JSON key containing seqn and the numbers under it, a JSON
+   split table with a seqn column) and each one is hashed and looked up. A hit is reported by file, line and kind only,
+   never the id. tests/reference_repro/ is the one place allowed to hold test individuals (raw inputs of a paper's
+   printed example, not shipped); a GEO test series named in docs/ (how the exclusion was checked) is a data set, not a
+   person, and is allowed there. Allowed hits are counted separately and do not fail the run.
 
 Usage:
   python3 -m tools.ci.guard                 # check 1, and checks 2 and 3 when their files exist
@@ -80,22 +91,55 @@ RULES: List[Tuple[str, "re.Pattern[str]"]] = [
                                                 + "uncertain|cannot tell" + r")\b")),
 ]
 
-_BENCH = r"(?:\bbench(?:mark)?s?\b|基准|longevity\s*bench|aging\s*agent\s*bench)"
-_SCORE = r"(?:%\s*(?:correct|accura\w*)|\baccura\w*|准确率|正确率|答对|成绩|名次|门槛|得分)"
+# A benchmark: the generic words, the two names (also written with a space, _ or -), and the abbreviation LB (upper case
+# only, so the unit lb is not one).
+_NAMED = r"(?:longevity[\s_-]*bench\w*|aging[\s_-]*agent[\s_-]*bench\w*|(?-i:\bLB\b))"
+_BENCH = r"(?:\bbench(?:mark)?s?\b|基准|" + _NAMED + ")"
+_SCORE = (r"(?:%\s*(?:correct|accura\w*)|\baccura\w*|\bscor(?:e|es|ed|ing)\b|\bpercent\b|\brank(?:ed|ing|s)?\b|"
+          r"准确率|正确率|答对|成绩|名次|排名|门槛|得分)")
 RULES += [
     ("option-ranges wording", re.compile(r"(?i)\boption\s+ranges?\b|选项的?区间|抄选项")),
+    # copying a question's answer choices into a tool argument
+    ("answer-choices wording", re.compile(
+        r"(?i)\banswer\s+choices?\b|\b(?:copy|copies|copied|copying|paste|pass|put|feed)\s+(?:in\s+)?(?:the\s+|its\s+|their\s+)?"
+        r"(?:question'?s?\s+)?(?:answer\s+)?(?:choices|options)\b|题目(?:里|中)?的?选项|把选项")),
+    # a set, list or tuple of the words option / options (skipping a question's option lines while parsing)
+    # (a subscript such as j["options"] is not one: "[" right after a name, ] or ) is an index)
+    ("option-skip set", re.compile(r"(?i)(?:[{(,]|(?<![\w\])\]])\[)\s*[\"']options?[\"']\s*(?:,\s*[\"']options?[\"']\s*)*,?\s*[\]})]")),
+    # parsing written for one survey's codebook labels instead of general structure
+    ("codebook wording", re.compile(r"(?i)\bblood\s+pres\b|\brdg\b|\b60\s*sec\.?\s*pulse\b|kg/m\*\*2|\bNHANES\s+codebook\b")),
+    # wording that leads the host to abstain (answers are always a prediction with its certainty)
+    ("abstain wording", re.compile(
+        r"(?i)[\"'`](?:unsure|not\s+sure|undecided)[\"'`]|\b(?:answer|reply|respond|say|output|return|choose)\w*\s+"
+        r"(?:with\s+|that\s+)?[\"'`]?(?:unsure|not\s+sure|undecided)\b|\b(?:cannot|can't|can\s+not)\s+be\s+"
+        r"(?:distinguished|told\s+apart)\b")),
     ("benchmark score", re.compile(r"(?i)\d+(?:\.\d+)?\s*%\s*(?:correct|accura\w*)\b[^\n]{0,80}" + _BENCH)),
     ("benchmark score", re.compile(r"(?i)" + _BENCH + r"[^\n]{0,60}?" + _SCORE + r"[^\n]{0,24}?\d")),
     ("benchmark score", re.compile(r"(?i)" + _SCORE + r"[^\n]{0,24}?\d[^\n]{0,60}?" + _BENCH)),
+    # a named benchmark next to a proportion (0.94) or a percentage (82%, 71 percent), with or without a score word
+    ("benchmark score", re.compile(r"(?i)" + _NAMED + r"[^\n]{0,60}?(?<![\d.])(?:0\.\d{2,}\b|\d{1,3}(?:\.\d+)?\s*(?:%|percent\b))")),
+    ("benchmark score", re.compile(r"(?i)(?<![\d.])(?:0\.\d{2,}\b|\d{1,3}(?:\.\d+)?\s*(?:%|percent\b))[^\n]{0,40}?\bon\s+(?:the\s+)?"
+                                   + _NAMED)),
 ]
 # Rules that apply only under some top-level paths.
 SCOPED_RULES: List[Tuple[str, Tuple[str, ...], "re.Pattern[str]"]] = [
     ("benchmark name in runtime code or the host package", ("tools/lk/", "agent/"),
-     re.compile(r"(?i)longevity\s*bench|aging\s*agent\s*bench")),
+     re.compile(r"(?i)longevity[\s_-]*bench|aging[\s_-]*agent[\s_-]*bench")),
 ]
+# The same names spelled in pieces, in the same places: string literals joined by + or by adjacency, regex escapes and
+# character classes between the letters ("Longevity" + "Bench", r"longevity[\s_-]*bench", "aging" "agent" "bench").
+# Checked on a squeezed copy of the file (escapes and classes blanked, then everything but letters and digits dropped).
+SPLIT_NAME = ("benchmark name spelled in pieces in runtime code or the host package", ("tools/lk/", "agent/"),
+              re.compile(r"longevitybench|agingagentbench"))
+_REGEX_NOISE = re.compile(r"\\[sSwWdDbB]|\[[^\]\n]{0,40}\]|\{\d*,?\d*\}|\(\?[:!=<]*")
+_DEREGEX = (re.compile(r"\\[sS][*+?]?"), re.compile(r"\\(.)"))
 # Cheap whole-file tests: a rule runs on a file's lines only when the file holds one of these strings (casefolded).
 PREFILTER: Dict[str, Tuple[str, ...]] = {
-    "benchmark score": ("bench", "基准"),
+    "benchmark score": ("bench", "基准", "LB"),
+    "answer-choices wording": ("answer", "choices", "options", "选项"),
+    "option-skip set": ("option",),
+    "codebook wording": ("pres", "rdg", "pulse", "kg/m**2", "codebook"),
+    "abstain wording": ("unsure", "not sure", "undecided", "distinguished", "told apart"),
     "option-ranges wording": ("option", "选项"),
     "benchmark name in runtime code or the host package": ("bench",),
     "exam wording": ("考",),
@@ -107,9 +151,17 @@ PREFILTER: Dict[str, Tuple[str, ...]] = {
     "cannot-tell answer value": ("cannot",),
     "uncertain as an answer value": ("uncertain", "cannot tell"),
 }
-# Known findings in files another change is rewriting (the A1/A2 fixes of the v1 review). They are reported as pending
+LONG_LINE, WINDOW = 2000, 400
+_PREFILTER_KEYS = {k for keys in PREFILTER.values() for k in keys}
+_KEY_RE = {k: re.compile(re.escape(k) if k.isupper() else "(?i)" + re.escape(k)) for k in _PREFILTER_KEYS}
+# Known findings in files another change is rewriting (the fixes of the v1 reviews). They are reported as pending
 # and do not fail the run; remove an entry once its file is clean (the guard reports stale entries).
-PENDING: Set[Tuple[str, str]] = set()
+PENDING: Set[Tuple[str, str]] = {
+    # dnam_age.py rewrites a model card's provenance text with a regex that spells a benchmark name (round-2 fix list
+    # L-P2-6, G2 rewrites that card wording; once the regex is gone the guard reports these entries as stale).
+    ("tools/lk/dnam_age.py", "benchmark name in runtime code or the host package"),
+    ("tools/lk/dnam_age.py", "benchmark name spelled in pieces in runtime code or the host package"),
+}
 
 
 def scanned_files(root: Path = ROOT) -> Iterator[Path]:
@@ -147,6 +199,8 @@ def read_text(path: Path) -> Optional[str]:
 
 
 def _findings(root: Path) -> List[Tuple[str, int, str]]:
+    """(file, line, rule) for every rule that matches a line. Every rule has prefilter keys: a rule is tried only on the
+    lines that hold one of its keys (found once per file), so large data files cost little."""
     out: List[Tuple[str, int, str]] = []
     for path in scanned_files(root):
         text = read_text(path)
@@ -154,22 +208,58 @@ def _findings(root: Path) -> List[Tuple[str, int, str]]:
             continue
         rel = path.relative_to(root).as_posix()
         scoped = [(what, rule) for what, prefixes, rule in SCOPED_RULES if rel.startswith(prefixes)]
+        lines = text.splitlines(keepends=True)
+        starts: List[int] = []
+        offset = 0
+        for line in lines:
+            starts.append(offset)
+            offset += len(line)
+        lines = [line.rstrip("\r\n\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029") for line in lines]
+        # line numbers (1-based) holding each key; an all-capitals key (LB) is matched case-sensitively
         folded = text.casefold()
-        rules = [(what, rule) for what, rule in RULES + scoped
-                 if not PREFILTER.get(what) or any(k in folded for k in PREFILTER[what])]
-        starts = [0] + [m.end() for m in re.finditer(r"\r\n|\n|\r", text)]
-        lines = text.splitlines()
+        aligned = len(folded) == len(text)  # casefold kept every offset (almost always), so str.find positions map back
+        at: Dict[str, List[int]] = {}  # offsets of each key in the text
+        for key in _PREFILTER_KEYS:
+            hay = text if key.isupper() else folded
+            if key not in hay:
+                continue
+            if key.isupper() or aligned:
+                found, pos = [], hay.find(key)
+                while pos >= 0:
+                    found.append(pos)
+                    pos = hay.find(key, pos + 1)
+            else:
+                found = [m.start() for m in _KEY_RE[key].finditer(text)]
+            at[key] = found
+        rules = [(what, rule) for what, rule in RULES + scoped if any(k in at for k in PREFILTER[what])]
         hits: Set[Tuple[int, str]] = set()
         for what, rule in rules:
-            # Whole-text search, then confirm on the line itself (rules are line rules; a match across lines is
-            # re-checked line by line).
-            for m in rule.finditer(text):
-                first = bisect.bisect_right(starts, m.start())
-                last = bisect.bisect_right(starts, max(m.start(), m.end() - 1))
-                for number in range(first, last + 1):
-                    if (number, what) not in hits and number <= len(lines) and rule.search(lines[number - 1]):
-                        hits.add((number, what))
-        out.extend((rel, number, what) for number, what in sorted(hits, key=lambda h: (h[0], [w for w, _ in rules].index(h[1]))))
+            tried: Set[Tuple[int, int]] = set()
+            for pos in sorted(p for k in PREFILTER[what] for p in at.get(k, ())):
+                number = bisect.bisect_right(starts, pos)
+                if (number, what) in hits:
+                    continue
+                line = lines[number - 1]
+                lo = 0
+                if len(line) > LONG_LINE:
+                    # a very long line (a one-line data file): only the stretch around the key; every rule spans less
+                    lo = max(0, pos - starts[number - 1] - WINDOW)
+                    line = line[lo:pos - starts[number - 1] + WINDOW]
+                if (number, lo) in tried:
+                    continue
+                tried.add((number, lo))
+                # also the line read as regex source (escaped spaces and punctuation: 60\s*sec\.\s*pulse)
+                if rule.search(line) or ("\\" in line and rule.search(_DEREGEX[1].sub(r"\1", _DEREGEX[0].sub(" ", line)))):
+                    hits.add((number, what))
+        what, prefixes, rule = SPLIT_NAME
+        if rel.startswith(prefixes):
+            blanked = _REGEX_NOISE.sub(lambda m: " " * len(m.group()), text)
+            kept = [i for i, c in enumerate(blanked) if c.isalnum()]
+            squeezed = "".join(blanked[i] for i in kept).casefold()
+            for m in rule.finditer(squeezed):
+                hits.add((bisect.bisect_right(starts, kept[m.start()]), what))
+        order = [w for w, _ in RULES + scoped] + [SPLIT_NAME[0]]
+        out.extend((rel, number, what) for number, what in sorted(hits, key=lambda h: (h[0], order.index(h[1]))))
     return out
 
 
@@ -286,14 +376,29 @@ def overlap(root: Path = ROOT, home: Optional[Path] = None) -> Tuple[List[str], 
     return findings, notes, len(bench)
 
 
-# --- test individuals (NHANES SEQN, GEO GSM, GTEx donor) ------------------------------------------------------------
+# --- test individuals (every id key of the exclusion list) ---------------------------------------------------------
 
 ALLOWED_INDIVIDUALS = ("tests/reference_repro/",)
+# A GEO series is a data set, not a person: naming a test series in docs/ (how the exclusion was checked) is reported
+# apart and does not fail the run; anywhere else it does.
+ALLOWED_SERIES = ("docs/",)
+# Keys of the exclusion list and the kind of id each holds. Every key must be here or in NOT_IDS; a key in neither is
+# reported, so a new kind of id cannot be skipped silently.
+ID_KEYS = {"nhanes_seqn": "seqn", "geo_gsm": "gsm", "geo_series": "gse", "gtex_donors": "gtex",
+           "gtex_samples": "gtex_sample", "olink_sample_ids": "olink"}
+NOT_IDS = {"note": "free text", "nhanes_cycles_excluded": "survey cycles, not people",
+           "opengenes_genes": "gene symbols, not people (the database holding them is held out instead)"}
 _GSM = re.compile(r"\bGSM\d{3,}\b")
+_GSE = re.compile(r"\bGSE\d{3,}\b")
 _GTEX = re.compile(r"\bGTEX-[0-9A-Z]{4,6}(?![0-9A-Za-z])")
+_GTEX_SAMPLE = re.compile(r"\bGTEX-[0-9A-Z]{4,6}(?:-[0-9A-Z]+){2,}")
+_GTEX_ANY = re.compile(_GTEX.pattern, re.I)
+_GTEX_SAMPLE_ANY = re.compile(_GTEX_SAMPLE.pattern, re.I)
 _SEQN = re.compile(r"(?i)\bseqns?\b[\"'`]?\s*(?:[:=#]|no\.?|number|row|号|为|是)?\s*[\"'`]?\s*"
                    r"(\d{1,6}(?:\s*(?:,|、|/|;|和|与|及|\band\b|\bor\b|-)\s*\d{1,6})*)")
 _SPLIT_NUM = re.compile(r"\d{1,6}")
+_TABLE = (".csv", ".tsv", ".txt")
+_JSON = (".json", ".jsonl")
 
 
 def _id_hash(kind: str, value: str) -> str:
@@ -304,45 +409,132 @@ def exclusion_list_path(home: Path) -> Path:
     return home / "longevity-bench-eval" / "splits" / "longevitybench_test_individuals.json"
 
 
-def exclusion_hashes(path: Path) -> Dict[str, Set[str]]:
-    """Hashes of the listed ids by kind; the ids themselves are not kept."""
+def _shape(value: str) -> str:
+    """A regex for ids written like this one (same length; upper, lower, digit, punctuation in place)."""
+    return "".join("[A-Z]" if c.isascii() and c.isupper() else "[a-z]" if c.isascii() and c.islower()
+                   else r"\d" if c.isdigit() else re.escape(c) for c in value)
+
+
+def exclusion_hashes(path: Path) -> Dict[str, object]:
+    """Hashes of the listed ids by kind, the Olink id shapes as a regex, and keys that are not known; the ids
+    themselves are not kept."""
     raw = json.loads(path.read_text(encoding="utf-8"))
     donors = {str(x).upper() for x in raw.get("gtex_donors") or []}
     donors |= {"-".join(str(x).upper().split("-")[:2]) for x in raw.get("gtex_samples") or []}
+    olink = [str(x) for x in raw.get("olink_sample_ids") or []]
+    shapes = sorted({_shape(x) for x in olink if x})
     return {
         "seqn": {_id_hash("seqn", str(int(x))) for x in raw.get("nhanes_seqn") or []},
         "gsm": {_id_hash("gsm", str(x).upper()) for x in raw.get("geo_gsm") or []},
+        "gse": {_id_hash("gse", str(x).upper()) for x in raw.get("geo_series") or []},
         "gtex": {_id_hash("gtex", d) for d in donors},
+        "gtex_sample": {_id_hash("gtex_sample", str(x).upper()) for x in raw.get("gtex_samples") or []},
+        "olink": {_id_hash("olink", x) for x in olink},
+        "olink_shape": re.compile(r"(?<![A-Za-z0-9_])(?:" + "|".join(shapes) + r")(?![A-Za-z0-9_])") if shapes else None,
+        "unknown_keys": sorted(k for k in raw if k not in ID_KEYS and k not in NOT_IDS),
     }
 
 
-def _candidates(rel: str, text: str) -> Iterator[Tuple[int, str, str]]:
-    """(line, kind, id) for every id-shaped token in the text."""
-    for number, line in enumerate(text.splitlines(), 1):
-        for m in _GSM.finditer(line):
-            yield number, "gsm", m.group(0).upper()
-        for m in _GTEX.finditer(line.upper()):
-            yield number, "gtex", m.group(0)
-        for m in _SEQN.finditer(line):
-            for n in _SPLIT_NUM.findall(m.group(1)):
-                yield number, "seqn", str(int(n))
-    if rel.endswith((".csv", ".tsv", ".txt")) and re.search(r"(?i)\bseqn\b", text[:4096]):
-        delim = "\t" if rel.endswith(".tsv") or "\t" in text.split("\n", 1)[0] else ","
+def _numbers(value) -> Iterator[str]:
+    """Whole numbers in a JSON value (an int, a numeric string, or a list / dict of them; dict keys count too)."""
+    if isinstance(value, bool):
+        return
+    if isinstance(value, int) or (isinstance(value, float) and value.is_integer()):
+        yield str(int(value))
+    elif isinstance(value, str) and re.fullmatch(r"\s*\d+(?:\.0+)?\s*", value):
+        yield str(int(float(value)))
+    elif isinstance(value, (list, tuple)):
+        for v in value:
+            yield from _numbers(v)
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            yield from _numbers(k)
+            yield from _numbers(v)
+
+
+def _json_seqns(value) -> Iterator[str]:
+    """SEQNs in parsed JSON: values under a key that names seqn, and split-orient tables with a seqn column."""
+    if isinstance(value, dict):
+        cols = value.get("columns")
+        if isinstance(cols, list) and isinstance(value.get("data"), list):
+            idx = [i for i, c in enumerate(cols) if "seqn" in str(c).casefold()]
+            for row in value["data"]:
+                if isinstance(row, list):
+                    for i in idx:
+                        if i < len(row):
+                            yield from _numbers(row[i])
+        for k, v in value.items():
+            if "seqn" in str(k).casefold():
+                yield from _numbers(v)
+            else:
+                yield from _json_seqns(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from _json_seqns(v)
+
+
+def _line_of(lines: List[str], number: str) -> int:
+    pattern = re.compile(r"(?<![\d.])" + number + r"(?![\d])")
+    return next((i for i, line in enumerate(lines, 1) if pattern.search(line)), 0)
+
+
+def _candidates(rel: str, text: str, olink_shape: Optional["re.Pattern[str]"] = None) -> Iterator[Tuple[int, str, str]]:
+    """(where, kind, id) for every id-shaped token in the text. `where` is a character offset (>= 0) for a token in the
+    text, or -line for a value read from a table or JSON (-0 when a JSON value's line is not found)."""
+    if "GSM" in text:
+        for m in _GSM.finditer(text):
+            yield m.start(), "gsm", m.group(0).upper()
+    if "GSE" in text:
+        for m in _GSE.finditer(text):
+            yield m.start(), "gse", m.group(0).upper()
+    if "GTEX" in text.upper():
+        for m in _GTEX_ANY.finditer(text):
+            yield m.start(), "gtex", m.group(0).upper()
+        for m in _GTEX_SAMPLE_ANY.finditer(text):
+            yield m.start(), "gtex_sample", m.group(0).upper()
+    if olink_shape is not None:
+        for m in olink_shape.finditer(text):
+            yield m.start(), "olink", m.group(0)
+    if "seqn" not in text.casefold():
+        return
+    for m in _SEQN.finditer(text):
+        for n in _SPLIT_NUM.finditer(m.group(1)):
+            yield m.start(1) + n.start(), "seqn", str(int(n.group(0)))
+    name = rel[:-3] if rel.endswith(".gz") else rel
+    if name.endswith(_TABLE):
+        first = text.split("\n", 1)[0]
+        delim = "\t" if name.endswith(".tsv") or "\t" in first else ","
         reader = csv.reader(io.StringIO(text), delimiter=delim)
         header = next(reader, [])
-        cols = [i for i, h in enumerate(header) if h.strip().strip('"').casefold() == "seqn"]
+        cols = [i for i, h in enumerate(header) if "seqn" in h.strip().strip('"').casefold()]
         for number, row in enumerate(reader, 2):
             for i in cols:
                 if i < len(row) and re.fullmatch(r"\s*\d+(?:\.0+)?\s*", row[i]):
-                    yield number, "seqn", str(int(float(row[i])))
+                    yield -number, "seqn", str(int(float(row[i])))
+    elif name.endswith(_JSON):
+        lines = text.splitlines()
+        docs = []
+        try:
+            docs = [json.loads(text)]
+        except ValueError:
+            for line in lines:  # JSON lines
+                try:
+                    docs.append(json.loads(line))
+                except ValueError:
+                    continue
+        for doc in docs:
+            for n in _json_seqns(doc):
+                yield -_line_of(lines, n), "seqn", n
 
 
 def individuals(root: Path = ROOT, home: Optional[Path] = None) -> Tuple[List[str], List[str], List[str], Optional[int]]:
-    """(findings, findings in the allowed place, notes, number of listed ids hashed or None when there is no list)."""
+    """(findings, findings in an allowed place, notes, number of listed ids hashed or None when there is no list)."""
     path = exclusion_list_path(home or Path.home())
     if not path.is_file():
         return [], [], ["no exclusion list on this machine; test-individual check skipped"], None
     listed = exclusion_hashes(path)
+    notes = [f"exclusion list key {k!r} is not a known id kind and was not scanned; add it to ID_KEYS or NOT_IDS"
+             for k in listed["unknown_keys"]]  # type: ignore[union-attr]
     findings: List[str] = []
     allowed: List[str] = []
     for dirpath, dirnames, filenames in os.walk(root):
@@ -355,11 +547,21 @@ def individuals(root: Path = ROOT, home: Optional[Path] = None) -> Tuple[List[st
             text = read_text(p)
             if text is None:
                 continue
-            for number, kind, value in _candidates(rel, text):
-                if _id_hash(kind, value) in listed[kind]:
-                    entry = f"{rel}:{number}: a {kind.upper()} id on the test-individual list"
-                    (allowed if rel.startswith(ALLOWED_INDIVIDUALS) else findings).append(entry)
-    return findings, allowed, [], sum(len(v) for v in listed.values())
+            seen: Set[Tuple[int, str, str]] = set()
+            for where, kind, value in _candidates(rel, text, listed["olink_shape"]):  # type: ignore[arg-type]
+                if _id_hash(kind, value) not in listed[kind]:  # type: ignore[operator]
+                    continue
+                number = text.count("\n", 0, where) + 1 if where >= 0 else -where
+                key = (number, kind, _id_hash(kind, value))
+                if key in seen:
+                    continue
+                seen.add(key)
+                where = f"{rel}:{number}" if number else f"{rel} (JSON value)"
+                entry = f"{where}: a {kind.upper().replace('_', ' ')} id on the test-individual list"
+                ok = rel.startswith(ALLOWED_INDIVIDUALS) or (kind == "gse" and rel.startswith(ALLOWED_SERIES))
+                (allowed if ok else findings).append(entry)
+    n_ids = sum(len(v) for k, v in listed.items() if k in ID_KEYS.values())  # type: ignore[arg-type]
+    return findings, allowed, notes, n_ids
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -400,8 +602,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             for f in over:
                 print("  " + f)
             if n_ids is not None:
-                print(f"test-individual ids: {len(ids)} finding(s); {len(ids_allowed)} in {', '.join(ALLOWED_INDIVIDUALS)} "
-                      f"(allowed); {n_ids} listed ids hashed")
+                print(f"test-individual ids: {len(ids)} finding(s); {len(ids_allowed)} allowed (people in "
+                      f"{', '.join(ALLOWED_INDIVIDUALS)}, test series named in {', '.join(ALLOWED_SERIES)}); "
+                      f"{n_ids} listed ids hashed")
                 for f in ids:
                     print("  " + f)
         for n in notes:

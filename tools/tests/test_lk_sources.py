@@ -37,6 +37,18 @@ def test_every_reference_file_is_listed():
         assert name in listed
 
 
+@pytest.fixture(autouse=True)
+def _restore_evaluation_env():
+    """`--eval` writes $LONGEVITY_EVAL into os.environ directly (cli), which monkeypatch does not track: put it back."""
+    import os
+    saved = os.environ.get("LONGEVITY_EVAL")
+    yield
+    if saved is None:
+        os.environ.pop("LONGEVITY_EVAL", None)
+    else:
+        os.environ["LONGEVITY_EVAL"] = saved
+
+
 def test_benchmarks_name_real_skills_and_sources():
     catalog = {s["name"] for s in json.loads((ROOT / "catalog.json").read_text())["skills"]}
     ids = {s["id"] for s in SOURCES}

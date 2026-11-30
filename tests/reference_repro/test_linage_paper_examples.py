@@ -31,6 +31,11 @@ ROWS = Path(__file__).resolve().parent / "linage_paper_rows.py"
 EXAMPLES = Path(__file__).resolve().parent / "linage_paper_examples.json"
 
 
+@pytest.fixture(autouse=True)
+def _outside_evaluation_mode(monkeypatch):
+    monkeypatch.delenv("LONGEVITY_EVAL", raising=False)  # the reproduction itself never runs in evaluation mode
+
+
 def _rows():
     spec = importlib.util.spec_from_file_location("linage_paper_rows", ROWS)
     module = importlib.util.module_from_spec(spec)

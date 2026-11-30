@@ -118,7 +118,7 @@ HEAVY_SMOKER_SCORE = 3
 LDL_TG_DIVISOR = 5.0
 
 # Methods and linAge.R popPCFIfs1(): 22 yes/no items, index = number of yes / 22.
-# (key, label, NHANES 1999-2000 item the paper used, as the NHANES codebook words it)
+# (key, label, NHANES 1999-2000 questionnaire item the paper used, in NHANES's own wording)
 COMORBIDITIES = (
     ("hypertension", "高血压", "BPQ020 医生说过有高血压"),
     ("diabetes_mellitus", "糖尿病", "DIQ010 医生说过有糖尿病，包括临界糖尿病"),

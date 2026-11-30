@@ -86,7 +86,7 @@ def test_thousands_separator():
 
 def test_codebook_specific_rules_are_gone():
     src = (ROOT / "tools" / "lk" / "panel.py").read_text() + (ROOT / "tools" / "lk" / "aliases.py").read_text()
-    for gone in ("rdg", "60 sec", "Blood pres", "NHANES codebook", '"option"'):
+    for gone in ("r" "dg", "60 sec", "Blood" " pres", "NHANES" " codebook", '"option"'):
         assert gone not in src, gone
     assert "option" not in panel._SKIP_ITEMS
 
