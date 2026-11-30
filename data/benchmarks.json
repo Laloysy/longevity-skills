@@ -39,7 +39,23 @@
     "dnam-partial-age-blood": "none: its 16 GEO series and 869 samples excluded by series and sample id; training series checked for re-submitted samples (title, description, contributor, super-series)",
     "dnam-partial-age-blood-card": "none: temperature, fusion weights and evidence thresholds chosen on the non-test training series left out in turn; GSE246337 used only for the external check, not for any choice",
     "dnam-age-direction": "none: Generation Scotland (McCartney 2020, Bernabeu 2023) is not on GEO; NSPHS (Johansson 2013) is on GEO as GSE87571, which is not one of the 16 test series; only its published per-CpG summary table was used",
-    "principal-component-clinical-aging": "trained on 1999-2000, i.e. the test individuals: held out in evaluation mode (held_out_skills); the authors' two printed subjects are test individuals, so the skill's own tests use made-up people and the reproduction inputs stay in tests/reference_repro/ (not shipped)"
+    "principal-component-clinical-aging": "trained on 1999-2000, i.e. the test individuals: held out in evaluation mode (held_out_skills); the authors' two printed subjects are test individuals, so the skill's own tests use made-up people and the reproduction inputs stay in tests/reference_repro/ (not shipped)",
+    "longevitybench": "none: this skill holds the DrugAge compound table of the Longevity Claw repository; DrugAge is not a data or answer source of any LongevityBench task (see drugage_check)"
+   },
+   "drugage_check": {
+    "conclusion": "DrugAge is not a data source or an answer source of any of the 17 ranked tasks, nor of the ancillary or pre-training datasets the paper lists. The paper names the sources of every task (NHANES, GEO DNAm, GTEx, Olink, OpenGenes, SynergyAge; CellAge only as an ancillary control) and never mentions DrugAge; DrugAge appears only in the Longevity Claw tool (compound scoring), which is not part of the benchmark. The library's longevitybench skill (DrugAge ranking) therefore stays available in evaluation mode.",
+    "checked_on": "2026-11-30",
+    "checked_against": [
+     "full text of the article including STAR Methods (Dataset construction, the per-source subsections, Per-task leakage audit, Limitations): no occurrence of DrugAge",
+     "dataset card of huggingface.co/datasets/insilicomedicine/longebench (README only; no item was read): configs benchmark, mini and extra name GEO, GTEx, NHANES, Olink, OpenGenes, SynergyAge and CellAge; no occurrence of DrugAge",
+     "not checked: Supplemental Table S1 (dataset inventory), which was not accessible as text"
+    ],
+    "quotes": [
+     "Table 1: 17 tasks in five domains -- Clinical (NHANES), Epigenomics (GEO DNAm), Transcriptomics (GTEx), Proteomics (Olink), Genetics (OpenGenes, SynergyAge).",
+     "Labels derive directly from the public source records, chronological age or NHANES-linked mortality, curated lifespan effects, and array-derived methylation age, and are not otherwise stated in the prompt. (STAR Methods, Per-task leakage audit)",
+     "The benchmark samples a subset of problems in aging research: chemical screening, cross-species translation, epigenetic reprogramming, and single-cell analyses fall outside its current scope. (Limitations of the study)",
+     "Longevity Claw is an agentic interface that wraps L-LLMs with domain-specific tools for aging biology research, including gene set enrichment analysis against MSigDB v2025.1 collections, aging clock computation from a database of published clocks, and population-level profiling against reference cohorts for omics data. (STAR Methods, Longevity Claw target discovery)"
+    ]
    }
   },
   {
@@ -53,7 +69,7 @@
    ],
    "answer_sources": [],
    "library_overlap": {
-    "epiage-clocks": "the clocks are the ones the papers used; the reference is what each paper reports"
+    "epiage": "the clocks are the ones the papers used; the reference is what each paper reports"
    }
   },
   {
