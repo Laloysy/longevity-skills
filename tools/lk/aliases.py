@@ -25,7 +25,8 @@ ANALYTES: Dict[str, Dict[str, List[str]]] = {
                 "lib": ["glucose", "glu", "fpg", "葡萄糖", "空腹血糖", "血糖", "glucose_mmol_l", "glucose_mmol"]},
     "crp": {"en": ["c-reactive protein", "c reactive protein", "crp", "hs-crp", "hscrp", "high-sensitivity c-reactive protein", "high sensitivity crp"],
             "lib": ["crp", "hs-crp", "hscrp", "c-反应蛋白", "c反应蛋白", "超敏c反应蛋白", "超敏c-反应蛋白", "crp_mg_dl"]},
-    "lymphocyte_pct": {"en": ["lymphocyte percent", "lymphocytes percent", "lymphocyte percentage", "lymphocytes", "lymphs", "lymphocyte %", "lymph %"],
+    "lymphocyte_pct": {"en": ["lymphocyte percent", "lymphocytes percent", "lymphocyte percentage", "lymphocytes", "lymphocyte", "lymphs", "lymph",
+                               "lymphocyte %", "lymph %", "lymphocytes %"],
                        "lib": ["lymph%", "lymphocyte %", "ly%", "lymphocyte percent", "淋巴细胞%", "淋巴细胞百分比", "淋巴细胞百分数", "淋巴细胞比率", "淋巴细胞比例", "lymph_pct"]},
     "mcv": {"en": ["mean cell volume", "mean corpuscular volume", "mcv"], "lib": ["mcv", "mean cell volume", "平均红细胞体积", "红细胞平均体积", "mcv_fl"]},
     "rdw": {"en": ["red cell distribution width", "red blood cell distribution width", "rdw", "rdw-cv"], "lib": ["rdw", "rdw-cv", "red cell distribution width", "红细胞分布宽度", "rdw_pct"]},
@@ -37,11 +38,12 @@ ANALYTES: Dict[str, Dict[str, List[str]]] = {
     "platelets": {"en": ["platelet count", "platelets", "plt"], "lib": ["plt", "platelet count", "血小板", "血小板计数", "plt_10e9_l"]},
     "mch": {"en": ["mean cell hemoglobin", "mean corpuscular hemoglobin", "mch"], "lib": ["mch", "mean cell hemoglobin", "mch_pg"]},
     "mchc": {"en": ["mean cell hemoglobin concentration", "mean corpuscular hemoglobin concentration", "mchc", "mean cell hgb conc"], "lib": ["mchc", "mchc_g_dl"]},
-    "neutrophil_pct": {"en": ["segmented neutrophils percent", "neutrophils percent", "neutrophil percent", "neutrophils", "neutrophil %"],
+    "neutrophil_pct": {"en": ["segmented neutrophils percent", "neutrophils percent", "neutrophil percent", "neutrophils", "neutrophil",
+                               "neutrophil %", "neutrophils %"],
                        "lib": ["neut%", "ne%", "neutrophil percent", "中性粒细胞%", "neut_pct"]},
-    "monocyte_pct": {"en": ["monocyte percent", "monocytes percent", "monocytes", "monocyte %"], "lib": ["mono%", "mo%", "monocyte percent", "单核细胞%", "mono_pct"]},
-    "eosinophil_pct": {"en": ["eosinophils percent", "eosinophil percent", "eosinophils", "eosinophil %"], "lib": ["eo%", "eos%", "eosinophil percent", "嗜酸性粒细胞%", "eos_pct"]},
-    "basophil_pct": {"en": ["basophils percent", "basophil percent", "basophils", "basophil %"], "lib": ["baso%", "ba%", "basophil percent", "嗜碱性粒细胞%", "baso_pct"]},
+    "monocyte_pct": {"en": ["monocyte percent", "monocytes percent", "monocytes", "monocyte", "monocyte %", "monocytes %"], "lib": ["mono%", "mo%", "monocyte percent", "单核细胞%", "mono_pct"]},
+    "eosinophil_pct": {"en": ["eosinophils percent", "eosinophil percent", "eosinophils", "eosinophil", "eosinophil %", "eosinophils %"], "lib": ["eo%", "eos%", "eosinophil percent", "嗜酸性粒细胞%", "eos_pct"]},
+    "basophil_pct": {"en": ["basophils percent", "basophil percent", "basophils", "basophil", "basophil %", "basophils %"], "lib": ["baso%", "ba%", "basophil percent", "嗜碱性粒细胞%", "baso_pct"]},
     "urea": {"en": ["blood urea nitrogen", "urea nitrogen", "bun", "urea"], "lib": ["bun", "urea", "blood urea nitrogen", "尿素氮", "urea_mmol_l"]},
     "uric_acid": {"en": ["uric acid", "urate", "ua"], "lib": ["uric acid", "ua", "尿酸", "uric_acid_umol_l"]},
     "total_cholesterol": {"en": ["total cholesterol", "cholesterol total", "cholesterol", "tc", "chol"],
@@ -85,6 +87,13 @@ ANALYTES: Dict[str, Dict[str, List[str]]] = {
     "waist": {"en": ["waist circumference", "waist"], "lib": ["waist", "waist circumference", "腰围", "waist_cm"]},
     "height": {"en": ["height", "standing height", "body height"], "lib": ["height", "身高", "height_cm"]},
     "weight": {"en": ["weight", "body weight"], "lib": ["weight", "体重", "weight_kg"]},
+    # 25-hydroxyvitamin D is what a report's "Vitamin D" measures; every common spelling is one analyte
+    "vitamin_d_25oh": {"en": ["25-hydroxyvitamin d", "25 hydroxyvitamin d", "25-hydroxy vitamin d", "25(oh)d", "25(oh) d",
+                              "25(oh)vitamin d", "25(oh) vitamin d", "25-oh-d", "25-ohd", "25ohd", "25-oh vitamin d",
+                              "25-oh-vitamin d", "vitamin d 25-oh", "vitamin d, 25-hydroxy", "vitamin d 25-hydroxy",
+                              "total 25(oh)d", "total 25-hydroxyvitamin d", "vitamin d", "vitamin d total", "total vitamin d",
+                              "25(oh)d3", "25-oh-d3", "calcidiol", "vit d", "vitd"],
+                       "lib": ["vitamin_d_25oh", "25-羟维生素d", "维生素d"]},
 }
 
 # Names printed on Chinese check-up reports (医院体检单) that the skills do not list, by analyte. Lookups fold case,
@@ -142,6 +151,8 @@ ZH: Dict[str, List[str]] = {
     "waist": ["腰围"],
     "height": ["身高"],
     "weight": ["体重"],
+    "vitamin_d_25oh": ["25-羟维生素d", "25羟维生素d", "25-羟基维生素d", "25羟基维生素d", "总25-羟维生素d", "总25羟维生素d",
+                       "25-羟维生素d3", "25-羟基维生素d3", "维生素d", "总维生素d", "血清25-羟维生素d", "25-(oh)d"],
 }
 ANALYTES.setdefault("mpv", {"en": ["mean platelet volume", "mpv"], "lib": ["mpv", "mean platelet volume", "平均血小板体积"]})
 
@@ -151,6 +162,20 @@ UNITS: Dict[str, str] = {
     "10^3 cells/ul": "10^3/uL", "k/µl": "10^3/uL", "10e3/ul": "10^3/uL", "x10e3/ul": "10^3/uL",
     "million cells/ul": "10^12/L", "million/ul": "10^12/L", "x10^6/ul": "10^12/L", "10^6/ul": "10^12/L", "10e6/ul": "10^12/L",
     "x10^9/l": "10^9/L", "x10^12/l": "10^12/L",
+    # "per hundred millilitres" written out: the same as per decilitre
+    "mg%": "mg/dL", "mg/100ml": "mg/dL", "mg/100 ml": "mg/dL", "g%": "g/dL", "g/100ml": "g/dL", "g/100 ml": "g/dL",
+    "gm/dl": "g/dL", "gm%": "g/dL", "mcg/dl": "ug/dL", "µmol/l": "umol/L", "μmol/l": "umol/L",
+    "公斤": "kg", "千克": "kg", "厘米": "cm", "毫米汞柱": "mmHg",
+}
+# Units whose reading changes the value, for one analyte: written unit (unit_key) -> (unit to report in, slope, intercept).
+# The one table for every reader: lab age v1/v2 (reference.convert), published methods (translate_rows) and advise.
+UNIT_REWRITE: Dict[str, Dict[str, Any]] = {
+    "hba1c": {"mmol/mol": ("%", 0.09148, 2.152)},   # IFCC mmol/mol -> NGSP %: NGSP = 0.09148 * IFCC + 2.152 (master equation)
+    "hematocrit": {"l/l": ("%", 100.0, 0.0)},                                 # a fraction -> percent
+    "wbc": {"g/l": ("10^9/L", 1.0, 0.0)}, "platelets": {"g/l": ("10^9/L", 1.0, 0.0)},  # G/L (giga per litre) = 10^9/L
+    "rbc": {"t/l": ("10^12/L", 1.0, 0.0)},                                   # T/L (tera per litre) = 10^12/L
+    "weight": {"斤": ("kg", 0.5, 0.0), "jin": ("kg", 0.5, 0.0)},             # 1 斤 = 0.5 kg
+    "height": {"米": ("cm", 100.0, 0.0)},
 }
 _SUPERSCRIPT = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
 
@@ -176,6 +201,19 @@ def norm_sex(sex: Any) -> Optional[str]:
 
 _SEX = {"male": "male", "m": "male", "man": "male", "men": "male", "男": "male", "男性": "male", "男士": "male",
         "female": "female", "f": "female", "woman": "female", "women": "female", "女": "female", "女性": "female", "女士": "female"}
+
+
+# A history or medicine list that says "none": every listed item is absent (not an unknown word)
+NONE_WORDS = {"none", "no", "nil", "n/a", "na", "nothing", "none known", "no history", "no medications", "no medicines",
+              "no conditions", "not any", "无", "没有", "无病史", "无用药", "不用药", "没有用药", "没有病史", "否认", "暂无", "无特殊"}
+
+
+def is_none_word(text: Any) -> bool:
+    """Whether a list entry means "none at all" ("none", "无", "没有")."""
+    if text is None or isinstance(text, (bool, int, float)):
+        return False
+    key = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(text)).strip().casefold()).strip(" .。;；,，")
+    return key in NONE_WORDS
 
 
 def parse_number(text: Any) -> float:
@@ -274,6 +312,25 @@ def unit_of(unit: str) -> str:
     return UNITS.get(key, text)
 
 
+def unit_key(unit: Any) -> str:
+    """A unit folded for table lookup: synonyms resolved, no spaces, lower case, µ/μ as u, m² as m^2."""
+    u = unit_of(unit or "")
+    return "".join(str(u).split()).casefold().replace("µ", "u").replace("μ", "u").replace("㎡", "^2").replace("m²", "m^2")
+
+
+def rewrite_unit(analyte: Optional[str], value: Any, unit: Any) -> Optional[tuple]:
+    """(value, unit) in the conventional unit when the written unit is one of UNIT_REWRITE's for this analyte, else None."""
+    rule = UNIT_REWRITE.get(analyte or "", {}).get(unit_key(unit))
+    if rule is None:
+        return None
+    try:
+        x = parse_number(value)
+    except (TypeError, ValueError):
+        return None
+    target, slope, intercept = rule
+    return x * slope + intercept, target
+
+
 def translate_rows(rows: List[dict], known, normalize_unit=None) -> List[dict]:
     """Rows whose name the method does not know get the first equivalent name it does know.
 
@@ -283,6 +340,10 @@ def translate_rows(rows: List[dict], known, normalize_unit=None) -> List[dict]:
     for row in rows:
         row = dict(row)
         row["unit"] = unit_of(row.get("unit", ""))
+        rewritten = rewrite_unit(analyte_any(row["item"]) or analyte_of(re.sub(r"[(\[（【][^)\]）】]*[)\]）】]", " ", row["item"])),
+                                 row.get("value"), row["unit"])
+        if rewritten is not None:  # e.g. HbA1c 48 mmol/mol -> 6.54 %, HCT 0.43 L/L -> 43 %, WBC 6 G/L -> 6 10^9/L
+            row["value"], row["unit"] = repr(round(rewritten[0], 6)), rewritten[1]
         if not known(row["item"]):
             analyte = analyte_of(row["item"]) or analyte_of(re.sub(r"[(\[（【][^)\]）】]*[)\]）】]", " ", row["item"]))
             if analyte:
