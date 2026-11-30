@@ -1,0 +1,43 @@
+{
+  "accessed": "2026-11-30",
+  "doi": "10.1161/circulationaha.123.067626",
+  "publisher_page": "https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.123.067626",
+  "retrieved_page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10910659/",
+  "pmcid": "PMC10910659",
+  "note": "PMC10910659 is the NIH author manuscript (NIHMS1953934). The article page at ahajournals.org returned a browser check and was not read. Crossref lists no licence for the article.",
+  "files": [
+    {
+      "name": "NIHMS1953934-supplement-Supplemental_Tables.xlsx",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/10910659/bin/NIHMS1953934-supplement-Supplemental_Tables.xlsx",
+      "sha256": "64c0853148769fae8bd20179bd497ec9415bc4146dd95314ca346475d3938872",
+      "bytes": 242734
+    },
+    {
+      "name": "NIHMS1953934-supplement-Supplemental_Appendices_and_Figure.docx",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/10910659/bin/NIHMS1953934-supplement-Supplemental_Appendices_and_Figure.docx",
+      "sha256": "9d6ad92d8d20796484428df08afd0f4d690114bf918646698ea62206ca5f5452",
+      "bytes": 5813602
+    }
+  ],
+  "computational_source": "Supplemental_Tables.xlsx, sheets Table S12A Base 10yr, Table S12F Base 30yr, Table S12B ACR 10yr, Table S12G ACR 30yr; lower table 'Beta coefficients for simplified PREVENT Equations', columns C-H",
+  "example_source": "Risk rows of the same four sheets; Supplemental Appendix 4 Table S25",
+  "independent_implementation": {
+    "name": "preventr",
+    "version": "0.12.2",
+    "source": "https://cloud.r-project.org/src/contrib/preventr_0.12.2.tar.gz",
+    "sha256": "6975313b1193e398f13c92863fd3c4f0418883d2772459de9d977bd57c0b5d63",
+    "licence": "MIT",
+    "coefficients_file": "R/sysdata.rda (objects base_10yr, base_30yr, uacr_10yr, uacr_30yr)"
+  },
+  "errata": [
+    {
+      "doi": "10.1161/CIR.0000000000001230",
+      "note": "Correction, Circulation 2024;149(11):e956. Content not read (publisher page behind a browser check). The base and UACR coefficients used here equal preventr 0.12.2, which lists this correction among its references."
+    },
+    {
+      "doi": "10.1161/CIR.0000000000001491",
+      "note": "Correction of 2026-10-14 to the HbA1c coefficients (HbA1c and full models only; AHA FAQ of 2026-10-14 says base, UACR and SDI equations are unaffected). The HbA1c and full models are not implemented here."
+    }
+  ],
+  "released_code": "Main text: STATA code available upon request from the authors; no public repository"
+}
