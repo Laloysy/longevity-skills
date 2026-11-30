@@ -261,6 +261,10 @@ def _two_profiles(lib: Library, two: Optional[Dict[str, Any]], payload: Dict[str
     profiles. Protein and methylation comparisons go to `pair`; expression to `omics` with each profile's age band."""
     if not two:
         return None, None
+    if two["layout"] != "blocks":  # a table or inline pairs: only when the names are omics features, not lab items
+        names = two.get("names") or list(two.get("pairs") or {})
+        if len(names) < 10 or compare.omics_share(lib, names[:5000]) < 0.5:
+            return None, None
     if two.get("status") == "too_many_columns":
         return None, [{"kind": "omics_pair", "status": "input_problem",
                        "message_zh": f"表格里每行有 {two['columns']} 列数值；一次只比较两份，请用 people 分别传入。"}]

@@ -316,3 +316,13 @@ def test_no_tie_and_no_evaluation_names_in_runtime_output():
             assert not BANNED.search(json.dumps(tool, ensure_ascii=False)), tool["name"]
     ctx = panel.hook_context({"people": [], "pairwise_omics": True})
     assert ctx and not re.search(r"(?i)benchmark|\d+%\s*correct", ctx)
+
+
+def test_lab_tables_with_several_number_columns_are_not_taken_for_omics():
+    labs = ("Glucose\t5.2\t3.9\t6.1\nAlbumin\t45\t40\t55\nCreatinine\t80\t57\t111\nCRP\t1.2\t0\t5\nWBC\t6.1\t3.5\t9.5\n"
+            "Hb\t145\t130\t175\nALT\t30\t9\t50\n")
+    out = assess.assess(LIB, {"panel_text": "Male, 50 years.\n" + labs})
+    assert out["omics"] == [] and out["pair"] is None
+    two = ("项目 结果 上次结果\n葡萄糖 5.2 5.0\n白蛋白 45 44\n肌酐 80 78\nCRP 1.2 0.8\n白细胞 6.1 6.0\n血红蛋白 145 140\n")
+    out = assess.assess(LIB, {"panel_text": "男，50岁\n" + two})
+    assert out["omics"] == [] and out["pair"] is None

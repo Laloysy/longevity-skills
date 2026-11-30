@@ -187,7 +187,8 @@ def read_columns(text: str) -> Optional[Dict[str, Any]]:
     if n < 0.8 * len(rows):
         return None
     if k != 2:
-        return {"layout": "columns", "status": "too_many_columns", "columns": k}
+        names = [next((c for c in reversed(n) if not _ENSEMBL.fullmatch(c)), n[-1]) for n, _ in rows]
+        return {"layout": "columns", "status": "too_many_columns", "columns": k, "names": names}
     pairs: Dict[str, Tuple[float, float]] = {}
     for names, vals in rows:
         if len(vals) != 2:
@@ -365,6 +366,17 @@ def _age_posterior(lib: Library, pairs: Dict[str, Tuple[float, float]], share_a:
                            + ("与方向投票按外部标定的权重融合后决定 looks_older。" if got.get("p_A_older_fused") is not None
                               else "融合在标定中没有比投票更好，looks_older 仍按投票。"))
     return got
+
+
+def omics_share(lib: Library, names: List[str]) -> float:
+    """Share of feature names that are CpG ids, gene symbols or Olink assays (a lab table scores near 0)."""
+    from . import proteome, transcriptome
+    names = list(dict.fromkeys(str(n) for n in names))
+    if not names:
+        return 0.0
+    g = transcriptome.genes(lib)
+    hit = sum(1 for n in names if _CG_ID.fullmatch(n[:10]) or g.norm(n) or proteome.norm_name(lib, n))
+    return hit / len(names)
 
 
 def decide_modality(lib: Library, two: Dict[str, Any], modality: Optional[str], tissue: Optional[str]) -> str:
