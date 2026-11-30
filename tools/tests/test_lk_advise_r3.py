@@ -142,6 +142,7 @@ def test_ckd_stage_words_and_numbers_read_the_same():
     by_number = run(**{**BASE, "intervention": "intermittent fasting", "egfr": 20})
     by_word = run(**{**BASE, "intervention": "intermittent fasting", "egfr": None, "conditions": ["慢性肾病4期"]})
     for out in (by_number, by_word):
+        assert "intermittent_fasting.ckd_stage_4_5" in applying(out, "caution"), "an eGFR below 30 alone is enough"
         assert "intermittent_fasting.egfr_below_30" in {g["id"] for g in out["evidence_gaps"]}
         assert cover(out, "intermittent_fasting.e1") == "not_covered"
 

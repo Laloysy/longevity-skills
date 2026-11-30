@@ -4521,6 +4521,41 @@
      "verified": true,
      "verified_by": "quote_match",
      "verified_on": "2026-11-30"
+    },
+    {
+     "id": "intermittent_fasting.ckd_stage_4_5",
+     "level": "caution",
+     "applies_when": [
+      {
+       "field": "condition",
+       "op": "has",
+       "value": "ckd_stage_4_5"
+      }
+     ],
+     "reason_zh": "eGFR <30（KDIGO G4–G5）或透析：肾功能已重度下降；间歇性禁食综述把慢性肾病列为可能增加禁食不良事件的疾病，目前以谨慎为要",
+     "reason_en": "eGFR below 30 (KDIGO G4-G5) or dialysis; the IF review lists chronic kidney disease among diseases that may raise fasting risks",
+     "source": "if_diabetes_mgmt_2019",
+     "quote": "The presence of a chronic disease, including diabetes, may increase the risk of experiencing many of these adverse events, as may other diseases including coronary artery disease, unstable angina, heart failure, atrial fibrillation, prior myocardial infarction, prior stroke or transient ischemic attack, most cancers, chronic obstructive pulmonary disease, pulmonary embolism, asthma, peripheral vascular thromboembolism, chronic kidney disease, and potentially other conditions.",
+     "also": [
+      {
+       "source": "if_diabetes_mgmt_2019",
+       "quote": "Certainly, exposing such individuals to serious adverse events such as new myocardial infarction, stroke, or death is unwarranted and caution is the key presently given the lack of evidence in these populations.",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      },
+      {
+       "source": "kdigo2024_ckd",
+       "quote": "G4 Severely decreased 15-29 G5 Kidney failure <15",
+       "verified": true,
+       "verified_by": "quote_match",
+       "verified_on": "2026-11-30"
+      }
+     ],
+     "change_zh": "2026-11-30（第三轮）：新增：只给了 eGFR <30、没有写慢性肾病诊断时，intermittent_fasting.ckd 不会触发；按 KDIGO 分期 eGFR <30 即 G4–G5，同一综述原文同为 caution",
+     "verified": true,
+     "verified_by": "quote_match",
+     "verified_on": "2026-11-30"
     }
    ],
    "monitoring": [
