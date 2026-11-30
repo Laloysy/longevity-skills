@@ -2,12 +2,12 @@
 
 `longevity advise` 把规则表 `data/interventions.json` 中的每条注意事项与这个人的事实逐条核对。引擎不读自然语言、不做关键词判断：用户说的话（任何语言、任何说法）由宿主读懂后，按本清单填成结构化事实。填写规则：
 
-1. **只填用户说过或资料里写明的事实。** 没提到的不填；引擎会把依赖它的注意事项标为 `unknown`，并在 `missing_facts` 里列出，宿主据此追问。只要还有 avoid 或 caution 级的注意事项因缺事实而无法判定，倾向就是 `needs_facts`（还缺关键事实），不会给出"可以考虑"。
+1. **只填用户说过或资料里写明的事实。** 没提到的不填；引擎会把依赖它的注意事项标为 `unknown`，并在 `missing_facts` 里列出，宿主据此追问。只要还有 avoid 或 caution 级的注意事项因缺事实而无法判定，倾向就是 `needs_facts`（还缺关键事实），不会给出"可以考虑"。获益证据是否覆盖此人（纳入人群、证据未覆盖的标注）因缺事实无法判定时也是如此：未知不按"已覆盖"处理。唯一的例外是剂量：没说剂量、而且只有剂量规则依赖它时，引擎照常给出倾向，并在 `dose_limits` 列出"剂量超过多少时哪条适用"，倾向说明里写明以剂量不超过这些界限为前提。
 2. **否定句照样是事实。** "已排除缺铁""没有慢性病""不吃药"表示相应项不存在：疾病和用药填空列表（`--no-conditions`、`--no-medications`），是非项填 `no`。只有用户明确表示"没有其他疾病/用药"时才填空列表；只说"没有糖尿病"时，应把已知的其他疾病列出，不能据此推断没有其他疾病。
-3. **数值带单位填写。** 超出合理范围的数值（如把 g/dL 的血红蛋白 13 当作 g/L）不使用并在 `notes` 中提示；"1,200" 这类可能是千位分隔也可能是小数逗号的写法不使用；是非项只认是/否，"不确定"按未知处理。 数值可以按本清单的单位直接填，也可以连同报告上的单位一起交给引擎换算（`--fact ferritin=120 ng/mL`）。引擎只换算下表列出的单位，其他单位不使用该数值并在 `notes` 中说明，不会猜测。
+3. **数值带单位填写。** 超出合理范围的数值（如把 g/dL 的血红蛋白 13 当作 g/L）不使用并在 `notes` 中提示；"1,200" 这类可能是千位分隔也可能是小数逗号的写法不使用；是非项只认是/否，"不确定"按未知处理。 数值可以按本清单的单位直接填，也可以连同报告上的单位一起交给引擎换算（命令行 `--fact ferritin=120 ng/mL`，JSON/MCP 写作 `"ferritin": {"value": 120, "unit": "ng/mL"}`）。引擎只换算下表列出的单位，其他单位不使用该数值并在 `notes` 中说明，不会猜测。
 4. **剂量只填用户自己说的。** 用"数值 + 单位 + 频次"填写，引擎换算为每周毫克数后与说明书或已发表人体试验的范围比较。引擎从不建议剂量。
 5. **诊断名称按定义归类。** 用户的说法（"肾不好""血糖高""心梗放过支架"）由宿主对照下面的定义判断归入哪一项；拿不准时不填，并向用户确认。引擎也接受常见的中英文名称（如 stroke、脑梗、肝硬化、华法林、二甲双胍，见 `tools/lk/advise.py` 的 `SYNONYMS`），以及较宽的词（见下文"较宽的词怎样读"）。**无法识别的词不会被忽略**：只要病史（或用药）列表里有一个词引擎不认识，依赖病史（或用药）的所有核对项都按未知处理，并在 `notes` 中写明。
-6. **有些病况由数值直接推出**，阈值都有出处（规则表 `thresholds` 一节）：年龄 <18 岁为 child_or_adolescent（≥18 岁即不是）；成人 BMI <18.5 为 underweight、≥25 为 overweight_or_obesity（WHO）；15–65 岁男性血红蛋白 <130 g/L、非妊娠女性 <120 g/L、孕妇 <105 g/L 为 anaemia（WHO 2024）；20 岁及以上铁蛋白 <15 µg/L 为 iron_deficiency（WHO 2020）；血清总钙 >2.60 mmol/L 为 hypercalcaemia（MSD 手册）。数值只用来推出"有"，不用来推出"没有"（年龄除外）。性别为男性时，pregnant 与 breastfeeding 自动按"否"处理，不再追问。
+6. **有些病况由数值直接推出**，阈值都有出处（规则表 `thresholds` 一节）：年龄 <18 岁为 child_or_adolescent（≥18 岁即不是）；成人 BMI <18.5 为 underweight、≥25 为 overweight_or_obesity（WHO）；15–65 岁男性血红蛋白 <130 g/L、非妊娠女性 <120 g/L、孕妇 <105 g/L 为 anaemia（WHO 2024）；铁蛋白 5 岁及以上 <15 µg/L、5 岁以下 <12 µg/L 为 iron_deficiency（WHO 2020 分年龄段）；血清钙 >2.60 mmol/L 为 hypercalcaemia（MSD 手册），同时给了白蛋白时先按白蛋白校正（每低于 40 g/L 1 g/L 加 0.02 mmol/L，MSD 手册），没给白蛋白时按未校正的总钙判断并在 `notes` 中写明。距最近一次心脏事件的月数（months_since_cardiac_event）按本清单的定义直接决定 recent_cardiac_event（<6 个月为有，≥6 个月为没有）。数值只用来推出"有"，不用来推出"没有"（年龄与上述月数除外）。性别为男性时，pregnant 与 breastfeeding 自动按"否"处理；60 岁及以上女性同样按"否"处理（WHO：绝经后不能妊娠，多数女性 45–55 岁绝经；用户说明在妊娠或哺乳时以用户为准），不再追问。BMI 另按 WHO 与中国标准并列给出分类（`facts_used.classifications`），只供宿主说明，不参与规则判断。
 
 命令行示例：
 
@@ -33,17 +33,18 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | 事实 | 定义 | 引擎单位 | 可换算的单位 | 命令行 |
 | --- | --- | --- | --- | --- |
 | bmi | 体重指数 | kg/m2 | kg/m^2 | `--fact bmi=17.5` |
-| weight_kg | 体重 | kg | lb、斤、g | `--fact "weight_kg=101 lb"` |
+| weight_kg | 体重 | kg | lb、lbs、磅、斤、公斤、g | `--fact "weight_kg=101 lb"` |
 | egfr | 估算肾小球滤过率 | mL/min/1.73m2 | mL/min | `--fact egfr=24` |
 | serum_creatinine | 血清肌酐 | mg/dL | µmol/L | `--fact "serum_creatinine=230 µmol/L"` |
-| hba1c | 糖化血红蛋白 | % | — | `--fact hba1c=7.4` |
+| hba1c | 糖化血红蛋白 | %（NGSP） | mmol/mol（IFCC，按 NGSP % = 0.09148 × IFCC + 2.152 换算） | `--fact "hba1c=57 mmol/mol"` |
 | fasting_glucose | 空腹血糖 | mmol/L | mg/dL | `--fact fasting_glucose=5.0` |
 | ldl | 低密度脂蛋白胆固醇 | mmol/L | mg/dL | `--fact "ldl=130 mg/dL"` |
 | systolic_bp / diastolic_bp | 静息收缩压 / 舒张压（多次测量的典型值） | mmHg | — | `--fact systolic_bp=186 --fact diastolic_bp=112` |
 | alt | 丙氨酸氨基转移酶 | U/L | IU/L | `--fact alt=85` |
-| platelets | 血小板计数 | 10^9/L | 10^3/µL | `--fact platelets=62` |
+| platelets | 血小板计数 | 10^9/L | ×10^9/L、10⁹/L、10^3/µL、K/µL | `--fact platelets=62` |
 | vitamin_d_25oh | 血清 25-羟维生素 D | nmol/L | ng/mL | `--fact "vitamin_d_25oh=30 ng/mL"` |
 | calcium | 血清总钙 | mmol/L | mg/dL | `--fact "calcium=11.7 mg/dL"` |
+| albumin | 血清白蛋白（用于校正总钙） | g/L | g/dL | `--fact albumin=32` |
 | ferritin | 血清铁蛋白 | ug/L（= ng/mL） | ng/mL、µg/L、pmol/L | `--fact "ferritin=120 ng/mL"` |
 | transferrin_saturation | 转铁蛋白饱和度 | % | — | `--fact transferrin_saturation=9` |
 | hemoglobin | 血红蛋白 | g/L | g/dL、mmol/L | `--fact "hemoglobin=10.2 g/dL"` |
@@ -69,7 +70,9 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | sarcopenia | 肌少症（医生诊断，或肌量与肌力均低） |
 | osteoporosis | 骨质疏松（骨密度 T 值 ≤ −2.5 或脆性骨折） |
 | chronic_kidney_disease | 慢性肾病（任何分期；同时尽量填 egfr） |
-| liver_disease | 慢性肝病：肝硬化、慢性肝炎、肝功能受损 |
+| liver_disease | 慢性肝病：肝硬化、慢性肝炎、脂肪肝、肝功能受损等 |
+| hepatic_impairment | 肝功能受损（医生判定的肝功能不全或肝功能检查明显异常；说明书写 hepatic impairment 的规则只看这一项） |
+| fatty_liver | 脂肪肝（非酒精性或代谢相关脂肪性肝病）；本身不等于肝功能受损 |
 | cirrhosis | 肝硬化（同时填 liver_disease） |
 | active_cancer | 目前患有癌症（诊断后未治愈、正在治疗或观察中） |
 | prostate_cancer | 前列腺癌（现患或既往） |
@@ -159,7 +162,9 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | moderate_cyp3a4_inducer | 中效或弱效 CYP3A4 诱导剂：圣约翰草、利福喷丁等 |
 | qt_prolonging_drug | 延长 QT 间期的药：胺碘酮、索他洛尔、美沙酮、部分抗精神病药和大环内酯类 |
 | acid_reducer | 抑酸药：质子泵抑制剂（奥美拉唑等）、H2 受体拮抗剂 |
-| statin | 他汀类 |
+| statin | 他汀类（未说哪一种） |
+| cyp3a4_metabolised_statin | 阿托伐他汀、辛伐他汀、洛伐他汀（与维生素 D 共用代谢酶，NIH ODS 点名的三种） |
+| other_statin | 其他他汀：瑞舒伐他汀、普伐他汀、匹伐他汀、氟伐他汀 |
 | antihypertensive | 任何降压药 |
 | diuretic | 任何利尿剂（袢利尿剂、噻嗪类、保钾利尿剂） |
 | thiazide | 噻嗪类利尿剂：氢氯噻嗪、吲达帕胺、氯噻酮 |
@@ -168,8 +173,6 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | cyp3a4_substrate | 主要经 CYP3A4 代谢、治疗窗窄的药：环孢素、他克莫司、某些他汀、钙通道阻滞剂、部分抗肿瘤药 |
 | orlistat | 奥利司他 |
 | carbonic_anhydrase_inhibitor | 碳酸酐酶抑制剂：乙酰唑胺、托吡酯、唑尼沙胺 |
-| estrogen | 雌激素（含口服避孕药与绝经激素治疗） |
-| testosterone | 睾酮或其他雄激素 |
 | chemotherapy | 正在接受化疗或靶向抗肿瘤治疗 |
 | live_vaccine_planned | 计划接种减毒活疫苗：黄热病、麻腮风、水痘、带状疱疹活疫苗等 |
 | iodinated_contrast_planned | 计划做使用碘造影剂的检查（增强 CT、血管造影） |
@@ -214,11 +217,15 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 ## 五、引擎返回什么
 
 - `checks`：所有可能适用的注意事项，每条有等级（avoid / caution / monitor）、是否适用（true / unknown / not_checkable）、理由、出处与原文引语。
-- `evidence_gaps`："证据未覆盖"的标注（等级 not_studied）：支撑这项干预的试验排除了此类人，或说明书写明此类人群的安全性未确立。它不是禁忌，不会让倾向变成 clinician_first 或 not_advised；但试验中的获益也不能推到此人身上，所以有证据未覆盖时倾向最多是 insufficient_human_evidence。
+- `evidence_gaps`："证据未覆盖"的标注（等级 not_studied）：某项试验排除了此类人，或说明书写明此类人群的安全性未确立。它不是禁忌，不会让倾向变成 clinician_first 或 not_advised。每条标注在规则表里写明它针对哪几条获益证据（`limits`；说明书的"未确立"针对全部），只让被点名的获益证据不再推到此人身上：一项单独试验的排除标准不会否掉另一篇荟萃分析的获益。
+- `evidence_coverage_unknown`：因缺事实而无法判定是否适用的"证据未覆盖"标注；它会影响倾向时（点名的获益证据本来还可能覆盖此人），所需事实进入 `missing_facts`。
+- `benefit_coverage`：每条随机试验获益证据是否覆盖此人（covered / not_covered / unknown）及原因。获益证据写明纳入人群：`population_condition`（某类患者）与 `population_when`（如 CALERIE 2 的年龄与 BMI 范围、肌酸与高蛋白只限做抗阻训练的人）；只对某一处方剂型成立的获益（如 REDUCE-IT 的处方 EPA 乙酯）标为 `product_specific`，不推到普通产品。
+- `harm_evidence`：人体研究报告的不良结果（如热量限制的骨密度下降、处方 EPA 的房颤增加），倾向说明里会提示需要一并权衡。
+- `dose_limits`：没给剂量时，与剂量有关的核对项（剂量超过多少时适用、等级）。
 - `missing_facts`：补上后可能改变结论的事实，宿主据此追问。
-- `lean`：按固定规则得出的倾向：not_advised（有 avoid 适用）、clinician_first（有 caution 适用，或是处方药）、needs_facts（还有 avoid/caution 因缺事实无法判定）、reasonable_to_consider（都已判定且都不适用，且有人体随机试验获益证据）、insufficient_human_evidence（都已判定且都不适用，但没有这样的证据）。monitor 级不改变倾向，只增加监测项目。
-- `facts_used.conditions_derived`：由数值推出的病况及其阈值出处；`conditions_possible`：较宽的词意味着可能存在、尚待确认的病况。
-- `status: ambiguous`：名称对应多项干预（如 NAD、senolytic），`candidates` 列出可选项。
+- `lean`：按固定规则得出的倾向：not_advised（有 avoid 适用）、clinician_first（有 caution 适用，或是处方药）、needs_facts（还有 avoid/caution 因缺事实无法判定，或获益证据是否覆盖此人因缺事实无法判定）、reasonable_to_consider（都已判定且都不适用，且至少一条人体随机试验获益证据覆盖此人）、insufficient_human_evidence（都已判定且都不适用，但没有覆盖此人的获益证据：`lean_zh` 会区分"没有这样的证据"和"有证据但纳入人群不包括此人"）。monitor 级不改变倾向，只增加监测项目。
+- `facts_used.conditions_derived`：由数值推出的病况及其阈值出处；`conditions_possible`：较宽的词意味着可能存在、尚待确认的病况；`classifications`：BMI 按 WHO 与中国标准的并列分类。
+- `status: ambiguous`：名称对应多项干预（如 NAD、senolytic、运动、禁食），`candidates` 列出可选项。
 - `monitoring`：开始后需要监测的项目及出处。
 - `table_rows_not_loaded`：这项干预在规则表中有多少行因未能对照原文核验而没有加载。
 
@@ -235,7 +242,10 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | cyp3a4_inhibitor / cyp3a4_inducer（未说强度） | 是否强效未知；填 moderate_ 开头的词表示确定不是强效 |
 | copd / emphysema / chronic_bronchitis，吸入用呼吸系统药物 | 有 chronic_lung_disease |
 | hypertension | 是否 uncontrolled_hypertension 未知（填上血压数值可以判断数值规则） |
-| cirrhosis | 同时有 liver_disease；反过来，liver_disease 是否为肝硬化未知 |
+| cirrhosis | 同时有 liver_disease 与 hepatic_impairment（说明书按 Child-Pugh 分级肝功能受损，Child-Pugh 即肝硬化的分级） |
+| liver_disease（肝病，未说哪种） | 是否肝硬化、是否 hepatic_impairment（肝功能受损）未知 |
+| fatty_liver（脂肪肝） | 有 liver_disease；是否肝功能受损未知，不会直接当作肝功能受损 |
+| statin（他汀，未说哪种） | 是否阿托伐他汀/辛伐他汀/洛伐他汀未知 |
 | heart_failure / venous_thromboembolism / arrhythmia | 是否失代偿、是否急性期、是否未控制未知 |
 | diuretic | 是袢利尿剂还是噻嗪类未知；thiazide、loop_diuretic 都算 diuretic |
 | ace_inhibitor、arb、beta_blocker、calcium_channel_blocker、thiazide | 都算 antihypertensive |
@@ -247,7 +257,11 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | corticosteroid | 即 glucocorticoid |
 | antidepressant / antineoplastic、chemotherapy | 是否抑郁症 / 是否活动性癌症未知 |
 
-痛风、乳糖不耐受、非甾体抗炎药、正在使用雌激素或睾酮：规则表中没有依赖它们的注意事项，引擎不使用并在 `notes` 中说明。
+痛风、乳糖不耐受、非甾体抗炎药、正在使用雌激素（含口服避孕药、雌二醇）或睾酮（含其他雄激素）：规则表中没有依赖它们的注意事项，引擎认得这些词但不使用，在 `notes` 中说明，也不会因此把其余病史或用药当作未知。它们不在第四节的取值里，宿主不必为它们追问。
+
+## 六之二、常见叫法
+
+"运动""锻炼""exercise"对应三种训练（hiit、resistance_training、endurance_training），"禁食""断食""fasting"对应间歇性禁食与热量限制：引擎返回 `status: ambiguous` 并列出候选，宿主问清是哪一种再查。"低碳水""低碳"即 ketogenic_low_carb。
 
 ## 七、规则表的分级原则与 2026-11-30 修订
 

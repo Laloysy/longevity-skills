@@ -248,13 +248,21 @@ TOOLS: List[Dict[str, Any]] = [
                     "insufficient_human_evidence), and evidence_gaps (people like this one were not included in the "
                     "evidence; not a caution). Read the person's conditions and medicines from their words and pass them "
                     "with the listed values; pass an empty list when they have none. A word the engine does not recognise "
-                    "makes that whole list unknown. No dose is given and nothing is decided "
+                    "makes that whole list unknown. A number may be given in the listed unit or as {value, unit} "
+                    "(e.g. {\"value\": 120, \"unit\": \"ng/mL\"}); a unit the engine does not list is not used. Without a "
+                    "stated dose a lean is still given, on the premise that the dose stays within dose_limits. Benefit "
+                    "counts only for people the trials covered (benefit_coverage). No dose is given and nothing is decided "
                     "for the person.",
      "inputSchema": {"type": "object", "required": ["intervention"], "properties": {
          "intervention": {"type": "string"},
          "panel_text": {"type": "string"}, "panel_ref": {"type": "string"}, "person": {"type": "string"},
-         "age": {"type": "number"}, "sex": {"type": "string", "enum": ["male", "female"]},
-         **{k: {"type": "number", "description": u} for k, u in advise.NUMERIC.items() if k != "age"},
+         "age": {"type": "number"},
+         "sex": {"type": "string", "description": "male or female; 男/女/男性/女性/男士/女士, M/F are read the same way"},
+         **{k: {"oneOf": [{"type": "number"},
+                          {"type": "object", "required": ["value", "unit"],
+                           "properties": {"value": {"type": "number"}, "unit": {"type": "string"}}}],
+                "description": f"in {u}, or {{value, unit}} to convert from the report's unit"}
+            for k, u in advise.NUMERIC.items() if k != "age"},
          **{k: {"type": "boolean"} for k in advise.BOOLEAN},
          "conditions": {"type": "array", "items": {"type": "string", "enum": list(advise.CONDITIONS)}},
          "medications": {"type": "array", "items": {"type": "string", "enum": list(advise.MEDICATIONS)}},
@@ -262,9 +270,11 @@ TOOLS: List[Dict[str, Any]] = [
                           "items": {"type": "object", "properties": {"item": {"type": "string"}, "value": {"type": "number"},
                                                                      "unit": {"type": "string"}}, "required": ["item", "value"]}},
          "dose": {"type": "object", "description": "the dose the person states (never proposed by the engine); becomes mg per week",
-                  "properties": {"value": {"type": "number"}, "unit": {"type": "string", "enum": ["mg", "g", "mcg", "IU"]},
-                                 "per": {"type": "string", "enum": ["day", "week", "month"]}, "times": {"type": "number"},
-                                 "every_days": {"type": "number"}}, "required": ["value", "unit"]}}}},
+                  "properties": {"value": {"type": "number", "exclusiveMinimum": 0},
+                                 "unit": {"type": "string", "enum": ["mg", "g", "mcg", "IU"]},
+                                 "per": {"type": "string", "enum": ["day", "week", "month"]},
+                                 "times": {"type": "number", "exclusiveMinimum": 0},
+                                 "every_days": {"type": "number", "exclusiveMinimum": 0}}, "required": ["value", "unit"]}}}},
     {"name": "query_evidence",
      "description": "What the papers collected in this library state about drugs, supplements, diets, genes or proteins: "
                     "grouped into human studies, animal and cell experiments, each row with DOI and location; plus "
