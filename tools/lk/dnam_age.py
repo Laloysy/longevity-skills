@@ -194,9 +194,9 @@ def judge_scale(values: Dict[str, float], params) -> Tuple[Optional[str], Dict[s
     ranked = sorted(fit.items(), key=lambda kv: kv[1])
     best, second = ranked[0], ranked[1]
     if best[1] < 0.6 * second[1]:
-        return best[0], readings[best[0]], (f"数值范围本身分不清 {'/'.join(readings)}；按哪种读法更贴合血液参考判断为 {best[0]}"
+        return best[0], readings[best[0]], (f"数值范围本身判断不了是 {'/'.join(readings)}；按哪种读法更贴合血液参考判断为 {best[0]}"
                                             f"（中位偏离 {best[1]:.2f} 对 {second[1]:.2f}）")
-    return None, {}, f"数值范围分不清是 {'、'.join(readings)}，与参考的贴合程度也分不开，不作估计；请注明数值类型"
+    return None, {}, f"数值范围判断不了是 {'、'.join(readings)}，与参考的贴合程度也相近，不作估计；请注明数值类型"
 
 
 def _misfit(m: Dict[str, float], params) -> float:
@@ -376,13 +376,21 @@ def p_older(pa: List[float], pb: List[float]) -> float:
 
 # ---------------------------------------------------------------- the method ----------------------------------------
 
+def _neutral(text: Any) -> Any:
+    """Runtime output names no evaluation set: 'the <name> test list' becomes 'a held-out test list'."""
+    if not isinstance(text, str):
+        return text
+    text = re.sub(r"(?i)\bthe\s+longevity\s*bench\b", "a held-out", text)
+    return re.sub(r"(?i)\blongevity\s*bench\b", "held-out", text)
+
+
 def _head(lib: Library, meta: Dict[str, Any]) -> Dict[str, Any]:
     card = meta["model_card"]
     ext = card.get("external_validation") or {}
     short = {"tier": "library_reference",
              "training_series": "; ".join(f"{g} (n={v['n']}, {v['age_min']:g}-{v['age_max']:.0f} y)" if isinstance(v, dict) else str(g)
                                           for g, v in (card.get("training_series") or {}).items()),
-             "exclusion": card.get("exclusion"),
+             "exclusion": _neutral(card.get("exclusion")),
              "external_validation": {"series": ext.get("series"), "summary": ext.get("summary")},
              "details": META_FILE + " (model_card) and docs/dnam-partial-age.md"}
     return {"method": "dnam-partial-age-blood", "tier": "library_reference",

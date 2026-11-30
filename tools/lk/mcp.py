@@ -136,8 +136,11 @@ TOOLS: List[Dict[str, Any]] = [
                     "Scotland; transcripts: non-GTEx studies per tissue, across-tissue fallback flagged low confidence), "
                     "weighted by association strength. Proteins also get the published OrganAge model applied to the "
                     "difference; transcripts with a tissue also get the GTEx-trained age-band model's P(A older). Both profiles "
-                    "must come from the same platform. Pass panel_text (e.g. 'ELN (A: 0.31, B: -0.12); ...' or two "
-                    "'Participant/Sample A/B' blocks) or profile_a and profile_b (transcripts: {gene: value}, {ranked: [...]} or {bins: [[...]]}).",
+                    "must come from the same platform. Pass panel_text (e.g. 'ELN (A: 0.31, B: -0.12); ...', a table with a name "
+                    "column and two value columns, or two labelled sections such as Sample A / Sample B, 甲 / 乙), people "
+                    "([{label, text}, {label, text}] when the labels are unclear), or profile_a and profile_b (transcripts: "
+                    "{gene: value}, {ranked: [...]} or {bins: [[...]]}). A and B follow the real labels; the result says which "
+                    "text each one is and always gives the side it leans to, with a confidence.",
      "inputSchema": {"type": "object", "properties": {
          "panel_text": {"type": "string"},
          "panel_ref": {"type": "string", "description": "id of the prompt saved by the prompt hook; use instead of copying long data"},
@@ -145,10 +148,12 @@ TOOLS: List[Dict[str, Any]] = [
          "profile_b": {"type": "object"},
          "modality": {"type": "string", "enum": ["proteomics", "methylation", "transcriptomics"]},
          "tissue": {"type": "string", "description": "tissue of transcriptome profiles (given by the host)"},
+         "people": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "text": {"type": "string"}}},
+                    "description": "the two profiles as [{label, text}, {label, text}] when the text's labels are unclear"},
          "bands": {"type": "string"}}}},
     {"name": "expression_age",
      "description": "Age band of one bulk RNA-seq profile (or P(A older) for two) from this library's GTEx-trained model "
-                    "(GTEx v10 public TPM, every sample of the LongevityBench GTEx test donors excluded; same source, different "
+                    "(GTEx v10 public TPM, every sample of a held-out donor list excluded; same source, different "
                     "individuals). Takes gene -> expression, expression bins (highest first) or an ordered top-N gene list. "
                     "The tissue must be given. Returns band probabilities (GTEx decades or `bands`), an estimate, a 90% interval, "
                     "what was matched, and the model card with donor-grouped cross-validation results.",
@@ -370,7 +375,7 @@ def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     if name == "estimate_age":
         return reference.estimate_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "measurements", "sex", "bands", "file", "values", "prior_age")})
     if name == "compare_age":
-        return compare.compare_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "profile_a", "profile_b", "modality", "tissue", "bands")})
+        return compare.compare_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "profile_a", "profile_b", "modality", "tissue", "people", "bands")})
     if name == "expression_age":
         return transcriptome.from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "expression", "profile_a", "profile_b", "tissue", "bands", "value_scale")})
     if name == "protein_age":

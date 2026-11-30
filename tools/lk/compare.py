@@ -10,7 +10,7 @@ value gets a vote towards "older" when the feature rises with age in the referen
 falls; each vote is weighted by the strength of that feature's age association (|z|). No reference means are needed,
 so values from any study or lab can be compared as long as both profiles were measured the same way.
 
-References (both CC BY, neither is a LongevityBench source):
+References (all CC BY or CC0):
   proteins  Iona et al., Eur J Epidemiol 2025 (doi 10.1007/s10654-025-01311-z), eTable 5: China Kadoorie Biobank,
             n=2,006, Olink Explore 3072, SD change per year of age (sex, area, fasting time, temperature, plate adjusted)
   CpGs      McCartney et al., Genome Med 2020 (Generation Scotland EPIC age EWAS), Johansson et al., PLoS One 2013 (NSPHS
@@ -37,12 +37,12 @@ REFS = {
     "proteomics": {"file": "data/reference/olink_age_effects_merged.csv.gz",
                    "source": "inverse-variance merge of Iona et al., Eur J Epidemiol 2025 (China Kadoorie Biobank, n=2,006) and UK Biobank "
                              "Pharma Proteomics (Sun et al., Nature 2023 ST5; Eldjarn et al., Nature 2023 ST14 where Sun has no row), all CC BY",
-                   "check": "constructed pairs on a public non-benchmark Olink cohort: see docs/omics-v1.md; benchmark results are reported only by the separate evaluation repository"},
+                   "check": "constructed pairs on a public Olink cohort (MGH COVID-19, Olink Explore 1536): see docs/omics-v1.md"},
     "transcriptomics": {"file": "data/reference/tx_age_direction_nongtex.csv.gz",
                         "source": "non-GTEx age effects: Peters 2015 blood meta-analysis, Li 2026 LLFS/ILO blood, An 2025 Korean blood, Glass 2013 "
                                   "TwinsUK skin/adipose/LCL, Xu 2024 AAGMEx adipose/muscle, Su 2015, Zahn 2006, Tumasian 2021 muscle, Rodwell "
                                   "2004 kidney, Reynolds 2015 MESA monocytes/T cells (all CC BY or CC0)",
-                        "check": "GTEx v10 donors outside the LongevityBench test set, pairs of different age bands: see docs/omics-v1.md"},
+                        "check": "GTEx v10 donors outside a held-out donor list, pairs of different age bands: see docs/omics-v1.md"},
     "methylation": {"file": "data/reference/dnam_age_direction.csv.gz",
                     "source": "three blood age EWAS combined by inverse variance: McCartney et al., Genome Med 2020 (Generation Scotland, "
                               "doi 10.1186/s13073-019-0693-z; data doi 10.7488/ds/2709), Johansson et al., PLoS One 2013 (NSPHS, "

@@ -268,25 +268,57 @@ def _apply(sub: Dict[str, Any], feats: Dict[str, float]) -> Tuple[float, int]:
     return total, present
 
 
-def rank_matched(levels: Dict[str, float], sub: Dict[str, Any]) -> Dict[str, float]:
-    """Features for a partial gene set: the model genes present are put in the sample's order (ties share) and given,
-    in that order, the training-mean percentiles of those same genes. The order within the sample is kept; where the
-    genes sit among the ones not given is taken from the reference, not from their rank among the few given."""
-    mean = dict(zip(sub["genes"], sub["mean"]))
-    present = [g for g in levels if g in mean]
-    ref = sorted(mean[g] for g in present)
-    order = sorted(present, key=lambda g: levels[g])
-    out: Dict[str, float] = {}
-    i = 0
-    while i < len(order):
+def _ranks(levels: Dict[str, float]) -> Dict[str, float]:
+    """(rank - 0.5) / n within the given genes, ties sharing their average rank."""
+    order = sorted(levels, key=lambda k: levels[k])
+    n, out, i = len(order), {}, 0
+    while i < n:
         j = i
-        while j + 1 < len(order) and levels[order[j + 1]] == levels[order[i]]:
+        while j + 1 < n and levels[order[j + 1]] == levels[order[i]]:
             j += 1
-        share = sum(ref[i:j + 1]) / (j - i + 1)
-        for g in order[i:j + 1]:
-            out[g] = share
+        for k in order[i:j + 1]:
+            out[k] = ((i + j) / 2 + 0.5) / n
         i = j + 1
     return out
+
+
+def rank_matched(levels: Dict[str, float], sub: Dict[str, Any]) -> Dict[str, float]:
+    """Features for a partial gene set ("partial rank"). The rank of a gene among the genes given is not its
+    percentile in the whole sample unless the given genes are a random draw: a top-500 list puts its last gene at
+    rank 0 although it is among the most expressed. So the ranks are mapped onto the percentile scale with a monotone
+    curve fitted on the model genes present: their rank among the given genes against their training-mean percentile
+    (equal-count groups, pooled where they would break monotonicity, linear in between). A random subset gets a
+    curve close to the identity and keeps each gene's own deviation; a top-N list is compressed to the top."""
+    mean = dict(zip(sub["genes"], sub["mean"]))
+    r = _ranks(levels)
+    present = sorted((g for g in r if g in mean), key=lambda g: r[g])
+    if not present:
+        return {}
+    k = max(2, min(12, len(present) // 20))
+    xs, ys, ws = [], [], []
+    for gi in range(k):
+        grp = present[gi * len(present) // k:(gi + 1) * len(present) // k]
+        if grp:
+            xs.append(sum(r[g] for g in grp) / len(grp))
+            ys.append(sum(mean[g] for g in grp) / len(grp))
+            ws.append(len(grp))
+    blocks = []  # pool adjacent violators: non-decreasing fitted means
+    for x, y, w in zip(xs, ys, ws):
+        blocks.append([x * w, y * w, w])
+        while len(blocks) > 1 and blocks[-2][1] / blocks[-2][2] > blocks[-1][1] / blocks[-1][2]:
+            x2, y2, w2 = blocks.pop()
+            blocks[-1] = [blocks[-1][0] + x2, blocks[-1][1] + y2, blocks[-1][2] + w2]
+    px = [bx / bw for bx, _, bw in blocks]
+    py = [by / bw for _, by, bw in blocks]
+
+    def curve(x: float) -> float:
+        if len(px) == 1:
+            return py[0] + (x - px[0])
+        i = min(max(bisect.bisect_left(px, x), 1), len(px) - 1)
+        x0, x1, y0, y1 = px[i - 1], px[i], py[i - 1], py[i]
+        return y0 + (y1 - y0) * (x - x0) / (x1 - x0) if x1 > x0 else y0
+
+    return {g: min(0.9999, max(0.0001, curve(r[g]))) for g in r if g in mean}
 
 
 def _percentiles(vals: Dict[str, float], universe: List[str], ref_cdf: List[float], scale: Optional[str]) -> Tuple[Dict[str, float], str]:
@@ -396,8 +428,8 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
                     "message_zh": f"表达谱里能对上这个组织表达基因的只有 {len(feats)} 个，至少要 50 个。", "genes_given": len(vals)}
         if len(feats) < 0.5 * uni_n and value_scale not in ("tpm", "log1p_tpm", "log2_tpm1"):
             feats = rank_matched({k: vals[k] for k in feats}, sub)
-            how = ("partial rank: the order of the given genes, placed on the training-mean percentiles of the same genes "
-                   "(fewer than half of the tissue's expressed genes were given and no value scale)")
+            how = ("partial rank: rank among the given genes, mapped to the percentile scale by a monotone curve fitted on the "
+                   "model genes present (fewer than half of the tissue's expressed genes were given and no value scale)")
         used = {"kind": "values", "genes_given": len(vals), "genes_in_tissue_set": len(feats), "tissue_expressed_genes": uni_n,
                 "feature": how, "value_scale": value_scale or "not given (only the order within the sample is used)"}
         val_key = "full" if len(feats) >= 0.5 * uni_n else "full_half_of_genes_missing"
@@ -418,7 +450,8 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
         if len(feats) < 0.5 * len(uni):  # the bins cover only part of the genes: their order, on the reference positions
             sub_name, sub = "full", m["full"]
             feats = rank_matched({x: float(len(bins) - i) for i, b in enumerate(bins) for x in b if x in uni}, sub)
-            used["feature"] = "partial rank: bins in order (genes of a bin tied), placed on the training-mean percentiles of the same genes"
+            used["feature"] = ("partial rank: bins in order (genes of a bin tied), mapped to the percentile scale by a monotone "
+                               "curve fitted on the model genes present")
             used["model_bins"] = None
         elif len(bins) > 30:
             sub_name, sub = "full", m["full"]
