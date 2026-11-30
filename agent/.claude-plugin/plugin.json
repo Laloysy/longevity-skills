@@ -1,6 +1,6 @@
 {
   "name": "longevity",
-  "description": "One routing skill and one MCP server over the longevity-skills library: methods from papers, an evidence store and within-person variation. The MCP server runs the `longevity` command; install it once with: uv tool install git+https://github.com/zwbao/longevity-skills",
+  "description": "One skill, `longevity`, over the longevity-skills library: the `longevity` engine (published methods, evidence, within-person variation, intervention checks), a long-term coach and a deep multi-omics analysis, behind one entry. Install the command once: uv tool install git+https://github.com/zwbao/longevity-skills. The MCP server runs `longevity mcp`.",
   "author": {
     "name": "zwbao"
   },
@@ -14,7 +14,7 @@
     "evidence",
     "mcp"
   ],
-  "version": "2026.45.0",
+  "version": "2026.45.1",
   "mcpServers": {
     "longevity": {
       "command": "longevity",

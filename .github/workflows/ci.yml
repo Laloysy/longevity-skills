@@ -30,8 +30,14 @@ jobs:
       - name: Consistency checks
         run: python -m tools.lsk check
 
+      - name: Guard against a benchmark question layer
+        run: python -m tools.ci.guard --no-overlap
+
       - name: Tooling tests
         run: python -m pytest -q tools/tests
+
+      - name: The longevity skill (coach and deep analysis)
+        run: python -m pytest -q tests/coach tests/deep
 
       - name: Skill tests (one process per skill)
         run: python -m tools.lsk test --jobs 4

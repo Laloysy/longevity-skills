@@ -15,7 +15,7 @@
     {
       "name": "longevity",
       "source": "./agent",
-      "description": "Light entry: one routing skill and an MCP server. Same methods and evidence as longevity-skills without loading every skill; install the `longevity` command first (uv tool install git+https://github.com/zwbao/longevity-skills)."
+      "description": "Recommended entry: one skill (`longevity`) with the coach and the deep analysis inside, and an MCP server. Same methods and evidence as longevity-skills without loading every method as a skill; install the `longevity` command first (uv tool install git+https://github.com/zwbao/longevity-skills)."
     }
   ]
 }

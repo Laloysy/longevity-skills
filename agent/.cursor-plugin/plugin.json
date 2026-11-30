@@ -1,0 +1,20 @@
+{
+  "name": "longevity",
+  "version": "2026.45.1",
+  "description": "One skill, `longevity`, over the longevity-skills library: the `longevity` engine (published methods, evidence, within-person variation, intervention checks), a long-term coach and a deep multi-omics analysis, behind one entry. Install the command once: uv tool install git+https://github.com/zwbao/longevity-skills.",
+  "author": {
+    "name": "zwbao"
+  },
+  "homepage": "https://github.com/zwbao/longevity-skills",
+  "repository": "https://github.com/zwbao/longevity-skills",
+  "license": "MIT",
+  "keywords": [
+    "longevity",
+    "ageing",
+    "biological age",
+    "evidence",
+    "coach",
+    "multiomics",
+    "skills"
+  ]
+}

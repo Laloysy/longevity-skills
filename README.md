@@ -72,10 +72,12 @@ uv tool install git+https://github.com/zwbao/longevity-skills      # 或者装�
 ## 维护
 
 ```bash
-python3 -m tools.lsk check        # 所有一致性检查（CI 同款）；能读到教练和分析师仓库时（LONGEVITY_COACH_DIR、LONGEVITY_ANALYST_DIR，或同级目录）也核对它们点名的技能
+python3 -m tools.lsk check        # 所有一致性检查（CI 同款），包括 agent/skills/longevity 里教练和深度分析点名的技能
 python3 -m tools.lsk test         # 每个技能的测试，一个技能一个进程
 python3 -m tools.lsk build        # 重新生成 catalog.json、下面的技能列表、旧格式注册表和各技能里的共享文件
 python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过的技能
+python3 -m tools.ci.guard          # 引擎、技能和测试里不得有基准题号、考卷用语、"答不确定"的写法；本机有基准文件时另做 60 字以上片段的哈希比对
+python3 -m pytest -q tools/tests tests/coach tests/deep   # 引擎、教练、深度分析的测试
 ```
 
 `data/` 里是个人助手用来判断干预效果的两张参考表，每个数字都带出处：`biological_variation.json` 是个体内生物变异（判断两次检查的变化是不是超出正常波动；每个数都来自期刊论文，`cvi_source.quote` 附印着这个数的原文，`lsk check` 核对数字都在引文里），`effects.jsonl` 是干预对指标的试验平均效应（附原文引文；`verified_by` 写明是人核对过（`person`），还是由脚本对照原文引文核对了数字（`quote_match`，插件显示为「尚未人工复核」）。`lsk check` 要求引文是一段连续原文、包含效应值和置信区间、写出指标名，负的效应在引文里看得出是下降）。每周更新论文的自动化 agent 按 [docs/AGENT_PROMPT.md](docs/AGENT_PROMPT.md) 执行。
@@ -87,7 +89,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - **Claude Code**：`/plugin marketplace add zwbao/longevity-skills`，再 `/plugin install longevity-skills@longevity-skills`。之后每次 `/plugin marketplace update` 拿到最新一周的版本。
 - **Cursor**：把 `~/.cursor/skills/<name>` 指到本仓库里的对应目录（不要写到 `~/.cursor/skills-cursor/`）。只想要个人读出时，只链接 `catalog.json` 里 `tier` 为 A 或 tool 的目录。
 - **其他 Agent**：读 `catalog.json`，按 `tier`、`validation_status`（显示时用 `validation_label_zh`）和 `inputs` 选技能。
-- **只要一个入口**：Claude Code 安装插件 `longevity`（`/plugin install longevity@longevity-skills`，只含一个路由技能和 MCP 服务；先装好 `longevity` 命令）；其他 Agent 用 `longevity` 命令或 `longevity mcp`，见 [docs/lk-cli.md](docs/lk-cli.md)。
+- **只要一个入口（推荐给个人助手）**：Claude Code 安装插件 `longevity`（`/plugin install longevity@longevity-skills`；先装好 `longevity` 命令）。它只有一个技能 `longevity` 和 MCP 服务：`agent/skills/longevity/SKILL.md` 开头一张决策表，每行一条命令；会员长期陪伴（原 longevity-coach）在 `agent/skills/longevity/coach/`，整套多组学深度分析（原 longevity-analyst）在 `agent/skills/longevity/deep/`，两者都不是单独的技能，宿主只看到一个入口。Codex、Cursor 的清单在 `agent/.codex-plugin/`、`agent/.cursor-plugin/`；其他 Agent 用 `npx skills add zwbao/longevity-skills --skill longevity`、`longevity` 命令或 `longevity mcp`，见 [docs/lk-cli.md](docs/lk-cli.md)。
 
 ## 许可
 
