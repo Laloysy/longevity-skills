@@ -44,6 +44,8 @@ environment variable.
   days as one CSV; they go through intake like any other file (workflows/01-intake.md, step 0).
 - `$LA report` also writes `deliver/la-export.json` (schema `la-export/1`), which `import_analysis` reads. The plan
   becomes a longpi plan only after the member hears it read back and confirms.
+- Talking to a LongPi member about the results follows [../coach/hosts/longpi.md](../coach/hosts/longpi.md): no dose
+  numbers in chat (registered doses stay in the report and the doctor brief), numbers only from tool results.
 
 ## Routing Rules
 
@@ -110,7 +112,7 @@ environment variable.
 | `--mode commercial` (default) runs only the provisional clock list (no GrimAge, DunedinPACE, DNAm PhenoAge, skin & blood, DNAmTL); counsel has not cleared it yet | licences are listed in `data/license_policy.json` |
 | A multi-sample file is never read by position; the member's column is a judgment | another person's column gives that person's results |
 | Any edit after `review trace` voids the trace and the review | the report is built only from the files that were checked |
-| Diagnoses, medication suggestions and predictions only as registered, labelled items (`clinical dx`, `clinical rx`, `predict response`); an AI judgement is always labelled AI 判断; an emergency means "拨打 120" first | every such sentence must show where it came from and what kind of judgement it is |
+| Diagnoses, medication suggestions and predictions only as registered, labelled items (`clinical dx`, `clinical rx`, `predict response`); an AI judgement is always labelled AI 判断; an emergency (the list in [../SKILL.md](../SKILL.md)) means the first sentence is "建议你现在就拨打 120 或尽快就医。" | every such sentence must show where it came from and what kind of judgement it is |
 | Change workspace state only through `la.py` commands; result files are read-only for you | the trace and the twin depend on them |
 
 ## Subagents
@@ -124,6 +126,13 @@ returns `{id, file, verdict, public_evidence_count}`, [`references/clinical-esti
 returns `{files, diagnoses, medications, pmids_cited}`, [`references/response-estimator.md`](references/response-estimator.md)
 returns `{file, items, pmids_cited}`, and [`references/reviewer.md`](references/reviewer.md)
 returns `{verdict, findings[]}`. Free prose instead of those fields counts as a failed dispatch; send it back.
+
+## Answering in chat
+
+When the user asks for a conclusion (how old, which of two is older, can I do this), the same core rule as the
+rest of the skill holds: 最终答案永远给一个预测值：方法可以不出数，宿主必须结合证据给最可能值并说明把握大小。A value
+the methods did not compute is labelled AI 判断; confidence is said as 高、中、低 in plain words (registered AI
+judgement items carry their own label, low or very_low).
 
 ## Output Requirements
 
