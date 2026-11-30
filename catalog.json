@@ -1,6 +1,6 @@
 {
   "schema": "longevity-catalog/1",
-  "version": "2026.48.0",
+  "version": "2026.49.0",
   "counts": {
     "skills": 257,
     "tiers": {
