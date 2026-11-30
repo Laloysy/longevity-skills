@@ -579,6 +579,9 @@ def fit(a):
     T_table, T_detail = calibrate_T(rows, weights)  # detail rows: n, T, k, log score, coverage
     print("temperature", T_table, flush=True)
     loso = loso_metrics(rows, T_table)
+    np.savez_compressed(a.work / "loso_rows.npz", series=np.array([r["series"] for r in rows]), k=np.array([r["k"] for r in rows]),
+                        n=np.array([r["n"] for r in rows]), info=np.array([r["info"] for r in rows]),
+                        age=np.array([r["age"] for r in rows]), ll=np.stack([r["ll"] for r in rows]))
     evidence = choose_evidence(rows, T_table, ages, groups)
     print("evidence thresholds", json.dumps({k: v for k, v in evidence.items() if k != "by_series"}), flush=True)
     for g in names:
@@ -622,15 +625,16 @@ def run_parameters(a) -> dict:
 
 def choose_evidence(rows, T_table, ages, groups, gap=2.0, min_spread=5.0, info_bins=8):
     """Evidence thresholds from the left-out training series only (no external data).
-    Baseline for a left-out series: always guessing the median age of the other training series (the same baseline the
-    external check uses). Only series with an age spread (SD >= min_spread years) can test anything; a series of
-    newborns only is beaten by any estimate.
+    Baseline for a left-out series: always guessing that series' own median age (the best constant guess for that
+    series, so a threshold cannot pass merely because the left-out series sits far from the other series' ages; rule
+    fixed before the run, 2026-11-30 third round). Only series with an age spread (SD >= min_spread years) can test
+    anything; a series of newborns only is beaten by any estimate.
       min_cpgs  the median CpGs used at the smallest draw size from which, at every larger draw size, the mean error
                 in every such series is at least `gap` years below its baseline;
       min_info  the same rule on the summed information score: rows of each series in `info_bins` equal-count bins of
                 that score; the lowest bin edge from which every higher bin passes, the largest over the series."""
     spread = [g for g in sorted(set(r["series"] for r in rows)) if np.std(ages[groups == g]) >= min_spread]
-    base = {g: float(np.median(ages[groups != g])) for g in spread}
+    base = {g: float(np.median(ages[groups == g])) for g in spread}  # the left-out series' own median age
     err = []
     for r in rows:
         if r["series"] in base:
@@ -664,7 +668,7 @@ def choose_evidence(rows, T_table, ages, groups, gap=2.0, min_spread=5.0, info_b
         info_edges[g] = edge
     min_info = None if any(v is None for v in info_edges.values()) else round(max(info_edges.values()), 3)
     return {"min_cpgs_for_estimate": min_cpgs, "min_info_for_estimate": min_info, "series_used": spread,
-            "baseline": "always guessing the median age of the other training series", "gap_years": gap,
+            "baseline": "always guessing the left-out series' own median age", "gap_years": gap,
             "by_draw_size": by_k, "by_info_bin": by_info, "info_edge_by_series": info_edges}
 
 
@@ -725,12 +729,13 @@ def validate(a):
     s = load_series(a.work, "GSE246337")
     leak = leak_check(a.exclusion, {"GSE246337": s})
     median_guess = calib["training_median_age"]
+    own_median = float(np.median(s["ages"]))  # reported beside the training-median baseline; chooses nothing
     schemes = {f"random_{k}": k for k in (50, 100, 200, 500, 2000)}
     # priors the host may give from population facts: none, the cohort's own population (adults), and a wrong one
     priors = {"none": None, "adults_18_plus": (18, 110), "wrong_children_0_17": (0, 17)}
     res, by_level, prior_res = {}, {"estimate": [], "corroborating_only": []}, {}
     for name, k in list(schemes.items()) + [("extreme_100_high_100_low", None)]:
-        errs, cov, dec, ns, base, base_dec, unin = [], [], [], [], [], [], []
+        errs, cov, dec, ns, base, base_dec, unin, est = [], [], [], [], [], [], [], []
         pr_rows = {pn: [] for pn in priors}
         for j in range(len(s["ages"])):
             if k is None:
@@ -741,6 +746,7 @@ def validate(a):
             ll, n = model.loglik(s["cpgs"][pick], s["m"][j, pick])
             info = model.last_info
             age = float(s["ages"][j])
+            level = "corroborating_only"
             if n < 3:
                 med, lo, hi = int(round(median_guess)), 5, 105
             else:
@@ -749,13 +755,14 @@ def validate(a):
                                        and (ev.get("min_info_for_estimate") is None or info >= ev["min_info_for_estimate"])) \
                     else "corroborating_only"
                 if k is not None:
-                    by_level[level].append((abs(med - age), abs(median_guess - age)))
+                    by_level[level].append((abs(med - age), abs(median_guess - age), abs(own_median - age)))
                 if name in ("random_100", "random_500"):
                     for pn, pv in priors.items():
                         lp = None if pv is None else log_prior(*pv)
                         pm, plo, phi = summary(post_from(ll, temperature(T_table, n), lp))
                         conflict = pv is not None and (hi < pv[0] - 3 or lo > pv[1] + 3)  # no-prior interval misses the prior
                         pr_rows[pn].append((abs(pm - age), plo - 0.5 <= age <= phi + 0.5, conflict))
+            est.append(level == "estimate")
             errs.append(abs(med - age))
             cov.append(lo - 0.5 <= age <= hi + 0.5)
             dec.append(decade(med) == decade(age))
@@ -766,13 +773,14 @@ def validate(a):
         res[name] = {"people": len(errs), "median_cpgs_matched": int(np.median(ns)), "mae": round(float(np.mean(errs)), 2),
                      "median_ae": round(float(np.median(errs)), 2), "coverage_90": round(float(np.mean(cov)), 3),
                      "decade_accuracy": round(float(np.mean(dec)), 3), "uninformative_share": round(float(np.mean(unin)), 3),
-                     "baseline_mae": round(float(np.mean(base)), 2), "baseline_decade_accuracy": round(float(np.mean(base_dec)), 3)}
+                     "estimate_share": round(float(np.mean(est)), 3), "baseline_mae": round(float(np.mean(base)), 2), "baseline_decade_accuracy": round(float(np.mean(base_dec)), 3)}
         if any(pr_rows.values()):
             prior_res[name] = {pn: {"mae": round(float(np.mean([x[0] for x in v])), 2), "coverage_90": round(float(np.mean([x[1] for x in v])), 3),
                                     "conflict_flagged": round(float(np.mean([x[2] for x in v])), 3)} for pn, v in pr_rows.items() if v}
         print(name, res[name], prior_res.get(name, ""), flush=True)
     levels = {lv: {"people_draws": len(v), "mae": round(float(np.mean([x[0] for x in v])), 2) if v else None,
-                   "baseline_mae": round(float(np.mean([x[1] for x in v])), 2) if v else None} for lv, v in by_level.items()}
+                   "baseline_mae": round(float(np.mean([x[1] for x in v])), 2) if v else None,
+                   "own_median_baseline_mae": round(float(np.mean([x[2] for x in v])), 2) if v else None} for lv, v in by_level.items()}
     refs = {"gs": load_direction(a.direction_current), **{Path(p).name.split(".")[0]: load_direction(Path(p)) for p in a.direction_variants}}
     pr = pair_rows(model, T_table, s, make_pairs(s, rng, a.pairs, PAIR_K), refs)
     w = np.array(calib["pairs_loso"]["fusion_weights"])
@@ -817,7 +825,7 @@ def card(a):
         "evidence": {"min_cpgs_for_estimate": ev["min_cpgs_for_estimate"], "min_info_for_estimate": ev["min_info_for_estimate"],
                      "rule": "chosen on training series left out in turn (no external data): below this many CpGs used, or below "
                              "this summed information score, the left-out mean error was not 2 years better than always guessing "
-                             "the median age of the other training series in every left-out series with an age spread, so results "
+                             "that left-out series' own median age in every left-out series with an age spread, so results "
                              "are labelled corroborating only",
                      "series_used": ev["series_used"]},
         "parameters": {"file": str(a.out_params), "cpgs": calib["kept"], "bytes": size,
