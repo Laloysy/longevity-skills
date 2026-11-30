@@ -167,6 +167,15 @@
         ],
         "tolerance": "绝对误差 ≤ 1e-12；原文第一例按印出的整数输入精确得到 5，只有浮点容差。",
         "test": "tests/test_manifest.py::test_printed_example_one"
+      },
+      {
+        "locator": "Results: Development of a Novel Model to Predict Fibrosis, second worked example in the same paragraph; ellipses mark omitted words.",
+        "quote": "35-year-old with an AST of 75 U/L, platelet count of 263 × 10⁹/L, and an ALT of 100 U/L would have a FIB-4 index of 1.0.",
+        "values": [
+          1.0
+        ],
+        "tolerance": "绝对误差 ≤ 0.05（原文保留一位小数）；精确计算为 0.998。",
+        "test": "tests/test_manifest.py::test_printed_example_two"
       }
     ]
   },
