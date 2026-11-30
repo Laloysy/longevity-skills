@@ -2,11 +2,12 @@
 
 `longevity advise` 把规则表 `data/interventions.json` 中的每条注意事项与这个人的事实逐条核对。引擎不读自然语言、不做关键词判断：用户说的话（任何语言、任何说法）由宿主读懂后，按本清单填成结构化事实。填写规则：
 
-1. **只填用户说过或资料里写明的事实。** 没提到的不填；引擎会把依赖它的注意事项标为 `unknown`，并在 `missing_facts` 里列出，宿主据此追问。
+1. **只填用户说过或资料里写明的事实。** 没提到的不填；引擎会把依赖它的注意事项标为 `unknown`，并在 `missing_facts` 里列出，宿主据此追问。只要还有 avoid 或 caution 级的注意事项因缺事实而无法判定，倾向就是 `needs_facts`（还缺关键事实），不会给出"可以考虑"。
 2. **否定句照样是事实。** "已排除缺铁""没有慢性病""不吃药"表示相应项不存在：疾病和用药填空列表（`--no-conditions`、`--no-medications`），是非项填 `no`。只有用户明确表示"没有其他疾病/用药"时才填空列表；只说"没有糖尿病"时，应把已知的其他疾病列出，不能据此推断没有其他疾病。
-3. **数值带单位填写。** 数值可以按本清单的单位直接填，也可以连同报告上的单位一起交给引擎换算（`--fact ferritin=120 ng/mL`）。引擎只换算下表列出的单位，其他单位不使用该数值并在 `notes` 中说明，不会猜测。
+3. **数值带单位填写。** 超出合理范围的数值（如把 g/dL 的血红蛋白 13 当作 g/L）不使用并在 `notes` 中提示；"1,200" 这类可能是千位分隔也可能是小数逗号的写法不使用；是非项只认是/否，"不确定"按未知处理。 数值可以按本清单的单位直接填，也可以连同报告上的单位一起交给引擎换算（`--fact ferritin=120 ng/mL`）。引擎只换算下表列出的单位，其他单位不使用该数值并在 `notes` 中说明，不会猜测。
 4. **剂量只填用户自己说的。** 用"数值 + 单位 + 频次"填写，引擎换算为每周毫克数后与说明书或已发表人体试验的范围比较。引擎从不建议剂量。
-5. **诊断名称按定义归类。** 用户的说法（"肾不好""血糖高""心梗放过支架"）由宿主对照下面的定义判断归入哪一项；拿不准时不填，并向用户确认。
+5. **诊断名称按定义归类。** 用户的说法（"肾不好""血糖高""心梗放过支架"）由宿主对照下面的定义判断归入哪一项；拿不准时不填，并向用户确认。引擎也接受常见的中英文名称（如 stroke、脑梗、肝硬化、华法林、二甲双胍，见 `tools/lk/advise.py` 的 `SYNONYMS`），以及较宽的词（见下文"较宽的词怎样读"）。**无法识别的词不会被忽略**：只要病史（或用药）列表里有一个词引擎不认识，依赖病史（或用药）的所有核对项都按未知处理，并在 `notes` 中写明。
+6. **有些病况由数值直接推出**，阈值都有出处（规则表 `thresholds` 一节）：年龄 <18 岁为 child_or_adolescent（≥18 岁即不是）；成人 BMI <18.5 为 underweight、≥25 为 overweight_or_obesity（WHO）；15–65 岁男性血红蛋白 <130 g/L、非妊娠女性 <120 g/L、孕妇 <105 g/L 为 anaemia（WHO 2024）；20 岁及以上铁蛋白 <15 µg/L 为 iron_deficiency（WHO 2020）；血清总钙 >2.60 mmol/L 为 hypercalcaemia（MSD 手册）。数值只用来推出"有"，不用来推出"没有"（年龄除外）。性别为男性时，pregnant 与 breastfeeding 自动按"否"处理，不再追问。
 
 命令行示例：
 
@@ -62,7 +63,8 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | type_1_diabetes | 1 型糖尿病（含成人隐匿性自身免疫糖尿病） |
 | type_2_diabetes | 2 型糖尿病（已诊断；"血糖偏高""糖耐量受损"不算） |
 | eating_disorder | 现患或既往的进食障碍：神经性厌食、贪食、暴食障碍等 |
-| underweight | 体重过低：成人 BMI < 18.5，或医生判定体重过低 |
+| underweight | 体重过低：成人 BMI < 18.5，或医生判定体重过低（填了 BMI 时引擎自行推出） |
+| overweight_or_obesity | 超重或肥胖：成人 BMI ≥ 25（填了 BMI 时引擎自行推出；只用于判断某些获益证据是否适用于此人） |
 | frailty | 医生评估的衰弱（如步速慢、握力低、乏力、非刻意消瘦等多项并存） |
 | sarcopenia | 肌少症（医生诊断，或肌量与肌力均低） |
 | osteoporosis | 骨质疏松（骨密度 T 值 ≤ −2.5 或脆性骨折） |
@@ -80,11 +82,15 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | coronary_heart_disease | 冠心病（任何时间确诊） |
 | unstable_angina | 不稳定型心绞痛：新发、加重或静息时发作的胸痛胸闷 |
 | heart_failure | 心力衰竭（同时尽量填 ejection_fraction） |
+| decompensated_heart_failure | 失代偿性心力衰竭：近期加重、静息或轻微活动即气促、水肿加重，或正在因心衰住院 |
 | arrhythmia | 心律失常，包括心房颤动、扑动、室性心律失常 |
+| uncontrolled_arrhythmia | 未控制、伴血流动力学障碍的心律失常（发作时头晕、晕厥、低血压） |
 | severe_aortic_stenosis | 重度主动脉瓣狭窄 |
 | hypertrophic_cardiomyopathy | 肥厚型心肌病 |
 | stroke_history | 既往脑卒中或短暂性脑缺血发作 |
+| recent_stroke | 近期（数月内）发生的脑卒中或短暂性脑缺血发作（同时填 stroke_history） |
 | venous_thromboembolism | 既往深静脉血栓或肺栓塞，或已知易栓症 |
+| acute_venous_thromboembolism | 目前处于急性期的深静脉血栓或肺栓塞（尚在初始治疗中） |
 | uncontrolled_hypertension | 血压未控制：未治疗或治疗中仍明显升高（同时填血压数值） |
 | hypotension | 低血压或经常体位性头晕、晕厥 |
 | proliferative_retinopathy | 增殖期（或重度非增殖期）糖尿病视网膜病变 |
@@ -95,11 +101,14 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | intestinal_obstruction | 肠梗阻，或易发生肠梗阻的情况 |
 | fat_metabolism_disorder | 先天性脂肪代谢障碍：脂肪酸氧化缺陷、肉碱缺乏或转运缺陷、丙酮酸羧化酶缺乏、卟啉病 |
 | interstitial_lung_disease | 间质性肺病 |
+| sleep_apnoea | 阻塞性睡眠呼吸暂停（不论是否治疗；未治疗时再填 untreated_sleep_apnoea） |
 | untreated_sleep_apnoea | 未治疗的（中重度）阻塞性睡眠呼吸暂停 |
+| chronic_lung_disease | 慢性肺病：慢阻肺、肺气肿、慢性支气管炎、哮喘等 |
+| on_dialysis | 正在接受长期透析（同时填 chronic_kidney_disease） |
 | erythrocytosis | 红细胞增多症（同时尽量填 hematocrit） |
 | lower_urinary_tract_symptoms | 严重下尿路症状（排尿困难、尿频尿急明显） |
 | undiagnosed_vaginal_bleeding | 原因未明的异常阴道出血（含绝经后出血） |
-| gout / gallstones / kidney_stones | 痛风 / 胆囊或胆管结石 / 肾或尿路结石（现患或既往） |
+| gallstones / kidney_stones | 胆囊或胆管结石 / 肾或尿路结石（现患或既往） |
 | hypercalcaemia | 高钙血症（同时尽量填 calcium） |
 | bleeding_disorder | 出血性疾病或出血倾向 |
 | iron_deficiency | 医生诊断或化验提示的缺铁（同时尽量填 ferritin、transferrin_saturation）；"已排除缺铁"即不填 |
@@ -119,7 +128,6 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | raynaud | 雷诺现象 |
 | cold_urticaria | 寒冷性荨麻疹 |
 | epilepsy | 癫痫 |
-| lactose_intolerance | 乳糖不耐受 |
 | ketogenic_diet_or_caloric_restriction | 正在进行生酮饮食、刻意热量限制或长时间禁食（不是指这次要问的干预本身，而是已经在做的） |
 | regular_resistance_training | 正在规律进行或计划开始渐进抗阻训练 |
 | gluten_or_wheat_intolerance | 乳糜泻、麸质或小麦不耐受（含组胺不耐受） |
@@ -140,12 +148,15 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | glp1_agonist | GLP-1 受体激动剂：司美格鲁肽、利拉鲁肽、度拉糖肽、替尔泊肽 |
 | anticoagulant | 抗凝药：华法林、利伐沙班、阿哌沙班、达比加群、肝素 |
 | antiplatelet | 抗血小板药：阿司匹林、氯吡格雷、替格瑞洛 |
-| nsaid | 长期使用的非甾体抗炎药 |
 | immunosuppressant | 免疫抑制剂：他克莫司、环孢素、吗替麦考酚酯、硫唑嘌呤、甲氨蝶呤等 |
 | calcineurin_inhibitor | 钙调磷酸酶抑制剂：环孢素、他克莫司 |
 | glucocorticoid | 全身用糖皮质激素：泼尼松、甲泼尼龙、地塞米松 |
-| cyp3a4_inhibitor | 强或中效 CYP3A4 抑制剂：克拉霉素、红霉素、酮康唑、伊曲康唑、伏立康唑、利托那韦、地尔硫䓬、维拉帕米、大量西柚汁 |
-| cyp3a4_inducer | CYP3A4 诱导剂：利福平、卡马西平、苯妥英、苯巴比妥、圣约翰草 |
+| strong_cyp3a4_inhibitor | 强效 CYP3A4 抑制剂（说明书列举）：酮康唑、伏立康唑、伊曲康唑、红霉素、泰利霉素、克拉霉素、利托那韦 |
+| cyp3a4_inhibitor | CYP3A4 抑制剂，强度不清楚（引擎把"是否强效"按未知处理） |
+| moderate_cyp3a4_inhibitor | 中效或弱效 CYP3A4 抑制剂：地尔硫䓬、维拉帕米、氟康唑、尼卡地平、西咪替丁、大量西柚汁 |
+| strong_cyp3a4_inducer | 强效 CYP3A4 诱导剂：利福平、利福布汀、卡马西平、苯妥英、苯巴比妥 |
+| cyp3a4_inducer | CYP3A4 诱导剂，强度不清楚（引擎把"是否强效"按未知处理） |
+| moderate_cyp3a4_inducer | 中效或弱效 CYP3A4 诱导剂：圣约翰草、利福喷丁等 |
 | qt_prolonging_drug | 延长 QT 间期的药：胺碘酮、索他洛尔、美沙酮、部分抗精神病药和大环内酯类 |
 | acid_reducer | 抑酸药：质子泵抑制剂（奥美拉唑等）、H2 受体拮抗剂 |
 | statin | 他汀类 |
@@ -203,7 +214,47 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 ## 五、引擎返回什么
 
 - `checks`：所有可能适用的注意事项，每条有等级（avoid / caution / monitor）、是否适用（true / unknown / not_checkable）、理由、出处与原文引语。
+- `evidence_gaps`："证据未覆盖"的标注（等级 not_studied）：支撑这项干预的试验排除了此类人，或说明书写明此类人群的安全性未确立。它不是禁忌，不会让倾向变成 clinician_first 或 not_advised；但试验中的获益也不能推到此人身上，所以有证据未覆盖时倾向最多是 insufficient_human_evidence。
 - `missing_facts`：补上后可能改变结论的事实，宿主据此追问。
-- `lean`：按固定规则得出的倾向；monitor 级不改变倾向，只增加监测项目。
+- `lean`：按固定规则得出的倾向：not_advised（有 avoid 适用）、clinician_first（有 caution 适用，或是处方药）、needs_facts（还有 avoid/caution 因缺事实无法判定）、reasonable_to_consider（都已判定且都不适用，且有人体随机试验获益证据）、insufficient_human_evidence（都已判定且都不适用，但没有这样的证据）。monitor 级不改变倾向，只增加监测项目。
+- `facts_used.conditions_derived`：由数值推出的病况及其阈值出处；`conditions_possible`：较宽的词意味着可能存在、尚待确认的病况。
+- `status: ambiguous`：名称对应多项干预（如 NAD、senolytic），`candidates` 列出可选项。
 - `monitoring`：开始后需要监测的项目及出处。
 - `table_rows_not_loaded`：这项干预在规则表中有多少行因未能对照原文核验而没有加载。
+
+## 六、较宽的词怎样读
+
+| 填写的词 | 引擎的读法 |
+| --- | --- |
+| stroke（卒中、脑梗） | 有 stroke_history；是否 recent_stroke 未知 |
+| myocardial_infarction（心梗）/ angina（心绞痛） | 有 coronary_heart_disease；是否近期事件、是否不稳定型心绞痛未知 |
+| diabetes（糖尿病，未说类型） | 1 型、2 型都未知 |
+| cancer_history | 是否仍在活动期、是否乳腺癌/前列腺癌/激素敏感肿瘤都未知 |
+| active_cancer（癌症，未说部位） | 是否乳腺癌、前列腺癌、激素敏感肿瘤未知 |
+| breast_cancer / prostate_cancer | 是否激素敏感（乳腺癌）、是否仍在活动期未知 |
+| cyp3a4_inhibitor / cyp3a4_inducer（未说强度） | 是否强效未知；填 moderate_ 开头的词表示确定不是强效 |
+| copd / emphysema / chronic_bronchitis，吸入用呼吸系统药物 | 有 chronic_lung_disease |
+| hypertension | 是否 uncontrolled_hypertension 未知（填上血压数值可以判断数值规则） |
+| cirrhosis | 同时有 liver_disease；反过来，liver_disease 是否为肝硬化未知 |
+| heart_failure / venous_thromboembolism / arrhythmia | 是否失代偿、是否急性期、是否未控制未知 |
+| diuretic | 是袢利尿剂还是噻嗪类未知；thiazide、loop_diuretic 都算 diuretic |
+| ace_inhibitor、arb、beta_blocker、calcium_channel_blocker、thiazide | 都算 antihypertensive |
+| oral_antidiabetic | 是否磺脲类、SGLT2 抑制剂、二甲双胍未知 |
+| dpp4_inhibitor | 有 type_2_diabetes |
+| antianginal、nitrate | 有 coronary_heart_disease |
+| immunosuppressant、calcineurin_inhibitor | 有 immunosuppressed |
+| endocrine_cancer_therapy | 有 hormone_sensitive_cancer |
+| corticosteroid | 即 glucocorticoid |
+| antidepressant / antineoplastic、chemotherapy | 是否抑郁症 / 是否活动性癌症未知 |
+
+痛风、乳糖不耐受、非甾体抗炎药、正在使用雌激素或睾酮：规则表中没有依赖它们的注意事项，引擎不使用并在 `notes` 中说明。
+
+## 七、规则表的分级原则与 2026-11-30 修订
+
+- **注意事项的等级只按原文定**：原文写禁忌、Avoid、Do not、not recommended 的为 avoid；写谨慎、需评估、需调整剂量的为 caution；只要求监测的为 monitor；只说明试验排除、说明书写"安全性未确立"、监管机构"未评估"的为 not_studied（证据未覆盖），不作为禁忌，只是不再把试验获益推到此人身上。剂量超过监管机构认定的安全量或可耐受最高摄入量为 caution；剂量超过已发表试验用过的最高剂量为 not_studied。
+- **条件不比原文宽**：原文写近期卒中，就不适用于任何卒中史；原文写袢利尿剂，就不适用于任何利尿剂；原文写某类患者（如 KDIGO 针对慢性肾病），规则同时要求该类患者。
+- **同一句原文在不同干预下等级一致**（如 NICE NG247 孕期不建议有意减重：热量限制与间歇性禁食都是 avoid）。
+- **获益证据**：只有人体随机试验或随机试验的荟萃分析，且终点是临床结局、体重、公认的心血管代谢危险因素（血压、LDL、HbA1c、血糖、甘油三酯）或身体功能与肌力时，才记为 benefit；生物标志物（NAD+、炎症因子、基因表达等）记为 surrogate_only；同类终点结论不一致记为 mixed；队列研究的荟萃分析记为 cohort_meta-analysis，不支撑"可以考虑"。获益只在特定人群中显示时（population_condition），只对该人群计入。
+- **2026-11-30 修订**（每条改动的原因写在该行的 `change_zh` 字段）：注意事项由 429 条变为 458 条。118 条只以试验未纳入、说明书"未确立"或监管机构"未评估"为依据的 caution 改为 not_studied（另新增 1 条），原先按这一模式命中的其余规则逐条核对后保留：主依据本来就是说明书或综述的警示、禁忌或剂量安全量；14 条改用指南、说明书或综述的建议原文作为主依据（如间歇性禁食的孕期改用 NICE NG247 并与热量限制一致为 avoid，糖尿病改用 ADA 2026，哺乳期、衰弱、免疫抑制改用间歇性禁食综述的建议）；27 条条件收窄到引语范围（近期卒中、急性期血栓、未控制心律失常、失代偿心衰、袢利尿剂、强效 CYP3A4 调节剂、KDIGO 要点限于慢性肾病等）；13 条按原文重新定级（达沙替尼合用强效 CYP3A4 抑制剂/诱导剂、抑酸药为 avoid 等）；3 条删除（无原文支持或与其他规则重复）；新增 32 条（雷帕霉素中效/弱效 CYP3A4 调节剂按说明书 7.4 节为 caution，EAU 指南的睾酮禁忌，运动的周围/自主神经病变、肥厚型心肌病等）；人体证据重新分级 10 处、新增 3 条随机试验荟萃分析；新增 `thresholds` 一节（8 条由数值推出病况的阈值）；新增 7 个来源。
+- **维生素 D 孕期两个来源的冲突**：麦角钙化醇处方说明书写孕期每日超过 400 单位"安全性未确立"，NIH ODS 列出的孕期可耐受最高摄入量为每日 4000 IU。说明书是旧处方制剂的措辞，表达的是未经研究而非已知危害，因此 400–4000 IU 记为证据未覆盖（not_studied），超过 4000 IU 才是 caution。
+

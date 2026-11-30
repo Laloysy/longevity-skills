@@ -9,9 +9,25 @@ It then states a lean, by fixed rules that the result repeats:
   not_advised                   a caution of level "avoid" applies
   clinician_first               a caution of level "caution" applies, or the intervention is a prescription drug
                                 (a caution of level "monitor" never changes the lean; it adds what to monitor)
-  reasonable_to_consider        no caution applies and a randomised trial or meta-analysis in people shows benefit
-                                (benefit shown only in a patient group counts only for a person in that group)
-  insufficient_human_evidence   no caution applies and there is no such human evidence
+  needs_facts                   nothing applies yet, but a caution of level "avoid" or "caution" could apply and the
+                                facts that decide it are missing (listed in missing_facts); never "reasonable"
+  reasonable_to_consider        every avoid/caution check was decided and none applies, and a randomised trial or a
+                                meta-analysis of randomised trials in people shows benefit on a clinical outcome, body
+                                weight, an established cardiometabolic risk factor or physical function
+                                (benefit shown only in a patient group counts only for a person in that group, and no
+                                benefit counts for a person the evidence left out: see not_studied below)
+  insufficient_human_evidence   every avoid/caution check was decided and none applies, and there is no such evidence
+A row of level "not_studied" records that the evidence behind the intervention did not include people like this one
+(a trial's exclusion criteria, a label's "not established"). It is not a caution: it never makes the lean
+clinician_first or not_advised. It is listed under `evidence_gaps`, and because the evidence does not cover the
+person, benefit is not claimed for them (the lean is at most insufficient_human_evidence).
+
+Conditions and medicines may be given as the vocabulary's terms, as common names in English or Chinese (SYNONYMS), or as
+broader terms that imply or may imply narrower ones (TERMS: "stroke" is a stroke history that may be recent; "diuretic"
+may be a loop diuretic). A word the engine does not recognise is not dropped silently: the whole list is then treated
+as unknown for every rule that depends on it, and a note says so. Some conditions follow from numbers by published
+thresholds (the table's `thresholds` rows: age below 18, BMI, haemoglobin, ferritin, calcium); a man is taken as not
+pregnant and not breastfeeding.
 
 Every row of the table carries a source and a verbatim quote. `tools/reference/intervention_sources.py check --stamp`
 fetches each source's text and stamps a row `verified: true, verified_by: "quote_match"` only when its quote is one
@@ -24,9 +40,9 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
-from . import aliases, evidence, panel, store
+from . import evidence, panel, reference, store
 from .library import Library, LKError
 
 TABLE = "data/interventions.json"
@@ -40,7 +56,7 @@ BOOLEAN = ("pregnant", "breastfeeding", "smoker")
 CATEGORICAL = {"sex": ("male", "female")}
 CONDITIONS = ("type_1_diabetes", "type_2_diabetes", "eating_disorder", "underweight", "frailty", "sarcopenia", "osteoporosis",
               "chronic_kidney_disease", "liver_disease", "active_cancer", "immunosuppressed", "active_infection",
-              "recent_cardiac_event", "heart_failure", "uncontrolled_hypertension", "gout", "gallstones", "kidney_stones",
+              "recent_cardiac_event", "heart_failure", "uncontrolled_hypertension", "gallstones", "kidney_stones",
               "hypercalcaemia", "bleeding_disorder", "planned_surgery", "wound_healing", "hyperlipidaemia", "depression",
               "child_or_adolescent",
               # added with the rules table (docs/intervention-checklist.md defines each one)
@@ -51,27 +67,244 @@ CONDITIONS = ("type_1_diabetes", "type_2_diabetes", "eating_disorder", "underwei
               "fat_metabolism_disorder", "interstitial_lung_disease", "prostate_cancer", "breast_cancer",
               "hormone_sensitive_cancer", "untreated_sleep_apnoea", "erythrocytosis", "lower_urinary_tract_symptoms",
               "undiagnosed_vaginal_bleeding", "fish_allergy", "alcohol_use_disorder", "recurrent_genital_infections",
-              "volume_depletion", "hypotension", "raynaud", "cold_urticaria", "epilepsy", "lactose_intolerance",
+              "volume_depletion", "hypotension", "raynaud", "cold_urticaria", "epilepsy",
               "ketogenic_diet_or_caloric_restriction", "regular_resistance_training", "gluten_or_wheat_intolerance",
               "pulmonary_hypertension", "pleural_or_pericardial_effusion", "peripheral_neuropathy", "autonomic_neuropathy",
               "vertebral_fracture", "cirrhosis",
-              # used by survival-v2 (clinical_v2.CONDITION_TERMS)
+              # 2026-11-30: narrower states the sources name, and states implied by broader words
+              "recent_stroke", "acute_venous_thromboembolism", "uncontrolled_arrhythmia", "decompensated_heart_failure",
+              "on_dialysis", "chronic_lung_disease", "sleep_apnoea", "overweight_or_obesity",
+              # used by survival-v2 (clinical_v2.CONDITION_TERMS); read here through TERMS
               "diabetes", "myocardial_infarction", "angina", "stroke", "cancer_history", "copd", "emphysema",
               "chronic_bronchitis", "hypertension")
 MEDICATIONS = ("insulin", "sulfonylurea", "sglt2_inhibitor", "anticoagulant", "antiplatelet", "immunosuppressant",
-               "cyp3a4_inhibitor", "cyp3a4_inducer", "statin", "antihypertensive", "diuretic", "thiazide", "digoxin", "nsaid",
+               "cyp3a4_inhibitor", "cyp3a4_inducer", "statin", "antihypertensive", "diuretic", "thiazide", "digoxin",
                "chemotherapy", "live_vaccine_planned",
                # added with the rules table
                "metformin", "glp1_agonist", "qt_prolonging_drug", "acid_reducer", "glucocorticoid", "iodinated_contrast_planned",
-               "estrogen", "testosterone", "calcineurin_inhibitor", "orlistat", "lithium", "carbonic_anhydrase_inhibitor",
+               "calcineurin_inhibitor", "orlistat", "lithium", "carbonic_anhydrase_inhibitor",
                "cyp3a4_substrate",
-               # used by survival-v2 (clinical_v2.MEDICATION_TERMS)
+               # 2026-11-30: the labels grade strong and moderate/weak CYP3A4 modulators differently
+               "strong_cyp3a4_inhibitor", "strong_cyp3a4_inducer", "moderate_cyp3a4_inhibitor", "moderate_cyp3a4_inducer",
+               # used by survival-v2 (clinical_v2.MEDICATION_TERMS); read here through TERMS
                "oral_antidiabetic", "dpp4_inhibitor", "ace_inhibitor", "arb", "beta_blocker", "calcium_channel_blocker",
-              "loop_diuretic", "antianginal", "nitrate", "inhaled_respiratory", "bronchodilator",
-              "inhaled_corticosteroid", "opioid", "antidepressant", "antineoplastic", "endocrine_cancer_therapy",
-              "corticosteroid", "thyroid_hormone")
+               "loop_diuretic", "antianginal", "nitrate", "inhaled_respiratory", "bronchodilator",
+               "inhaled_corticosteroid", "opioid", "antidepressant", "antineoplastic", "endocrine_cancer_therapy",
+               "corticosteroid", "thyroid_hormone")
+# term -> what it means for the rules. "is": the person also has these (same list); "may_be": these are possible, so a
+# rule that names one of them is unknown (not "does not apply") until the host says which; "is_condition" /
+# "may_be_condition": the same for a medicine that implies a condition. Every term of the vocabulary is either named by
+# a rule of the table or listed here with a target that a rule names (tools/tests/test_lk_advise.py checks this).
+TERMS: Dict[str, Dict[str, Tuple[str, ...]]] = {
+    # conditions
+    "stroke": {"is": ("stroke_history",), "may_be": ("recent_stroke",)},
+    "stroke_history": {"may_be": ("recent_stroke",)},
+    "recent_stroke": {"is": ("stroke_history",)},
+    "myocardial_infarction": {"is": ("coronary_heart_disease",), "may_be": ("recent_cardiac_event",)},
+    "angina": {"is": ("coronary_heart_disease",), "may_be": ("unstable_angina",)},
+    "unstable_angina": {"is": ("coronary_heart_disease",)},
+    "coronary_heart_disease": {"may_be": ("unstable_angina", "recent_cardiac_event")},
+    "diabetes": {"may_be": ("type_1_diabetes", "type_2_diabetes")},
+    "cancer_history": {"may_be": ("active_cancer", "breast_cancer", "prostate_cancer", "hormone_sensitive_cancer")},
+    "copd": {"is": ("chronic_lung_disease",)},
+    "emphysema": {"is": ("chronic_lung_disease",)},
+    "chronic_bronchitis": {"is": ("chronic_lung_disease",)},
+    "hypertension": {"may_be": ("uncontrolled_hypertension",)},
+    "cirrhosis": {"is": ("liver_disease",)},
+    "liver_disease": {"may_be": ("cirrhosis",)},
+    "heart_failure": {"may_be": ("decompensated_heart_failure",)},
+    "decompensated_heart_failure": {"is": ("heart_failure",)},
+    "venous_thromboembolism": {"may_be": ("acute_venous_thromboembolism",)},
+    "acute_venous_thromboembolism": {"is": ("venous_thromboembolism",)},
+    "arrhythmia": {"may_be": ("uncontrolled_arrhythmia",)},
+    "uncontrolled_arrhythmia": {"is": ("arrhythmia",)},
+    "on_dialysis": {"is": ("chronic_kidney_disease",)},
+    "sleep_apnoea": {"may_be": ("untreated_sleep_apnoea",)},
+    "untreated_sleep_apnoea": {"is": ("sleep_apnoea",)},
+    "active_cancer": {"may_be": ("breast_cancer", "prostate_cancer", "hormone_sensitive_cancer")},
+    "breast_cancer": {"may_be": ("hormone_sensitive_cancer", "active_cancer")},
+    "prostate_cancer": {"may_be": ("active_cancer",)},
+    "hormone_sensitive_cancer": {"may_be": ("breast_cancer", "active_cancer")},
+    # medicines. "cyp3a4_inhibitor" / "cyp3a4_inducer" without a strength may be strong; the moderate/weak terms say
+    # it is not strong ("is_not"), so the label's avoid rule for strong ones does not stay unknown for them
+    "cyp3a4_inhibitor": {"may_be": ("strong_cyp3a4_inhibitor",)},
+    "cyp3a4_inducer": {"may_be": ("strong_cyp3a4_inducer",)},
+    "strong_cyp3a4_inhibitor": {"is": ("cyp3a4_inhibitor",)},
+    "strong_cyp3a4_inducer": {"is": ("cyp3a4_inducer",)},
+    "moderate_cyp3a4_inhibitor": {"is": ("cyp3a4_inhibitor",), "is_not": ("strong_cyp3a4_inhibitor",)},
+    "moderate_cyp3a4_inducer": {"is": ("cyp3a4_inducer",), "is_not": ("strong_cyp3a4_inducer",)},
+    "ace_inhibitor": {"is": ("antihypertensive",)},
+    "arb": {"is": ("antihypertensive",)},
+    "beta_blocker": {"is": ("antihypertensive",)},
+    "calcium_channel_blocker": {"is": ("antihypertensive",)},
+    "thiazide": {"is": ("diuretic", "antihypertensive")},
+    "loop_diuretic": {"is": ("diuretic",)},
+    "diuretic": {"may_be": ("loop_diuretic", "thiazide")},
+    "oral_antidiabetic": {"may_be": ("sulfonylurea", "sglt2_inhibitor", "metformin")},
+    "dpp4_inhibitor": {"is_condition": ("type_2_diabetes",)},
+    "glp1_agonist": {"may_be_condition": ("type_2_diabetes",)},
+    "antianginal": {"is_condition": ("coronary_heart_disease",)},
+    "nitrate": {"is_condition": ("coronary_heart_disease",)},
+    "inhaled_respiratory": {"is_condition": ("chronic_lung_disease",)},
+    "bronchodilator": {"is_condition": ("chronic_lung_disease",)},
+    "inhaled_corticosteroid": {"is_condition": ("chronic_lung_disease",)},
+    "antidepressant": {"may_be_condition": ("depression",)},
+    "antineoplastic": {"may_be": ("chemotherapy",), "may_be_condition": ("active_cancer",)},
+    "endocrine_cancer_therapy": {"is_condition": ("hormone_sensitive_cancer",)},
+    "corticosteroid": {"is": ("glucocorticoid",)},
+    "immunosuppressant": {"is_condition": ("immunosuppressed",)},
+    "calcineurin_inhibitor": {"is": ("immunosuppressant",), "is_condition": ("immunosuppressed",)},
+    "chemotherapy": {"may_be_condition": ("active_cancer",)},
+}
+# Common names (English or Chinese, compared case- and space-insensitively) -> vocabulary terms.
+_SYN_CONDITIONS: Dict[str, Tuple[str, ...]] = {
+    "type_1_diabetes": ("t1d", "t1dm", "type 1 diabetes", "type i diabetes", "1型糖尿病", "i型糖尿病", "一型糖尿病", "lada"),
+    "type_2_diabetes": ("t2d", "t2dm", "type 2 diabetes", "type ii diabetes", "2型糖尿病", "ii型糖尿病", "二型糖尿病"),
+    "diabetes": ("diabetes mellitus", "dm", "糖尿病"),
+    "eating_disorder": ("anorexia nervosa", "bulimia", "bulimia nervosa", "binge eating disorder", "进食障碍", "厌食症",
+                        "神经性厌食", "神经性厌食症", "暴食症", "贪食症"),
+    "underweight": ("体重过低", "低体重"),
+    "frailty": ("frail", "衰弱", "衰弱综合征"),
+    "sarcopenia": ("肌少症", "肌肉减少症"),
+    "osteoporosis": ("骨质疏松", "骨质疏松症"),
+    "chronic_kidney_disease": ("ckd", "chronic kidney disease", "kidney disease", "renal impairment", "慢性肾病", "慢性肾脏病",
+                               "肾功能不全", "肾病"),
+    "on_dialysis": ("dialysis", "haemodialysis", "hemodialysis", "透析", "血液透析", "腹膜透析"),
+    "liver_disease": ("chronic liver disease", "hepatic impairment", "liver impairment", "慢性肝病", "肝病", "肝功能不全",
+                      "慢性肝炎"),
+    "cirrhosis": ("liver cirrhosis", "肝硬化"),
+    "active_cancer": ("cancer", "active cancer", "malignancy", "癌症", "恶性肿瘤"),
+    "cancer_history": ("history of cancer", "癌症史", "既往癌症", "肿瘤病史"),
+    "prostate_cancer": ("前列腺癌",),
+    "breast_cancer": ("乳腺癌",),
+    "hormone_sensitive_cancer": ("激素敏感肿瘤", "激素受体阳性乳腺癌"),
+    "immunosuppressed": ("immunocompromised", "免疫抑制", "免疫功能低下", "器官移植后"),
+    "active_infection": ("infection", "感染"),
+    "fever": ("发热", "发烧"),
+    "coronary_heart_disease": ("chd", "cad", "coronary artery disease", "ischaemic heart disease", "ischemic heart disease",
+                               "冠心病", "缺血性心脏病"),
+    "myocardial_infarction": ("heart attack", "mi", "心梗", "心肌梗死", "心肌梗塞"),
+    "angina": ("心绞痛",),
+    "unstable_angina": ("不稳定型心绞痛", "不稳定心绞痛"),
+    "heart_failure": ("hf", "chf", "congestive heart failure", "心衰", "心力衰竭"),
+    "decompensated_heart_failure": ("失代偿性心衰", "失代偿性心力衰竭"),
+    "arrhythmia": ("atrial fibrillation", "af", "afib", "心律失常", "房颤", "心房颤动"),
+    "severe_aortic_stenosis": ("重度主动脉瓣狭窄",),
+    "hypertrophic_cardiomyopathy": ("hcm", "肥厚型心肌病"),
+    "stroke": ("cva", "cerebrovascular accident", "卒中", "中风", "脑卒中", "脑梗", "脑梗死", "脑出血"),
+    "stroke_history": ("tia", "transient ischaemic attack", "transient ischemic attack", "短暂性脑缺血发作"),
+    "venous_thromboembolism": ("vte", "dvt", "deep vein thrombosis", "pulmonary embolism", "thrombophilia", "深静脉血栓",
+                               "肺栓塞", "易栓症"),
+    "hypertension": ("htn", "high blood pressure", "高血压"),
+    "uncontrolled_hypertension": ("血压控制不佳", "未控制的高血压"),
+    "hypotension": ("低血压", "体位性低血压"),
+    "proliferative_retinopathy": ("增殖期视网膜病变", "增殖性糖尿病视网膜病变"),
+    "hypoglycaemia_history": ("hypoglycemia history", "低血糖史", "反复低血糖"),
+    "diabetic_ketoacidosis_history": ("dka", "酮症酸中毒", "糖尿病酮症酸中毒"),
+    "pancreatitis": ("胰腺炎",),
+    "inflammatory_bowel_disease": ("ibd", "crohn's disease", "crohn disease", "ulcerative colitis", "炎症性肠病", "溃疡性结肠炎",
+                                   "克罗恩病"),
+    "intestinal_obstruction": ("肠梗阻",),
+    "interstitial_lung_disease": ("ild", "pulmonary fibrosis", "间质性肺病", "肺纤维化"),
+    "sleep_apnoea": ("sleep apnea", "osa", "obstructive sleep apnoea", "obstructive sleep apnea", "睡眠呼吸暂停"),
+    "untreated_sleep_apnoea": ("未治疗的睡眠呼吸暂停",),
+    "erythrocytosis": ("polycythaemia", "polycythemia", "红细胞增多症"),
+    "gallstones": ("cholelithiasis", "胆结石", "胆囊结石", "胆石症"),
+    "kidney_stones": ("nephrolithiasis", "肾结石", "尿路结石"),
+    "hypercalcaemia": ("hypercalcemia", "高钙血症"),
+    "bleeding_disorder": ("haemophilia", "hemophilia", "出血性疾病", "血友病", "凝血障碍"),
+    "iron_deficiency": ("缺铁",),
+    "anaemia": ("anemia", "贫血"),
+    "depression": ("抑郁", "抑郁症"),
+    "hyperlipidaemia": ("hyperlipidemia", "dyslipidaemia", "dyslipidemia", "high cholesterol", "高脂血症", "高血脂", "血脂异常",
+                        "高胆固醇"),
+    "fish_allergy": ("shellfish allergy", "鱼过敏", "海鲜过敏"),
+    "alcohol_use_disorder": ("alcoholism", "alcohol dependence", "酗酒", "酒精依赖", "酒精使用障碍"),
+    "planning_pregnancy": ("trying to conceive", "备孕"),
+    "child_or_adolescent": ("child", "adolescent", "teenager", "儿童", "青少年", "未成年"),
+    "planned_surgery": ("upcoming surgery", "计划手术", "即将手术"),
+    "raynaud": ("raynaud's", "raynaud's phenomenon", "雷诺", "雷诺现象"),
+    "cold_urticaria": ("寒冷性荨麻疹",),
+    "epilepsy": ("癫痫",),
+    "gluten_or_wheat_intolerance": ("coeliac disease", "celiac disease", "麸质不耐受", "乳糜泻"),
+    "pulmonary_hypertension": ("肺动脉高压",),
+    "pleural_or_pericardial_effusion": ("胸腔积液", "心包积液"),
+    "peripheral_neuropathy": ("周围神经病变",),
+    "autonomic_neuropathy": ("自主神经病变",),
+    "vertebral_fracture": ("椎体骨折", "压缩性骨折"),
+    "copd": ("慢阻肺", "慢性阻塞性肺病", "慢性阻塞性肺疾病"),
+    "emphysema": ("肺气肿",),
+    "chronic_bronchitis": ("慢性支气管炎",),
+}
+_SYN_MULTI_CONDITIONS: Dict[str, Tuple[str, ...]] = {
+    "iron deficiency anaemia": ("anaemia", "iron_deficiency"), "iron deficiency anemia": ("anaemia", "iron_deficiency"),
+    "缺铁性贫血": ("anaemia", "iron_deficiency")}
+_SYN_MEDICATIONS: Dict[str, Tuple[str, ...]] = {
+    "insulin": ("胰岛素",),
+    "sulfonylurea": ("glimepiride", "gliclazide", "glipizide", "glyburide", "glibenclamide", "repaglinide", "磺脲类",
+                     "格列美脲", "格列齐特", "格列吡嗪", "格列本脲", "瑞格列奈"),
+    "sglt2_inhibitor": ("dapagliflozin", "empagliflozin", "canagliflozin", "sglt2抑制剂", "达格列净", "恩格列净", "卡格列净"),
+    "metformin": ("二甲双胍",),
+    "glp1_agonist": ("semaglutide", "liraglutide", "dulaglutide", "tirzepatide", "司美格鲁肽", "利拉鲁肽", "度拉糖肽", "替尔泊肽"),
+    "dpp4_inhibitor": ("sitagliptin", "linagliptin", "西格列汀", "利格列汀"),
+    "anticoagulant": ("warfarin", "rivaroxaban", "apixaban", "dabigatran", "edoxaban", "heparin", "华法林", "利伐沙班",
+                      "阿哌沙班", "达比加群", "肝素", "抗凝药"),
+    "antiplatelet": ("aspirin", "clopidogrel", "ticagrelor", "阿司匹林", "氯吡格雷", "替格瑞洛", "抗血小板药"),
+    "immunosuppressant": ("methotrexate", "mycophenolate", "azathioprine", "甲氨蝶呤", "吗替麦考酚酯", "硫唑嘌呤", "免疫抑制剂"),
+    "calcineurin_inhibitor": ("tacrolimus", "cyclosporine", "ciclosporin", "他克莫司", "环孢素"),
+    "glucocorticoid": ("prednisone", "prednisolone", "methylprednisolone", "dexamethasone", "泼尼松", "泼尼松龙", "甲泼尼龙",
+                       "地塞米松", "糖皮质激素"),
+    "strong_cyp3a4_inhibitor": ("ketoconazole", "itraconazole", "voriconazole", "clarithromycin", "erythromycin",
+                                "telithromycin", "酮康唑", "伊曲康唑", "伏立康唑", "克拉霉素", "红霉素"),
+    "moderate_cyp3a4_inhibitor": ("diltiazem", "verapamil", "fluconazole", "nicardipine", "地尔硫䓬", "维拉帕米", "氟康唑", "尼卡地平"),
+    "strong_cyp3a4_inducer": ("rifampin", "rifampicin", "rifabutin", "carbamazepine", "phenytoin", "phenobarbital",
+                              "利福平", "利福布汀", "卡马西平", "苯妥英", "苯巴比妥"),
+    "moderate_cyp3a4_inducer": ("st john's wort", "st. john's wort", "圣约翰草"),
+    "qt_prolonging_drug": ("amiodarone", "胺碘酮"),
+    "acid_reducer": ("ppi", "proton pump inhibitor", "omeprazole", "esomeprazole", "pantoprazole", "rabeprazole", "famotidine",
+                     "质子泵抑制剂", "奥美拉唑", "埃索美拉唑", "泮托拉唑", "雷贝拉唑", "法莫替丁", "抑酸药"),
+    "statin": ("atorvastatin", "rosuvastatin", "simvastatin", "他汀", "他汀类", "阿托伐他汀", "瑞舒伐他汀", "辛伐他汀"),
+    "antihypertensive": ("降压药",),
+    "ace_inhibitor": ("enalapril", "lisinopril", "依那普利", "赖诺普利"),
+    "arb": ("valsartan", "losartan", "缬沙坦", "氯沙坦"),
+    "beta_blocker": ("metoprolol", "bisoprolol", "美托洛尔", "比索洛尔"),
+    "calcium_channel_blocker": ("amlodipine", "nifedipine", "氨氯地平", "硝苯地平"),
+    "diuretic": ("利尿剂",),
+    "thiazide": ("hydrochlorothiazide", "indapamide", "chlorthalidone", "氢氯噻嗪", "吲达帕胺", "氯噻酮"),
+    "loop_diuretic": ("furosemide", "torsemide", "bumetanide", "呋塞米", "托拉塞米", "布美他尼"),
+    "digoxin": ("地高辛",),
+    "lithium": ("lithium carbonate", "锂盐", "碳酸锂"),
+    "carbonic_anhydrase_inhibitor": ("acetazolamide", "topiramate", "zonisamide", "乙酰唑胺", "托吡酯", "唑尼沙胺"),
+    "orlistat": ("奥利司他",),
+    "chemotherapy": ("化疗",),
+    "live_vaccine_planned": ("活疫苗",),
+    "iodinated_contrast_planned": ("增强ct", "造影"),
+    "opioid": ("morphine", "oxycodone", "fentanyl", "tramadol", "阿片类", "吗啡", "羟考酮", "芬太尼", "曲马多"),
+    "antidepressant": ("sertraline", "fluoxetine", "escitalopram", "抗抑郁药", "舍曲林", "氟西汀", "艾司西酞普兰"),
+    "thyroid_hormone": ("levothyroxine", "左甲状腺素", "优甲乐"),
+    "inhaled_corticosteroid": ("budesonide", "fluticasone", "布地奈德", "氟替卡松"),
+    "bronchodilator": ("salbutamol", "albuterol", "tiotropium", "沙丁胺醇", "噻托溴铵"),
+}
+_SYN_MULTI_MEDICATIONS: Dict[str, Tuple[str, ...]] = {
+    # labelled as weak/moderate CYP3A4 inhibitors by the sirolimus label and also calcium channel blockers
+    "diltiazem": ("moderate_cyp3a4_inhibitor", "calcium_channel_blocker"),
+    "地尔硫䓬": ("moderate_cyp3a4_inhibitor", "calcium_channel_blocker"),
+    "verapamil": ("moderate_cyp3a4_inhibitor", "calcium_channel_blocker"),
+    "维拉帕米": ("moderate_cyp3a4_inhibitor", "calcium_channel_blocker"),
+    "cimetidine": ("moderate_cyp3a4_inhibitor", "acid_reducer"), "西咪替丁": ("moderate_cyp3a4_inhibitor", "acid_reducer")}
+# Recognised words that no rule of the table depends on: not used as facts, and a note says so (they do not make the
+# rest of the list unknown, because the engine knows they change nothing).
+IGNORED: Dict[str, str] = {
+    "gout": "规则表中没有依赖痛风的注意事项", "痛风": "规则表中没有依赖痛风的注意事项",
+    "lactose_intolerance": "规则表中没有依赖乳糖不耐受的注意事项", "乳糖不耐受": "规则表中没有依赖乳糖不耐受的注意事项",
+    "estrogen": "规则表中没有依赖正在使用雌激素的注意事项", "testosterone": "规则表中没有依赖正在使用睾酮的注意事项",
+    "nsaid": "规则表中没有依赖非甾体抗炎药的注意事项（原白藜芦醇–NSAID 规则的引语不涉及 NSAID，已删除）",
+    "ibuprofen": "规则表中没有依赖非甾体抗炎药的注意事项", "布洛芬": "规则表中没有依赖非甾体抗炎药的注意事项"}
 OPS = {"<": lambda a, b: a < b, "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, ">=": lambda a, b: a >= b}
-LEVELS = ("avoid", "caution", "monitor")
+LEVELS = ("avoid", "caution", "monitor", "not_studied")
+# designs whose benefit can make the lean "reasonable_to_consider"; a meta-analysis of cohort studies
+# ("cohort_meta-analysis") and single cohorts or pilots never do
+RANDOMISED = ("rct", "meta-analysis")
 # fact -> {unit as written (lower case): factor to the fact's unit}. Used for facts given as {"value", "unit"} and for
 # lab rows (measurements, a pasted report). A unit not listed is not guessed: the value is not used and a note says so.
 UNITS: Dict[str, Dict[str, float]] = {
@@ -89,17 +322,32 @@ UNITS: Dict[str, Dict[str, float]] = {
     "psa": {"ng/ml": 1.0, "ug/l": 1.0, "µg/l": 1.0, "μg/l": 1.0},
     "systolic_bp": {"mmhg": 1.0}, "diastolic_bp": {"mmhg": 1.0}, "ejection_fraction": {"%": 1.0},
     "weight_kg": {"kg": 1.0, "lb": 0.45359237, "斤": 0.5, "g": 0.001}}
-# analyte as the alias table names it -> fact
+# analyte as the alias table (or the library's own names) calls it -> fact
 _ANALYTE_FACT = {"hba1c": "hba1c", "ldl": "ldl", "alt": "alt", "platelets": "platelets", "calcium": "calcium", "bmi": "bmi",
                  "creatinine": "serum_creatinine", "ferritin": "ferritin", "transferrin_saturation": "transferrin_saturation",
                  "hemoglobin": "hemoglobin", "hematocrit": "hematocrit", "egfr": "egfr", "psa": "psa",
-                 "vitamin_d_25oh": "vitamin_d_25oh", "fasting_glucose": "fasting_glucose"}
+                 "vitamin_d_25oh": "vitamin_d_25oh", "fasting_glucose": "fasting_glucose", "weight": "weight_kg",
+                 "sbp": "systolic_bp", "dbp": "diastolic_bp"}
+# report names for facts the shared alias table (tools/lk/aliases.py) does not carry yet. A plain "glucose" / "血糖" is
+# not taken as fasting glucose: only a name that says fasting is.
+_LAB_NAMES: Dict[str, Tuple[str, ...]] = {
+    "fasting_glucose": ("fasting glucose", "fasting plasma glucose", "fasting blood glucose", "glucose fasting",
+                        "glucose, fasting", "fpg", "fbg", "空腹血糖", "空腹葡萄糖", "空腹血浆葡萄糖", "glu(空腹)"),
+    "psa": ("psa", "total psa", "tpsa", "prostate specific antigen", "prostate-specific antigen", "前列腺特异性抗原",
+            "总前列腺特异性抗原"),
+    "egfr": ("egfr", "estimated gfr", "estimated glomerular filtration rate", "egfr ckd-epi", "egfr (ckd-epi)",
+             "估算肾小球滤过率", "肾小球滤过率估算值", "估算的肾小球滤过率"),
+    "vitamin_d_25oh": ("25-hydroxyvitamin d", "25 hydroxyvitamin d", "25(oh)d", "25-oh vitamin d", "25-oh-d",
+                       "vitamin d, 25-hydroxy", "vitamin d 25-oh", "total 25(oh)d", "25-羟维生素d", "25羟维生素d",
+                       "25-羟基维生素d", "总25-羟维生素d"),
+}
 # dose: unit -> mg; period -> doses' period in weeks
 DOSE_UNITS = {"mg": 1.0, "g": 1000.0, "mcg": 0.001, "ug": 0.001, "µg": 0.001, "μg": 0.001, "微克": 0.001, "毫克": 1.0, "克": 1000.0}
 DOSE_PER_WEEK = {"day": 7.0, "week": 1.0, "month": 7 / 30.4375}
 LEAN_ZH = {"not_advised": "不建议：有明确的不适用情况", "clinician_first": "先由医生评估，再决定是否开始",
-           "reasonable_to_consider": "可以考虑：没有发现不适用的情况，且有人体随机试验证据",
-           "insufficient_human_evidence": "人体证据不足：没有发现不适用的情况，但也没有可靠的人体试验支持"}
+           "needs_facts": "还缺关键事实：有可能不适用的情况尚未核对，补上 missing_facts 后再判断，在此之前不给出可以考虑",
+           "reasonable_to_consider": "可以考虑：已核对的注意事项都不适用，且有人体随机试验证据",
+           "insufficient_human_evidence": "人体证据不足：已核对的注意事项都不适用，但也没有可靠的人体随机试验支持"}
 
 
 def _fold(text: str) -> str:
@@ -121,6 +369,19 @@ def _row_problem(row: Dict[str, Any], sources: Dict[str, Any], kind: str) -> Opt
         why = _row_problem(extra, sources, "also")
         if why:
             return "also: " + why
+    if kind == "human_evidence":
+        for cond in row.get("population_condition") or []:
+            if cond not in CONDITIONS:
+                return f"population condition {cond!r} is not in the vocabulary"
+    if kind == "thresholds":
+        if not row.get("when"):
+            return "a threshold states when the condition follows"
+        if row.get("condition") not in CONDITIONS:
+            return f"threshold condition {row.get('condition')!r} is not in the vocabulary"
+        for cond in list(row.get("when") or []) + list(row.get("unless") or []) + list(row.get("absent_when") or []):
+            why = condition_problem(cond)
+            if why or cond.get("field") in ("condition", "medication", "other"):
+                return why or "a threshold is read from numbers and yes/no facts only"
     if kind == "cautions":
         if row.get("level") not in LEVELS:
             return f"level {row.get('level')!r} is not one of {', '.join(LEVELS)}"
@@ -179,6 +440,18 @@ def verified_table(raw: Dict[str, Any]) -> Dict[str, Any]:
             new[kind] = kept
         items.append(new)
     out["interventions"] = items
+    thresholds = []
+    for row in raw.get("thresholds") or []:
+        why = _row_problem(row, sources, "thresholds")
+        if why:
+            dropped.append({"intervention": None, "row": row.get("id") or "thresholds", "why": why})
+            continue
+        row = dict(row)
+        if isinstance(row.get("source"), str):
+            row["source_id"] = row["source"]
+            row["source"] = {k: v for k, v in sources[row["source"]].items() if k not in ("fetch", "text_sha256")}
+        thresholds.append(row)
+    out["thresholds"] = thresholds
     out["not_loaded"] = dropped
     return out
 
@@ -190,17 +463,61 @@ def load_table(lib: Library) -> Dict[str, Any]:
     return verified_table(json.loads(path.read_text(encoding="utf-8")))
 
 
-def find_intervention(table: Dict[str, Any], name: str) -> Optional[Dict[str, Any]]:
+# words that name a group of interventions in the table rather than one of them
+UMBRELLA = {"nad": ("nicotinamide_riboside", "nmn"), "nad+": ("nicotinamide_riboside", "nmn"),
+            "nadprecursor": ("nicotinamide_riboside", "nmn"), "nad+precursor": ("nicotinamide_riboside", "nmn"),
+            "nad补充剂": ("nicotinamide_riboside", "nmn"), "nad+补充剂": ("nicotinamide_riboside", "nmn"),
+            "senolytic": ("dasatinib_quercetin", "fisetin"), "senolytics": ("dasatinib_quercetin", "fisetin"),
+            "衰老细胞清除剂": ("dasatinib_quercetin", "fisetin")}
+
+
+def _raw_names(item: Dict[str, Any]) -> List[str]:
+    return [item["id"]] + list(item.get("names_en") or []) + list(item.get("names_zh") or [])
+
+
+def _contains(query: str, listed: str) -> bool:
+    """The query names a listed name: as whole words for Latin names ("heparin" does not contain EPA), and not right
+    after 抗 ("anti-") for Chinese names."""
+    if len(_fold(listed)) < 3:
+        return False
+    q = str(query).casefold()
+    if re.fullmatch(r"[\x00-\x7f]+", listed):
+        words = re.sub(r"[\s_\-]+", " ", listed.casefold()).strip()
+        pattern = r"(?<![a-z0-9])" + r"[\s_\-]*".join(re.escape(w) for w in words.split(" ")) + r"(?![a-z0-9])"
+        return re.search(pattern, q) is not None
+    folded, target = _fold(query), _fold(listed)
+    at = folded.find(target)
+    while at >= 0:
+        if not folded[max(0, at - 1):at] == "抗":
+            return True
+        at = folded.find(target, at + 1)
+    return False
+
+
+def _names(item: Dict[str, Any]) -> List[str]:
+    return [_fold(n) for n in [item["id"]] + list(item.get("names_en") or []) + list(item.get("names_zh") or [])]
+
+
+def match_intervention(table: Dict[str, Any], name: str) -> Tuple[Optional[Dict[str, Any]], List[str]]:
+    """(the intervention, []) or (None, the ids a broader or partial name could mean)."""
     want = _fold(name)
-    for item in table.get("interventions", []):
-        names = [item["id"]] + list(item.get("names_en") or []) + list(item.get("names_zh") or [])
-        if any(_fold(n) == want for n in names):
-            return item
-    for item in table.get("interventions", []):  # a name that contains a listed one, e.g. "16:8 间歇性禁食"
-        names = [item["id"]] + list(item.get("names_en") or []) + list(item.get("names_zh") or [])
-        if any(len(_fold(n)) >= 3 and _fold(n) in want for n in names):
-            return item
-    return None
+    items = table.get("interventions", [])
+    if want in UMBRELLA:
+        return None, [i for i in UMBRELLA[want] if any(it["id"] == i for it in items)]
+    for item in items:
+        if want in _names(item):
+            return item, []
+    # a name that contains a listed one ("16:8 间歇性禁食"), or a listed name that starts with the query ("keto")
+    hits = [item for item in items if any(_contains(name, n) for n in _raw_names(item))]
+    if not hits and len(want) >= 4:
+        hits = [item for item in items if any(n.startswith(want) for n in _names(item))]
+    if len(hits) == 1:
+        return hits[0], []
+    return None, [h["id"] for h in hits]
+
+
+def find_intervention(table: Dict[str, Any], name: str) -> Optional[Dict[str, Any]]:
+    return match_intervention(table, name)[0]
 
 
 def convert(fact: str, value: Any, unit: Any) -> Optional[float]:
@@ -212,7 +529,7 @@ def convert(fact: str, value: Any, unit: Any) -> Optional[float]:
         factor = 1.0
     if factor is None:
         return None
-    return round(float(str(value).replace(",", ".")) * factor, 4)
+    return round(_number(value) * factor, 4)
 
 
 def weekly_dose(dose: Dict[str, Any], item: Optional[Dict[str, Any]]) -> Tuple[float, str]:
@@ -245,7 +562,159 @@ def weekly_dose(dose: Dict[str, Any], item: Optional[Dict[str, Any]]) -> Tuple[f
     return round(weekly, 4), f"{how_unit}, {how_freq} -> {round(weekly, 4):g} mg/week"
 
 
-def facts_from(payload: Dict[str, Any], item: Optional[Dict[str, Any]] = None) -> Tuple[Dict[str, Any], List[str]]:
+def _syn_index() -> Dict[str, Dict[str, Tuple[str, ...]]]:
+    out: Dict[str, Dict[str, Tuple[str, ...]]] = {"conditions": {}, "medications": {}}
+    for key, vocab, single, multi in (("conditions", CONDITIONS, _SYN_CONDITIONS, _SYN_MULTI_CONDITIONS),
+                                      ("medications", MEDICATIONS, _SYN_MEDICATIONS, _SYN_MULTI_MEDICATIONS)):
+        index = out[key]
+        for term in vocab:
+            index[_fold(term)] = (term,)
+            index[_fold(term.replace("_", " "))] = (term,)
+        for term, names in single.items():
+            for n in names:
+                index.setdefault(_fold(n), (term,))
+        for n, terms in multi.items():
+            index[_fold(n)] = terms
+    return out
+
+
+SYNONYMS = _syn_index()
+_IGNORED_FOLDED = {_fold(k): v for k, v in IGNORED.items()}
+
+
+def _expand(terms: Iterable[str]) -> Dict[str, Set[str]]:
+    """One word's terms -> what is present, what is possible, and conditions implied (present / possible)."""
+    present: Set[str] = set()
+    possible: Set[str] = set()
+    excluded: Set[str] = set()
+    implied: Set[str] = set()
+    implied_possible: Set[str] = set()
+    stack = list(terms)
+    while stack:
+        term = stack.pop()
+        if term in present:
+            continue
+        present.add(term)
+        spec = TERMS.get(term) or {}
+        stack.extend(spec.get("is", ()))
+        possible.update(spec.get("may_be", ()))
+        excluded.update(spec.get("is_not", ()))
+        implied.update(spec.get("is_condition", ()))
+        implied_possible.update(spec.get("may_be_condition", ()))
+    # what a possible term implies is possible too (a diuretic may be a thiazide, so may be an antihypertensive)
+    queue = list(possible)
+    while queue:
+        spec = TERMS.get(queue.pop()) or {}
+        for t in list(spec.get("is", ())) + list(spec.get("may_be", ())):
+            if t not in possible:
+                possible.add(t)
+                queue.append(t)
+        implied_possible.update(tuple(spec.get("is_condition", ())) + tuple(spec.get("may_be_condition", ())))
+    return {"present": present, "possible": possible - present - excluded, "implied": implied, "implied_possible": implied_possible}
+
+
+def read_terms(key: str, given: Iterable[Any]) -> Dict[str, Any]:
+    """A list of conditions or medicines as the person gave it -> present terms (with what they imply), possible
+    terms, conditions implied by medicines, unrecognised words and ignored words. Each word is expanded on its own, so
+    "not strong" said of one medicine does not settle another."""
+    present: Set[str] = set()
+    possible: Set[str] = set()
+    implied: Set[str] = set()
+    implied_possible: Set[str] = set()
+    unrecognised: List[str] = []
+    ignored: List[str] = []
+    for word in given:
+        if word is None or not str(word).strip():
+            continue
+        folded = _fold(word)
+        if folded in _IGNORED_FOLDED:
+            ignored.append(str(word))
+            continue
+        terms = SYNONYMS[key].get(folded)
+        if not terms:
+            unrecognised.append(str(word))
+            continue
+        one = _expand(terms)
+        present |= one["present"]
+        possible |= one["possible"]
+        implied |= one["implied"]
+        implied_possible |= one["implied_possible"]
+    return {"present": present, "possible": possible - present, "implied_conditions": implied,
+            "possible_conditions": implied_possible, "unrecognised": unrecognised, "ignored": ignored}
+
+
+def _expand_conditions(terms: Iterable[str]) -> Tuple[Set[str], Set[str]]:
+    out = read_terms("conditions", list(terms))
+    return out["present"], out["possible"]
+
+
+def derive(table: Dict[str, Any], facts: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Conditions that follow from numbers by the table's thresholds: present (when holds and unless does not) or
+    absent (absent_when holds)."""
+    out = []
+    for row in table.get("thresholds") or []:
+        if not row.get("when"):
+            continue
+        when, _ = check({"applies_when": row["when"]}, facts)
+        unless, _ = check({"applies_when": row["unless"]}, facts) if row.get("unless") else (False, [])
+        absent, _ = check({"applies_when": row["absent_when"]}, facts) if row.get("absent_when") else (False, [])
+        if when is True and unless is not True:
+            out.append({"condition": row["condition"], "present": True, "by": row.get("id"), "reason_zh": row.get("reason_zh"),
+                        "source": row.get("source"), "quote": row.get("quote")})
+        elif absent is True:
+            out.append({"condition": row["condition"], "present": False, "by": row.get("id"), "reason_zh": row.get("reason_zh"),
+                        "source": row.get("source"), "quote": row.get("quote")})
+    return out
+
+
+def _analyte(name: str) -> Optional[str]:
+    folded = _fold(name)
+    for fact, names in _LAB_NAMES.items():
+        if folded in {_fold(n) for n in names}:
+            return fact
+    analyte = reference.analyte_for(name)
+    if analyte is None:
+        bare = re.sub(r"[(\[（【][^)\]）】]*[)\]）】]", " ", name).strip()
+        if bare and bare != name:
+            return _analyte(bare)
+        return folded if folded in UNITS else None
+    return analyte
+
+
+_YES = {"true", "yes", "y", "1", "是", "有", "是的"}
+_NO = {"false", "no", "n", "0", "否", "无", "没有", "不是"}
+# values outside these ranges (in the engine's unit) are not used: a number in another unit (haemoglobin 13 meant as
+# g/dL) is not read as written, and the note asks for the unit
+PLAUSIBLE = {"age": (0, 120), "bmi": (8, 90), "weight_kg": (2, 400), "egfr": (1, 200), "serum_creatinine": (0.1, 25),
+             "hba1c": (2, 20), "fasting_glucose": (1, 40), "ldl": (0.1, 20), "systolic_bp": (50, 300), "diastolic_bp": (20, 200),
+             "alt": (1, 5000), "platelets": (1, 2000), "vitamin_d_25oh": (1, 1000), "calcium": (0.5, 6), "ferritin": (0.5, 20000),
+             "transferrin_saturation": (0.5, 100), "hemoglobin": (30, 250), "hematocrit": (10, 80), "psa": (0, 10000),
+             "ejection_fraction": (5, 90), "months_since_cardiac_event": (0, 1200), "unintentional_weight_loss_pct": (0, 80)}
+
+
+def _number(value: Any) -> float:
+    """A number as given; a thousands comma ("1,200") is refused because "1,2" style decimals also occur."""
+    if isinstance(value, bool):
+        raise ValueError("a yes/no is not a number")
+    text = str(value).strip()
+    if re.fullmatch(r"[-+]?\d{1,3}(,\d{3})+", text):
+        raise ValueError(f"{text} could be a thousands separator or a decimal comma")
+    number = float(text.replace(",", "."))
+    if number != number or number in (float("inf"), float("-inf")):
+        raise ValueError("not a finite number")
+    return number
+
+
+def _plausible(key: str, value: float, notes: List[str]) -> bool:
+    low, high = PLAUSIBLE.get(key, (float("-inf"), float("inf")))
+    if low <= value <= high:
+        return True
+    notes.append(f"{key}: {value:g} is outside {low:g}-{high:g} {NUMERIC.get(key, '')}; not used (give the unit if it is another one)")
+    return False
+
+
+def facts_from(payload: Dict[str, Any], item: Optional[Dict[str, Any]] = None,
+               table: Optional[Dict[str, Any]] = None) -> Tuple[Dict[str, Any], List[str]]:
     """What is known about the person: numbers, yes/no facts, conditions and medicines, and where each came from."""
     facts: Dict[str, Any] = {}
     notes: List[str] = []
@@ -261,30 +730,70 @@ def facts_from(payload: Dict[str, Any], item: Optional[Dict[str, Any]] = None) -
             if value is None:
                 notes.append(f"{key}: unit {given.get('unit')!r} not converted, value not used")
                 continue
-            facts[key] = value
+            if _plausible(key, value, notes):
+                facts[key] = value
             continue
         try:
-            facts[key] = float(given)
+            value = _number(given)
         except (TypeError, ValueError) as exc:
-            raise LKError(f"{key} must be a number in {NUMERIC[key]}", "bad_input", 3) from exc
+            raise LKError(f"{key} must be a number in {NUMERIC[key]} ({exc})", "bad_input", 3) from exc
+        if _plausible(key, value, notes):
+            facts[key] = value
     if payload.get("dose") is not None and "weekly_dose_mg" not in facts:
         if not isinstance(payload["dose"], dict):
             raise LKError("dose must be an object: value, unit, per (day|week|month), times, or every_days", "bad_input", 3)
         facts["weekly_dose_mg"], how = weekly_dose(payload["dose"], item)
         notes.append("dose: " + how)
     for key in BOOLEAN:
-        if payload.get(key) is not None:
-            facts[key] = payload[key] is True or str(payload[key]).strip().lower() in ("true", "yes", "y", "1", "是")
-    for key, allowed in (("conditions", CONDITIONS), ("medications", MEDICATIONS)):
         given = payload.get(key)
         if given is None:
             continue
+        word = str(given).strip().lower()
+        if given is True or word in _YES:
+            facts[key] = True
+        elif given is False or word in _NO:
+            facts[key] = False
+        else:
+            notes.append(f"{key}: {given!r} is neither yes nor no; treated as not known")
+    lists: Dict[str, Dict[str, Any]] = {}
+    for key in ("conditions", "medications"):
+        given = payload.get(key)
+        if given is None:
+            continue
+        if isinstance(given, str):
+            given = [g for g in re.split(r"[,，、;；]+", given) if g.strip()]
+            if not given:
+                continue
         if not isinstance(given, list):
             raise LKError(f"{key} must be a list", "bad_input", 3)
-        unknown = [g for g in given if g not in allowed]
-        if unknown:
-            raise LKError(f"unknown {key}: {', '.join(map(str, unknown))}; use: {', '.join(allowed)}", "bad_input", 3)
-        facts[key] = list(given)
+        usable = [g for g in given if g is not None and str(g).strip()]
+        if given and not usable:
+            notes.append(f"{key}: the list holds only blank entries; treated as not given")
+            continue
+        lists[key] = read_terms(key, usable)
+        if lists[key]["unrecognised"]:
+            notes.append(f"{key}: not recognised: {', '.join(lists[key]['unrecognised'])}; every rule that depends on "
+                         f"{key} is treated as unknown (use the terms in docs/intervention-checklist.md)")
+        for word in lists[key]["ignored"]:
+            notes.append(f"{key}: {word} not used（{_IGNORED_FOLDED[_fold(word)]}）")
+    if "conditions" in lists or "medications" in lists:
+        cond = lists.get("conditions") or read_terms("conditions", [])
+        med = lists.get("medications") or read_terms("medications", [])
+        implied_present, implied_possible = _expand_conditions(med["implied_conditions"])
+        possible_from_meds, _ = _expand_conditions(med["possible_conditions"])
+        if "conditions" in lists:
+            facts["conditions"] = sorted(cond["present"] | implied_present)
+            facts["conditions_possible"] = sorted((cond["possible"] | implied_possible | possible_from_meds)
+                                                  - set(facts["conditions"]))
+            if cond["unrecognised"]:
+                facts["conditions_unrecognised"] = cond["unrecognised"]
+        elif implied_present or possible_from_meds:
+            facts["conditions_partial"] = sorted(implied_present)  # known from medicines; the rest is unknown
+        if "medications" in lists:
+            facts["medications"] = sorted(med["present"])
+            facts["medications_possible"] = sorted(med["possible"] - med["present"])
+            if med["unrecognised"]:
+                facts["medications_unrecognised"] = med["unrecognised"]
     text = store.resolve(payload) if (payload.get("panel_text") or payload.get("panel_ref")) else None
     rows = list(payload.get("measurements") or [])
     if text:
@@ -300,25 +809,64 @@ def facts_from(payload: Dict[str, Any], item: Optional[Dict[str, Any]] = None) -
             notes.append("the text describes several people; give person to read one of them")
     if payload.get("sex"):
         sex = str(payload["sex"]).strip().lower()
-        sex = {"m": "male", "man": "male", "男": "male", "f": "female", "woman": "female", "女": "female"}.get(sex, sex)
+        sex = {"m": "male", "man": "male", "男": "male", "男性": "male", "f": "female", "woman": "female", "女": "female",
+               "女性": "female"}.get(sex, sex)
         if sex not in CATEGORICAL["sex"]:
             raise LKError("sex must be male or female", "bad_input", 3)
         facts["sex"] = sex
     for row in rows:
         name = str(row.get("item", ""))
-        analyte = aliases.analyte_of(name) or _fold(name)
-        fact = _ANALYTE_FACT.get(analyte) or (analyte if analyte in UNITS else None)
+        analyte = _analyte(name)
+        fact = _ANALYTE_FACT.get(analyte or "") or (analyte if analyte in UNITS else None)
         if fact is None:
             continue
         try:
             value = convert(fact, row.get("value"), row.get("unit"))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError) as exc:
+            notes.append(f"{name}: value {row.get('value')!r} not used ({exc})")
             continue
         if value is None:
             notes.append(f"{name}: unit {row.get('unit')!r} not converted, value not used")
-        elif fact not in facts:
+        elif fact not in facts and _plausible(fact, value, notes):
             facts[fact] = value
+    if facts.get("sex") == "male":
+        for key in ("pregnant", "breastfeeding"):
+            if key not in facts:
+                facts[key] = False
+                notes.append(f"{key}: no (the person is male)")
+    if table is not None:
+        derived = derive(table, facts)
+        if derived:
+            facts["conditions_derived"] = derived
     return facts, notes
+
+
+def _condition_state(value: str, facts: Dict[str, Any]) -> Any:
+    """True | False | "unknown" for one condition of the vocabulary."""
+    derived = {d["condition"]: d["present"] for d in facts.get("conditions_derived") or []}
+    if value in (facts.get("conditions") or []) or value in (facts.get("conditions_partial") or []):
+        return True
+    if derived.get(value) is True:
+        return True
+    if "conditions" not in facts:
+        return False if derived.get(value) is False else "unknown"
+    if value in (facts.get("conditions_possible") or []):
+        return "unknown"
+    if derived.get(value) is False:
+        return False
+    if facts.get("conditions_unrecognised"):
+        return "unknown"
+    return False
+
+
+def _medication_state(value: str, facts: Dict[str, Any]) -> Any:
+    if "medications" not in facts:
+        return "unknown"
+    if value in facts["medications"]:
+        return True
+    if value in (facts.get("medications_possible") or []) or facts.get("medications_unrecognised"):
+        return "unknown"
+    return False
 
 
 def check(rule: Dict[str, Any], facts: Dict[str, Any]) -> Tuple[Any, List[str]]:
@@ -330,11 +878,11 @@ def check(rule: Dict[str, Any], facts: Dict[str, Any]) -> Tuple[Any, List[str]]:
         if field == "other":
             return "not_checkable", []
         if field in ("condition", "medication"):
-            key = field + "s"
-            if key not in facts:
-                need.append(key)
+            state = _condition_state(value, facts) if field == "condition" else _medication_state(value, facts)
+            if state == "unknown":
+                need.append(field + "s")
                 result = "unknown" if result is True else result
-            elif value not in facts[key]:
+            elif state is False:
                 result = False
         elif field in BOOLEAN:
             if field not in facts:
@@ -359,46 +907,72 @@ def check(rule: Dict[str, Any], facts: Dict[str, Any]) -> Tuple[Any, List[str]]:
     return result, need
 
 
+def _benefit_applies(row: Dict[str, Any], facts: Dict[str, Any]) -> bool:
+    if row.get("direction") != "benefit" or str(row.get("design", "")).lower() not in RANDOMISED:
+        return False
+    groups = row.get("population_condition") or []
+    return not groups or any(_condition_state(g, facts) is True for g in groups)
+
+
 def advise(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
     name = payload.get("intervention")
     if not isinstance(name, str) or not name.strip():
         raise LKError("give intervention (a name such as 热量限制, intermittent fasting, rapamycin)", "bad_input", 3)
     table = load_table(lib)
-    item = find_intervention(table, name)
+    item, candidates = match_intervention(table, name)
     library = evidence.query(lib, [name], limit=6)["results"][0]
     held = {"counts": library.get("counts"), "trial_effects": (library.get("trial_effects") or [])[:6],
             "human_rows": ((library.get("human") or {}).get("rows") or [])[:4]}
     head = {"method": "intervention advice", "label_zh": "干预建议：分级证据、按这个人的情况核对适用与禁忌、需要监测的项目（不给剂量，不替人决定）",
             **lib.stamp()}
+    if item is None and candidates:
+        return {**head, "status": "ambiguous", "intervention": name, "candidates": candidates,
+                "message_zh": "这个名称对应规则表中的多项干预，请选定其中一项再查：" + "、".join(candidates)}
     if item is None:
         known = [i["id"] for i in table.get("interventions", [])]
         return {**head, "status": "not_in_table", "intervention": name, "library_evidence": held,
                 "message_zh": "规则表里没有这项干预，无法核对适用与禁忌；下面只有证据库里的记录。", "interventions_in_table": known}
-    facts, notes = facts_from(payload, item)
-    checks, missing = [], []
+    facts, notes = facts_from(payload, item, table)
+    checks, gaps, missing = [], [], []
     for rule in item.get("cautions") or []:
         result, need = check(rule, facts)
         if result is False:
             continue
-        checks.append({"id": rule.get("id"), "level": rule["level"], "applies": result, "reason_zh": rule.get("reason_zh"),
-                       "reason_en": rule.get("reason_en"), "when": rule.get("applies_when"), "monitor": rule.get("monitor") or [],
-                       "source": rule.get("source"), "quote": rule.get("quote"), "also": rule.get("also") or []})
-        missing += [n for n in need if n not in missing]
+        entry = {"id": rule.get("id"), "level": rule["level"], "applies": result, "reason_zh": rule.get("reason_zh"),
+                 "reason_en": rule.get("reason_en"), "when": rule.get("applies_when"), "monitor": rule.get("monitor") or [],
+                 "source": rule.get("source"), "quote": rule.get("quote"), "also": rule.get("also") or []}
+        if rule["level"] == "not_studied":
+            if result is True:
+                gaps.append(entry)
+            continue
+        checks.append(entry)
+        for n in need:
+            if n not in missing:
+                missing.append(n)
     applying = [c for c in checks if c["applies"] is True]
+    undecided = [c for c in checks if c["applies"] == "unknown" and c["level"] in ("avoid", "caution")]
     human = item.get("human_evidence") or []
-    # benefit shown in a particular patient group (population_condition) counts only for a person in that group
-    supported = any(e.get("direction") == "benefit" and str(e.get("design", "")).lower() in ("rct", "meta-analysis")
-                    and (not e.get("population_condition") or set(e["population_condition"]) & set(facts.get("conditions") or []))
-                    for e in human)
+    # benefit is claimed for this person only when the evidence covers them: a benefit shown in a patient group counts
+    # for that group (population_condition), and none counts when an evidence gap applies (the trials or the label
+    # left people like this one out). A gap never makes the lean stricter than "insufficient_human_evidence".
+    supported = any(_benefit_applies(e, facts) for e in human) and not gaps
     if any(c["level"] == "avoid" for c in applying):
         lean, why = "not_advised", "an 'avoid' caution applies to this person"
     elif any(c["level"] == "caution" for c in applying) or item.get("kind") == "drug":
         lean, why = "clinician_first", ("a 'caution' applies to this person" if any(c["level"] == "caution" for c in applying)
                                         else "it is a prescription drug")
+    elif undecided:
+        lean, why = "needs_facts", ("no caution applies yet, but " + str(len(undecided)) +
+                                    " avoid/caution check(s) depend on facts not given (missing_facts)")
     elif supported:
-        lean, why = "reasonable_to_consider", "no caution applies and a randomised trial or meta-analysis in people shows benefit"
+        lean, why = "reasonable_to_consider", ("every avoid/caution check was decided and none applies, and a randomised "
+                                               "trial or meta-analysis of trials in people shows benefit")
     else:
-        lean, why = "insufficient_human_evidence", "no caution applies and no randomised trial or meta-analysis in people shows benefit"
+        lean, why = "insufficient_human_evidence", (
+            "every avoid/caution check was decided and none applies, but the trials behind the benefit left people like "
+            "this one out (evidence_gaps)" if gaps and any(_benefit_applies(e, facts) for e in human) else
+            "every avoid/caution check was decided and none applies, and no randomised trial or meta-analysis of trials "
+            "in people shows benefit")
     monitoring = list(item.get("monitoring") or [])
     for c in applying:
         if c["level"] == "monitor" or c["monitor"]:
@@ -406,14 +980,19 @@ def advise(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
     caveats = ["这是按公开证据和已知情况做的核对，不是处方；不给剂量，是否开始由本人和医生决定。"]
     if missing:
         caveats.append("有些核对项缺少这个人的信息（见 missing_facts）；补上后结论可能改变。")
+    if facts.get("conditions_unrecognised") or facts.get("medications_unrecognised"):
+        caveats.append("病史或用药中有未能识别的词（见 notes），依赖病史或用药的核对项一律按未知处理，没有当作不存在。")
     if any(c["applies"] == "not_checkable" for c in checks):
         caveats.append("标为 not_checkable 的注意事项无法自动核对，需要对照本人情况逐条看。")
     if any(c["level"] == "monitor" for c in applying) and lean != "not_advised":
         caveats.append("有适用于这个人的监测项（level monitor）：它不改变倾向，但开始后需要按 monitoring 定期检查。")
+    if gaps:
+        caveats.append("证据未覆盖：支撑这项干预的人体试验或说明书没有纳入与此人相同情况的人（见 evidence_gaps）。"
+                       "这不是禁忌，不会让倾向变成需先由医生评估或不建议；但试验中的获益也不能直接推到此人身上。")
     order = {"avoid": 0, "caution": 1, "monitor": 2}
     return {**head, "status": "ok", "intervention": {k: item.get(k) for k in ("id", "names_zh", "names_en", "kind", "category", "status")},
             "facts_used": facts, "lean": lean, "lean_zh": LEAN_ZH[lean], "lean_rule": why,
             "checks": sorted(checks, key=lambda c: (c["applies"] is not True, order.get(c["level"], 3))),
-            "missing_facts": missing, "human_evidence": human, "library_evidence": held,
+            "evidence_gaps": gaps, "missing_facts": missing, "human_evidence": human, "library_evidence": held,
             "monitoring": monitoring, "notes": notes, "caveats_zh": caveats,
             "table_rows_not_loaded": len([d for d in table.get("not_loaded") or [] if d.get("intervention") == item.get("id")])}

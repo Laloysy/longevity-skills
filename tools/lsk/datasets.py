@@ -153,7 +153,9 @@ def check_effects() -> List[str]:
     return errors
 
 
-_DESIGNS = {"rct", "meta-analysis", "cohort", "pilot", "registry", "case-control", "cross-sectional", "systematic review"}
+# "cohort_meta-analysis": a meta-analysis of observational cohorts; it never counts as randomised evidence in advise
+_DESIGNS = {"rct", "meta-analysis", "cohort_meta-analysis", "cohort", "pilot", "registry", "case-control", "cross-sectional",
+            "systematic review"}
 _DIRECTIONS = {"benefit", "no_effect", "harm", "mixed", "surrogate_only"}
 _KINDS = {"lifestyle", "supplement", "drug"}
 
@@ -237,6 +239,24 @@ def check_interventions() -> List[str]:
                         if (not number and fold(shown[0]) not in quotes) or (number and not any(n in quotes for n in number)):
                             errors.append(f"{at}: threshold {shown[0]!r} does not appear in its quotes; quote the span that prints it "
                                           "or give printed with the threshold as printed")
+    for index, row in enumerate(data.get("thresholds") or []):
+        at = f"{where}: thresholds[{index}] {row.get('id')}"
+        used.add(row.get("source"))
+        if row.get("source") not in sources:
+            errors.append(f"{at}: source {row.get('source')!r} is not in sources")
+        if row.get("verified") is not True or row.get("verified_by") not in ("quote_match", "person"):
+            errors.append(f"{at}: not verified against its source (run intervention_sources check --stamp)")
+        if row.get("condition") not in advise.CONDITIONS:
+            errors.append(f"{at}: condition {row.get('condition')!r} is not in the vocabulary")
+        quotes = fold(str(row.get("quote") or ""))
+        for cond in row.get("when") or []:
+            why = advise.condition_problem(cond)
+            if why:
+                errors.append(f"{at}: {why}")
+            if cond.get("field") in advise.NUMERIC and cond.get("field") != "age":
+                number = f"{cond.get('value'):g}" if isinstance(cond.get("value"), (int, float)) else ""
+                if number not in quotes and fold(str(cond.get("printed") or "")) not in quotes:
+                    errors.append(f"{at}: threshold {number!r} does not appear in its quote")
     for sid in sources:
         if sid not in used:
             errors.append(f"{where}: source {sid} is not used by any row")
