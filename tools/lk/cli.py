@@ -281,8 +281,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--panel-file", help="a pasted report: age, sex, BMI and labs are read from it")
             p.add_argument("--age", type=float)
             p.add_argument("--sex")
-            p.add_argument("--fact", action="append", default=[], metavar="KEY=VALUE",
-                           help="a number the checks use: " + ", ".join(f"{k} ({u})" for k, u in advise.NUMERIC.items()))
+            p.add_argument("--fact", action="append", default=[], metavar="KEY=VALUE[ UNIT]",
+                           help="a number the checks use, in its own unit or with a unit to convert from (ferritin=120 ng/mL): "
+                                + ", ".join(f"{k} ({u})" for k, u in advise.NUMERIC.items()))
+            p.add_argument("--dose-value", type=float, help="the dose the person states (the engine never proposes one)")
+            p.add_argument("--dose-unit", help="mg, g, mcg or IU")
+            p.add_argument("--dose-per", choices=sorted(advise.DOSE_PER_WEEK), help="the period the dose is taken in")
+            p.add_argument("--dose-times", type=float, help="doses per period (default 1)")
+            p.add_argument("--dose-every-days", type=float, help="one dose every N days (instead of --dose-per)")
             p.add_argument("--condition", action="append", default=[])
             p.add_argument("--medication", action="append", default=[])
             p.add_argument("--no-conditions", action="store_true", help="the person has none of the listed conditions")
@@ -309,7 +315,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                 key, sep, value = item.partition("=")
                 if not sep or key.strip() not in advise.NUMERIC:
                     raise LKError(f"--fact takes KEY=VALUE with KEY one of {', '.join(advise.NUMERIC)}", "usage", 2)
-                spec[key.strip()] = value.strip()
+                number, _, unit = value.strip().partition(" ")
+                spec[key.strip()] = {"value": number, "unit": unit.strip()} if unit.strip() else number
+            if a.dose_value is not None:
+                spec["dose"] = {"value": a.dose_value, "unit": a.dose_unit, "per": a.dose_per, "times": a.dose_times,
+                                "every_days": a.dose_every_days}
             if a.condition or a.no_conditions:
                 spec["conditions"] = a.condition
             if a.medication or a.no_medications:

@@ -75,6 +75,7 @@ def cmd_check() -> int:
     status |= _report(datasets.check_biovar(), "data/biological_variation.json")
     status |= _report(datasets.check_readout_noise(), "data/readout_noise.json")
     status |= _report(datasets.check_effects(), "data/effects.jsonl")
+    status |= _report(datasets.check_interventions(), "data/interventions.json")
     print(datasets.effects_review_share())
     dispatch_errors, skipped = dispatch.check(manifests)
     status |= _report(dispatch_errors, "dispatch (coach 常用方法, analyst whitelists)" + (f" [{'; '.join(skipped)}]" if skipped else ""))

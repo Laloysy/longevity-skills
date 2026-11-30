@@ -50,6 +50,10 @@
 - 算不了就说算不了：缺年龄不算加速度，缺事实的注意事项标 `unknown`，不替宿主补。
 - 引擎不下结论：`assess` 给读数，`advise` 的倾向按四条写明的规则得出，是否开始由本人和医生决定。
 
+## 干预规则表
+
+`advise` 读取 `data/interventions.json`：每项干预的人体证据、注意事项（avoid / caution / monitor，带结构化适用条件）和监测项目。每一行都带出处和原文引语；`python3 -m tools.reference.intervention_sources check data/interventions.json --stamp` 联网取回每份来源的原文（openFDA 说明书、ClinicalTrials.gov 试验记录、Europe PMC 全文或公开网页、PDF），确认引语是原文中连续的一段后才标记 `verified`，引擎只加载已核验的行。原文缓存在仓库之外，表中只保存其 sha256。宿主按 `docs/intervention-checklist.md` 把用户的话填成事实；数值按固定单位表换算，剂量换算为每周毫克数，与说明书或已发表人体试验的范围比较。只在某一患者群体中显示获益的证据，只对属于该群体的人计入倾向。
+
 ## 评测
 
 评测代码在独立的私有仓库 `longevity-evals`，不含任何基准数据。评测时设 `LONGEVITY_EVAL=<基准>`（或 `--eval`），引擎会隐藏并拒绝握有该基准答案的技能。先把一版做完整，再整版评测；每个成绩同时报三组：宿主不带技能、只用库、宿主加技能。
