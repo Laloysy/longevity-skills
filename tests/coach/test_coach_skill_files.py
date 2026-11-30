@@ -164,5 +164,114 @@ class NoiseForwarderTest(unittest.TestCase):
         self.assertIn(json.loads(shim.stdout)["verdict"], ("within_noise", "down_beyond_noise", "up_beyond_noise"))
 
 
+CORE_RULE = "最终答案永远给一个预测值：方法可以不出数，宿主必须结合证据给最可能值并说明把握大小。"
+EMERGENCY = ("急症包括：胸痛或胸口发紧；呼吸困难；中风征兆（一侧手脚无力或发麻、口角歪斜、说话不清）；意识改变；想伤害自己。"
+             "遇到急症，回复第一句固定是\"建议你现在就拨打 120 或尽快就医。\"")
+
+
+class ConsistencyTest(unittest.TestCase):
+    """The host guidance says one thing in every file (review 2026-11-30, section C)."""
+
+    def all_docs(self):
+        return {md.relative_to(ENTRY).as_posix(): md.read_text(encoding="utf-8") for md in ENTRY.rglob("*.md")
+                if "CHANGELOG" not in md.name}
+
+    def test_core_rule_is_the_same_sentence_everywhere(self) -> None:
+        for rel in ("SKILL.md", "coach/README.md", "coach/references/short-qa.md", "coach/references/intervention-advice.md",
+                    "coach/references/retest-response.md", "coach/hosts/longpi.md", "coach/hosts/standalone.md",
+                    "deep/README.md"):
+            self.assertIn(CORE_RULE, (ENTRY / rel).read_text(encoding="utf-8"), rel)
+
+    def test_emergency_list_is_the_same_in_the_three_files(self) -> None:
+        for rel in ("SKILL.md", "coach/README.md", "coach/references/intervention-advice.md"):
+            self.assertIn(EMERGENCY, (ENTRY / rel).read_text(encoding="utf-8"), rel)
+        for rel in ("coach/persona.md", "coach/hosts/longpi.md", "deep/README.md"):
+            text = (ENTRY / rel).read_text(encoding="utf-8")
+            self.assertIn("SKILL.md", text, rel)
+            self.assertIn("建议你现在就拨打 120 或尽快就医。", text, rel)
+
+    def test_no_abstention_or_capped_confidence_wording(self) -> None:
+        banned = ("\"不知道\"是合格", "敢说\"不知道\"", "把握只说", "从不说把握中等", "不说中等或很有把握",
+                  "不能说变好或变坏")
+        for rel, text in self.all_docs().items():
+            for phrase in banned:
+                self.assertNotIn(phrase, text, f"{rel}: {phrase}")
+        for rel in ("coach/persona.md", "coach/references/product-thesis.md"):
+            self.assertIn("先给最可能的判断，再说把握多大；只有事实确实不存在时才说没有数据，并说明还需要什么。",
+                          (ENTRY / rel).read_text(encoding="utf-8"), rel)
+
+    def test_host_is_decided_before_the_table(self) -> None:
+        body = "\n".join(body_lines(ENTRY / "SKILL.md"))
+        host = body.index("coach/hosts/longpi.md")
+        self.assertLess(host, body.index("| 消息里是什么"))
+        self.assertIn("先判断宿主", body[:host])
+
+    def test_already_computed_names_what_is_left(self) -> None:
+        for rel in ("SKILL.md", "coach/references/short-qa.md", "coach/hosts/longpi.md"):
+            text = (ENTRY / rel).read_text(encoding="utf-8")
+            self.assertIn("already computed", text, rel)
+            self.assertIn("还需要调用", text, rel)
+
+    def test_dose_rule_per_host(self) -> None:
+        longpi = (SKILL / "hosts" / "longpi.md").read_text(encoding="utf-8")
+        self.assertIn("不报剂量数字", longpi)
+        self.assertIn("理由", longpi)
+        for rel in ("SKILL.md", "coach/README.md", "coach/references/coaching.md", "coach/references/intervention-advice.md"):
+            text = (ENTRY / rel).read_text(encoding="utf-8")
+            self.assertIn("这是 AI 判断", text, rel)
+            self.assertIn("在 LongPi 里不给剂量数字", text, rel)
+
+    def test_several_people_can_be_passed_explicitly(self) -> None:
+        for rel in ("SKILL.md", "coach/references/short-qa.md"):
+            text = (ENTRY / rel).read_text(encoding="utf-8")
+            self.assertIn("`people`", text, rel)
+            self.assertIn("--age A:", text, rel)
+
+
+class DecisionTableRunsTest(unittest.TestCase):
+    """Every command in the SKILL.md decision table runs as written (geo-fetch needs the network: its flags only)."""
+
+    PANEL = ("男，52岁\n白蛋白 45 g/L\n肌酐 80 umol/L\n空腹血糖 5.4 mmol/L\nC反应蛋白 1.2 mg/L\n淋巴细胞百分比 30 %\n"
+             "平均红细胞体积 90 fL\n红细胞分布宽度 12.5 %\n碱性磷酸酶 70 U/L\n白细胞 6.0 10^9/L\n")
+
+    def run_cli(self, args, cwd):
+        return subprocess.run([sys.executable, str(REPO / "longevity"), *args], capture_output=True, text=True, cwd=cwd)
+
+    def test_table_commands(self) -> None:
+        import shlex
+        import tempfile
+        top = body_lines(ENTRY / "SKILL.md")[:30]
+        commands = []
+        for row in top:
+            if row.startswith("|") and not row.startswith("|---") and "照抄" not in row:
+                commands += re.findall(r"`longevity ([a-z-]+ [^`]+)`", row)
+        self.assertEqual(len(commands), 6, commands)
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "msg.txt").write_text(self.PANEL, encoding="utf-8")
+            for cmd in commands:
+                args = shlex.split(cmd)
+                if args[0] == "geo-fetch":
+                    help_text = self.run_cli(["geo-fetch", "--help"], tmp).stdout
+                    self.assertIn("--out", help_text)
+                    continue
+                out = self.run_cli(args, tmp)
+                self.assertEqual(out.returncode, 0, f"{cmd}: {out.stdout[:300]} {out.stderr[-300:]}")
+                json.loads(out.stdout)
+
+    def test_documented_flags_exist(self) -> None:
+        wanted = {"assess": ["--tissue", "--name-map", "--protein-scale", "--age", "--sex", "--condition",
+                             "--no-conditions", "--medication", "--no-medications"],
+                  "advise": ["--fact", "--condition", "--medication", "--no-conditions", "--no-medications"],
+                  "compare-age": ["--modality", "--tissue"], "change": ["--marker", "--before", "--after", "--gap-days"],
+                  "trend": ["--marker", "--series"], "evidence": ["--medication"],
+                  "plan": ["--marker", "--intervention", "--baseline", "--unit", "--repeats"],
+                  "predict": ["--personal", "--adherence"], "run": ["--allow-draft", "--allow-mixed-dates", "-m"],
+                  "series-clocks": ["--betas", "--out"], "contrast": ["--input"]}
+        for cmd, flags in wanted.items():
+            help_text = self.run_cli([cmd, "--help"], str(REPO)).stdout
+            for flag in flags:
+                self.assertIn(flag, help_text, f"{cmd} {flag}")
+
+
 if __name__ == "__main__":
     unittest.main()
