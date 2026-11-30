@@ -352,7 +352,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 12,
+          "papers": 13,
           "skills": [
             "burden-of-proof-dietary-risk",
             "chinese-healthy-eating-index",
@@ -362,6 +362,7 @@
             "healthy-eating-index-2020",
             "medas-mediterranean-diet-adherence",
             "mifflin-st-jeor-ree",
+            "nut-intake-risk-lookup",
             "protein-ret-breakpoint",
             "red-meat-burden-of-proof",
             "vegetable-tmrel-gap",
@@ -1794,7 +1795,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 18,
+          "papers": 19,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-stroke-loglinear-risk",
@@ -1809,13 +1810,14 @@
             "ldl-exposure-risk-reduction",
             "lifes-essential-8",
             "nonoccupational-activity-risk",
+            "nut-intake-risk-lookup",
             "one-minute-heart-rate-recovery",
             "pooled-cohort-ascvd-risk",
             "qrisk3-cvd-risk",
             "score2-cvd-risk",
             "sleep-duration-risk-lookup"
           ],
-          "latest": "2026-11-29",
+          "latest": "2026-11-30",
           "reference": 13,
           "covered": 6,
           "missing": [
@@ -5654,7 +5656,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 8,
+          "papers": 9,
           "skills": [
             "alcohol-burden-of-proof",
             "ckd-epi-2021-egfr",
@@ -5662,6 +5664,7 @@
             "fruit-vegetable-risk-lookup",
             "hotspot-somatic-sweep",
             "nonoccupational-activity-risk",
+            "nut-intake-risk-lookup",
             "omniage-mitotic-clonal-hematopoiesis",
             "share-intrinsic-capacity-domains"
           ],

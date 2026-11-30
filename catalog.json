@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.48.0",
   "counts": {
-    "skills": 254,
+    "skills": 255,
     "tiers": {
-      "A": 90,
+      "A": 91,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -35356,6 +35356,193 @@
         "title_zh": "非职业身体活动与心血管病、癌症和死亡风险的剂量反应荟萃分析",
         "journal": "British Journal of Sports Medicine",
         "year": 2023
+      }
+    },
+    {
+      "name": "nut-intake-risk-lookup",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "review",
+      "domains": [
+        "坚果摄入",
+        "人群相对风险"
+      ],
+      "blurb_zh": "按日常坚果摄入克数查询论文印出的人群相对风险；点间只展示相邻表值。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. 按习惯性每日坚果摄入克数查询 Aune 等发表于 BMC Medicine（2016）的离散剂量反应表，返回人群相对风险及置信区间。适用于询问自己的坚果摄入量在该研究中对应什么结果；非表点只展示相邻原表行，不能作为个人绝对风险或摄入建议。",
+      "intents": [
+        "intervention_evidence",
+        "frailty_mortality"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "nut_intake_g_d",
+          "label_zh": "坚果摄入量",
+          "aliases": [
+            "总坚果摄入量",
+            "日均坚果摄入量",
+            "Nut consumption",
+            "Nut intake",
+            "Total nuts"
+          ],
+          "unit": "g/d",
+          "accept": {},
+          "range": [
+            0,
+            500
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "习惯性平均每日可食部分克数，含树坚果、巴西坚果及花生；不以花生酱重量替代。范围仅为输入质控；表点只到28 g/d。只接受g/d，不把论文近似的一盎司等同于精确单位换算。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "Age",
+            "实足年龄"
+          ],
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--age",
+          "note_zh": "仅成人适用与输入质控门槛，不是论文风险切点；各队列年龄范围不同，不能当作在整个范围均已验证。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别上下文",
+          "aliases": [
+            "Sex",
+            "性别"
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--sex",
+          "note_zh": "仅上下文，不改变男女合并表值。"
+        },
+        {
+          "key": "endpoint",
+          "label_zh": "结局",
+          "aliases": [
+            "Outcome"
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--endpoint",
+          "note_zh": "默认all_cause_mortality；其他14列内选项见SKILL.md，均不增加个人风险校准。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "nut_intake_g_d",
+          "label_zh": "输入的日均坚果摄入量",
+          "unit": "g/d"
+        },
+        {
+          "key": "endpoint",
+          "label_zh": "选择的结局列"
+        },
+        {
+          "key": "lookup_status",
+          "label_zh": "查表状态",
+          "note_zh": "exact / between_printed_points / unreported_cell / outside_published_points；后3类不输出该摄入量RR。"
+        },
+        {
+          "key": "rr",
+          "label_zh": "该已发表摄入点的人群RR",
+          "unit": "1"
+        },
+        {
+          "key": "rr_ci_low",
+          "label_zh": "已发表RR的95%置信下限",
+          "unit": "1"
+        },
+        {
+          "key": "rr_ci_high",
+          "label_zh": "已发表RR的95%置信上限",
+          "unit": "1"
+        },
+        {
+          "key": "lower_intake_g_d",
+          "label_zh": "左侧相邻原表行摄入点",
+          "unit": "g/d",
+          "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+        },
+        {
+          "key": "lower_rr",
+          "label_zh": "左侧相邻原表行人群RR",
+          "unit": "1",
+          "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+        },
+        {
+          "key": "lower_ci_low",
+          "label_zh": "左侧相邻原表行95%置信下限",
+          "unit": "1",
+          "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+        },
+        {
+          "key": "lower_ci_high",
+          "label_zh": "左侧相邻原表行95%置信上限",
+          "unit": "1",
+          "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+        },
+        {
+          "key": "upper_intake_g_d",
+          "label_zh": "右侧相邻原表行摄入点",
+          "unit": "g/d",
+          "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+        },
+        {
+          "key": "upper_rr",
+          "label_zh": "右侧相邻原表行人群RR",
+          "unit": "1",
+          "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+        },
+        {
+          "key": "upper_ci_low",
+          "label_zh": "右侧相邻原表行95%置信下限",
+          "unit": "1",
+          "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+        },
+        {
+          "key": "upper_ci_high",
+          "label_zh": "右侧相邻原表行95%置信上限",
+          "unit": "1",
+          "note_zh": "只作相邻行参考，不是当前输入的估计或风险边界。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1186/s12916-016-0730-3",
+        "title": "Nut consumption and risk of cardiovascular disease, total cancer, all-cause and cause-specific mortality: a systematic review and dose-response meta-analysis of prospective studies.",
+        "title_zh": "坚果摄入与心血管病、癌症及死亡风险的剂量反应荟萃分析",
+        "journal": "BMC Medicine",
+        "year": 2016
       }
     },
     {
