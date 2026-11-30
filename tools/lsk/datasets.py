@@ -217,6 +217,16 @@ def check_interventions() -> List[str]:
                         why = advise.condition_problem(cond)
                         if why:
                             errors.append(f"{at}: population_when: {why}")
+                    why = advise.benefit_fields_problem(row)
+                    if why:
+                        errors.append(f"{at}: {why}")
+                    gap_ids = {c.get("id") for c in item.get("cautions") or [] if c.get("level") == "not_studied"}
+                    for gid in row.get("represents") or []:
+                        gap = next((c for c in item.get("cautions") or [] if c.get("id") == gid), None)
+                        if gid not in gap_ids:
+                            errors.append(f"{at}: represents {gid!r} is not a not_studied row of {iid}")
+                        elif row.get("id") in (gap.get("limits") or []):
+                            errors.append(f"{at}: represents {gid!r}, whose limits name this row")
                 if kind != "cautions":
                     continue
                 if row.get("level") == "not_studied":

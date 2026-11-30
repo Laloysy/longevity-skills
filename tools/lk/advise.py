@@ -78,6 +78,9 @@ CONDITIONS = ("type_1_diabetes", "type_2_diabetes", "eating_disorder", "underwei
               # 2026-11-30 (second round): a label's "hepatic impairment" is narrower than liver disease; fatty liver is a
               # liver disease that may or may not impair liver function
               "hepatic_impairment", "fatty_liver",
+              # 2026-11-30 (third round): KDIGO GFR categories G4-G5 (eGFR <30, or dialysis) versus G1-G3, so that "CKD 4期"
+              # and an eGFR below 30 read the same, and "CKD 3期" settles that it is not G4-G5
+              "ckd_stage_4_5", "ckd_stage_1_3",
               # used by survival-v2 (clinical_v2.CONDITION_TERMS); read here through TERMS
               "diabetes", "myocardial_infarction", "angina", "stroke", "cancer_history", "copd", "emphysema",
               "chronic_bronchitis", "hypertension")
@@ -127,7 +130,10 @@ TERMS: Dict[str, Dict[str, Tuple[str, ...]]] = {
     "acute_venous_thromboembolism": {"is": ("venous_thromboembolism",)},
     "arrhythmia": {"may_be": ("uncontrolled_arrhythmia",)},
     "uncontrolled_arrhythmia": {"is": ("arrhythmia",)},
-    "on_dialysis": {"is": ("chronic_kidney_disease",)},
+    "on_dialysis": {"is": ("chronic_kidney_disease", "ckd_stage_4_5")},
+    "chronic_kidney_disease": {"may_be": ("ckd_stage_4_5",)},
+    "ckd_stage_4_5": {"is": ("chronic_kidney_disease",)},
+    "ckd_stage_1_3": {"is": ("chronic_kidney_disease",), "is_not": ("ckd_stage_4_5",)},
     "sleep_apnoea": {"may_be": ("untreated_sleep_apnoea",)},
     "untreated_sleep_apnoea": {"is": ("sleep_apnoea",)},
     "active_cancer": {"may_be": ("breast_cancer", "prostate_cancer", "hormone_sensitive_cancer")},
@@ -332,21 +338,20 @@ RANDOMISED = ("rct", "meta-analysis")
 UNITS: Dict[str, Dict[str, float]] = {
     "hba1c": {"%": 1.0, "% (ngsp)": 1.0}, "ldl": {"mmol/l": 1.0, "mg/dl": 1 / 38.67},
     "fasting_glucose": {"mmol/l": 1.0, "mg/dl": 1 / 18.016},
-    "alt": {"u/l": 1.0, "iu/l": 1.0}, "platelets": {"10^9/l": 1.0, "x10^9/l": 1.0, "10^3/ul": 1.0, "x10^3/ul": 1.0,
-                                                          "10^3/µl": 1.0, "x10^3/µl": 1.0, "1000 cells/ul": 1.0, "k/ul": 1.0,
-                                                          "k/µl": 1.0, "10^9 /l": 1.0},
-    "calcium": {"mmol/l": 1.0, "mg/dl": 0.2495}, "bmi": {"kg/m2": 1.0, "kg/m^2": 1.0, "": 1.0},
-    "egfr": {"ml/min/1.73m2": 1.0, "ml/min/1.73 m2": 1.0, "ml/min/1.73m^2": 1.0, "ml/min": 1.0},
-    "serum_creatinine": {"mg/dl": 1.0, "umol/l": 1 / 88.42, "µmol/l": 1 / 88.42, "μmol/l": 1 / 88.42},
-    "vitamin_d_25oh": {"nmol/l": 1.0, "ng/ml": 2.496},
-    "ferritin": {"ug/l": 1.0, "µg/l": 1.0, "μg/l": 1.0, "ng/ml": 1.0, "pmol/l": 1 / 2.247},
+    "alt": {"u/l": 1.0, "iu/l": 1.0}, "platelets": {"10^9/l": 1.0, "10^3/ul": 1.0, "1000 cells/ul": 1.0, "k/ul": 1.0},
+    "calcium": {"mmol/l": 1.0, "mg/dl": 0.2495}, "bmi": {"kg/m2": 1.0, "": 1.0},
+    # "mL/min" alone is a clearance, not an eGFR (which is per 1.73 m2): not converted (2026-11-30 third round)
+    "egfr": {"ml/min/1.73m2": 1.0},
+    "serum_creatinine": {"mg/dl": 1.0, "umol/l": 1 / 88.42},
+    "vitamin_d_25oh": {"nmol/l": 1.0, "ng/ml": 2.496, "ug/l": 2.496},
+    "ferritin": {"ug/l": 1.0, "ng/ml": 1.0, "pmol/l": 1 / 2.247},
     "transferrin_saturation": {"%": 1.0},
     "hemoglobin": {"g/l": 1.0, "g/dl": 10.0, "mmol/l": 16.11},
-    "hematocrit": {"%": 1.0, "l/l": 100.0},
-    "psa": {"ng/ml": 1.0, "ug/l": 1.0, "µg/l": 1.0, "μg/l": 1.0},
+    "hematocrit": {"%": 1.0},
+    "psa": {"ng/ml": 1.0, "ug/l": 1.0},
     "systolic_bp": {"mmhg": 1.0}, "diastolic_bp": {"mmhg": 1.0}, "ejection_fraction": {"%": 1.0},
-    "weight_kg": {"kg": 1.0, "kgs": 1.0, "公斤": 1.0, "千克": 1.0, "lb": 0.45359237, "lbs": 0.45359237,
-                  "pound": 0.45359237, "pounds": 0.45359237, "磅": 0.45359237, "斤": 0.5, "g": 0.001},
+    "weight_kg": {"kg": 1.0, "kgs": 1.0, "lb": 0.45359237, "lbs": 0.45359237, "pound": 0.45359237, "pounds": 0.45359237,
+                  "磅": 0.45359237, "g": 0.001},
     "albumin": {"g/l": 1.0, "g/dl": 10.0}}
 # fact -> the analyte name of the shared unit rewrites (tools/lk/aliases.UNIT_REWRITE: HbA1c mmol/mol, L/L, G/L, 斤 ...),
 # applied before this module's own table so that one unit reads the same in every module
@@ -375,6 +380,7 @@ _LAB_NAMES: Dict[str, Tuple[str, ...]] = {
 # dose: unit -> mg; period -> doses' period in weeks
 DOSE_UNITS = {"mg": 1.0, "g": 1000.0, "mcg": 0.001, "ug": 0.001, "µg": 0.001, "μg": 0.001, "微克": 0.001, "毫克": 1.0, "克": 1000.0}
 DOSE_PER_WEEK = {"day": 7.0, "week": 1.0, "month": 7 / 30.4375}
+DOSE_IU_UNITS = ("IU", "iu", "国际单位", "单位")
 LEAN_ZH = {"not_advised": "不建议：有明确的不适用情况", "clinician_first": "先由医生评估，再决定是否开始",
            "needs_facts": "还缺关键事实：有可能不适用的情况尚未核对，补上 missing_facts 后再判断，在此之前不给出可以考虑",
            "reasonable_to_consider": "可以考虑：已核对的注意事项都不适用，且有人体随机试验证据",
@@ -408,6 +414,9 @@ def _row_problem(row: Dict[str, Any], sources: Dict[str, Any], kind: str) -> Opt
             why = condition_problem(cond)
             if why or cond.get("field") == "other":
                 return "population: " + (why or "free text cannot decide who the evidence covers")
+        why = benefit_fields_problem(row)
+        if why:
+            return why
     if kind in ("thresholds", "classifications"):
         if not row.get("when"):
             return "a threshold states when the condition follows"
@@ -433,6 +442,29 @@ def _row_problem(row: Dict[str, Any], sources: Dict[str, Any], kind: str) -> Opt
             why = condition_problem(cond)
             if why:
                 return why
+    return None
+
+
+def benefit_fields_problem(row: Dict[str, Any]) -> Optional[str]:
+    """not_represented, dose_studied and represents on a human_evidence row, as the engine reads them (None when fine)."""
+    groups = row.get("not_represented")
+    if groups is not None:
+        if not isinstance(groups, list):
+            return "not_represented must be a list of {when, zh}"
+        for group in groups:
+            if not isinstance(group, dict) or not group.get("when") or not group.get("zh"):
+                return "each not_represented entry states when (conditions) and zh"
+            for cond in group["when"]:
+                why = condition_problem(cond)
+                if why or cond.get("field") == "other":
+                    return "not_represented: " + (why or "free text cannot decide who the evidence covers")
+    studied = row.get("dose_studied")
+    if studied is not None:
+        if not isinstance(studied, dict) or not any(isinstance(studied.get(k), (int, float)) for k in ("min_mg_week", "max_mg_week")):
+            return "dose_studied gives min_mg_week and/or max_mg_week"
+    represents = row.get("represents")
+    if represents is not None and (not isinstance(represents, list) or not all(isinstance(x, str) for x in represents)):
+        return "represents lists not_studied row ids"
     return None
 
 
@@ -572,19 +604,25 @@ def find_intervention(table: Dict[str, Any], name: str) -> Optional[Dict[str, An
     return match_intervention(table, name)[0]
 
 
+def _unit(unit: Any) -> str:
+    """A unit as the shared table reads it (tools/lk/aliases.unit_key: mg% = mg/dL, g/100 mL = g/dL, gm/dl, mcg = ug,
+    ×10⁹/L = 10^9/L, 公斤 = kg ...), with m^2 written m2."""
+    key = aliases.unit_key(str(unit or "").strip())
+    key = key.replace("m^2", "m2").replace("x10^", "10^")
+    return re.sub(r"^10\*\*?([0-9])", r"10^\1", key)
+
+
 def convert(fact: str, value: Any, unit: Any) -> Optional[float]:
-    """value in `unit` -> the fact's own unit; None when the unit is not one the table lists (never guessed)."""
-    key = str(unit or "").strip().lower().replace("²", "2").replace("μ", "µ").replace("×", "x").replace("*", "^")
-    key = key.replace("⁹", "^9").replace("³", "^3").replace("^^", "^")
-    key = re.sub(r"10\s*\^?\s*([0-9])", r"10^\1", key).replace("x 10", "x10")
+    """value in `unit` -> the fact's own unit; None when the unit is not one the table lists (never guessed). Units are
+    read through the shared unit table (aliases.unit_key and aliases.rewrite_unit), as every module of the library does."""
     if fact in _REWRITE_ANALYTE:
         rewritten = aliases.rewrite_unit(_REWRITE_ANALYTE[fact], value, unit)
         if rewritten is not None:
             value, unit = rewritten
-            key = str(unit).strip().lower()
-    table = {k.replace("μ", "µ"): v for k, v in UNITS.get(fact, {}).items()}
-    factor = table.get(key, table.get(key.replace(" ", "")))
-    if factor is None and fact in NUMERIC and key.replace(" ", "") == NUMERIC[fact].lower().replace(" ", ""):
+    key = _unit(unit)
+    table = {_unit(k): v for k, v in UNITS.get(fact, {}).items()}
+    factor = table.get(key)
+    if factor is None and fact in NUMERIC and key == _unit(NUMERIC[fact]):
         factor = 1.0
     if factor is None:
         return None
@@ -600,7 +638,7 @@ def weekly_dose(dose: Dict[str, Any], item: Optional[Dict[str, Any]]) -> Tuple[f
     if value <= 0:
         raise LKError(f"dose value must be positive, not {value:g}", "bad_input", 3)
     unit = str(dose.get("unit") or "").strip().lower()
-    if unit in ("iu", "国际单位", "单位"):
+    if unit in {u.lower() for u in DOSE_IU_UNITS}:
         per_mg = (item or {}).get("iu_per_mg")
         if not per_mg:
             raise LKError("this intervention has no IU conversion in the table; give the dose in mg", "bad_input", 3)
@@ -608,7 +646,7 @@ def weekly_dose(dose: Dict[str, Any], item: Optional[Dict[str, Any]]) -> Tuple[f
     elif unit in DOSE_UNITS:
         mg, how_unit = value * DOSE_UNITS[unit], f"{value:g} {unit} = {value * DOSE_UNITS[unit]:g} mg"
     else:
-        raise LKError(f"dose unit {unit!r} not understood; use mg, g, mcg or IU", "bad_input", 3)
+        raise LKError(f"dose unit {unit!r} not understood; use mg, g, mcg (µg, ug) or IU (国际单位)", "bad_input", 3)
     if dose.get("every_days") is not None:
         try:
             every = _number(dose["every_days"])
@@ -648,6 +686,23 @@ def _syn_index() -> Dict[str, Dict[str, Tuple[str, ...]]]:
 
 
 SYNONYMS = _syn_index()
+# "CKD 4期", "CKD stage 3a", "CKD G5", "慢性肾病 4 期", "慢性肾脏病G2期", "stage 4 CKD", "CKD 5D" (KDIGO GFR categories G1-G5;
+# 5D = on dialysis). Folded words (no spaces, lower case) are matched.
+_CKD_NAME = r"(?:ckd|chronickidneydisease|慢性肾脏?病|慢性肾功能不全|肾病)"
+_CKD_STAGE = re.compile(r"^(?:" + _CKD_NAME + r"(?:stage|g|第)?([1-5一二三四五])([ab]|d)?期?|(?:stage|g)([1-5])([ab]|d)?" + _CKD_NAME + r")$")
+_CN_DIGIT = {"一": "1", "二": "2", "三": "3", "四": "4", "五": "5"}
+
+
+def ckd_stage_terms(word: Any) -> Optional[Tuple[str, ...]]:
+    """The vocabulary terms a staged CKD word stands for, or None when the word is not one."""
+    m = _CKD_STAGE.match(_fold(word))
+    if not m:
+        return None
+    stage = _CN_DIGIT.get(m.group(1) or m.group(3), m.group(1) or m.group(3))
+    suffix = m.group(2) or m.group(4) or ""
+    if stage == "5" and suffix == "d":
+        return ("on_dialysis",)
+    return ("ckd_stage_4_5",) if stage in ("4", "5") else ("ckd_stage_1_3",)
 _IGNORED_FOLDED = {_fold(k): v for k, v in IGNORED.items()}
 
 
@@ -699,7 +754,7 @@ def read_terms(key: str, given: Iterable[Any]) -> Dict[str, Any]:
         if folded in _IGNORED_FOLDED:
             ignored.append(str(word))
             continue
-        terms = SYNONYMS[key].get(folded)
+        terms = SYNONYMS[key].get(folded) or (ckd_stage_terms(word) if key == "conditions" else None)
         if not terms:
             unrecognised.append(str(word))
             continue
@@ -775,6 +830,8 @@ def _analyte(name: str) -> Optional[str]:
 
 
 RECENT_CARDIAC_MONTHS = 6
+WHO_OBESITY_BMI = 30
+CHINA_OBESITY_BMI = 28
 ALBUMIN_REFERENCE_G_L = 40.0
 CALCIUM_PER_G_L_ALBUMIN = 0.02
 _YES = {"true", "yes", "y", "1", "是", "有", "是的"}
@@ -787,6 +844,15 @@ PLAUSIBLE = {"age": (0, 120), "bmi": (8, 90), "weight_kg": (2, 400), "egfr": (1,
              "transferrin_saturation": (0.5, 100), "hemoglobin": (30, 250), "hematocrit": (10, 80), "psa": (0, 10000),
              "ejection_fraction": (5, 90), "months_since_cardiac_event": (0, 1200), "unintentional_weight_loss_pct": (0, 80),
              "albumin": (10, 70)}
+
+
+def split_value_unit(text: str) -> Tuple[str, str]:
+    """"120 ng/mL" or "120ng/mL" -> ("120", "ng/mL"); text that does not start with a number is returned whole (the
+    caller then reports it as not a number)."""
+    m = re.fullmatch(r"\s*([-+]?[0-9][0-9.,]*)\s*(\S.*)?", str(text))
+    if not m:
+        return str(text).strip(), ""
+    return m.group(1), (m.group(2) or "").strip()
 
 
 def _number(value: Any) -> float:
@@ -810,9 +876,59 @@ def _plausible(key: str, value: float, notes: List[str]) -> bool:
     return False
 
 
+# input size limits (characters / entries): longer input is refused, not cut
+MAX_NAME = 200
+MAX_TEXT = 200_000
+MAX_LIST = 200
+MAX_ROWS = 2_000
+# a stated dose above this (mg per week; 1 kg per day) is not a dose anyone takes: refused as a typing error
+DOSE_MAX_MG_WEEK = 7_000_000.0
+
+
+def check_payload(payload: Any) -> None:
+    """Refuse malformed input with bad_input and the reason, before any of it is read (never a crash)."""
+    if not isinstance(payload, dict):
+        raise LKError("the input must be a JSON object with intervention and the person's facts", "bad_input", 3)
+    for key in ("intervention", "person", "sex", "panel_ref"):
+        value = payload.get(key)
+        if value is None:
+            continue
+        if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+            raise LKError(f"{key} must be text", "bad_input", 3)
+        if len(str(value)) > MAX_NAME:
+            raise LKError(f"{key} is longer than {MAX_NAME} characters", "bad_input", 3)
+    text = payload.get("panel_text")
+    if text is not None:
+        if not isinstance(text, str):
+            raise LKError("panel_text must be text (a pasted report)", "bad_input", 3)
+        if len(text) > MAX_TEXT:
+            raise LKError(f"panel_text is longer than {MAX_TEXT} characters", "bad_input", 3)
+    rows = payload.get("measurements")
+    if rows is not None:
+        if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+            raise LKError("measurements must be a list of objects {item, value, unit}", "bad_input", 3)
+        if len(rows) > MAX_ROWS:
+            raise LKError(f"measurements has more than {MAX_ROWS} rows", "bad_input", 3)
+        for r in rows:
+            if not isinstance(r.get("item"), str) or len(r["item"]) > MAX_NAME:
+                raise LKError("each measurement needs item as text (at most %d characters)" % MAX_NAME, "bad_input", 3)
+            if r.get("unit") is not None and (not isinstance(r["unit"], str) or len(r["unit"]) > MAX_NAME):
+                raise LKError("a measurement's unit must be text", "bad_input", 3)
+    for key in ("conditions", "medications"):
+        given = payload.get(key)
+        if isinstance(given, str) and len(given) > MAX_TEXT:
+            raise LKError(f"{key} is too long", "bad_input", 3)
+        if isinstance(given, list):
+            if len(given) > MAX_LIST:
+                raise LKError(f"{key} has more than {MAX_LIST} entries", "bad_input", 3)
+            if any(g is not None and (not isinstance(g, str) or len(g) > MAX_NAME) for g in given):
+                raise LKError(f"each entry of {key} must be text of at most {MAX_NAME} characters", "bad_input", 3)
+
+
 def facts_from(payload: Dict[str, Any], item: Optional[Dict[str, Any]] = None,
                table: Optional[Dict[str, Any]] = None) -> Tuple[Dict[str, Any], List[str]]:
     """What is known about the person: numbers, yes/no facts, conditions and medicines, and where each came from."""
+    check_payload(payload)
     facts: Dict[str, Any] = {}
     notes: List[str] = []
     for key in NUMERIC:
@@ -840,6 +956,9 @@ def facts_from(payload: Dict[str, Any], item: Optional[Dict[str, Any]] = None,
         if not isinstance(payload["dose"], dict):
             raise LKError("dose must be an object: value, unit, per (day|week|month), times, or every_days", "bad_input", 3)
         facts["weekly_dose_mg"], how = weekly_dose(payload["dose"], item)
+        if facts["weekly_dose_mg"] > DOSE_MAX_MG_WEEK:
+            raise LKError(f"dose {facts['weekly_dose_mg']:g} mg/week is above {DOSE_MAX_MG_WEEK:g} mg/week (1 kg a day); "
+                          "check the value and unit", "bad_input", 3)
         notes.append("dose: " + how)
     for key in BOOLEAN:
         given = payload.get(key)
@@ -896,6 +1015,9 @@ def facts_from(payload: Dict[str, Any], item: Optional[Dict[str, Any]] = None,
     if text:
         people = panel.parse_panel(text)
         pick = [p for p in people if str(p["label"]).upper() == str(payload.get("person", "")).strip().upper()] if payload.get("person") else people
+        if payload.get("person") and not pick:
+            raise LKError(f"person {payload['person']!r} is not in the text; the people found are: "
+                          + (", ".join(str(p["label"]) for p in people) or "none"), "bad_input", 3)
         if len(pick) == 1:
             rows += pick[0]["rows"]
             if "age" not in facts and pick[0]["age"] is not None:
@@ -925,6 +1047,12 @@ def facts_from(payload: Dict[str, Any], item: Optional[Dict[str, Any]] = None,
             notes.append(f"{name}: unit {row.get('unit')!r} not converted, value not used")
         elif fact not in facts and _plausible(fact, value, notes):
             facts[fact] = value
+    for key in ("pregnant", "breastfeeding"):
+        # a contradiction is reported, never resolved by the engine: the stated yes is kept (its rules stay in force)
+        if facts.get(key) is True and facts.get("sex") == "male":
+            notes.append(f"warning: {key} is yes but sex is male; check the input (the yes is kept, so its rules apply)")
+        if facts.get(key) is True and facts.get("age") is not None and facts["age"] < 10:
+            notes.append(f"warning: {key} is yes but age is {facts['age']:g}; check the input (the yes is kept)")
     if facts.get("sex") == "male":
         for key in ("pregnant", "breastfeeding"):
             if key not in facts:
@@ -1016,7 +1144,12 @@ def check(rule: Dict[str, Any], facts: Dict[str, Any]) -> Tuple[Any, List[str]]:
             elif facts[field] != value:
                 result = False
         elif field in NUMERIC and op in OPS and (cond.get("unit") in (None, NUMERIC[field])):
-            if field not in facts:
+            if (field == "months_since_cardiac_event" and field not in facts and op in ("<", "<=")
+                    and float(value) <= RECENT_CARDIAC_MONTHS and _condition_state("recent_cardiac_event", facts) is False):
+                # a cardiac event within the last 6 months is already ruled out, so one within fewer months is too: the
+                # number is not asked for again (2026-11-30 third round)
+                result = False
+            elif field not in facts:
                 need.append(field)
                 result = "unknown" if result is True else result
             elif not OPS[op](facts[field], float(value)):
@@ -1026,15 +1159,28 @@ def check(rule: Dict[str, Any], facts: Dict[str, Any]) -> Tuple[Any, List[str]]:
     return result, need
 
 
+def _gap_names(gap: Dict[str, Any], row: Dict[str, Any]) -> bool:
+    """Whether an evidence gap (a not_studied row) holds this benefit row back. It does unless the benefit row states,
+    with a quote, that its population did include such people (`represents` lists the gap). `limits` names rows the
+    gap is known to restrict (a trial excluded these people and the trial is part of that evidence); a gap that names
+    no row (limits: []) still holds back every row that does not state it represents them: no benefit is carried to
+    people the evidence is not shown to include (2026-11-30 third round)."""
+    rid = row.get("id")
+    limits = gap.get("limits") or []
+    if rid in limits or "*" in limits:
+        return True
+    return gap.get("id") not in (row.get("represents") or [])
+
+
 def _benefit_status(row: Dict[str, Any], facts: Dict[str, Any], gaps: List[Dict[str, Any]],
                     unknown_gaps: List[Dict[str, Any]]) -> Tuple[str, List[str], str]:
     """Does this benefit row count for this person? ("covered" | "not_covered" | "unknown", facts it needs, why).
 
     A row counts only when it is a randomised benefit, the person is in the population it was shown in
-    (population_condition: one of these groups; population_when: every listed fact holds), it is not specific to a
-    product other than the intervention as such, and no evidence gap that names this row (a not_studied row's
-    `limits`) applies. A gap names only the rows it is about: a single trial's exclusion does not undo a
-    meta-analysis."""
+    (population_condition: one of these groups; population_when: every listed fact holds), the person is in none of the
+    groups the row lists as not represented in that evidence (not_represented), a stated dose is within the doses
+    studied (dose_studied), it is not specific to a product other than the intervention as such, and no evidence gap
+    (an applying not_studied row) holds it back (_gap_names)."""
     if row.get("direction") != "benefit" or str(row.get("design", "")).lower() not in RANDOMISED:
         return "not_covered", [], "not a randomised benefit"
     if row.get("product_specific"):
@@ -1056,14 +1202,25 @@ def _benefit_status(row: Dict[str, Any], facts: Dict[str, Any], gaps: List[Dict[
         if held != True:  # noqa: E712 - "unknown"
             state = "unknown"
             need += [n for n in more if n not in need]
-    rid = row.get("id")
-    if any(rid in (g.get("limits") or []) or "*" in (g.get("limits") or []) for g in gaps):
+    for group in row.get("not_represented") or []:
+        held, more = check({"applies_when": group.get("when") or []}, facts)
+        if held is True:
+            return "not_covered", [], "people like this one were not represented in this evidence: " + str(group.get("zh") or "")
+        if held == "unknown":
+            state = "unknown"
+            need += [n for n in more if n not in need]
+    studied = row.get("dose_studied") or {}
+    dose = facts.get("weekly_dose_mg")
+    if studied and dose is not None:
+        low, high = studied.get("min_mg_week"), studied.get("max_mg_week")
+        if (low is not None and dose < low) or (high is not None and dose > high):
+            return "not_covered", [], "the stated dose is outside the doses studied: " + str(studied.get("zh") or "")
+    if any(_gap_names(g, row) for g in gaps):
         return "not_covered", [], "an evidence gap applies to this person"
-    if any(rid in (g.get("limits") or []) or "*" in (g.get("limits") or []) for g in unknown_gaps):
-        state = "unknown"
-        for g in unknown_gaps:
-            if rid in (g.get("limits") or []) or "*" in (g.get("limits") or []):
-                need += [n for n in g.get("need") or [] if n not in need]
+    for g in unknown_gaps:
+        if _gap_names(g, row):
+            state = "unknown"
+            need += [n for n in g.get("need") or [] if n not in need]
     return state, need, ("covered" if state == "covered" else "whether the evidence covers this person depends on facts not given")
 
 
@@ -1076,6 +1233,7 @@ def _dose_only(need: List[str]) -> bool:
 
 
 def advise(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
+    check_payload(payload)
     name = payload.get("intervention")
     if not isinstance(name, str) or not name.strip():
         raise LKError("give intervention (a name such as 热量限制, intermittent fasting, rapamycin)", "bad_input", 3)
@@ -1094,6 +1252,13 @@ def advise(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
         return {**head, "status": "not_in_table", "intervention": name, "library_evidence": held,
                 "message_zh": "规则表里没有这项干预，无法核对适用与禁忌；下面只有证据库里的记录。", "interventions_in_table": known}
     facts, notes = facts_from(payload, item, table)
+    bmi = facts.get("bmi")
+    if bmi is not None and CHINA_OBESITY_BMI <= bmi < WHO_OBESITY_BMI and any(
+            c.get("field") == "bmi" and c.get("value") == WHO_OBESITY_BMI
+            for rule in item.get("cautions") or [] for c in rule.get("applies_when") or []):
+        # L3-P2-11: the rule keeps the guideline's own cut-off; the other standard is stated, not silently applied
+        notes.append(f"bmi: {bmi:g} 按中国成人标准（WS/T 428—2013，BMI ≥28）属肥胖，按 WHO 标准（BMI ≥30）未达肥胖；"
+                     "规则表中以 BMI 30 为界的条目照指南原文（ESPEN 用 WHO 标准）判断，没有改用中国标准，请医生结合判断")
     checks, gaps, unknown_gaps, dose_limits, missing = [], [], [], [], []
     for rule in item.get("cautions") or []:
         result, need = check(rule, facts)
@@ -1102,6 +1267,8 @@ def advise(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
         entry = {"id": rule.get("id"), "level": rule["level"], "applies": result, "reason_zh": rule.get("reason_zh"),
                  "reason_en": rule.get("reason_en"), "when": rule.get("applies_when"), "monitor": rule.get("monitor") or [],
                  "source": rule.get("source"), "quote": rule.get("quote"), "also": rule.get("also") or []}
+        if rule.get("product_scope_zh"):
+            entry["product_scope_zh"] = rule["product_scope_zh"]
         if result == "unknown" and _dose_only(need):
             # the dose was not stated and this rule depends only on it: not a missing fact that holds the lean back
             # (a lean is still given, on the stated premise that the dose stays within this limit)
@@ -1115,19 +1282,19 @@ def advise(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
                 unknown_gaps.append({**entry, "need": need})
             continue
         checks.append(entry)
-        for n in need:
-            if n not in missing:
-                missing.append(n)
+        if rule["level"] in ("avoid", "caution"):
+            # a monitor row never changes the lean, so its unknown facts are not missing facts (they stay on the row)
+            for n in need:
+                if n not in missing:
+                    missing.append(n)
     applying = [c for c in checks if c["applies"] is True]
     undecided = [c for c in checks if c["applies"] == "unknown" and c["level"] in ("avoid", "caution")]
     human = item.get("human_evidence") or []
     # an evidence gap whose facts are unknown asks for those facts (missing_facts) whenever it could change the lean:
     # when it names a benefit row that would otherwise still count for this person. Unknown is never taken as covered.
     for g in unknown_gaps:
-        limits = g.get("limits") or []
         g["could_change_lean"] = any(
-            ("*" in limits or row.get("id") in limits) and _benefit_status(row, facts, gaps, [])[0] != "not_covered"
-            for row in human)
+            _gap_names(g, row) and _benefit_status(row, facts, gaps, [])[0] != "not_covered" for row in human)
         if g["could_change_lean"]:
             for n in g["need"]:
                 if n not in missing:
