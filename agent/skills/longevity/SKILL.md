@@ -50,8 +50,8 @@ description: >-
    - 多人的文本：每个人的数据前写清标签（`A:`、`B:`，或甲、乙、Participant A 这类写法），年龄、性别用带标签的写法（`--age A:60 --age B:45`、`--sex A:male`）。拿不准哪段属于谁时，不让引擎猜：把每个人的文本分开，用 `people`（`[{"label": "A", "text": "…"}, …]`）显式传入（MCP `assess` 的 `people` 字段；命令行写法见 `longevity assess --help`）。
    - `unmatched` 是没有方法用到的名字。只是写法不同的，判断它对应库里的哪一项，用 `--name-map '{"原名":"库里的名字"}'` 再调一次。
    - 表达谱（基因+数值，或只有基因的排序、分档）：每个组织只有一个用完整表达谱训练的模型，只给了部分信息时引擎按通用的部分秩方法映射到这个模型，结果里写明对应输入形态的验证成绩；只有排序或分档时信息少、把握低，以结果里的验证数为准。组织由你判断后传 `--tissue`，引擎不猜；结果为 `tissue_needed` 时会列出可用组织。蛋白谱的量纲已知时传 `--protein-scale`，否则看结果里的 `scale_gate`。也可单独用 `longevity expression-age`、`longevity protein-age`、`longevity compare-age --modality transcriptomics --tissue …`。
-   - 两人比较按真实标签读：`p_older_by_label`（谁更老）、`p_survives_longer_from_now_by_label`（谁活得更久）等，不按 A、B 的出现顺序。结果为 `either`（两份几乎相同）时，仍按概率稍高的一方作答，并说明把握很小。
-   - 甲基化单份估龄可加 `--prior-age 下限-上限`，但先验只能来自人群事实（例如明确写着的成人队列、某个年龄段的人群），不能从你要回答的那个问题本身或你猜的结论推出。结果里会同时给出不加先验的估计；两者冲突（`prior_conflict`）时以不加先验的为主。
+   - 两人比较按真实标签读：`p_older_by_label`（谁更老）、`p_survives_longer_from_now_by_label`（谁活得更久）等，不按 A、B 的出现顺序。结果为 `either`（两份几乎相同）时，仍按概率稍高的一方作答，并说明把握很小；概率恰好等于 0.5 时任选一方，并说明把握很小。
+   - 甲基化单份估龄可加 `--prior-age 下限-上限`，但先验只能来自材料里写明的、样本所属人群的事实，例如“样本取自成人队列”对应 `18-110`；不能取自问题里列出的待选年龄段，也不能取自你猜的结论。与 `--bands` 任一档重合或落在某一档之内的先验不会被采用。主结果（`outputs`）始终不含先验，含先验的结果只在附属字段 `with_prior` 里，作答以主结果为准；`with_prior.conflict` 为真表示数据与先验冲突。
    - 一个方法的全部细节或缺项：`longevity describe <方法>`、`longevity run <方法> …`。
 2. **干预**：从用户的话里读出疾病和用药，按 `longevity advise --help` 的固定取值传 `--condition`、`--medication`；确实没有就传 `--no-conditions`、`--no-medications`。数值用 `--fact 键=值`。结果的 `missing_facts` 是还该问的信息。要填哪些事实见 `docs/intervention-checklist.md`，规则表在 `data/interventions.json`。
 3. **变化**：两次用 `change`，三次及以上用 `trend`；`plan` 算单人实验能不能看出效果，`predict` 算对他有用的概率（统计模型估计）。

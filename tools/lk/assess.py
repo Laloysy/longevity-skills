@@ -208,6 +208,7 @@ def _check_prior(value: Any, where: str = "prior_age") -> None:
         raise _bad(f"{where} {value!r}: use an age interval such as '20-45', '60+' or '<18'")
     if not 0 <= lo <= hi <= 110:
         raise _bad(f"{where} {value!r} must lie within 0-110 years")
+    dnam_age.prior_decision(value, None)  # a single age (0-0, 110+) is refused here, before anything runs
 
 
 def _check_choice(p: Dict[str, Any], key: str, allowed: tuple) -> None:
@@ -568,6 +569,13 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
                     omics.append({"kind": "omics", "label": one["label"], "status": "error", "message": str(exc)})
         methylation = methylation or None
     meth_ok = bool(methylation) and any(m.get("status") == "ok" for m in methylation)
+    if payload.get("prior_age") not in (None, "", []) and not methylation:
+        what = [w for w, on in (("the two-sample comparison", pair is not None or any(str(o.get("kind", "")).endswith("_pair") for o in omics)),
+                                ("protein age", any(o.get("kind") == "proteome" for o in omics)),
+                                ("expression age", any(o.get("kind") == "transcriptome" for o in omics)),
+                                ("lab values", any(p["values_read"] for p in out_people))) if on]
+        notes.append("prior_age is used only for one methylation sample's age posterior; not used here"
+                     + (f" ({', '.join(what)})" if what else ""))
     pair_v2 = _pair_v2(lib, v2_raw, out_people, payload.get("bands")) if len(v2_raw) == 2 and library_models != "never" else None
     if max(n_total, len(v2_raw)) > 2:
         notes.append(f"{max(n_total, len(v2_raw))} people: no pairwise comparison is made for three or more people; to compare "
@@ -714,6 +722,8 @@ def _brief_v2(p: Dict[str, Any], needs: List[str]) -> List[str]:
         for k in ("conditions", "medications"):
             if k in used:
                 lines.append(f"    {k}: {used[k]}")
+        for a in sv.get("background_assumptions_zh") or []:
+            lines.append(f"    assumption: {a}")
     elif sv and sv.get("status") == "abstained":
         lines.append(f"  - survival v2: not computed ({sv.get('reason_zh')})")
         if "性别" in str(sv.get("reason_zh")):
@@ -821,7 +831,8 @@ def _omics(lib: Library, text: str, payload: Dict[str, Any], label: Optional[str
 def methylation_summary(out: Dict[str, Any]) -> List[Dict[str, Any]]:
     """One entry per methylation sample: the age posterior, what was read, and the model card."""
     items = out["people"] if out.get("status") == "per_person" else [{"label": None, **out}]
-    keep = ("label", "method", "tier", "label_zh", "evidence_level", "status", "outputs", "input", "message_zh", "caveats_zh", "model_card")
+    keep = ("label", "method", "tier", "label_zh", "evidence_level", "status", "outputs", "input", "message_zh", "caveats_zh",
+            "summary_zh", "model_card")
     return [{k: it.get(k) for k in keep if it.get(k) is not None} for it in items]
 
 
@@ -923,20 +934,20 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
         if m.get("status") == "ok":
             o, card = m["outputs"], m.get("model_card") or {}
             ext = (card.get("external_validation") or {})
+            wp, pr = o.get("with_prior"), o.get("prior") or {}
             lines.append(f"{who} [age posterior, fitted by this library on public whole-blood GEO series, not a published clock"
                          f"{'; corroborating evidence only' if m.get('evidence_level') == 'corroborating_only' else ''}]: "
-                         f"estimate {o['age_estimate']} y, 90% interval {o['interval_90'][0]}-{o['interval_90'][1]}, "
+                         f"estimate {o['age_estimate']} y, 90% interval {o['interval_90'][0]}-{o['interval_90'][1]} (no prior), "
                          f"{o['cpgs_used']} of {inp.get('cpgs_read')} CpGs used, values read as {(inp.get('scale') or {}).get('judged')}, "
-                         f"{'informative' if o['informative'] else 'uninformative (interval no narrower than the prior)'}"
-                         + (f", prior {o['prior_age'][0]:g}-{o['prior_age'][1]:g}" if o.get("prior_age") else "")
-                         + "; band probabilities " + ", ".join(f"{b} {round(pr * 100)}%" for b, pr in o["band_probability"].items() if pr >= 0.01)
+                         f"{'informative' if o['informative'] else 'uninformative (interval nearly as wide as 0-110)'}"
+                         + "; band probabilities " + ", ".join(f"{b} {round(pr_ * 100)}%" for b, pr_ in o["band_probability"].items() if pr_ >= 0.01)
                          + (f"; external check {ext.get('summary')}" if ext.get("summary") else "") + "."
                          + (f" Caveats: {m['summary_zh']}" if m.get("summary_zh") else "")
-                         + (f" Without the prior: {o['without_prior']['age_estimate']} y (90% {o['without_prior']['interval_90'][0]}-"
-                            f"{o['without_prior']['interval_90'][1]}){'; the prior conflicts with the data' if o.get('prior_conflict') else ''}."
-                            if o.get("without_prior") else "")
-                         + ("" if o.get("prior_age") else " If a fact about the person's population (not ranges listed in the "
-                            "question) fixes an age range, estimate_age with prior_age multiplies it in."))
+                         + (f" With the prior {pr['requested'][0]:g}-{pr['requested'][1]:g} (extra result, not the answer): "
+                            f"{wp['age_estimate']} y (90% {wp['interval_90'][0]}-{wp['interval_90'][1]}); "
+                            f"P(outside the prior without it) {wp['p_outside_prior']}." if wp else "")
+                         + (" A prior from a fact about the population (not ranges listed in the question) may be given with "
+                            "prior_age; it is reported as an extra result only." if not pr else ""))
         else:
             lines.append(f"{who}: age posterior not computed ({inp.get('cpgs_read', 0)} CpGs read, "
                          f"{inp.get('cpgs_matched', 0)} in the reference): {m.get('message_zh')}")

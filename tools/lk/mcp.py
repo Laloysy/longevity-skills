@@ -39,10 +39,13 @@ _MEAS = {"type": "array", "description": "Lab or body measurements from ONE samp
 _BACKGROUND = {"type": "object", "description": "history for survival v2. A term that is not recognised makes that whole list "
                                                 "unknown (imputed), never 'absent'; common Chinese and English names are mapped",
                "properties": {
-                   "conditions": {"type": "array", "items": {"type": "string", "enum": list(clinical_v2.NEW_CONDITIONS)},
-                                  "description": "listed conditions; unlisted modelled conditions count as absent"},
-                   "medications": {"type": "array", "items": {"type": "string", "enum": list(clinical_v2.NEW_MEDICATIONS)},
-                                   "description": "prescription medicine classes; unlisted classes count as not taken"},
+                   "conditions": {"type": "array", "items": {"type": "string", "enum": ["none"] + list(clinical_v2.NEW_CONDITIONS)},
+                                  "description": "listed conditions; ['none'] = has none of them. An empty list or 'N/A' means "
+                                                 "not known (imputed). When at least one modelled condition is listed, the "
+                                                 "unlisted ones count as absent and the result says so (background_assumptions_zh)"},
+                   "medications": {"type": "array", "items": {"type": "string", "enum": ["none"] + list(clinical_v2.NEW_MEDICATIONS)},
+                                   "description": "prescription medicine classes; ['none'] = takes none. An empty list means not "
+                                                  "known; when some are listed, unlisted classes count as not taken and the result says so"},
                    "rx_count": {"type": "number"},
                    "smoking": {"type": "string", "enum": ["never", "former", "current"]},
                    "self_rated_health": {"type": "string", "enum": ["excellent", "very_good", "good", "fair", "poor"]},
@@ -94,9 +97,11 @@ TOOLS: List[Dict[str, Any]] = [
          "modality": {"type": "string", "enum": ["transcriptomics", "proteomics", "methylation"],
                       "description": "what an omics profile in the text is, when the host knows (otherwise: tissue given -> transcriptomics; "
                                      "names that are nearly all Olink assays -> proteomics)"},
-         "prior_age": {"type": "string", "description": "methylation only: an age range known from a fact about the person's "
-                                                        "population (e.g. '20-45'), never from ranges listed in the question; "
-                                                        "the result also gives the estimate without it"}}}},
+         "prior_age": {"type": "string", "description": "methylation only, one sample: an age range known from a fact about the "
+                                                        "population the sample comes from, such as '18-110' for an adult cohort; "
+                                                        "never from ranges listed in the question. Not used when it equals or lies "
+                                                        "inside one of the bands; the main result never includes it (extra field "
+                                                        "with_prior). Not used for comparisons, protein or expression age"}}}},
     {"name": "find_methods",
      "description": "Find methods for a question or for the data a person has. Give `text` (the person's words) to match "
                     "intents, and/or `have` (measurement names they have) to see which tier-A methods are complete and what "
@@ -145,8 +150,9 @@ TOOLS: List[Dict[str, Any]] = [
                     "any subset of CpGs) returns an age posterior over 0-110 years from a model this library fitted on public "
                     "whole-blood GEO series (estimate, 90% interval, band probabilities, CpGs used, informative or not, evidence "
                     "level). prior_age only from facts about the population the sample was taken from (for example 'an adult "
-                    "cohort': 18-110), never from ranges listed in a question; the result without the prior "
-                    "is reported beside it and a prior the data contradict is flagged.",
+                    "cohort': 18-110), never from ranges listed in a question; the main result is always without the prior, "
+                    "the result with it is an extra field (with_prior), and a conflict is flagged when most of the data-only "
+                    "posterior lies outside the prior.",
      "inputSchema": {"type": "object", "properties": {
          "panel_text": {"type": "string"},
          "panel_ref": {"type": "string", "description": "id of the prompt saved by the prompt hook; use instead of copying long data"},
@@ -158,7 +164,9 @@ TOOLS: List[Dict[str, Any]] = [
                     "items": {"type": "object", "properties": {"label": {"type": "string"}, "text": {"type": "string"}},
                               "required": ["text"]}},
          "prior_age": {"type": "string", "description": "methylation only: age interval known from the population the sample comes from "
-                                                       "(not from ranges listed in a question), e.g. '18-110' for an adult cohort, '65+'"},
+                                                       "(not from ranges listed in a question), such as '18-110' for an adult cohort. "
+                                                       "Not used when it equals or lies inside one of the bands; the main result never "
+                                                       "includes it (extra field with_prior)"},
          "bands": {"type": "string", "description": "age ranges you want probabilities for, e.g. '18-30, 30-45, 45-60, 60-75, 75+' "
                                                     "(a shared edge belongs to the higher band); default decades"}}}},
     {"name": "compare_age",
@@ -386,6 +394,13 @@ def _text(value: Any, what: str) -> str:
     return value
 
 
+def _prior_not_used(result: Dict[str, Any], args: Dict[str, Any]) -> Dict[str, Any]:
+    """prior_age is used only for one methylation sample's age; a comparison, protein or expression age says so."""
+    if args.get("prior_age") not in (None, "", []) and isinstance(result, dict):
+        result = {**result, "prior_not_used_zh": "prior_age 只用于单份甲基化样本的年龄后验；两人比较、蛋白年龄、表达谱年龄不使用先验，本结果没有采用。"}
+    return result
+
+
 def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     if name == "assess":
         return assess.assess(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "people", "measurements", "age", "sex", "name_map",
@@ -428,12 +443,13 @@ def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         return reference.estimate_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "measurements", "sex", "bands", "file",
                                                                                "values", "prior_age", "people") if args.get(k) is not None})
     if name == "compare_age":
-        return compare.compare_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "profile_a", "profile_b", "modality", "tissue", "people", "bands")})
+        return _prior_not_used(compare.compare_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "profile_a", "profile_b",
+                                                                                          "modality", "tissue", "people", "bands")}), args)
     if name == "expression_age":
-        return transcriptome.from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "expression", "profile_a", "profile_b", "tissue",
-                                                                         "bands", "value_scale", "people")})
+        return _prior_not_used(transcriptome.from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "expression", "profile_a",
+                                                                                         "profile_b", "tissue", "bands", "value_scale", "people")}), args)
     if name == "protein_age":
-        return proteome.from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "proteins", "scale", "bands")})
+        return _prior_not_used(proteome.from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "proteins", "scale", "bands")}), args)
     if name == "fetch_geo_series":
         gse, out_dir, what = _text(args.get("gse"), "gse"), _text(args.get("out_dir"), "out_dir"), args.get("what") or "both"
         try:

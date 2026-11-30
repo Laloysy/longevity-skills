@@ -9,8 +9,9 @@ likelihood of the residuals (Woodbury identity: a shared deviation is counted on
 a temperature chosen on whole training series held out in turn (never on test individuals). The posterior gives a
 point estimate (posterior median), a 90% interval, the probability of any age band, and, for two samples, P(A is older
 than B). An optional prior interval (`prior_age`) may come only from facts about the population the sample was taken
-from (for example an adult cohort); never from ranges listed in a question. The result without the prior
-is always reported beside it, and a prior the data contradict is flagged.
+from (for example an adult cohort); never from ranges listed in a question. The main result never includes the prior;
+the result with it is an extra field (`with_prior`), a prior that equals or lies inside one of the asked age bands is
+not used, and a conflict is judged by how much of the data-only posterior lies outside the prior.
 
 Values may be beta (0-1), percent (0-100) or M values; the scale is judged from the bulk of the numbers (2nd-98th
 percentiles, so a stray value does not decide it; more than max(1, 2%) values outside the chosen scale is refused) and,
@@ -524,27 +525,58 @@ def posterior(lib: Library, values: Dict[str, float], prior: Any = None, scale: 
             "misfit": round(misfit, 2)}
 
 
+# A prior the data contradict: the posterior without the prior puts at least this much probability outside the prior
+PRIOR_CONFLICT_P = 0.9
+NARROW_PRIOR_YEARS = 5  # a prior narrower than this mostly decides the answer by itself; said so in the output
+
+
+def prior_decision(prior: Any, bands: Any) -> Tuple[Optional[Tuple[float, float]], Optional[str]]:
+    """(prior to use or None, why it was not used). The prior may come only from facts about the population; one that
+    equals or lies inside one of the age bands asked about is most likely the answer under consideration, not a fact,
+    so it is not used (the result says so). A single age (0-0, 110+) is refused: it is a guess, not an interval."""
+    pr = parse_prior(prior)
+    if pr is None:
+        return None, None
+    lo, hi = pr
+    if hi - lo < 1:
+        raise LKError(f"prior age {prior!r} is a single age ({lo:g}), not an interval from a fact about the population; "
+                      "give a range such as 18-110 for an adult cohort, or leave it out", "bad_input", 3)
+    if bands not in (None, "", []):
+        from .reference import parse_bands
+        for lab, blo, bhi in parse_bands(bands) or []:
+            bhi = min(float(bhi), 110.0)
+            if blo <= lo and hi <= bhi:
+                return None, (f"先验 {lo:g}–{hi:g} 岁与所问的年龄段 {lab} 重合或落在其内：这更像是待选的答案而不是人群事实，"
+                              "没有采用；主结果不含先验。若它确实来自样本所属人群的事实，请不要同时把它列为待选年龄段。")
+    return pr, None
+
+
 def estimate(lib: Library, values: Dict[str, float], prior: Any = None, bands: Any = None,
              scale: Optional[str] = None) -> Dict[str, Any]:
+    """The age posterior of one sample. `outputs` never includes a prior; a prior that was used (only from facts about
+    the population, see prior_decision) gives the extra result `outputs.with_prior`, with how much of the data-only
+    posterior lies outside it (`p_outside_prior`) and whether the two conflict."""
     meta = load_meta(lib)
     head = _head(lib, meta)
-    got = posterior(lib, values, prior, scale)
+    pr, not_used = prior_decision(prior, bands)
+    got = posterior(lib, values, pr, scale)
     if got["status"] != "ok":
         return {**head, "status": got["status"], "input": got["input"], "message_zh": got["message_zh"],
                 **({"reason": got["reason"]} if got.get("reason") else {})}
-    s = summarise(got["p"], bands)
-    pri = summarise(got["prior_p"], bands)
-    width, prior_width = s["interval_90"][1] - s["interval_90"][0], pri["interval_90"][1] - pri["interval_90"][0]
-    uninformative = width >= meta["uninformative_ratio"] * prior_width
+    free_p = got["p_without_prior"]
+    s = summarise(free_p, bands)
+    flat = summarise(_normalise(log_prior(None, meta["prior_soft_years"])), bands)
+    width, flat_width = s["interval_90"][1] - s["interval_90"][0], flat["interval_90"][1] - flat["interval_90"][0]
+    uninformative = width >= meta["uninformative_ratio"] * flat_width
     n_used = got["input"]["cpgs_used"]
     ev = meta.get("evidence") or {}
     min_n, min_info = ev.get("min_cpgs_for_estimate"), ev.get("min_info_for_estimate")
     info_used = got["input"]["information_score"]
     corroborating = min_n is None or n_used < min_n or (min_info is not None and info_used < min_info)
     caveats = []
-    extra: Dict[str, Any] = {}
+    prior_out: Dict[str, Any] = {}
     if uninformative:
-        caveats.append("这些位点给出的 90% 区间不比先验窄，年龄信息不足（uninformative）：读数基本反映先验。")
+        caveats.append("这些位点给出的 90% 区间几乎和 0–110 岁一样宽，年龄信息不足（uninformative）。")
     if got["misfit"] > meta["misfit_warn"]:
         caveats.append(f"数值与血液参考整体偏离较大（中位 |z| {got['misfit']}）：可能不是全血、标准化方式不同或量纲有误，结果把握低。")
     if got["input"].get("cpgs_dropped_out_of_scale"):
@@ -557,20 +589,27 @@ def estimate(lib: Library, values: Dict[str, float], prior: Any = None, bands: A
             why.append(f"用到的位点（{n_used} 个）少于 {min_n} 个")
         if min_info is not None and info_used < min_info:
             why.append(f"这些位点的年龄信息量合计（{info_used:g}）低于 {min_info:g}")
-        caveats.append(("、".join(why) or "没有可用的证据阈值") + "：在训练系列之间的留出检验里，这种情况下误差没有比“一律猜其余系列的年龄中位数”"
-                       "好 2 岁以上，本结果只能作旁证。")
-    if not got["prior"] and width >= WIDE_INTERVAL:
-        caveats.append(f"没有年龄先验时 90% 区间宽达 {width} 岁：这些位点对年龄的信息有限，点估计只能粗看。")
-    if got["prior"]:
-        free = summarise(got["p_without_prior"], bands)
-        lo, hi = got["prior"]
-        conflict = free["interval_90"][1] < lo - meta["prior_soft_years"] or free["interval_90"][0] > hi + meta["prior_soft_years"]
-        extra["without_prior"] = {k: free[k] for k in ("age_estimate", "interval_90", "band_probability", "most_likely_band")}
-        extra["prior_conflict"] = conflict
+        caveats.append(("、".join(why) or "没有可用的证据阈值") + "：在训练系列轮流留出的检验里，这种情况下误差没有比“一律猜该系列自身的"
+                       "年龄中位数”好 2 岁以上，本结果只能作旁证。")
+    if width >= WIDE_INTERVAL:
+        caveats.append(f"90% 区间宽达 {width} 岁：这些位点对年龄的信息有限，点估计只能粗看。")
+    if not_used:
+        prior_out = {"requested": list(parse_prior(prior)), "used": False, "reason_zh": not_used}
+        caveats.append(not_used)
+    elif pr:
+        lo, hi = pr
+        withp = summarise(got["p"], bands)
+        outside = sum(v for a, v in zip(GRID, free_p) if not lo <= a <= hi)
+        conflict = outside >= PRIOR_CONFLICT_P
+        prior_out = {"requested": [lo, hi], "used": True, "p_outside_prior": round(outside, 3), "conflict": conflict,
+                     "age_estimate": withp["age_estimate"], "interval_90": withp["interval_90"],
+                     "band_probability": withp["band_probability"], "most_likely_band": withp["most_likely_band"]}
         if conflict:
-            caveats.append(f"先验 {lo:g}–{hi:g} 岁与数据冲突：不加先验时 90% 区间是 {free['interval_90'][0]}–{free['interval_90'][1]} 岁。"
+            caveats.append(f"先验 {lo:g}–{hi:g} 岁与数据冲突：不加先验时有 {outside:.0%} 的概率落在先验之外（主结果不含先验）。"
                            "请核对先验是否真来自样本所属人群的事实。")
-        caveats.append("先验只能来自样本所属人群的事实（例如成人队列），不能来自提问里列出的年龄范围；不含先验的结果见 without_prior。")
+        if hi - lo < NARROW_PRIOR_YEARS:
+            caveats.append(f"先验只有 {hi - lo:g} 岁宽，含先验的结果基本由先验决定，只作参考；主结果不含先验。")
+        caveats.append("先验只能来自样本所属人群的事实（例如成人队列），不能来自提问里列出的年龄范围；主结果不含先验，含先验的结果见 with_prior。")
     if s.get("bands_note_zh"):
         caveats.append(s["bands_note_zh"])
     caveats += ["这是“这些位点像多少岁的血”，不是生物年龄；和实际年龄的差没有验证过与健康结局的关系。",
@@ -578,8 +617,8 @@ def estimate(lib: Library, values: Dict[str, float], prior: Any = None, bands: A
     return {**head, "status": "ok", "evidence_level": "corroborating_only" if corroborating else "estimate",
             "outputs": {**s, "cpgs_used": n_used, "information_score": info_used, "informative": not uninformative,
                         **({"uninformative": True} if uninformative else {}),
-                        "prior_interval_90": pri["interval_90"] if got["prior"] else None,
-                        "prior_age": list(got["prior"]) if got["prior"] else None, **extra},
+                        "prior": prior_out or None, "with_prior": ({k: prior_out[k] for k in ("age_estimate", "interval_90",
+                        "band_probability", "most_likely_band", "p_outside_prior", "conflict")} if prior_out.get("used") else None)},
             "input": got["input"], "caveats_zh": caveats,
             "summary_zh": "；".join(caveats[:-2]) if len(caveats) > 2 else ""}
 

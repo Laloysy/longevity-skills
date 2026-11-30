@@ -246,3 +246,77 @@ def test_e3_p0_3_same_scale_assumed_only_when_both_unknown_and_not_degenerate():
     const = "Sample A:\n" + "\n".join(f"{c} 0.5" for c in fake) + "\nSample B:\n" + "\n".join(f"{c} {rng.random():.3f}" for c in fake)
     pairs, info = compare._methylation_on_m(LIB, compare.parse_pairs(const))
     assert pairs is None and not info.get("assumed_same_scale")
+
+
+# ------------------------------------------------------------------ L3-P1-1 a prior never enters the answer
+
+def test_l3_p1_1_main_result_has_no_prior_and_conflict_is_by_probability_outside():
+    _cp, _young, old = young_old()  # rr3/t/g1g.py
+    o_text = block(old)
+    free = assess.assess(LIB, {"panel_text": o_text})["methylation"][0]["outputs"]
+    r = assess.assess(LIB, {"panel_text": o_text, "prior_age": "20-30"})
+    o = r["methylation"][0]["outputs"]
+    assert o["age_estimate"] == free["age_estimate"] and o["interval_90"] == free["interval_90"]
+    assert o["with_prior"]["conflict"] is True and o["with_prior"]["p_outside_prior"] >= dnam_age.PRIOR_CONFLICT_P
+    assert "(no prior)" in r["brief"] and "extra result, not the answer" in r["brief"]
+    ok = assess.assess(LIB, {"panel_text": o_text, "prior_age": "18-110"})["methylation"][0]["outputs"]
+    assert ok["with_prior"]["conflict"] is False and ok["age_estimate"] == free["age_estimate"]
+
+
+def test_l3_p1_1_prior_equal_to_or_inside_a_band_is_not_used():
+    _cp, _young, old = young_old()
+    bands = "18-30, 30-45, 45-60, 60-75, 75+"
+    for pr in ("60-75", "62-70", "75+"):
+        out = dnam_age.estimate(LIB, old, prior=pr, bands=bands)
+        assert out["outputs"]["with_prior"] is None and out["outputs"]["prior"]["used"] is False, pr
+        assert any("没有采用" in c for c in out["caveats_zh"])
+    used = dnam_age.estimate(LIB, old, prior="18-110", bands=bands)
+    assert used["outputs"]["prior"]["used"] is True
+
+
+def test_l3_p1_1_very_narrow_priors_are_refused_or_explained():
+    _cp, _young, old = young_old()
+    for pr in ("0-0", "110+"):
+        with pytest.raises(LKError):
+            assess.assess(LIB, {"panel_text": block(old), "prior_age": pr})
+    out = dnam_age.estimate(LIB, old, prior="<1")
+    assert out["outputs"]["with_prior"] is not None and any("先验只有" in c for c in out["caveats_zh"])
+
+
+def test_l3_p1_1_prior_given_to_a_comparison_protein_or_expression_is_said_unused():
+    _cp, young, old = young_old()
+    t = "Sample A:\n" + block(young) + "\nSample B:\n" + block(old)
+    r = assess.assess(LIB, {"panel_text": t, "prior_age": "18-110"})
+    assert r["pair"] and any("prior_age is used only" in n for n in r["notes"])
+    c = compare.compare_from_payload(LIB, {"panel_text": t, "prior_age": "18-110"})
+    assert "prior_not_used_zh" in c
+    from tools.lk import mcp
+    got = mcp.call(LIB, "compare_age", {"panel_text": t, "prior_age": "18-110"})
+    assert "prior_not_used_zh" in got
+
+
+def test_l3_p1_1_examples_are_wide_population_intervals_only():
+    import re
+    from tools.lk import mcp
+    descs = [t["inputSchema"]["properties"]["prior_age"]["description"] for t in mcp.TOOLS
+             if "prior_age" in t["inputSchema"].get("properties", {})]
+    cli_src = (ROOT / "tools/lk/cli.py").read_text(encoding="utf-8")
+    descs += re.findall(r'"--prior-age", help=((?:"[^"]*"\s*)+)', cli_src)
+    assert len(descs) >= 4
+    for d in descs:
+        assert "18-110" in d and not re.search(r"20-45|65\+|60\+|<18", d), d
+    skill = (ROOT / "agent/skills/longevity/SKILL.md").read_text(encoding="utf-8")
+    assert "某个年龄段的人群" not in skill and "`18-110`" in skill
+
+
+# ------------------------------------------------------------------ E3-P1-9 methylation caveats reach the summary
+
+def test_e3_p1_9_methylation_caveats_are_in_the_summary():
+    import random
+    rng = random.Random(0)
+    from r3_fixtures import sample, top
+    few = sample(rng.sample(top()[:20000], 5), 25, rng)  # rr3/new/d1.py: 5 CpGs -> corroborating only
+    r = assess.assess(LIB, {"panel_text": block(few)})
+    m = r["methylation"][0]
+    assert m["status"] == "ok" and m.get("summary_zh")
+    assert "Caveats: " + m["summary_zh"] in r["brief"]

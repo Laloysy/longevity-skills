@@ -84,9 +84,11 @@ def test_prior_interval_narrows_and_uninformative_is_flagged(tmp_path):
     some = _profile(rows, 30, k=12)
     flat = dnam_age.estimate(lib, some)
     with_prior = dnam_age.estimate(lib, some, prior="20-45")
-    o = with_prior["outputs"]
-    assert 20 <= o["age_estimate"] <= 45 and o["prior_age"] == [20.0, 45.0]
-    assert o["interval_90"][1] - o["interval_90"][0] <= flat["outputs"]["interval_90"][1] - flat["outputs"]["interval_90"][0]
+    o = with_prior["outputs"]  # R3 L3-P1-1: the main result never includes the prior; the prior result is with_prior
+    assert o["age_estimate"] == flat["outputs"]["age_estimate"] and o["prior"]["requested"] == [20.0, 45.0]
+    wp = o["with_prior"]
+    assert 20 <= wp["age_estimate"] <= 45
+    assert wp["interval_90"][1] - wp["interval_90"][0] <= flat["outputs"]["interval_90"][1] - flat["outputs"]["interval_90"][0]
     with pytest.raises(LKError):
         dnam_age.parse_prior("young")
     assert dnam_age.parse_prior("60+") == (60.0, 110.0) and dnam_age.parse_prior("<1") == (0.0, 1.0)

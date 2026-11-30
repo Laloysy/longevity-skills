@@ -370,9 +370,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                                    "Library reference models, not published methods.")
             p.add_argument("--panel-file", help="pasted panel or CpG values as text (several people are estimated one by one); - for stdin")
             p.add_argument("--panel-ref", help="id of the prompt saved by the prompt hook")
-            p.add_argument("--prior-age", help="methylation only: an age interval known from the population the sample comes from "
-                                                "(e.g. 18-110 for an adult cohort, 65+); never from ranges a question lists. "
-                                                "The result without it is reported beside it")
+            p.add_argument("--prior-age", help="methylation only, one sample: an age interval known from the population the sample "
+                                                "comes from, such as 18-110 for an adult cohort; never from ranges a question lists. "
+                                                "Not used when it equals or lies inside one of --bands; the main result never "
+                                                "includes it (the result with it is the extra field with_prior)")
             p.add_argument("--sex")
             p.add_argument("--bands", help="age ranges you want probabilities for, e.g. '18-30,30-45,45-60,60-75,75+' (default decades)")
             p.add_argument("-m", "--measurement", action="append", default=[], metavar="ITEM=VALUE UNIT")
@@ -594,8 +595,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--value-scale", choices=["tpm", "log1p_tpm", "log2_tpm1"])
             p.add_argument("--protein-scale", choices=["npx", "standardised", "offset_levels"])
             p.add_argument("--modality", choices=["transcriptomics", "proteomics", "methylation"], help="what the omics profile is, if known")
-            p.add_argument("--prior-age", help="methylation only: an age range known from a fact about the person's population "
-                                               "(e.g. 20-45), never from ranges listed in the question")
+            p.add_argument("--prior-age", help="methylation only, one sample: an age range known from a fact about the population "
+                                               "the sample comes from, such as 18-110 for an adult cohort; never from ranges listed in "
+                                               "the question; the main result never includes it (extra field with_prior)")
             a = p.parse_args(rest)
             if a.hook:
                 return _hook(lib)

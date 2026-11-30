@@ -586,6 +586,13 @@ def compare_two_profiles(lib: Library, two: Dict[str, Any], modality: Optional[s
 
 
 def compare_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
+    out = _compare_from_payload(lib, payload)
+    if payload.get("prior_age") not in (None, "", []):
+        out = {**out, "prior_not_used_zh": "prior_age 只用于单份甲基化样本的年龄后验；两人比较不使用先验，本结果没有采用。"}
+    return out
+
+
+def _compare_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
     from . import transcriptome
     modality = payload.get("modality")
     if modality is not None and modality not in REFS:

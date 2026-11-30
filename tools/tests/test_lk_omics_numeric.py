@@ -94,11 +94,11 @@ def test_prior_must_be_in_range_and_is_reported_beside_the_result_without_it():
         with pytest.raises(LKError):
             dnam_age.estimate(LIB, prof, prior=bad)
     out = dnam_age.estimate(LIB, prof, prior="0-17")
-    o = out["outputs"]
-    assert o["without_prior"]["age_estimate"] > 40 and o["prior_conflict"] is True
+    o = out["outputs"]  # R3 L3-P1-1: main result without the prior, the prior result as with_prior
+    assert o["age_estimate"] > 40 and o["with_prior"]["conflict"] is True and o["with_prior"]["p_outside_prior"] >= 0.9
     assert any("先验" in c and "冲突" in c for c in out["caveats_zh"])
     ok = dnam_age.estimate(LIB, prof, prior="18-110")
-    assert ok["outputs"]["prior_conflict"] is False
+    assert ok["outputs"]["with_prior"]["conflict"] is False
 
 
 def test_bands_most_likely_by_probability_and_uncovered_ages_said():
