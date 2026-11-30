@@ -2,15 +2,15 @@
   "schema": "longevity-catalog/1",
   "version": "2026.48.0",
   "counts": {
-    "skills": 223,
+    "skills": 248,
     "tiers": {
-      "A": 59,
+      "A": 84,
       "B": 83,
       "C": 73,
       "tool": 8
     },
-    "claims": 15332,
-    "claim_entities": 11465
+    "claims": 21640,
+    "claim_entities": 14575
   },
   "intents": [
     {
@@ -2924,6 +2924,338 @@
       }
     },
     {
+      "name": "alcohol-mortality-risk-lookup",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "review",
+      "domains": [
+        "饮酒",
+        "全因死亡"
+      ],
+      "blurb_zh": "用日均纯酒精摄入量和饮酒史，查阅总体或男女性分层的全因死亡人群相对风险及置信区间。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. 按日均纯乙醇摄入量和饮酒史匹配全因死亡人群相对风险，提供总体或男性、女性分层的完全调整估计及置信区间。用于询问饮酒量与死亡风险关系、低量饮酒是否有保护关联，或比较用户指定的两个饮酒量分档；不估计个人死亡概率或停止饮酒后的风险变化。",
+      "intents": [
+        "frailty_mortality",
+        "intervention_evidence"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "ethanol_g_day",
+          "label_zh": "日均纯酒精摄入量",
+          "aliases": [
+            "日均纯乙醇摄入量",
+            "每日平均酒精摄入量",
+            "纯酒精摄入量",
+            "酒精摄入量",
+            "daily alcohol intake",
+            "mean daily alcohol intake",
+            "ethanol intake",
+            "alcohol consumption"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            300
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "通常的日均纯乙醇克数，包含不饮酒的日子。0–300仅是本工具的宽范围填报检查，不是论文安全范围；最高分档本身无上限。不接收杯、酒液毫升、g/week或单次饮酒量；先核实原始记录口径。规范键名已含单位时可省略单位，别名须写单位。"
+        },
+        {
+          "key": "drinking_status",
+          "label_zh": "饮酒史",
+          "aliases": [
+            "drinking status",
+            "饮酒状态"
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--drinking-status",
+          "note_zh": "current/former/lifetime_abstainer。正值默认current；零摄入必须明确former（既往饮酒、现已完全不饮酒）或lifetime_abstainer（终身未饮酒）。不是可调整目标。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "male/female使用表4同性别参照；省略时用表2总体，不猜测性别。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "仅作成人使用范围检查，18–120为工具限制，不是论文人群年龄界限。个人年龄不参与查表。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "ethanol_g_day",
+          "label_zh": "输入日均纯乙醇量",
+          "unit": "g/d"
+        },
+        {
+          "key": "category",
+          "label_zh": "饮酒分档",
+          "note_zh": "lifetime_abstainer/former/occasional/low/medium/high/higher；定义见报告。"
+        },
+        {
+          "key": "stratum",
+          "label_zh": "所用人群分层",
+          "note_zh": "overall（表2）、male或female（表4）。"
+        },
+        {
+          "key": "rr",
+          "label_zh": "全因死亡人群相对风险",
+          "unit": "1",
+          "note_zh": "完全调整列，相对终身不饮酒者；不是个人概率。"
+        },
+        {
+          "key": "ci_lower",
+          "label_zh": "人群RR的95%置信区间下限",
+          "unit": "1",
+          "note_zh": "参照行未报告区间时为null。"
+        },
+        {
+          "key": "ci_upper",
+          "label_zh": "人群RR的95%置信区间上限",
+          "unit": "1",
+          "note_zh": "参照行未报告区间时为null。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1001/jamanetworkopen.2023.6185",
+        "title": "Association Between Daily Alcohol Intake and Risk of All-Cause Mortality: A Systematic Review and Meta-analyses.",
+        "title_zh": "日均饮酒量与全因死亡风险：系统综述与荟萃分析",
+        "journal": "JAMA Network Open",
+        "year": 2023
+      }
+    },
+    {
+      "name": "alcohol-stroke-loglinear-risk",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "饮酒与心血管"
+      ],
+      "blurb_zh": "用两个纯酒精摄入量情景，计算男性卒中相对风险的模型差异。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Compares two personal pure-alcohol intake scenarios using the published male stroke log-linear associations from the China Kadoorie Biobank. Use when an adult man asks how different alcohol intake amounts compare for stroke, or provides a target intake. Reports relative risks and coefficient uncertainty, not personal absolute risk or an intervention effect.",
+      "intents": [
+        "before_after",
+        "intervention_evidence"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "population": {
+        "age_years": [
+          30,
+          79
+        ],
+        "note_zh": "中国CKB成人男性；招募目标35–74岁，纳入部分目标范围外成人，附录年龄组30–79岁。疾病分析排除既往冠心病、卒中或短暂性脑缺血。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "alcohol_g_day",
+          "label_zh": "当前纯酒精摄入量",
+          "aliases": [
+            "平均每日纯酒精摄入量",
+            "alcohol intake",
+            "ethanol intake",
+            "current alcohol"
+          ],
+          "unit": "g/d",
+          "accept": {},
+          "range": [
+            0,
+            200
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "平均到所有日历日的纯酒精克数；只接受 g/d。已知每周纯酒精克数时除以 7。不接收酒水毫升、杯数或仅饮酒日摄入量。"
+        },
+        {
+          "key": "reference_alcohol_g_day",
+          "label_zh": "比较纯酒精摄入量",
+          "aliases": [
+            "参照纯酒精摄入量",
+            "reference alcohol intake",
+            "comparison alcohol"
+          ],
+          "unit": "g/d",
+          "accept": {},
+          "range": [
+            0,
+            200
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "平均到所有日历日的纯酒精克数；只接受 g/d。已知每周纯酒精克数时除以 7。不接收酒水毫升、杯数或仅饮酒日摄入量。"
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "unit": "a",
+          "range": [
+            30,
+            79
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "仅检查适用年龄，不参与斜率计算。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "仅接受 male 或男；女性分析是多效性对照，不能用作女性摄入量风险系数。"
+        },
+        {
+          "key": "prior_cvd",
+          "label_zh": "既往冠心病、卒中或短暂性脑缺血病史",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--prior-cvd",
+          "note_zh": "0=三者均无，1=任一有；有病史或未知时不计算。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "weekly_alcohol_difference_g",
+          "label_zh": "当前情景减比较情景的一周纯酒精总量差",
+          "unit": "g"
+        },
+        {
+          "key": "applicability",
+          "label_zh": "摄入量情景是否超出研究类别均值范围"
+        },
+        {
+          "key": "ischaemic_stroke_rr",
+          "label_zh": "缺血性卒中模型相对风险",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "ischaemic_stroke_rr_ci_low",
+          "label_zh": "缺血性卒中模型相对风险区间下限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "ischaemic_stroke_rr_ci_high",
+          "label_zh": "缺血性卒中模型相对风险区间上限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "intracerebral_haemorrhage_rr",
+          "label_zh": "脑内出血模型相对风险",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "intracerebral_haemorrhage_rr_ci_low",
+          "label_zh": "脑内出血模型相对风险区间下限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "intracerebral_haemorrhage_rr_ci_high",
+          "label_zh": "脑内出血模型相对风险区间上限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "total_stroke_rr",
+          "label_zh": "总卒中模型相对风险",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "total_stroke_rr_ci_low",
+          "label_zh": "总卒中模型相对风险区间下限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        },
+        {
+          "key": "total_stroke_rr_ci_high",
+          "label_zh": "总卒中模型相对风险区间上限",
+          "unit": "1",
+          "note_zh": "当前情景相对比较情景；区间仅传播论文斜率的95%置信区间，不是个人预测区间。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/s0140-6736(18)31772-0",
+        "title": "Conventional and genetic evidence on alcohol and vascular disease aetiology: a prospective study of 500 000 men and women in China.",
+        "title_zh": "饮酒与血管疾病的传统及遗传证据：中国前瞻性队列研究",
+        "journal": "Lancet (London, England)",
+        "year": 2019
+      }
+    },
+    {
       "name": "amino-acid-biological-age",
       "kind": "paper",
       "tier": "B",
@@ -3201,6 +3533,190 @@
       }
     },
     {
+      "name": "apoe-genotype-ad-association",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "case_control",
+      "domains": [
+        "阿尔茨海默病",
+        "APOE基因型"
+      ],
+      "blurb_zh": "用已确认的 APOE 基因型查询论文印出的族裔、性别或全基因组祖源分层 OR/HR；年龄仅检查适用范围。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Uses a confirmed APOE genotype to look up printed Alzheimer disease association ORs or HRs by study population and sex, or ORs for global ancestry above the published threshold. Triggers on APOE 基因型、ε4、阿尔茨海默病遗传风险 and requests to interpret an APOE report. Returns population associations and confidence intervals; age only checks applicability.",
+      "intents": [
+        "cognition_dementia"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "genotype",
+          "label_zh": "APOE 基因型",
+          "aliases": [
+            "载脂蛋白E基因型",
+            "APOE genotype",
+            "APOE ε genotype"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--genotype",
+          "note_zh": "分类输入无单位或连续范围：22/23/24/33/34/44，也接受 ε3/ε4、E3/E4、APOE*34 及反向排列。需报告已确认的双等位基因型，不从原始 SNP 推断。"
+        },
+        {
+          "key": "age",
+          "label_zh": "当前年龄",
+          "aliases": [
+            "年龄",
+            "Age"
+          ],
+          "required": true,
+          "unit": "a",
+          "range": [
+            55,
+            120
+          ],
+          "from": "argument",
+          "flag": "--age",
+          "note_zh": "岁；实际严格大于55。120是输入质量上限而非论文最大年龄；HR模式保守限制为未满90岁。只核查范围，不按当前年龄校准。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "研究性别分层",
+          "aliases": [
+            "Sex",
+            "性别"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--sex",
+          "note_zh": "分类输入：male/female/pooled。pooled明确请求男女合并，不能把缺失性别默认为女性或男性。祖源与东亚模式仅pooled。"
+        },
+        {
+          "key": "analysis",
+          "label_zh": "分析类型",
+          "aliases": [
+            "Analysis"
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--analysis",
+          "note_zh": "case-control（默认）查询OR；survival查询HR；ancestry查询祖源超过75%分组OR。"
+        },
+        {
+          "key": "group",
+          "label_zh": "研究种族／族裔分组",
+          "aliases": [
+            "Race and ethnicity",
+            "人群分组"
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--group",
+          "note_zh": "case-control/survival模式条件必填：nhw/nhb/hispanic/east_asian。east_asian仅日、韩汇总OR。不能从姓名、语言、国籍或祖源比例自动推断。"
+        },
+        {
+          "key": "ancestry",
+          "label_zh": "全基因组祖源类型",
+          "aliases": [
+            "Global population ancestry",
+            "遗传祖源"
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--ancestry",
+          "note_zh": "ancestry模式条件必填：european/african/amerindian，必须有全基因组祖源估计；不是APOE局部祖源。"
+        },
+        {
+          "key": "ancestry_percent",
+          "label_zh": "全基因组祖源比例",
+          "aliases": [
+            "Global ancestry proportion",
+            "Ancestry percentage",
+            "全基因组祖源百分比"
+          ],
+          "required": false,
+          "unit": "%",
+          "range": [
+            0,
+            100
+          ],
+          "unit_required": true,
+          "from": "measurements",
+          "note_zh": "ancestry模式条件必填：所选祖源的百分比，必须严格超过75%；不支持以种族代替报告。只接受百分数，不猜测0到1比例。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "effect",
+          "label_zh": "该研究分层的相对关联值",
+          "unit": "1"
+        },
+        {
+          "key": "ci_low",
+          "label_zh": "95%置信区间下限",
+          "unit": "1"
+        },
+        {
+          "key": "ci_high",
+          "label_zh": "95%置信区间上限",
+          "unit": "1"
+        },
+        {
+          "key": "effect_type",
+          "label_zh": "关联尺度：OR或HR"
+        },
+        {
+          "key": "genotype_stratum",
+          "label_zh": "实际使用的基因型分组"
+        },
+        {
+          "key": "reference_genotype",
+          "label_zh": "参照基因型"
+        },
+        {
+          "key": "source",
+          "label_zh": "数值来源表"
+        },
+        {
+          "key": "population_stratum",
+          "label_zh": "使用的研究人群或祖源分组"
+        },
+        {
+          "key": "sex_stratum",
+          "label_zh": "使用的性别分层"
+        },
+        {
+          "key": "age_stratum",
+          "label_zh": "年龄未分层标记"
+        }
+      ],
+      "paper": {
+        "doi": "10.1001/jamaneurol.2023.3599",
+        "title": "APOE Genotype and Alzheimer Disease Risk Across Age, Sex, and Population Ancestry.",
+        "title_zh": "APOE 基因型与不同年龄、性别及人群祖源中的阿尔茨海默病风险",
+        "journal": "JAMA Neurology",
+        "year": 2023
+      }
+    },
+    {
       "name": "apoe2-pericyte-lipid",
       "kind": "paper",
       "tier": "C",
@@ -3236,6 +3752,156 @@
         "proteomic-apoe-alzheimers-signatures",
         "serum-proteomics-apoe-signatures"
       ]
+    },
+    {
+      "name": "audit-c",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "饮酒与健康筛查"
+      ],
+      "blurb_zh": "按过去一年饮酒频率、典型杯数和单次至少六杯频率，计算AUDIT-C总分及原研究两个筛查切点。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Computes the original AUDIT-C alcohol screening score from three past-year response options and compares it with both published screening cutoffs. Use for AUDIT-C, 饮酒筛查, 喝酒频率, or 酒精使用问卷. Preserves the original male validation population and six-drink third question.",
+      "intents": [
+        "lab_meaning"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "q1_response_code",
+          "label_zh": "饮酒频率选项",
+          "aliases": [
+            "饮酒频率选项",
+            "AUDIT-C Q1 response",
+            "Alcohol frequency response"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去一年，自定义从0开始的选项编码，非得分或原始杯数。0从不；1每月或更少；2每月2–4次；3每周2–3次；4每周4–5次；5每周至少6次。无可转换的物理单位。"
+        },
+        {
+          "key": "q2_response_code",
+          "label_zh": "典型饮酒日杯数选项",
+          "aliases": [
+            "典型杯数选项",
+            "AUDIT-C Q2 response",
+            "Typical drinks response"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去一年，自定义从0开始的选项编码，非得分或原始杯数。0为0杯；1为1–2杯；2为3–4杯；3为5–6杯；4为7–9杯；5为至少10杯。无可转换的物理单位。"
+        },
+        {
+          "key": "q3_response_code",
+          "label_zh": "单次至少六杯频率选项",
+          "aliases": [
+            "单次至少六杯频率选项",
+            "AUDIT-C Q3 response",
+            "Six or more drinks frequency response"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            4
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去一年，自定义从0开始的选项编码，非得分或原始杯数。0从不；1不到每月一次；2每月；3每周；4每天或几乎每天。无可转换的物理单位。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "可选成年用户年龄，不进入计分；范围仅为产品输入防错限制。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选male/female/other/unknown或男/女/其他/未知，仅用于适用性说明，不改变切点。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "q1_score",
+          "label_zh": "第1题得分",
+          "unit": "score"
+        },
+        {
+          "key": "q2_score",
+          "label_zh": "第2题得分",
+          "unit": "score"
+        },
+        {
+          "key": "q3_score",
+          "label_zh": "第3题得分",
+          "unit": "score"
+        },
+        {
+          "key": "audit_c_total_score",
+          "label_zh": "AUDIT-C总分",
+          "unit": "score"
+        },
+        {
+          "key": "screen_ge3",
+          "label_zh": "原研究≥3分筛查结果",
+          "note_zh": "positive达到、negative未达到；仅为数值比较，非诊断，性能验证仅来自男性样本。"
+        },
+        {
+          "key": "screen_ge4",
+          "label_zh": "原研究≥4分筛查结果",
+          "note_zh": "positive达到、negative未达到；仅为数值比较，非诊断，不是女性或男性专用切点。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1001/archinte.158.16.1789",
+        "title": "The AUDIT alcohol consumption questions (AUDIT-C): an effective brief screening test for problem drinking. Ambulatory Care Quality Improvement Project (ACQUIP). Alcohol Use Disorders Identification Test.",
+        "title_zh": "AUDIT-C三题饮酒筛查的原始验证",
+        "journal": "Archives of internal medicine",
+        "year": 1998
+      }
     },
     {
       "name": "biological-age-ct-cardiometabolic",
@@ -6041,6 +6707,713 @@
       }
     },
     {
+      "name": "china-tobacco-mortality-lookup",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "吸烟",
+        "死亡风险"
+      ],
+      "blurb_zh": "按城乡和每日吸烟量查询中国男性队列的分组死亡率比。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Queries published Chinese male cohort mortality rate ratios by urban or rural residence and last daily tobacco amount. Use for an eligible person's smoking-history lookup or comparison of specified amount categories; returns population associations and group-specific intervals, not an individual death probability or cessation benefit.",
+      "intents": [
+        "frailty_mortality"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "population": {
+        "age_years": [
+          40,
+          79
+        ],
+        "note_zh": "CKB中国男性，死亡分析按随访实足年龄40–79岁；本工具以当前周岁作使用范围门槛，不作年龄校准。当前规律吸烟或因病停烟，曾每日≥1支卷烟或≥1g烟草至少6个月；不适用于女性、从未规律吸烟或主动戒烟者。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "tobacco_amount_g_d",
+          "label_zh": "每日烟草当量",
+          "aliases": [
+            "最后吸烟时每日烟草量",
+            "每日烟草量",
+            "烟草当量",
+            "daily amount smoked",
+            "amount last smoked",
+            "tobacco equivalents"
+          ],
+          "unit": "g/d",
+          "accept": {},
+          "range": [
+            1,
+            200
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "按表2定义：每日卷烟支数+每日其他烟草克数；纯卷烟者每日20支填20 g/d当量，不是卷烟实际重量或尼古丁量。因病停烟者填写停烟前最后规律吸烟量。200是工具防误输上限，非论文切点；不接受包年、电子烟或未经定义的制品换算。"
+        },
+        {
+          "key": "age",
+          "label_zh": "当前周岁",
+          "aliases": [
+            "年龄",
+            "age"
+          ],
+          "unit": "a",
+          "range": [
+            40,
+            79
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "整数周岁，仅限制适用范围，不参与风险调整。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "aliases": [
+            "性别",
+            "sex"
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "只接受male；表2没有女性吸烟量分层。"
+        },
+        {
+          "key": "area",
+          "label_zh": "城乡",
+          "aliases": [
+            "居住地类型",
+            "urban or rural"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--area",
+          "note_zh": "urban或rural。按长期居住环境选择；无法判断或城乡迁移史复杂时不要猜。"
+        },
+        {
+          "key": "smoking",
+          "label_zh": "吸烟状态",
+          "aliases": [
+            "smoking status"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--smoking",
+          "note_zh": "current或stopped_ill；后者指因病停止吸烟。主动戒烟或从未规律吸烟不适用。"
+        },
+        {
+          "key": "regular_six_months",
+          "label_zh": "曾规律吸烟至少六个月",
+          "required": true,
+          "from": "argument",
+          "flag": "--regular-six-months",
+          "note_zh": "必须明确yes：曾每日≥1支卷烟或≥1g烟草至少6个月；否则不适用。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "tobacco_amount_g_d",
+          "label_zh": "最后吸烟时每日烟草当量",
+          "unit": "g/d"
+        },
+        {
+          "key": "amount_band",
+          "label_zh": "表2吸烟量分档"
+        },
+        {
+          "key": "area",
+          "label_zh": "匹配的城乡分层"
+        },
+        {
+          "key": "all_cause_mortality_rr",
+          "label_zh": "全因死亡人群死亡率比",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "all_cause_mortality_gsci_lower",
+          "label_zh": "全因死亡组别特异性95%区间下限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "all_cause_mortality_gsci_upper",
+          "label_zh": "全因死亡组别特异性95%区间上限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "lung_cancer_mortality_rr",
+          "label_zh": "肺癌死亡人群死亡率比",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "lung_cancer_mortality_gsci_lower",
+          "label_zh": "肺癌死亡组别特异性95%区间下限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "lung_cancer_mortality_gsci_upper",
+          "label_zh": "肺癌死亡组别特异性95%区间上限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "ischaemic_vascular_mortality_rr",
+          "label_zh": "缺血性卒中或缺血性心脏病死亡人群死亡率比",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "ischaemic_vascular_mortality_gsci_lower",
+          "label_zh": "缺血性卒中或缺血性心脏病死亡组别特异性95%区间下限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "ischaemic_vascular_mortality_gsci_upper",
+          "label_zh": "缺血性卒中或缺血性心脏病死亡组别特异性95%区间上限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "copd_mortality_rr",
+          "label_zh": "论文COPD分组死亡人群死亡率比",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "copd_mortality_gsci_lower",
+          "label_zh": "论文COPD分组死亡组别特异性95%区间下限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        },
+        {
+          "key": "copd_mortality_gsci_upper",
+          "label_zh": "论文COPD分组死亡组别特异性95%区间上限",
+          "unit": "1",
+          "note_zh": "表2较新队列；区间只反映该组log风险方差，不是通常的两组比较置信区间，也不是个人预测区间。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/s0140-6736(15)00340-2",
+        "title": "Contrasting male and female trends in tobacco-attributed mortality in China: evidence from successive nationwide prospective cohort studies.",
+        "title_zh": "中国男性与女性烟草相关死亡趋势：两次全国性前瞻性队列研究",
+        "journal": "Lancet (London, England)",
+        "year": 2015
+      }
+    },
+    {
+      "name": "chinese-healthy-eating-index",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "饮食与营养"
+      ],
+      "blurb_zh": "用每日食物标准份数、总能量、烹调油、钠、添加糖和酒精摄入计算中国健康膳食指数 CHEI。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Calculates the 2017 Chinese Healthy Eating Index (CHEI) from confirmed daily standard portions and nutrient intake, with 17 component scores and a total. Use for 中国健康膳食指数、CHEI、饮食质量评分 or comparing the same person's dietary records. Requires age, sex, pregnancy/lactation status and complete intake data; supports user-supplied targets.",
+      "intents": [
+        "intervention_evidence",
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--intake",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "label_zh": "总谷物每日标准份数",
+          "unit": "1",
+          "range": [
+            0,
+            60
+          ],
+          "key": "total_grains_sp_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Total Grains",
+            "总谷物"
+          ],
+          "note_zh": "同一记录时段的每日平均标准份数（SP/d），数值单位填 1；不是普通份数或克数。不吃须明确填 0。使用 references/portions.md 核对，不能由范围中点猜份量。"
+        },
+        {
+          "label_zh": "全谷物和杂豆每日标准份数",
+          "unit": "1",
+          "range": [
+            0,
+            60
+          ],
+          "key": "whole_grains_mixed_beans_sp_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Whole Grains and Mixed Beans",
+            "全谷物和杂豆"
+          ],
+          "note_zh": "同一记录时段的每日平均标准份数（SP/d），数值单位填 1；不是普通份数或克数。不吃须明确填 0。使用 references/portions.md 核对，不能由范围中点猜份量。"
+        },
+        {
+          "label_zh": "薯类每日标准份数",
+          "unit": "1",
+          "range": [
+            0,
+            60
+          ],
+          "key": "tubers_sp_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Tubers",
+            "薯类"
+          ],
+          "note_zh": "同一记录时段的每日平均标准份数（SP/d），数值单位填 1；不是普通份数或克数。不吃须明确填 0。使用 references/portions.md 核对，不能由范围中点猜份量。"
+        },
+        {
+          "label_zh": "总蔬菜每日标准份数",
+          "unit": "1",
+          "range": [
+            0,
+            60
+          ],
+          "key": "total_vegetables_sp_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Total Vegetables",
+            "总蔬菜"
+          ],
+          "note_zh": "同一记录时段的每日平均标准份数（SP/d），数值单位填 1；不是普通份数或克数。不吃须明确填 0。使用 references/portions.md 核对，不能由范围中点猜份量。"
+        },
+        {
+          "label_zh": "深色蔬菜每日标准份数",
+          "unit": "1",
+          "range": [
+            0,
+            60
+          ],
+          "key": "dark_vegetables_sp_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Dark Vegetables",
+            "深色蔬菜"
+          ],
+          "note_zh": "同一记录时段的每日平均标准份数（SP/d），数值单位填 1；不是普通份数或克数。不吃须明确填 0。使用 references/portions.md 核对，不能由范围中点猜份量。"
+        },
+        {
+          "label_zh": "水果每日标准份数",
+          "unit": "1",
+          "range": [
+            0,
+            60
+          ],
+          "key": "fruits_sp_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Fruits",
+            "水果"
+          ],
+          "note_zh": "同一记录时段的每日平均标准份数（SP/d），数值单位填 1；不是普通份数或克数。不吃须明确填 0。使用 references/portions.md 核对，不能由范围中点猜份量。"
+        },
+        {
+          "label_zh": "奶类每日标准份数",
+          "unit": "1",
+          "range": [
+            0,
+            60
+          ],
+          "key": "dairy_sp_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Dairy",
+            "奶类"
+          ],
+          "note_zh": "同一记录时段的每日平均标准份数（SP/d），数值单位填 1；不是普通份数或克数。不吃须明确填 0。使用 references/portions.md 核对，不能由范围中点猜份量。"
+        },
+        {
+          "label_zh": "大豆及制品每日标准份数",
+          "unit": "1",
+          "range": [
+            0,
+            60
+          ],
+          "key": "soybeans_sp_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Soybeans",
+            "大豆及制品"
+          ],
+          "note_zh": "同一记录时段的每日平均标准份数（SP/d），数值单位填 1；不是普通份数或克数。不吃须明确填 0。使用 references/portions.md 核对，不能由范围中点猜份量。"
+        },
+        {
+          "label_zh": "鱼和水产品每日标准份数",
+          "unit": "1",
+          "range": [
+            0,
+            60
+          ],
+          "key": "fish_seafood_sp_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Fish and Seafood",
+            "鱼和水产品"
+          ],
+          "note_zh": "同一记录时段的每日平均标准份数（SP/d），数值单位填 1；不是普通份数或克数。不吃须明确填 0。使用 references/portions.md 核对，不能由范围中点猜份量。"
+        },
+        {
+          "label_zh": "禽肉每日标准份数",
+          "unit": "1",
+          "range": [
+            0,
+            60
+          ],
+          "key": "poultry_sp_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Poultry",
+            "禽肉"
+          ],
+          "note_zh": "同一记录时段的每日平均标准份数（SP/d），数值单位填 1；不是普通份数或克数。不吃须明确填 0。使用 references/portions.md 核对，不能由范围中点猜份量。"
+        },
+        {
+          "label_zh": "蛋类每日标准份数",
+          "unit": "1",
+          "range": [
+            0,
+            60
+          ],
+          "key": "eggs_sp_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Eggs",
+            "蛋类"
+          ],
+          "note_zh": "同一记录时段的每日平均标准份数（SP/d），数值单位填 1；不是普通份数或克数。不吃须明确填 0。使用 references/portions.md 核对，不能由范围中点猜份量。"
+        },
+        {
+          "label_zh": "种子和坚果每日标准份数",
+          "unit": "1",
+          "range": [
+            0,
+            60
+          ],
+          "key": "seeds_nuts_sp_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Seeds and Nuts",
+            "种子和坚果"
+          ],
+          "note_zh": "同一记录时段的每日平均标准份数（SP/d），数值单位填 1；不是普通份数或克数。不吃须明确填 0。使用 references/portions.md 核对，不能由范围中点猜份量。"
+        },
+        {
+          "label_zh": "红肉每日标准份数",
+          "unit": "1",
+          "range": [
+            0,
+            60
+          ],
+          "key": "red_meat_sp_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Red Meat",
+            "红肉"
+          ],
+          "note_zh": "同一记录时段的每日平均标准份数（SP/d），数值单位填 1；不是普通份数或克数。不吃须明确填 0。使用 references/portions.md 核对，不能由范围中点猜份量。"
+        },
+        {
+          "label_zh": "烹调油每日克数",
+          "unit": "g/d",
+          "range": [
+            0,
+            300
+          ],
+          "key": "cooking_oils_g_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Cooking Oils",
+            "烹调油"
+          ],
+          "note_zh": "同一记录时段每日平均摄入克数；烹调油含植物油和动物脂肪，不等于全部膳食脂肪。"
+        },
+        {
+          "label_zh": "钠每日克数",
+          "unit": "g/d",
+          "range": [
+            0,
+            30
+          ],
+          "key": "sodium_g_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Sodium intake",
+            "膳食钠"
+          ],
+          "note_zh": "每日钠克数，本文口径为食盐及钠含量≥500 mg/100 g食品中的钠；不是食盐克数。毫克记录先精确除以 1000，再以 g/d 填入；不接收血钠。"
+        },
+        {
+          "label_zh": "添加糖供能百分比",
+          "unit": "%",
+          "range": [
+            0,
+            100
+          ],
+          "key": "added_sugars_energy_pct",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Added Sugars energy percent",
+            "添加糖供能比"
+          ],
+          "accept": {
+            "1": 100
+          },
+          "note_zh": "添加糖占总摄入能量的百分比，不是总糖克数；若用 0–1 比例，单位填 1，按精确倍数 100 换算。"
+        },
+        {
+          "label_zh": "酒精每日克数",
+          "unit": "g/d",
+          "range": [
+            0,
+            300
+          ],
+          "key": "alcohol_g_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Alcohol intake",
+            "乙醇摄入量"
+          ],
+          "note_zh": "每日纯乙醇克数，不是酒液重量或毫升数；零饮酒填 0。"
+        },
+        {
+          "label_zh": "每日总能量千卡数",
+          "unit": "1",
+          "range": [
+            100,
+            10000
+          ],
+          "key": "energy_kcal_d",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Energy intake kcal per day",
+            "总能量千卡数"
+          ],
+          "note_zh": "同一时段每日总千卡数（kcal/d），数值单位填 1。必须提供，不能填千焦、也不按默认能量补齐。"
+        },
+        {
+          "label_zh": "孕期或哺乳期",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "key": "pregnant_lactating_yes",
+          "required": true,
+          "from": "measurements",
+          "unit_required": true,
+          "aliases": [
+            "Pregnant or lactating",
+            "孕哺期"
+          ],
+          "note_zh": "孕期或哺乳期为 1，否或不适用为 0；这是评分分组，不能作为目标修改。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "unit": "a",
+          "range": [
+            2,
+            120
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "两岁以下不适用；上限 120 是软件录入保护，不是原队列年龄上限。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "论文性别分组",
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "male 或 female，用于成年人的酒精计分。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "chei_total",
+          "label_zh": "CHEI总分",
+          "unit": "score"
+        },
+        {
+          "key": "total_grains_score",
+          "label_zh": "总谷物得分",
+          "unit": "score"
+        },
+        {
+          "key": "whole_grains_mixed_beans_score",
+          "label_zh": "全谷物和杂豆得分",
+          "unit": "score"
+        },
+        {
+          "key": "tubers_score",
+          "label_zh": "薯类得分",
+          "unit": "score"
+        },
+        {
+          "key": "total_vegetables_score",
+          "label_zh": "总蔬菜得分",
+          "unit": "score"
+        },
+        {
+          "key": "dark_vegetables_score",
+          "label_zh": "深色蔬菜得分",
+          "unit": "score"
+        },
+        {
+          "key": "fruits_score",
+          "label_zh": "水果得分",
+          "unit": "score"
+        },
+        {
+          "key": "dairy_score",
+          "label_zh": "奶类得分",
+          "unit": "score"
+        },
+        {
+          "key": "soybeans_score",
+          "label_zh": "大豆及制品得分",
+          "unit": "score"
+        },
+        {
+          "key": "fish_seafood_score",
+          "label_zh": "鱼和水产品得分",
+          "unit": "score"
+        },
+        {
+          "key": "poultry_score",
+          "label_zh": "禽肉得分",
+          "unit": "score"
+        },
+        {
+          "key": "eggs_score",
+          "label_zh": "蛋类得分",
+          "unit": "score"
+        },
+        {
+          "key": "seeds_nuts_score",
+          "label_zh": "种子和坚果得分",
+          "unit": "score"
+        },
+        {
+          "key": "red_meat_score",
+          "label_zh": "红肉得分",
+          "unit": "score"
+        },
+        {
+          "key": "cooking_oils_score",
+          "label_zh": "烹调油得分",
+          "unit": "score"
+        },
+        {
+          "key": "sodium_score",
+          "label_zh": "钠得分",
+          "unit": "score"
+        },
+        {
+          "key": "added_sugars_score",
+          "label_zh": "添加糖得分",
+          "unit": "score"
+        },
+        {
+          "key": "alcohol_score",
+          "label_zh": "酒精得分",
+          "unit": "score"
+        }
+      ],
+      "paper": {
+        "doi": "10.3390/nu9090977",
+        "title": "The Development of a Chinese Healthy Eating Index and Its Application in the General Population.",
+        "title_zh": "中国健康膳食指数的开发及其在一般人群中的应用",
+        "journal": "Nutrients",
+        "year": 2017
+      }
+    },
+    {
       "name": "chromatin-rna-ageing-brain",
       "kind": "paper",
       "tier": "C",
@@ -6925,6 +8298,297 @@
         "journal": "Lancet (London, England)",
         "year": 2010
       }
+    },
+    {
+      "name": "daily-steps-health-lookup",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "review",
+      "domains": [
+        "运动",
+        "死亡风险",
+        "慢病风险"
+      ],
+      "blurb_zh": "用设备记录的日均步数查论文已印出的九类健康结局人群HR及置信区间，区分主要分析与更正后的事后分析。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. 根据成人设备记录的日均步数，查询九类健康结局的人群危险比及置信区间。 适用于询问每日步数与死亡、心血管疾病、癌症、糖尿病、痴呆、抑郁症状或跌倒的关系。 区分正文主要分析与更正后的事后分析，仅匹配已印出的步数点，并支持用户指定目标情景。",
+      "intents": [
+        "wearable_sleep",
+        "frailty_mortality",
+        "cognition_dementia"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "daily_steps_per_day",
+          "label_zh": "日均步数",
+          "aliases": [
+            "日均步数",
+            "每日步数",
+            "平均每日步数",
+            "日平均步数",
+            "步数",
+            "daily steps",
+            "daily step count",
+            "steps per day",
+            "average steps/day",
+            "mean daily steps"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            100000
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "固定一日窗口的计数，显示为步/日；机器单位1表示计数，只接受已算好的设备日均数。不能填周总数、步频、距离或万步。防错范围不是研究切点；表2支持2000至12000、补表8支持7000至12000，每1000步一个印出点。其他数值不取整，请保留真实测量。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "可选背景；成人使用范围18–120岁，120为软件防错上限；不参与查表，不做年龄校准。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选male/female背景；不改变查表值。"
+        },
+        {
+          "key": "reference_steps_per_day",
+          "label_zh": "论文参照步数",
+          "unit": "1",
+          "accept": {},
+          "range": [
+            2000,
+            7000
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--reference-steps",
+          "note_zh": "仅接受2000（默认，正文表2）或7000（补表8）；这是查表选择，不是用户的测量或目标。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "daily_steps_per_day",
+          "label_zh": "已匹配的日均步数（步/日）",
+          "unit": "1"
+        },
+        {
+          "key": "reference_steps_per_day",
+          "label_zh": "所选表的参照步数（步/日）",
+          "unit": "1"
+        },
+        {
+          "key": "source_table",
+          "label_zh": "数值来源表"
+        },
+        {
+          "key": "all_cause_mortality_hr",
+          "label_zh": "全因死亡人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "all_cause_mortality_ci_lower",
+          "label_zh": "全因死亡人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "all_cause_mortality_ci_upper",
+          "label_zh": "全因死亡人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_incidence_hr",
+          "label_zh": "心血管疾病发病人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_incidence_ci_lower",
+          "label_zh": "心血管疾病发病人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_incidence_ci_upper",
+          "label_zh": "心血管疾病发病人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_mortality_hr",
+          "label_zh": "心血管疾病死亡人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_mortality_ci_lower",
+          "label_zh": "心血管疾病死亡人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cvd_mortality_ci_upper",
+          "label_zh": "心血管疾病死亡人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_incidence_hr",
+          "label_zh": "癌症发病人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_incidence_ci_lower",
+          "label_zh": "癌症发病人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_incidence_ci_upper",
+          "label_zh": "癌症发病人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_mortality_hr",
+          "label_zh": "癌症死亡人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_mortality_ci_lower",
+          "label_zh": "癌症死亡人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "cancer_mortality_ci_upper",
+          "label_zh": "癌症死亡人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "type2_diabetes_hr",
+          "label_zh": "2型糖尿病发病人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "type2_diabetes_ci_lower",
+          "label_zh": "2型糖尿病发病人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "type2_diabetes_ci_upper",
+          "label_zh": "2型糖尿病发病人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "dementia_hr",
+          "label_zh": "痴呆人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "dementia_ci_lower",
+          "label_zh": "痴呆人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "dementia_ci_upper",
+          "label_zh": "痴呆人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "depressive_symptoms_hr",
+          "label_zh": "抑郁症状人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "depressive_symptoms_ci_lower",
+          "label_zh": "抑郁症状人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "depressive_symptoms_ci_upper",
+          "label_zh": "抑郁症状人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "falls_hr",
+          "label_zh": "跌倒人群HR",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "falls_ci_lower",
+          "label_zh": "跌倒人群95%置信区间下限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        },
+        {
+          "key": "falls_ci_upper",
+          "label_zh": "跌倒人群95%置信区间上限",
+          "unit": "1",
+          "note_zh": "按所选表精确查表；不是个人概率。参照点未印出置信区间，保留null。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/s2468-2667(25)00164-1",
+        "title": "Daily steps and health outcomes in adults: a systematic review and dose-response meta-analysis.",
+        "title_zh": "成人日均步数与健康结局：系统综述及剂量反应荟萃分析",
+        "journal": "The Lancet. Public health",
+        "year": 2025
+      },
+      "related_not_same": [
+        "age-stratified-step-range"
+      ]
     },
     {
       "name": "ddx5-cartilage-fibrosis",
@@ -9073,6 +10737,277 @@
       }
     },
     {
+      "name": "epworth-sleepiness-scale",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "method",
+      "domains": [
+        "睡眠与昼夜节律"
+      ],
+      "blurb_zh": "把已完成ESS问卷的八项分数相加，读出日间容易打瞌睡的程度。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Computes the original Epworth Sleepiness Scale total from eight completed adult questionnaire item scores. Use when a person wants ESS scoring or a daytime sleepiness readout from their own responses. Produces a Chinese report and structured results without diagnosing a sleep disorder or estimating lifespan.",
+      "intents": [
+        "wearable_sleep"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "ess_item_1_score",
+          "label_zh": "第1项：坐着阅读",
+          "aliases": [
+            "ESS1",
+            "ESS item 1",
+            "ESS第1项",
+            "Seated reading"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "原问卷第1项：坐着阅读时。填已完成问卷的整数单项分数；中文为字段说明，不是经过验证的量表译本。"
+        },
+        {
+          "key": "ess_item_2_score",
+          "label_zh": "第2项：看电视",
+          "aliases": [
+            "ESS2",
+            "ESS item 2",
+            "ESS第2项",
+            "TV viewing"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "原问卷第2项：观看电视时。填已完成问卷的整数单项分数；中文为字段说明，不是经过验证的量表译本。"
+        },
+        {
+          "key": "ess_item_3_score",
+          "label_zh": "第3项：公共场所静坐",
+          "aliases": [
+            "ESS3",
+            "ESS item 3",
+            "ESS第3项",
+            "Public inactivity"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "原问卷第3项：在公共场所不活动地坐着时，例如剧场或会议。填已完成问卷的整数单项分数；中文为字段说明，不是经过验证的量表译本。"
+        },
+        {
+          "key": "ess_item_4_score",
+          "label_zh": "第4项：连续乘车一小时",
+          "aliases": [
+            "ESS4",
+            "ESS item 4",
+            "ESS第4项",
+            "One-hour car passenger"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "原问卷第4项：作为乘客连续乘车一小时、没有中途休息时。填已完成问卷的整数单项分数；中文为字段说明，不是经过验证的量表译本。"
+        },
+        {
+          "key": "ess_item_5_score",
+          "label_zh": "第5项：下午躺下休息",
+          "aliases": [
+            "ESS5",
+            "ESS item 5",
+            "ESS第5项",
+            "Afternoon rest"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "原问卷第5项：条件允许时，下午躺下休息。填已完成问卷的整数单项分数；中文为字段说明，不是经过验证的量表译本。"
+        },
+        {
+          "key": "ess_item_6_score",
+          "label_zh": "第6项：坐着交谈",
+          "aliases": [
+            "ESS6",
+            "ESS item 6",
+            "ESS第6项",
+            "Seated conversation"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "原问卷第6项：坐着与人交谈时。填已完成问卷的整数单项分数；中文为字段说明，不是经过验证的量表译本。"
+        },
+        {
+          "key": "ess_item_7_score",
+          "label_zh": "第7项：无酒午餐后静坐",
+          "aliases": [
+            "ESS7",
+            "ESS item 7",
+            "ESS第7项",
+            "After-lunch sitting"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "原问卷第7项：未饮酒的午餐后安静坐着时。填已完成问卷的整数单项分数；中文为字段说明，不是经过验证的量表译本。"
+        },
+        {
+          "key": "ess_item_8_score",
+          "label_zh": "第8项：车在路上短暂停驶",
+          "aliases": [
+            "ESS8",
+            "ESS item 8",
+            "ESS第8项",
+            "Car traffic stop"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "原问卷第8项：车在交通中停下数分钟时；不是驾车途中持续行驶情境。填已完成问卷的整数单项分数；中文为字段说明，不是经过验证的量表译本。"
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "aliases": [
+            "年龄",
+            "Age"
+          ],
+          "unit": "a",
+          "accept": {
+            "year": 1
+          },
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "可选成人年龄，不加权；原文患者18–78岁，对照年龄范围未单列。120岁是输入防错上限，不是论文切点。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选上下文，不参与计分；男/女/其他/未知或male/female/other/unknown。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "ess_item_1_score",
+          "label_zh": "第1项：坐着阅读得分",
+          "unit": "score"
+        },
+        {
+          "key": "ess_item_2_score",
+          "label_zh": "第2项：看电视得分",
+          "unit": "score"
+        },
+        {
+          "key": "ess_item_3_score",
+          "label_zh": "第3项：公共场所静坐得分",
+          "unit": "score"
+        },
+        {
+          "key": "ess_item_4_score",
+          "label_zh": "第4项：连续乘车一小时得分",
+          "unit": "score"
+        },
+        {
+          "key": "ess_item_5_score",
+          "label_zh": "第5项：下午躺下休息得分",
+          "unit": "score"
+        },
+        {
+          "key": "ess_item_6_score",
+          "label_zh": "第6项：坐着交谈得分",
+          "unit": "score"
+        },
+        {
+          "key": "ess_item_7_score",
+          "label_zh": "第7项：无酒午餐后静坐得分",
+          "unit": "score"
+        },
+        {
+          "key": "ess_item_8_score",
+          "label_zh": "第8项：车在路上短暂停驶得分",
+          "unit": "score"
+        },
+        {
+          "key": "ess_total_score",
+          "label_zh": "ESS总分",
+          "unit": "score",
+          "note_zh": "八项等权相加；不输出疾病诊断或后来版本的轻中重分档。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1093/sleep/14.6.540",
+        "title": "A new method for measuring daytime sleepiness: the Epworth sleepiness scale.",
+        "title_zh": "测量日间嗜睡的新方法：Epworth嗜睡量表",
+        "journal": "Sleep",
+        "year": 1991
+      }
+    },
+    {
       "name": "evipedia",
       "kind": "tool",
       "tier": "tool",
@@ -9216,6 +11151,247 @@
         "title_zh": "面部皮肤的体细胞突变",
         "journal": "Nature Genetics",
         "year": 2023
+      }
+    },
+    {
+      "name": "fagerstrom-nicotine-dependence",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "尼古丁依赖与吸烟行为"
+      ],
+      "blurb_zh": "用六个吸烟习惯问题计算FTND尼古丁依赖总分和逐题得分。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Computes the six-item Fagerström Test for Nicotine Dependence (FTND) from a current cigarette smoker's answers, with item scores and the total. Use for FTND、尼古丁依赖、烟瘾评分 or comparing changes in questionnaire answers. Uses Heatherton et al. (1991) Table 3; does not assign severity bands or predict cessation success.",
+      "intents": [
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "population": {
+        "age_years": [
+          17,
+          77
+        ],
+        "note_zh": "加拿大Ontario Science Centre的当前吸烟志愿者；未用于非吸烟者、已戒烟者或其他尼古丁产品换算。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "current_cigarette_smoker",
+          "label_zh": "当前是否吸卷烟",
+          "aliases": [
+            "current cigarette smoker",
+            "目前吸卷烟"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "适用性确认，1=当前吸卷烟，0=不吸；只接受1，其他尼古丁产品不能折算成卷烟。此项不计分。"
+        },
+        {
+          "key": "time_to_first_cigarette_min",
+          "label_zh": "醒后第一支烟时间",
+          "aliases": [
+            "TTF",
+            "time to first cigarette",
+            "起床后第一支烟时间"
+          ],
+          "unit": "min",
+          "accept": {
+            "h": 60
+          },
+          "range": [
+            0,
+            1440
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "问卷第1题。填写醒来到第一支卷烟的整数分钟；小时按60换算。小数分钟不自动取整。上限为输入检查界限，不是论文适用性阈值。",
+          "unit_required": true
+        },
+        {
+          "key": "difficulty_refraining",
+          "label_zh": "禁烟场所是否难以忍住不吸烟",
+          "aliases": [
+            "difficulty refraining",
+            "forbidden smoking",
+            "禁烟场所难忍"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "问卷第2题。例如教堂、图书馆、电影院等禁止吸烟的地方。1=是，0=否；未知须补问。"
+        },
+        {
+          "key": "morning_cigarette_hardest",
+          "label_zh": "最不愿放弃的是否为晨起第一支烟",
+          "aliases": [
+            "morning cigarette hardest",
+            "hate to give up",
+            "晨起第一支最难放弃"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "问卷第3题。1=晨起第一支，0=其他任何一支；不是询问哪支最满足。"
+        },
+        {
+          "key": "cigarettes_per_day_count",
+          "label_zh": "每天吸卷烟支数",
+          "aliases": [
+            "CPD",
+            "cigarettes per day",
+            "日吸烟支数",
+            "每日卷烟数"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            1,
+            200
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "问卷第4题。数值为每日支数，unit=1表示计数，不是包/日或毫克；不做包数换算。填写整数，0不适用当前吸烟者。200是输入检查上限，不是研究阈值。"
+        },
+        {
+          "key": "smoke_more_after_waking",
+          "label_zh": "醒后最初几小时是否吸烟更频繁",
+          "aliases": [
+            "smoke more after waking",
+            "morning smoking",
+            "醒后吸烟更频繁"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "问卷第5题。与一天其余时间比较，1=是，0=否；未知须补问。"
+        },
+        {
+          "key": "smoke_when_ill_in_bed",
+          "label_zh": "病重到大部分时间卧床时是否仍吸烟",
+          "aliases": [
+            "smoke when ill in bed",
+            "smoke if ill",
+            "卧床仍吸烟"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "问卷第6题。1=是，0=否；未知须补问。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "unit": "a",
+          "accept": {},
+          "range": [
+            0,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "仅提示是否在研究17–77岁范围，不计分。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可省略；接受male/female或男/女，不计分。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "ftnd_score",
+          "label_zh": "FTND总分",
+          "unit": "score",
+          "note_zh": "六题相加，理论范围0–10；不添加原文未给出的严重度分档。"
+        },
+        {
+          "key": "q1_points",
+          "label_zh": "第1题得分",
+          "unit": "score"
+        },
+        {
+          "key": "q2_points",
+          "label_zh": "第2题得分",
+          "unit": "score"
+        },
+        {
+          "key": "q3_points",
+          "label_zh": "第3题得分",
+          "unit": "score"
+        },
+        {
+          "key": "q4_points",
+          "label_zh": "第4题得分",
+          "unit": "score"
+        },
+        {
+          "key": "q5_points",
+          "label_zh": "第5题得分",
+          "unit": "score"
+        },
+        {
+          "key": "q6_points",
+          "label_zh": "第6题得分",
+          "unit": "score"
+        }
+      ],
+      "paper": {
+        "doi": "10.1111/j.1360-0443.1991.tb01879.x",
+        "title": "The Fagerström Test for Nicotine Dependence: a revision of the Fagerström Tolerance Questionnaire.",
+        "title_zh": "Fagerström尼古丁依赖测试：对耐受问卷的修订",
+        "journal": "British journal of addiction",
+        "year": 1991
       }
     },
     {
@@ -9382,6 +11558,147 @@
         "title_zh": "临床生物年龄的前后差",
         "journal": "Nature Communications",
         "year": 2024
+      }
+    },
+    {
+      "name": "fib4-index",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "肝脏与代谢"
+      ],
+      "blurb_zh": "用年龄、肝酶和血小板计算脂肪肝成人的 FIB-4 纤维化指数。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. 根据年龄、AST、ALT 和血小板计算 FIB-4 指数，按 Shah 等成人非酒精性脂肪肝研究的切点分档。用于用户询问 FIB-4、脂肪肝的肝纤维化指标，或提供相关化验时；可展示指定化验值的数学情景，不输出个人患病概率或治疗目标。",
+      "intents": [
+        "lab_meaning"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "ast_u_l",
+          "label_zh": "天门冬氨酸氨基转移酶",
+          "aliases": [
+            "AST",
+            "SGOT",
+            "GOT",
+            "谷草转氨酶",
+            "门冬氨酸氨基转移酶",
+            "aspartate aminotransferase"
+          ],
+          "unit": "U/L",
+          "accept": {
+            "ukat/L": 60
+          },
+          "range": [
+            1,
+            20000
+          ],
+          "required": true,
+          "unit_required": true,
+          "from": "measurements"
+        },
+        {
+          "key": "alt_u_l",
+          "label_zh": "丙氨酸氨基转移酶",
+          "aliases": [
+            "ALT",
+            "SGPT",
+            "GPT",
+            "谷丙转氨酶",
+            "alanine aminotransferase"
+          ],
+          "unit": "U/L",
+          "accept": {
+            "ukat/L": 60
+          },
+          "range": [
+            1,
+            20000
+          ],
+          "required": true,
+          "unit_required": true,
+          "from": "measurements"
+        },
+        {
+          "key": "platelets_10e9_l",
+          "label_zh": "血小板计数",
+          "aliases": [
+            "PLT",
+            "血小板",
+            "platelet",
+            "platelets",
+            "platelet count"
+          ],
+          "unit": "10^9/L",
+          "accept": {
+            "10^3/uL": 1,
+            "/uL": 0.001
+          },
+          "range": [
+            1,
+            2000
+          ],
+          "required": true,
+          "unit_required": true,
+          "from": "measurements"
+        },
+        {
+          "key": "age_years",
+          "label_zh": "实足年龄",
+          "aliases": [
+            "age",
+            "年龄",
+            "Age at biopsy"
+          ],
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--age",
+          "note_zh": "年龄上限是软件防误填范围，论文未给出完整年龄范围；不是验证人群上限。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "fib4_index",
+          "label_zh": "FIB-4 指数",
+          "unit": "score"
+        },
+        {
+          "key": "fib4_category",
+          "label_zh": "表 5 分档"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/j.cgh.2009.05.033",
+        "title": "Comparison of noninvasive markers of fibrosis in patients with nonalcoholic fatty liver disease.",
+        "title_zh": "脂肪肝成人的 FIB-4 肝纤维化指数",
+        "journal": "Clinical Gastroenterology and Hepatology",
+        "year": 2009
       }
     },
     {
@@ -10348,6 +12665,235 @@
       }
     },
     {
+      "name": "frax-uk-risk-lookup",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "method",
+      "domains": [
+        "骨折",
+        "骨质疏松"
+      ],
+      "blurb_zh": "按年龄、性别和单一危险因素查英国模型的十年骨折概率，仅适用BMI为25的论文已印出年龄点。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Matches personal age, sex and a single clinical risk factor to the printed 2008 UK FRAX Table 2 ten-year major osteoporotic and hip fracture probabilities at BMI 25 without BMD. Use for a historical UK fracture-probability lookup when age is exactly 50, 60, 70 or 80 and all risk-factor answers are known. Rejects unsupported combinations and never interpolates or substitutes for the full FRAX calculator.",
+      "intents": [
+        "frailty_mortality"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "bmi_kg_m2",
+          "label_zh": "体质指数",
+          "unit": "kg/m^2",
+          "range": [
+            10,
+            80
+          ],
+          "aliases": [
+            "BMI",
+            "body mass index",
+            "体重指数"
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "note_zh": "10–80为输入合理性检查；查表仅接受恰为25，不取整。"
+        },
+        {
+          "key": "parental_hip_fracture",
+          "label_zh": "父母髋部骨折史",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "aliases": [
+            "parental history of hip fracture",
+            "parental hip fracture"
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "note_zh": "0=否，1=是；未知必须补充，不能按0处理。父亲或母亲的髋部骨折史。"
+        },
+        {
+          "key": "current_smoking",
+          "label_zh": "目前吸烟",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "aliases": [
+            "current smoking",
+            "current cigarette smoking",
+            "当前吸烟"
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "note_zh": "0=否，1=是；未知必须补充，不能按0处理。当前是否吸烟。"
+        },
+        {
+          "key": "high_alcohol",
+          "label_zh": "高酒精摄入分类",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "aliases": [
+            "high alcohol intake",
+            "alcohol intake >2 units daily",
+            "高酒精摄入"
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "note_zh": "0=否，1=是；未知必须补充，不能按0处理。表2行名为>2 units daily，方法段为平均每天3个及以上单位；需已按论文口径确认分类，本文未给出克数换算，不按杯数自行推断。"
+        },
+        {
+          "key": "rheumatoid_arthritis",
+          "label_zh": "类风湿关节炎",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "aliases": [
+            "rheumatoid arthritis",
+            "RA"
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "note_zh": "0=否，1=是；未知必须补充，不能按0处理。已有类风湿关节炎诊断，不等同于骨关节炎。"
+        },
+        {
+          "key": "oral_glucocorticoids",
+          "label_zh": "曾长期口服糖皮质激素",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "aliases": [
+            "oral glucocorticoids",
+            "ever long-term use of oral glucocorticoids",
+            "口服糖皮质激素史"
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "note_zh": "0=否，1=是；未知必须补充，不能按0处理。按病史确认曾长期口服使用；本文未将长期的时长阈值写死，不按药名猜测，不读取剂量或建议调整。"
+        },
+        {
+          "key": "previous_fragility_fracture",
+          "label_zh": "既往脆性骨折",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "aliases": [
+            "previous fragility fracture",
+            "prior fragility fracture",
+            "脆性骨折史"
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "note_zh": "0=否，1=是；未知必须补充，不能按0处理。由病历确认脆性骨折史，不把任意创伤性骨折自动归入。"
+        },
+        {
+          "key": "secondary_osteoporosis",
+          "label_zh": "其他继发性骨质疏松",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "aliases": [
+            "other secondary osteoporosis",
+            "其他原因骨质疏松"
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "note_zh": "0=否，1=是；未知必须补充，不能按0处理。适用性门槛：必须明确为0；表2未单列此项，不自动映射为类风湿关节炎。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "unit": "a",
+          "range": [
+            50,
+            80
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "aliases": [
+            "age",
+            "年龄（岁）"
+          ],
+          "accept": {},
+          "note_zh": "仅50、60、70、80这四个已印出年龄点。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "论文性别分组",
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "aliases": [
+            "sex",
+            "性别"
+          ],
+          "note_zh": "male或female，按论文男性/女性分组。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "major_osteoporotic_10y_pct",
+          "label_zh": "主要骨质疏松性骨折十年概率",
+          "unit": "%"
+        },
+        {
+          "key": "hip_fracture_10y_pct",
+          "label_zh": "髋部骨折十年概率",
+          "unit": "%"
+        }
+      ],
+      "paper": {
+        "doi": "10.1007/s00198-007-0543-5",
+        "title": "FRAX and the assessment of fracture probability in men and women from the UK.",
+        "title_zh": "FRAX与英国男性和女性骨折概率的评估",
+        "journal": "Osteoporosis International",
+        "year": 2008
+      }
+    },
+    {
       "name": "fruit-vegetable-risk-lookup",
       "kind": "paper",
       "tier": "A",
@@ -10540,6 +13086,253 @@
         "title_zh": "果蔬摄入量与心血管疾病、总癌症及全因死亡风险",
         "journal": "International Journal of Epidemiology",
         "year": 2017
+      }
+    },
+    {
+      "name": "gad-7",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "心理与社交"
+      ],
+      "blurb_zh": "用过去两周七项回答计算GAD-7焦虑症状总分、程度分档和筛查切点状态。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Calculates GAD-7 item scores, total, anxiety symptom severity and screening cutoff status from seven personal answers about the past two weeks. Use for GAD-7 scoring, 焦虑自评, 广泛性焦虑筛查 or 焦虑症状程度 when questionnaire responses are available.",
+      "intents": [],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "population": {
+        "age_years": [
+          18,
+          95
+        ],
+        "note_zh": "美国15个基层医疗诊所成年患者；本论文未验证中文译本或未成年人。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "gad7_item_1_score",
+          "label_zh": "感到紧张、焦虑或坐立不安",
+          "aliases": [
+            "GAD-7 第1题",
+            "GAD7_1",
+            "Feeling nervous, anxious or on edge"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半的天数，3几乎每天。必须为整数；不知道时保持缺失，不能用0代替。"
+        },
+        {
+          "key": "gad7_item_2_score",
+          "label_zh": "无法停止或控制担忧",
+          "aliases": [
+            "GAD-7 第2题",
+            "GAD7_2",
+            "Not being able to stop or control worrying"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半的天数，3几乎每天。必须为整数；不知道时保持缺失，不能用0代替。"
+        },
+        {
+          "key": "gad7_item_3_score",
+          "label_zh": "对各种事情担忧过多",
+          "aliases": [
+            "GAD-7 第3题",
+            "GAD7_3",
+            "Worrying too much about different things"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半的天数，3几乎每天。必须为整数；不知道时保持缺失，不能用0代替。"
+        },
+        {
+          "key": "gad7_item_4_score",
+          "label_zh": "难以放松",
+          "aliases": [
+            "GAD-7 第4题",
+            "GAD7_4",
+            "Trouble relaxing"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半的天数，3几乎每天。必须为整数；不知道时保持缺失，不能用0代替。"
+        },
+        {
+          "key": "gad7_item_5_score",
+          "label_zh": "烦躁不安，难以静坐",
+          "aliases": [
+            "GAD-7 第5题",
+            "GAD7_5",
+            "Being so restless that it is hard to sit still"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半的天数，3几乎每天。必须为整数；不知道时保持缺失，不能用0代替。"
+        },
+        {
+          "key": "gad7_item_6_score",
+          "label_zh": "容易烦恼或易怒",
+          "aliases": [
+            "GAD-7 第6题",
+            "GAD7_6",
+            "Becoming easily annoyed or irritable"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半的天数，3几乎每天。必须为整数；不知道时保持缺失，不能用0代替。"
+        },
+        {
+          "key": "gad7_item_7_score",
+          "label_zh": "感到害怕，仿佛会有可怕的事情发生",
+          "aliases": [
+            "GAD-7 第7题",
+            "GAD7_7",
+            "Feeling afraid as if something awful might happen"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半的天数，3几乎每天。必须为整数；不知道时保持缺失，不能用0代替。"
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "unit": "a",
+          "range": [
+            0,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "可选，只提示是否超出原研究18–95岁范围；0–120是输入防错范围。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选上下文，不进入计分；男/女/其他/未知或male/female/other/unknown。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "gad7_item_1_score",
+          "label_zh": "感到紧张、焦虑或坐立不安得分",
+          "unit": "score"
+        },
+        {
+          "key": "gad7_item_2_score",
+          "label_zh": "无法停止或控制担忧得分",
+          "unit": "score"
+        },
+        {
+          "key": "gad7_item_3_score",
+          "label_zh": "对各种事情担忧过多得分",
+          "unit": "score"
+        },
+        {
+          "key": "gad7_item_4_score",
+          "label_zh": "难以放松得分",
+          "unit": "score"
+        },
+        {
+          "key": "gad7_item_5_score",
+          "label_zh": "烦躁不安，难以静坐得分",
+          "unit": "score"
+        },
+        {
+          "key": "gad7_item_6_score",
+          "label_zh": "容易烦恼或易怒得分",
+          "unit": "score"
+        },
+        {
+          "key": "gad7_item_7_score",
+          "label_zh": "感到害怕，仿佛会有可怕的事情发生得分",
+          "unit": "score"
+        },
+        {
+          "key": "gad7_total_score",
+          "label_zh": "GAD-7总分",
+          "unit": "score"
+        },
+        {
+          "key": "anxiety_severity",
+          "label_zh": "焦虑症状程度",
+          "note_zh": "minimal=极轻微，mild=轻度，moderate=中度，severe=重度；是症状分档，不是疾病诊断。"
+        },
+        {
+          "key": "screening_threshold_status",
+          "label_zh": "筛查切点状态",
+          "note_zh": "at_or_above_cutoff=总分至少10分，below_cutoff=低于10分；均不表示确诊或排除疾病。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1001/archinte.166.10.1092",
+        "title": "A brief measure for assessing generalized anxiety disorder: the GAD-7.",
+        "title_zh": "GAD-7：广泛性焦虑症状简短问卷的验证",
+        "journal": "Archives of internal medicine",
+        "year": 2006
       }
     },
     {
@@ -11458,6 +14251,151 @@
         "title_zh": "器官年龄差",
         "journal": "Nature Aging",
         "year": 2024
+      }
+    },
+    {
+      "name": "genome-wide-polygenic-score",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "多基因评分",
+        "遗传易感性"
+      ],
+      "blurb_zh": "用个人基因型剂量计算五种常见病的原始多基因加权分数，要求位点齐全，不换算患病概率。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. 按 Khera 等的公开逐变异权重，从个人基因型剂量计算冠状动脉疾病、心房颤动、2 型糖尿病、炎症性肠病或乳腺癌的原始多基因分数。在用户提供基因型剂量并要求计算这些疾病的多基因评分时使用。检查坐标、等位基因与完整性，不把原始分数转换为个人患病概率。",
+      "intents": [
+        "gene_variant"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--genotypes",
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "population": {
+        "age_years": [
+          40,
+          69
+        ],
+        "note_zh": "UK Biobank 招募年龄；主要为白人英国祖源。乳腺癌分析限女性。原始分数可算不代表对其他祖源或年龄已校准。"
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "genotypes",
+          "label_zh": "个人单样本基因型剂量表",
+          "aliases": [
+            "基因型剂量",
+            "genotype dosage",
+            "imputed genotype"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--genotypes",
+          "note_zh": "CSV/TSV（可 gzip）：variant,dosage_allele,dosage_copies,unit。variant 为 hg19 染色体:位置:等位基因1:等位基因2；每个所需位点一行。单位 1 表示二倍体拷贝计数，不是百分比。"
+        },
+        {
+          "key": "dosage_copies",
+          "label_zh": "逐位点等位基因剂量",
+          "aliases": [
+            "dosage",
+            "DS",
+            "等位基因剂量",
+            "效应等位基因剂量"
+          ],
+          "unit": "1",
+          "accept": {
+            "1": 1
+          },
+          "range": [
+            0,
+            2
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "每行计数对应 dosage_allele；允许填补后的小数剂量。不接受概率百分比或基因型字符串。"
+        },
+        {
+          "key": "disease",
+          "label_zh": "要计算的疾病",
+          "required": true,
+          "from": "argument",
+          "flag": "--disease",
+          "note_zh": "cad、af、t2d、ibd 或 bc；每次计算一种。"
+        },
+        {
+          "key": "build",
+          "label_zh": "基因组坐标版本",
+          "required": true,
+          "from": "argument",
+          "flag": "--build",
+          "note_zh": "仅接受 hg19 或 GRCh37；不自动转换坐标或链方向。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "年龄",
+            "age"
+          ],
+          "unit": "a",
+          "accept": {
+            "a": 1
+          },
+          "range": [
+            0,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "note_zh": "只作适用范围说明，不进入加权公式。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "note_zh": "female 或 male；bc 必须提供 female，其他模型只作上下文。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "disease",
+          "label_zh": "所选疾病"
+        },
+        {
+          "key": "raw_score",
+          "label_zh": "原始多基因加权分数",
+          "unit": "score",
+          "note_zh": "全部已发布位点的剂量乘权重之和；不是概率、标准分或百分位。"
+        },
+        {
+          "key": "variants_scored",
+          "label_zh": "纳入计算的位点数",
+          "unit": "1"
+        },
+        {
+          "key": "extra_variants",
+          "label_zh": "输入中不属于所选模型的位点数",
+          "unit": "1"
+        }
+      ],
+      "paper": {
+        "doi": "10.1038/s41588-018-0183-z",
+        "title": "Genome-wide polygenic scores for common diseases identify individuals with risk equivalent to monogenic mutations.",
+        "title_zh": "常见病全基因组多基因评分识别风险接近单基因突变的个体",
+        "journal": "Nature Genetics",
+        "year": 2018
       }
     },
     {
@@ -13356,6 +16294,396 @@
       }
     },
     {
+      "name": "healthy-eating-index-2020",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "review",
+      "domains": [
+        "饮食",
+        "营养"
+      ],
+      "blurb_zh": "根据饮食记录的食物密度和供能比例计算HEI-2020总分与分项分，比较自定目标情景。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Computes Healthy Eating Index-2020 total and component scores from a person's prepared dietary densities, fatty-acid ratio, and energy percentages. Use for HEI-2020, 健康饮食指数, 饮食质量评分, or comparisons of recorded diets and user-supplied targets in people aged at least two years.",
+      "intents": [
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "total_fruits_density_ratio",
+          "label_zh": "总水果密度比",
+          "aliases": [
+            "Total Fruits",
+            "Total Fruits density ratio",
+            "总水果摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 cup equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。包括100%果汁。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "whole_fruits_density_ratio",
+          "label_zh": "完整水果密度比",
+          "aliases": [
+            "Whole Fruits",
+            "Whole Fruits density ratio",
+            "完整水果摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 cup equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。不含果汁，包含其他形式水果。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "total_vegetables_density_ratio",
+          "label_zh": "总蔬菜密度比",
+          "aliases": [
+            "Total Vegetables",
+            "Total Vegetables density ratio",
+            "总蔬菜摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 cup equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。包括豆、豌豆和扁豆；与深绿色蔬菜和豆类使用相同分母。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "greens_beans_density_ratio",
+          "label_zh": "深绿色蔬菜和豆类密度比",
+          "aliases": [
+            "Greens and Beans",
+            "Greens and Beans density ratio",
+            "深绿色蔬菜和豆类摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 cup equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。包括深绿色蔬菜及豆、豌豆和扁豆。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "whole_grains_density_ratio",
+          "label_zh": "全谷物密度比",
+          "aliases": [
+            "Whole Grains",
+            "Whole Grains density ratio",
+            "全谷物摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 oz equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。全谷物的盎司当量，不是食物重量盎司。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "dairy_density_ratio",
+          "label_zh": "乳制品密度比",
+          "aliases": [
+            "Dairy",
+            "Dairy density ratio",
+            "乳制品摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 cup equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。包括奶、酸奶、奶酪及强化豆饮料。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "total_protein_density_ratio",
+          "label_zh": "总蛋白质食物密度比",
+          "aliases": [
+            "Total Protein Foods",
+            "Total Protein Foods density ratio",
+            "总蛋白质食物摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 oz equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。包括豆、豌豆和扁豆；是蛋白质食物当量，不是营养素蛋白质克数。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "seafood_plant_density_ratio",
+          "label_zh": "海鲜和植物蛋白质食物密度比",
+          "aliases": [
+            "Seafood and Plant Proteins",
+            "Seafood and Plant Proteins density ratio",
+            "海鲜和植物蛋白质食物摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 oz equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。包括海鲜、坚果、种子、非饮料豆制品以及豆、豌豆、扁豆。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "fatty_acids_ratio",
+          "label_zh": "不饱和与饱和脂肪酸比",
+          "aliases": [
+            "Fatty Acids"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "单位1表示质量比。(多不饱和脂肪酸+单不饱和脂肪酸)/饱和脂肪酸，同期摄入质量比；分母必须大于零。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "refined_grains_density_ratio",
+          "label_zh": "精制谷物密度比",
+          "aliases": [
+            "Refined Grains",
+            "Refined Grains density ratio",
+            "精制谷物摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 oz equiv. per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。精制谷物盎司当量，不是食物重量盎司。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "sodium_density_ratio",
+          "label_zh": "钠密度比",
+          "aliases": [
+            "Sodium",
+            "Sodium density ratio",
+            "钠摄入密度比"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            50
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "无量纲密度比 = 已计算的摄入密度 / (1 gram per 1,000 kcal)；数字与论文该密度的数值相同。单位列填1（比值），不是把杯、盎司或克当作无量纲物理单位。钠而非食盐；不是血钠、尿钠或全天钠克数。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "added_sugars_energy_pct",
+          "label_zh": "添加糖供能比例",
+          "aliases": [
+            "Added Sugars"
+          ],
+          "unit": "%",
+          "accept": {
+            "1": 100
+          },
+          "range": [
+            0,
+            100
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "单位%表示总能量百分数；接受1表示0至1的供能分数，乘100精确换算。添加糖占总能量百分比，不是总糖、糖克数或糖占食物重量比例。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "saturated_fats_energy_pct",
+          "label_zh": "饱和脂肪供能比例",
+          "aliases": [
+            "Saturated Fats"
+          ],
+          "unit": "%",
+          "accept": {
+            "1": 100
+          },
+          "range": [
+            0,
+            100
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "单位%表示总能量百分数；接受1表示0至1的供能分数，乘100精确换算。饱和脂肪占总能量百分比，不是占总脂肪比例。分母为同一记录期的全部能量。范围仅用于输入排错，不是临床界值。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "年龄",
+            "age"
+          ],
+          "unit": "a",
+          "accept": {},
+          "range": [
+            2,
+            120
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "至少2周岁；120为工具输入排错上限，非论文适用年龄上限。年龄不参与评分。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选背景，不参与评分；所有性别使用同一组评分标准。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "hei_total_score",
+          "label_zh": "HEI-2020总分",
+          "unit": "score",
+          "note_zh": "13项之和；不赋予未经论文定义的优良差类别。"
+        },
+        {
+          "key": "total_fruits_score",
+          "label_zh": "总水果得分",
+          "unit": "score"
+        },
+        {
+          "key": "whole_fruits_score",
+          "label_zh": "完整水果得分",
+          "unit": "score"
+        },
+        {
+          "key": "total_vegetables_score",
+          "label_zh": "总蔬菜得分",
+          "unit": "score"
+        },
+        {
+          "key": "greens_beans_score",
+          "label_zh": "深绿色蔬菜和豆类得分",
+          "unit": "score"
+        },
+        {
+          "key": "whole_grains_score",
+          "label_zh": "全谷物得分",
+          "unit": "score"
+        },
+        {
+          "key": "dairy_score",
+          "label_zh": "乳制品得分",
+          "unit": "score"
+        },
+        {
+          "key": "total_protein_score",
+          "label_zh": "总蛋白质食物得分",
+          "unit": "score"
+        },
+        {
+          "key": "seafood_plant_score",
+          "label_zh": "海鲜和植物蛋白质食物得分",
+          "unit": "score"
+        },
+        {
+          "key": "fatty_acids_score",
+          "label_zh": "不饱和与饱和脂肪酸比得分",
+          "unit": "score"
+        },
+        {
+          "key": "refined_grains_score",
+          "label_zh": "精制谷物得分",
+          "unit": "score"
+        },
+        {
+          "key": "sodium_score",
+          "label_zh": "钠得分",
+          "unit": "score"
+        },
+        {
+          "key": "added_sugars_score",
+          "label_zh": "添加糖供能比例得分",
+          "unit": "score"
+        },
+        {
+          "key": "saturated_fats_score",
+          "label_zh": "饱和脂肪供能比例得分",
+          "unit": "score"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/j.jand.2023.05.015",
+        "title": "Healthy Eating Index-2020: Review and Update Process to Reflect the Dietary Guidelines for Americans,2020-2025.",
+        "title_zh": "健康饮食指数2020：对应美国膳食指南的复核和更新过程",
+        "journal": "Journal of the Academy of Nutrition and Dietetics",
+        "year": 2023
+      }
+    },
+    {
       "name": "hemispheric-brain-age",
       "kind": "paper",
       "tier": "B",
@@ -14352,6 +17680,221 @@
       }
     },
     {
+      "name": "insomnia-severity-index",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "method",
+      "domains": [
+        "睡眠"
+      ],
+      "blurb_zh": "用过去两周七项失眠自评分计算ISI总分及严重程度筛查分档。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Calculates the Insomnia Severity Index total and published severity band from seven completed self-report item scores covering the last two weeks. Use when a person supplies ISI responses or asks to score their insomnia questionnaire. Produces a Chinese report with input checks and screening limits.",
+      "intents": [
+        "wearable_sleep"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "population": {
+        "age_years": [
+          17,
+          84
+        ],
+        "note_zh": "两个失眠临床样本的观察年龄并集：研究1为17–82岁，研究2为55–84岁；不是一般人群诊断效能验证，也非中文译本验证。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "sleep_onset_score",
+          "label_zh": "入睡困难",
+          "aliases": [
+            "Difficulty falling asleep",
+            "Initial",
+            "ISI 1a",
+            "入睡困难"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            4
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "图1第1a项；按过去两周严重程度填0至4分，0无、1轻、2中、3重、4很重。"
+        },
+        {
+          "key": "sleep_maintenance_score",
+          "label_zh": "睡眠维持困难",
+          "aliases": [
+            "Difficulty staying asleep",
+            "Middle",
+            "ISI 1b",
+            "睡眠维持困难"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            4
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "图1第1b项；按过去两周严重程度填0至4分，0无、1轻、2中、3重、4很重。"
+        },
+        {
+          "key": "early_awakening_score",
+          "label_zh": "早醒",
+          "aliases": [
+            "Problem waking up too early",
+            "Terminal",
+            "ISI 1c",
+            "早醒"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            4
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "图1第1c项；按过去两周严重程度填0至4分，0无、1轻、2中、3重、4很重。"
+        },
+        {
+          "key": "sleep_dissatisfaction_score",
+          "label_zh": "对睡眠的不满意程度",
+          "aliases": [
+            "Satisfaction",
+            "ISI 2",
+            "睡眠满意度",
+            "睡眠不满意度"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            4
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "图1第2项；0非常满意，4非常不满意，中间保留1、2、3原始得分；不反向再计分。"
+        },
+        {
+          "key": "daily_interference_score",
+          "label_zh": "日间功能干扰",
+          "aliases": [
+            "Interference",
+            "ISI 3",
+            "日间功能干扰"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            4
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "图1第3项；睡眠问题对日间功能的干扰：0无、1一点、2一些、3多、4非常多。"
+        },
+        {
+          "key": "noticeability_score",
+          "label_zh": "自觉他人能察觉的生活质量影响",
+          "aliases": [
+            "Noticeability",
+            "ISI 4",
+            "他人可察觉程度"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            4
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "图1第4项；本人判断他人能否察觉睡眠问题对自己生活质量的损害：0完全不能、1几乎不能、2一些、3多、4非常多；不是家属代填。"
+        },
+        {
+          "key": "sleep_distress_score",
+          "label_zh": "对睡眠问题的担忧或苦恼",
+          "aliases": [
+            "Distress",
+            "Worried",
+            "ISI 5",
+            "睡眠困扰",
+            "担忧程度"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            4
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "图1第5项；担忧或苦恼程度：0无、1一点、2一些、3多、4非常多。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "unit": "a",
+          "range": [
+            0,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "可选背景，仅用于提示研究年龄范围；0–120是输入防错范围，不是临床切点。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选男/女/其他/未知或male/female/other/unknown；不改变得分。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "isi_total_score",
+          "label_zh": "ISI总分",
+          "unit": "score"
+        },
+        {
+          "key": "isi_category",
+          "label_zh": "ISI严重程度筛查分档",
+          "note_zh": "no_clinically_significant_insomnia=未达临床显著分档；subthreshold_insomnia=阈下；moderate_insomnia=中度；severe_insomnia=重度。不是诊断。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/s1389-9457(00)00065-4",
+        "title": "Validation of the Insomnia Severity Index as an outcome measure for insomnia research.",
+        "title_zh": "失眠严重程度指数作为失眠研究结局指标的验证",
+        "journal": "Sleep medicine",
+        "year": 2001
+      }
+    },
+    {
       "name": "insulin-igf-pten-longevity",
       "kind": "paper",
       "tier": "C",
@@ -14382,6 +17925,417 @@
         "title_zh": "胰岛素通路里的磷酸酶变体",
         "journal": "Nature Communications",
         "year": 2021
+      }
+    },
+    {
+      "name": "interheart-waist-hip-tertiles",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "case_control",
+      "domains": [
+        "腰臀比",
+        "心血管"
+      ],
+      "blurb_zh": "用腰围、臀围和性别计算腰臀比及研究三分位组，并查看该组心梗关联。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Calculates waist-to-hip ratio from personal circumferences, applies the sex-specific INTERHEART control-derived tertiles, and looks up the corresponding population myocardial-infarction association. Use for 腰臀比、腰围臀围、INTERHEART 腹部肥胖分组. Reports exact cutpoints as unassigned boundaries and supports user-supplied measurement scenarios.",
+      "intents": [
+        "body_fat_waist"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "waist_cm",
+          "label_zh": "腰围",
+          "aliases": [
+            "腰部周长",
+            "Waist",
+            "Waist circumference",
+            "WC"
+          ],
+          "unit": "cm",
+          "accept": {
+            "m": 100,
+            "mm": 0.1,
+            "in": 2.54
+          },
+          "range": [
+            30,
+            250
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "范围为软件质量检查，不是论文切点；肋缘与髂嵴之间最窄处裸腹周长。"
+        },
+        {
+          "key": "hip_cm",
+          "label_zh": "臀围",
+          "aliases": [
+            "臀部周长",
+            "Hip",
+            "Hip circumference",
+            "HC"
+          ],
+          "unit": "cm",
+          "accept": {
+            "m": 100,
+            "mm": 0.1,
+            "in": 2.54
+          },
+          "range": [
+            30,
+            250
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "范围为软件质量检查，不是论文切点；臀部最宽处薄衣外周长，与腰围同次测量。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "论文性别分层",
+          "aliases": [
+            "性别",
+            "Sex"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--sex",
+          "note_zh": "male/female/男/女；选择论文男女切点，不默认未知性别。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄上下文",
+          "aliases": [
+            "年龄",
+            "Age"
+          ],
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--age",
+          "note_zh": "可选，仅作上下文；成人软件检查范围，不是论文推导年龄上下限。不参与分组或风险校准。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "waist_hip_ratio",
+          "label_zh": "腰臀比",
+          "unit": "1"
+        },
+        {
+          "key": "tertile",
+          "label_zh": "研究三分位组序号",
+          "unit": "1",
+          "note_zh": "1/2/3；精确切点处为 null。"
+        },
+        {
+          "key": "category",
+          "label_zh": "研究分组或边界状态"
+        },
+        {
+          "key": "category_or",
+          "label_zh": "该组人群心梗比值比",
+          "unit": "1",
+          "note_zh": "表 3 完全调整、男女合并关联，相对于第1组；不是个人概率。"
+        },
+        {
+          "key": "category_or_ci_low",
+          "label_zh": "人群 OR 的99%置信下限",
+          "unit": "1",
+          "note_zh": "参照组或切点处为 null。"
+        },
+        {
+          "key": "category_or_ci_high",
+          "label_zh": "人群 OR 的99%置信上限",
+          "unit": "1",
+          "note_zh": "参照组或切点处为 null。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/s0140-6736(04)17018-9",
+        "title": "Effect of potentially modifiable risk factors associated with myocardial infarction in 52 countries (the INTERHEART study): case-control study.",
+        "title_zh": "可改变因素与心肌梗死的关联：INTERHEART 跨国病例对照研究",
+        "journal": "Lancet (London, England)",
+        "year": 2004
+      }
+    },
+    {
+      "name": "ipaq-activity-score",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "method",
+      "domains": [
+        "体力活动问卷"
+      ],
+      "blurb_zh": "按过去七天的活动天数、时长和步行速度，计算 IPAQ 短表的每周加权活动量。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Computes the pace-specific short IPAQ weekly activity score from recalled activity days, duration, and walking pace. Use for a personal activity questionnaire readout or comparison of repeated questionnaires using the same recall period and scoring branch. Reports Chinese component scores and a total, with sitting time kept separate.",
+      "intents": [
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "population": {
+        "age_years": [
+          18,
+          65
+        ],
+        "note_zh": "正文用于成年人人群监测，主要为城市便利样本；不外推至儿童或高龄成人。"
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "walking_days",
+          "label_zh": "步行活动天数",
+          "aliases": [
+            "walking days",
+            "WDAY",
+            "步行天数"
+          ],
+          "unit": "d",
+          "range": [
+            0,
+            7
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去七天中的活动天数，必须为整数；8/9 等不知道或拒答编码不能作为天数。此处 d 是一周内的天数，不是每日活动时长。"
+        },
+        {
+          "key": "walking_min",
+          "label_zh": "步行活动日平均时长",
+          "aliases": [
+            "walking minutes",
+            "WDMIN",
+            "步行分钟"
+          ],
+          "unit": "min",
+          "accept": {
+            "h": 60
+          },
+          "unit_required": true,
+          "range": [
+            0,
+            960
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "在有此活动的日子平均花费的分钟数；只计每次持续至少10分钟的活动，不是全周总分钟。零活动须天数和时长均明确为零，不将缺项补零。"
+        },
+        {
+          "key": "moderate_days",
+          "label_zh": "中等强度活动活动天数",
+          "aliases": [
+            "moderate days",
+            "MDAY",
+            "中等强度活动天数"
+          ],
+          "unit": "d",
+          "range": [
+            0,
+            7
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去七天中的活动天数，必须为整数；8/9 等不知道或拒答编码不能作为天数。此处 d 是一周内的天数，不是每日活动时长。"
+        },
+        {
+          "key": "moderate_min",
+          "label_zh": "中等强度活动活动日平均时长",
+          "aliases": [
+            "moderate minutes",
+            "MDMIN",
+            "中等强度活动分钟"
+          ],
+          "unit": "min",
+          "accept": {
+            "h": 60
+          },
+          "unit_required": true,
+          "range": [
+            0,
+            960
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "在有此活动的日子平均花费的分钟数；只计每次持续至少10分钟的活动，不是全周总分钟。零活动须天数和时长均明确为零，不将缺项补零。"
+        },
+        {
+          "key": "vigorous_days",
+          "label_zh": "高强度活动活动天数",
+          "aliases": [
+            "vigorous days",
+            "VDAY",
+            "高强度活动天数"
+          ],
+          "unit": "d",
+          "range": [
+            0,
+            7
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去七天中的活动天数，必须为整数；8/9 等不知道或拒答编码不能作为天数。此处 d 是一周内的天数，不是每日活动时长。"
+        },
+        {
+          "key": "vigorous_min",
+          "label_zh": "高强度活动活动日平均时长",
+          "aliases": [
+            "vigorous minutes",
+            "VDMIN",
+            "高强度活动分钟"
+          ],
+          "unit": "min",
+          "accept": {
+            "h": 60
+          },
+          "unit_required": true,
+          "range": [
+            0,
+            960
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "在有此活动的日子平均花费的分钟数；只计每次持续至少10分钟的活动，不是全周总分钟。零活动须天数和时长均明确为零，不将缺项补零。"
+        },
+        {
+          "key": "sitting_weekday_min",
+          "label_zh": "工作日坐姿时长",
+          "aliases": [
+            "sitting on a weekday",
+            "SDMIN",
+            "工作日久坐分钟"
+          ],
+          "unit": "min",
+          "accept": {
+            "h": 60
+          },
+          "unit_required": true,
+          "range": [
+            0,
+            960
+          ],
+          "required": false,
+          "from": "measurements",
+          "note_zh": "可选的工作日平均坐姿分钟，包含清醒时躺卧；不外推到全周，不进入活动量总分。"
+        },
+        {
+          "key": "walking_pace",
+          "label_zh": "自报步行速度",
+          "aliases": [
+            "walking pace",
+            "步行速度"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--walking-pace",
+          "note_zh": "slow、moderate、vigorous 三种自报速度；不按公里/小时推断。本技能仅实现论文按速度计分分支。"
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "unit": "a",
+          "range": [
+            18,
+            65
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "仅核对正文适用范围，不参与算式；附录封面15–69岁不作为验证范围。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别背景",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选 male/female，不影响计算。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "walking_met_min_week",
+          "label_zh": "步行每周加权活动量",
+          "unit": "MET·min/week"
+        },
+        {
+          "key": "moderate_met_min_week",
+          "label_zh": "中等强度每周加权活动量",
+          "unit": "MET·min/week"
+        },
+        {
+          "key": "vigorous_met_min_week",
+          "label_zh": "高强度每周加权活动量",
+          "unit": "MET·min/week"
+        },
+        {
+          "key": "total_met_min_week",
+          "label_zh": "合计每周加权活动量",
+          "unit": "MET·min/week"
+        },
+        {
+          "key": "walking_pace",
+          "label_zh": "本次采用的步行速度",
+          "note_zh": "slow / moderate / vigorous"
+        },
+        {
+          "key": "sitting_weekday_min",
+          "label_zh": "工作日平均坐姿时长",
+          "unit": "min",
+          "note_zh": "未提供为 null，不进入总分。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1249/01.mss.0000078924.61453.fb",
+        "title": "International physical activity questionnaire: 12-country reliability and validity.",
+        "title_zh": "国际体力活动问卷：十二国信度与效度研究",
+        "journal": "Medicine and Science in Sports and Exercise",
+        "year": 2003
       }
     },
     {
@@ -14565,6 +18519,104 @@
         "title_zh": "核纤层半胱氨酸与干细胞命运",
         "journal": "Nature Metabolism",
         "year": 2026
+      }
+    },
+    {
+      "name": "ldl-exposure-risk-reduction",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "consensus",
+      "domains": [
+        "心血管与血脂"
+      ],
+      "blurb_zh": "按 LDL 胆固醇下降量与持续年数估计相对心血管风险下降。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Uses the EAS LDL exposure-duration equation to estimate proportional ASCVD risk reduction from a person's absolute LDL-C reduction and years of sustained exposure. Triggers on LDL降幅、降胆固醇持续年数、降低LDL的相对获益、LDL exposure duration and relative cardiovascular risk reduction. Compares user-supplied target scenarios without recommending treatment or estimating absolute event risk.",
+      "intents": [
+        "lab_meaning",
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "ldl_reduction_mmol_l",
+          "label_zh": "LDL-C绝对下降量",
+          "aliases": [
+            "LDL-C reduction",
+            "absolute LDL-C reduction",
+            "LDL cholesterol reduction",
+            "低密度脂蛋白胆固醇下降量",
+            "LDL-C降幅",
+            "ΔLDL-C reduction"
+          ],
+          "unit": "mmol/L",
+          "accept": {
+            "umol/L": 0.001
+          },
+          "range": [
+            0,
+            3.5
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需给出基线减降低后的LDL-C，或明确的假设下降量；不是单次LDL-C浓度，也不是百分比。仅支持摩尔浓度单位，不按论文粗略的mg/dL括号值换算。范围限于表2的最大下降量，0代表没有下降的对照情景。"
+        },
+        {
+          "key": "duration_years",
+          "label_zh": "持续年数",
+          "aliases": [
+            "duration of treatment exposure",
+            "duration",
+            "years of treatment",
+            "LDL降低持续年数"
+          ],
+          "unit": "a",
+          "range": [
+            5,
+            40
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "持续较低LDL-C的总年数，不是实足年龄；限表2展示的5至40年，允许区间内小数年。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "relative_risk_reduction_pct",
+          "label_zh": "相对风险下降（情景估计）",
+          "unit": "%"
+        },
+        {
+          "key": "relative_risk",
+          "label_zh": "相对风险（情景估计）",
+          "unit": "1"
+        }
+      ],
+      "paper": {
+        "doi": "10.1093/eurheartj/ehx144",
+        "title": "Low-density lipoproteins cause atherosclerotic cardiovascular disease. 1. Evidence from genetic, epidemiologic, and clinical studies. A consensus statement from the European Atherosclerosis Society Consensus Panel.",
+        "title_zh": "LDL 暴露时间与心血管相对风险下降",
+        "journal": "European Heart Journal",
+        "year": 2017
       }
     },
     {
@@ -28063,6 +32115,407 @@
       }
     },
     {
+      "name": "mifflin-st-jeor-ree",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "体重与代谢",
+        "静息能量消耗"
+      ],
+      "blurb_zh": "用体重、身高、年龄和性别估算静息能量消耗，并查看自定体重目标代入方程后的变化。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Estimates resting energy expenditure from weight, height, age, and sex using the original and simplified Mifflin–St Jeor equations. Use when a healthy adult asks about resting calorie expenditure, the Mifflin equation, or how a self-selected weight scenario changes the equation's estimate. Reports in Chinese and distinguishes REE from total daily energy needs.",
+      "intents": [
+        "lab_meaning",
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "population": {
+        "age_years": [
+          19,
+          78
+        ],
+        "note_zh": "美国RENO Diet-Heart Study健康成人；女性20–76岁，男性正文19–78岁；未作独立外部验证。极端体重及患病、妊娠哺乳情境不在本研究验证范围。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "weight_kg",
+          "label_zh": "体重",
+          "aliases": [
+            "Weight",
+            "body weight",
+            "体质量",
+            "体重(kg)"
+          ],
+          "unit": "kg",
+          "accept": {
+            "g": 0.001,
+            "lb": 0.45359237
+          },
+          "range": [
+            25,
+            350
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "当前实测体重，不用理想体重或调整体重。范围是输入错误检查，不是已验证人群范围。"
+        },
+        {
+          "key": "height_cm",
+          "label_zh": "身高",
+          "aliases": [
+            "Height",
+            "body height",
+            "身高(cm)"
+          ],
+          "unit": "cm",
+          "accept": {
+            "m": 100,
+            "mm": 0.1,
+            "in": 2.54
+          },
+          "range": [
+            120,
+            230
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "Age",
+            "实足年龄"
+          ],
+          "unit": "a",
+          "range": [
+            19,
+            78
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "允许小数年；超出总体研究年龄范围停止计算。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "方程使用的性别",
+          "aliases": [
+            "Sex",
+            "性别"
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "male/男 或 female/女；按论文二分类系数，不推断未知类别。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "ree_original_kcal_d",
+          "label_zh": "静息能量消耗（原式）",
+          "unit": "kcal/d"
+        },
+        {
+          "key": "ree_simplified_kcal_d",
+          "label_zh": "静息能量消耗（简化式）",
+          "unit": "kcal/d"
+        }
+      ],
+      "paper": {
+        "doi": "10.1093/ajcn/51.2.241",
+        "title": "A new predictive equation for resting energy expenditure in healthy individuals.",
+        "title_zh": "健康成人静息能量消耗预测方程",
+        "journal": "The American Journal of Clinical Nutrition",
+        "year": 1990
+      }
+    },
+    {
+      "name": "mini-mental-state",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "method",
+      "domains": [
+        "认知与脑"
+      ],
+      "blurb_zh": "用施测者记录的 MMSE 各项得分计算两部分小计与总分，不作痴呆诊断。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. 汇总施测者已记录的原版 Mini-Mental State（MMSE）各项得分，生成中文小计与总分报告。适用于用户提供完整 MMSE 分项记录并要求核算分数；不自动施测、不判读作答，也不作痴呆诊断。",
+      "intents": [
+        "cognition_dementia"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "time_orientation_score",
+          "label_zh": "时间定向得分",
+          "aliases": [
+            "时间定向力",
+            "orientation to time"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "附录第 196 页时间定向小计。 仅接受整数分。"
+        },
+        {
+          "key": "place_orientation_score",
+          "label_zh": "地点定向得分",
+          "aliases": [
+            "地点定向力",
+            "orientation to place"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "附录第 196 页地点定向小计。 仅接受整数分。"
+        },
+        {
+          "key": "registration_score",
+          "label_zh": "即刻记忆得分",
+          "aliases": [
+            "即刻回忆",
+            "registration"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "只用首次复述得分；后续学习成功不能改写首次得分。 仅接受整数分。"
+        },
+        {
+          "key": "attention_score",
+          "label_zh": "注意与计算得分",
+          "aliases": [
+            "注意力和计算力",
+            "attention and calculation"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "使用施测者按原文选择的一个任务得分，不能相加或取两种任务的较高分。 仅接受整数分。"
+        },
+        {
+          "key": "recall_score",
+          "label_zh": "延迟回忆得分",
+          "aliases": [
+            "回忆能力",
+            "recall"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "只有先前已学会全部记忆材料才能有意义地测回忆。 仅接受整数分。"
+        },
+        {
+          "key": "naming_score",
+          "label_zh": "命名得分",
+          "aliases": [
+            "命名能力",
+            "naming"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            2
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "由施测者记录命名小计。 仅接受整数分。"
+        },
+        {
+          "key": "repetition_score",
+          "label_zh": "复述得分",
+          "aliases": [
+            "语言复述",
+            "repetition"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "由施测者按一次尝试记录。 仅接受整数分。"
+        },
+        {
+          "key": "command_score",
+          "label_zh": "三步指令得分",
+          "aliases": [
+            "三级命令",
+            "3-stage command"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "由施测者记录正确完成部分的合计。 仅接受整数分。"
+        },
+        {
+          "key": "reading_score",
+          "label_zh": "阅读执行得分",
+          "aliases": [
+            "阅读理解",
+            "reading"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "由施测者记录阅读并执行的得分。 仅接受整数分。"
+        },
+        {
+          "key": "writing_score",
+          "label_zh": "书写得分",
+          "aliases": [
+            "书写能力",
+            "writing"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "由施测者判定句子是否符合原文标准。 仅接受整数分。"
+        },
+        {
+          "key": "copying_score",
+          "label_zh": "图形复制得分",
+          "aliases": [
+            "结构能力",
+            "copying"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "由施测者判定图形是否符合原文标准。 仅接受整数分。"
+        },
+        {
+          "key": "registration_learned",
+          "label_zh": "记忆材料已全部学会",
+          "aliases": [
+            "all registration items learned"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "施测者确认值：1=在原文允许的学习尝试内全部学会，0=未全部学会；0 或未知时停止计算。二元编码为接口约定，不计入得分。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "part_one_score",
+          "label_zh": "第一部分得分",
+          "unit": "score"
+        },
+        {
+          "key": "part_two_score",
+          "label_zh": "第二部分得分",
+          "unit": "score"
+        },
+        {
+          "key": "mmse_total_score",
+          "label_zh": "MMSE 总分",
+          "unit": "score"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/0022-3956(75)90026-6",
+        "title": "\"Mini-mental state\". A practical method for grading the cognitive state of patients for the clinician.",
+        "title_zh": "简易精神状态检查：供临床医生量化患者认知状态的实用方法",
+        "journal": "Journal of Psychiatric Research",
+        "year": 1975
+      }
+    },
+    {
       "name": "mitophagy-inducers-alzheimers",
       "kind": "paper",
       "tier": "C",
@@ -31002,6 +35455,250 @@
         "title_zh": "感染后的旁分泌衰老",
         "journal": "Nature Aging",
         "year": 2022
+      }
+    },
+    {
+      "name": "phq-9",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "心理健康"
+      ],
+      "blurb_zh": "用过去两周的九项问卷得分计算PHQ-9总分与抑郁症状严重度分档。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Calculates PHQ-9 total and depressive symptom severity from one adult's nine item scores for the past two weeks. Use for PHQ-9 scoring, 抑郁筛查, 九项抑郁问卷, or recording repeated symptom assessments. Separately highlights any nonzero response to item nine for timely human support without diagnosing depression or grading suicide risk.",
+      "intents": [
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "phq9_q1_score",
+          "label_zh": "PHQ-9第1题：做事缺乏兴趣或乐趣",
+          "aliases": [
+            "PHQ-9 item 1",
+            "PHQ9 Q1",
+            "PHQ-9第1题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q2_score",
+          "label_zh": "PHQ-9第2题：情绪低落、抑郁或绝望",
+          "aliases": [
+            "PHQ-9 item 2",
+            "PHQ9 Q2",
+            "PHQ-9第2题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q3_score",
+          "label_zh": "PHQ-9第3题：难以入睡、睡眠中断或睡得过多",
+          "aliases": [
+            "PHQ-9 item 3",
+            "PHQ9 Q3",
+            "PHQ-9第3题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q4_score",
+          "label_zh": "PHQ-9第4题：疲倦或缺乏精力",
+          "aliases": [
+            "PHQ-9 item 4",
+            "PHQ9 Q4",
+            "PHQ-9第4题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q5_score",
+          "label_zh": "PHQ-9第5题：食欲差或进食过量",
+          "aliases": [
+            "PHQ-9 item 5",
+            "PHQ9 Q5",
+            "PHQ-9第5题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q6_score",
+          "label_zh": "PHQ-9第6题：对自己失望、觉得失败或让自己或家人失望",
+          "aliases": [
+            "PHQ-9 item 6",
+            "PHQ9 Q6",
+            "PHQ-9第6题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q7_score",
+          "label_zh": "PHQ-9第7题：难以集中注意力",
+          "aliases": [
+            "PHQ-9 item 7",
+            "PHQ9 Q7",
+            "PHQ-9第7题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q8_score",
+          "label_zh": "PHQ-9第8题：别人可察觉的动作或说话迟缓，或比平常明显坐立不安",
+          "aliases": [
+            "PHQ-9 item 8",
+            "PHQ9 Q8",
+            "PHQ-9第8题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "phq9_q9_score",
+          "label_zh": "PHQ-9第9题：觉得不如死去，或想到以某种方式伤害自己",
+          "aliases": [
+            "PHQ-9 item 9",
+            "PHQ9 Q9",
+            "PHQ-9第9题"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "过去两周：0完全没有，1有几天，2超过一半天数，3几乎每天；只收整数选项得分，不接受天数或总分。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "成人使用；18岁为研究纳入下限，120岁仅为输入错误防护上限，不是论文样本最大年龄。未提供时由调用方确认成人。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选男/女/其他/未知或male/female/other/unknown，不参与计分。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "phq9_total_score",
+          "label_zh": "PHQ-9总分",
+          "unit": "score"
+        },
+        {
+          "key": "phq9_severity",
+          "label_zh": "抑郁症状严重度分档",
+          "note_zh": "minimal极少、mild轻度、moderate中度、moderately_severe中重度、severe重度；不代表诊断。"
+        },
+        {
+          "key": "item9_followup_needed",
+          "label_zh": "第九题需进一步了解",
+          "unit": "1",
+          "note_zh": "1表示第九题非零，0表示回答为零；这是支持提示标记，不是自杀风险等级。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1046/j.1525-1497.2001.016009606.x",
+        "title": "The PHQ-9: validity of a brief depression severity measure.",
+        "title_zh": "PHQ-9简短抑郁症状严重度量表的效度验证",
+        "journal": "Journal of General Internal Medicine",
+        "year": 2001
       }
     },
     {
@@ -34749,6 +39446,212 @@
         "title_zh": "视网膜年龄差",
         "journal": "npj Digital Medicine",
         "year": 2025
+      }
+    },
+    {
+      "name": "sarc-f",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "肌少症与身体功能"
+      ],
+      "blurb_zh": "用提物、走路、起身、爬楼和跌倒问卷计算SARC-F肌少症风险筛查分数。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Calculates the standard SARC-F symptom screening score from five personal questionnaire responses. Use for SARC-F scoring, sarcopenia screening, or questions about lifting, walking, rising, stair climbing and falls. Reports component points, total score and screening category in Chinese.",
+      "intents": [
+        "frailty_mortality"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "strength_score",
+          "label_zh": "提举重物困难程度",
+          "aliases": [
+            "Strength",
+            "力量",
+            "提举重物"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            2
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "提举或搬运10磅物品：0=无困难，1=有些困难，2=很困难或无法完成。 只填整数；未知须补问，不得当作0。"
+        },
+        {
+          "key": "walking_score",
+          "label_zh": "室内步行困难程度",
+          "aliases": [
+            "Assistance walking",
+            "行走辅助",
+            "步行困难"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            2
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "走过一个房间：0=无困难，1=有些困难，2=很困难、使用助具或无法在无人帮助时完成；任一2分条件成立即填2。 只填整数；未知须补问，不得当作0。"
+        },
+        {
+          "key": "chair_score",
+          "label_zh": "椅子或床起身困难程度",
+          "aliases": [
+            "Rise from a chair",
+            "起身",
+            "从椅子起立"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            2
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "从椅子或床起身转移：0=无困难，1=有些困难，2=很困难、使用助具或无法在无人帮助时完成；任一2分条件成立即填2。 只填整数；未知须补问，不得当作0。"
+        },
+        {
+          "key": "stairs_score",
+          "label_zh": "爬楼梯困难程度",
+          "aliases": [
+            "Climb stairs",
+            "爬楼梯",
+            "登阶"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            2
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "爬一段10级台阶：0=无困难，1=有些困难，2=很困难或无法完成。 只填整数；未知须补问，不得当作0。"
+        },
+        {
+          "key": "falls_past_year_count",
+          "label_zh": "过去一年跌倒次数",
+          "aliases": [
+            "falls in the past year",
+            "number of falls",
+            "一年跌倒次数"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            10000
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "填过去一年实际跌倒次数，不是该项得分，也不是平衡困难。只接受非负整数；10000为软件防误填上限，并非论文阈值。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "age"
+          ],
+          "unit": "a",
+          "accept": {
+            "years": 1
+          },
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "可省略；仅作背景。18–120为软件成人输入范围，不代表论文验证年龄范围。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "aliases": [
+            "sex"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可省略；male/男/1或female/女/0，仅作背景。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "strength_score",
+          "label_zh": "提举重物困难程度得分",
+          "unit": "1"
+        },
+        {
+          "key": "walking_score",
+          "label_zh": "室内步行困难程度得分",
+          "unit": "1"
+        },
+        {
+          "key": "chair_score",
+          "label_zh": "椅子或床起身困难程度得分",
+          "unit": "1"
+        },
+        {
+          "key": "stairs_score",
+          "label_zh": "爬楼梯困难程度得分",
+          "unit": "1"
+        },
+        {
+          "key": "falls_score",
+          "label_zh": "跌倒项目得分",
+          "unit": "1"
+        },
+        {
+          "key": "sarc_f_score",
+          "label_zh": "SARC-F总分",
+          "unit": "1"
+        },
+        {
+          "key": "screening_category",
+          "label_zh": "SARC-F筛查分层",
+          "note_zh": "总分≥4为筛查阳性，<4为筛查阴性；不能确诊或排除肌少症。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1002/jcsm.12048",
+        "title": "SARC-F: a symptom score to predict persons with sarcopenia at risk for poor functional outcomes.",
+        "title_zh": "SARC-F：识别肌少症相关不良功能结局风险的症状评分",
+        "journal": "Journal of Cachexia, Sarcopenia and Muscle",
+        "year": 2016
       }
     },
     {
@@ -38979,6 +43882,179 @@
       }
     },
     {
+      "name": "smoking-cessation-mortality-lookup",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "吸烟",
+        "死亡风险",
+        "戒烟"
+      ],
+      "blurb_zh": "按男性当前年龄、吸烟史及戒烟年龄，查英国医生历史队列的年死亡率和戒烟组近似寿命差。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. 按男性当前年龄、吸烟史和戒烟年龄匹配英国医生队列已发表的死亡率与戒烟组近似寿命差。用于询问吸烟史对应的历史队列死亡率、不同戒烟年龄的研究结果；不预测个人死亡概率或剩余寿命，不用于女性、电子烟或混合烟草模式。",
+      "intents": [
+        "frailty_mortality"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "population": {
+        "age_years": [
+          35,
+          84
+        ],
+        "note_zh": "表5的整岁年龄35–84（运行接受35≤年龄<85）；1900–1930年出生的英国男性医生，1951–2001年观察，仅匹配历史队列，不是现代人群校准。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "smoking_history_code",
+          "label_zh": "吸烟史编码",
+          "aliases": [
+            "吸烟史",
+            "smoking history code",
+            "smoking status code"
+          ],
+          "unit": "1",
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "人工核实问卷后编码：0终生不吸烟；1持续仅吸卷烟；2曾持续仅吸卷烟现已戒烟；3其他/混合/复吸/间歇模式（不支持，会退出3）。不接受小数，不可从笼统的当前吸烟或曾吸烟推断卷烟专用模式。"
+        },
+        {
+          "key": "quit_age_years",
+          "label_zh": "戒烟年龄",
+          "aliases": [
+            "停止吸烟年龄",
+            "age stopped smoking",
+            "age at smoking cessation",
+            "quit age"
+          ],
+          "unit": "a",
+          "accept": {
+            "mo": 0.08333333333333333
+          },
+          "range": [
+            0,
+            120
+          ],
+          "required": false,
+          "from": "measurements",
+          "note_zh": "只在吸烟史编码2时必填，必须≤当前年龄。0–120是录入合理范围；实际查表仅支持25≤戒烟年龄<65。未戒烟者不填，不用0占位。"
+        },
+        {
+          "key": "age",
+          "label_zh": "当前年龄",
+          "aliases": [
+            "年龄",
+            "attained age",
+            "age"
+          ],
+          "unit": "a",
+          "range": [
+            35,
+            85
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "岁；运行另拒绝85岁，上界为85岁生日之前，不按四舍五入分组。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "aliases": [
+            "sex",
+            "性别"
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "仅male可用；female或未知不套用男性队列。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "attained_age_band",
+          "label_zh": "达到年龄分组",
+          "note_zh": "表5年龄行；上界按下一生日之前处理。"
+        },
+        {
+          "key": "smoking_history_group",
+          "label_zh": "吸烟史分组",
+          "note_zh": "仅支持论文中的不吸烟和持续仅吸卷烟模式。"
+        },
+        {
+          "key": "quit_age_band",
+          "label_zh": "戒烟年龄分组",
+          "note_zh": "仅已戒烟者输出，其他为null。"
+        },
+        {
+          "key": "cohort_annual_deaths_per_1000",
+          "label_zh": "匹配组的队列年死亡率",
+          "note_zh": "每千名男性的年死亡率；均值来自两个五岁年龄组，不是个人概率；未印单元为null。",
+          "unit": "deaths/1000 men/year"
+        },
+        {
+          "key": "cohort_observed_deaths",
+          "label_zh": "匹配单元的队列死亡数",
+          "note_zh": "原表括号内队列死亡数；不是个人预测事件数。",
+          "unit": "1"
+        },
+        {
+          "key": "never_smoker_annual_deaths_per_1000",
+          "label_zh": "终生不吸烟参照组年死亡率",
+          "note_zh": "同一表5年龄行的历史队列参考。",
+          "unit": "deaths/1000 men/year"
+        },
+        {
+          "key": "continuing_smoker_annual_deaths_per_1000",
+          "label_zh": "持续吸卷烟参照组年死亡率",
+          "note_zh": "同一表5年龄行的历史队列参考。",
+          "unit": "deaths/1000 men/year"
+        },
+        {
+          "key": "printed_smoker_vs_never_ratio",
+          "label_zh": "原表持续吸卷烟与不吸烟的死亡率比",
+          "note_zh": "直接使用表5最右列，非戒烟者风险比；不对已四舍五入的死亡率相除。",
+          "unit": "1"
+        },
+        {
+          "key": "cohort_approx_life_years_gained",
+          "label_zh": "对应戒烟组的队列近似寿命差",
+          "note_zh": "图4正文相对持续吸烟的终生平均寿命差概括；不是从当前年龄起的寿命增加或个人获益。仅已戒烟者输出。",
+          "unit": "a"
+        }
+      ],
+      "paper": {
+        "doi": "10.1136/bmj.38142.554479.ae",
+        "title": "Mortality in relation to smoking: 50 years' observations on male British doctors.",
+        "title_zh": "吸烟与死亡率：英国男性医生的五十年随访",
+        "journal": "BMJ (Clinical research ed.)",
+        "year": 2004
+      }
+    },
+    {
       "name": "spatial-mapping-senolytic-targeting",
       "kind": "paper",
       "tier": "C",
@@ -39113,6 +44189,247 @@
         "title_zh": "表观遗传随机成分",
         "journal": "Nature Aging",
         "year": 2024
+      }
+    },
+    {
+      "name": "stop-bang",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "method",
+      "domains": [
+        "睡眠与呼吸"
+      ],
+      "blurb_zh": "用打鼾、白天疲倦、目击呼吸暂停、高血压及体型年龄信息计算原版STOP和STOP-Bang筛查分档。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Calculates the original 2008 STOP and STOP-Bang affirmative-answer scores and binary obstructive sleep apnea screening categories from personal questionnaire answers, BMI, neck circumference, age and sex. Use for STOP、STOP-Bang、打鼾、 睡眠呼吸暂停筛查 or an adult preoperative screening readout.",
+      "intents": [
+        "wearable_sleep"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "snoring_binary",
+          "label_zh": "大声打鼾",
+          "aliases": [
+            "Snoring",
+            "打鼾"
+          ],
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "打鼾声是否超过说话声，或关门后仍能听到；1是，0否。"
+        },
+        {
+          "key": "tiredness_binary",
+          "label_zh": "白天经常疲倦或困倦",
+          "aliases": [
+            "Tired",
+            "Tiredness",
+            "白天疲倦"
+          ],
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "白天是否经常疲劳、倦怠或困倦；1是，0否。"
+        },
+        {
+          "key": "observed_apnea_binary",
+          "label_zh": "他人目击睡眠中停止呼吸",
+          "aliases": [
+            "Observed apnea",
+            "Observed",
+            "目击呼吸暂停"
+          ],
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "是否有人看到你睡眠中停止呼吸；1是，0否。不知道不能当作否。"
+        },
+        {
+          "key": "hypertension_binary",
+          "label_zh": "有高血压或正在接受高血压治疗",
+          "aliases": [
+            "High blood pressure",
+            "Hypertension",
+            "高血压"
+          ],
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "已知高血压或正在接受高血压治疗均填1，否则填0；不能用某次正常血压代替回答。"
+        },
+        {
+          "key": "bmi_kg_m2",
+          "label_zh": "体质指数",
+          "aliases": [
+            "BMI",
+            "Body mass index",
+            "体重指数"
+          ],
+          "unit": "kg/m^2",
+          "range": [
+            10,
+            100
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "提供本人BMI；10–100为输入防错范围，不是论文风险切点。"
+        },
+        {
+          "key": "neck_circumference_cm",
+          "label_zh": "颈围",
+          "aliases": [
+            "Neck circumference",
+            "Neck size"
+          ],
+          "unit": "cm",
+          "range": [
+            15,
+            80
+          ],
+          "accept": {
+            "mm": 0.1,
+            "m": 100,
+            "in": 2.54
+          },
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "论文由工作人员测量颈围；不以S/M/L衣领尺码推算。15–80 cm为输入防错范围。"
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "aliases": [
+            "Age",
+            "年龄"
+          ],
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "岁；18岁为研究最低纳入年龄，120岁是技术防错上限，不是验证样本最大年龄。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "原问卷性别项",
+          "aliases": [
+            "Sex",
+            "Gender",
+            "性别"
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "male/female 或 男/女；原论文二元男性项，未知或无法套用时不自动归零。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "snoring_score",
+          "label_zh": "打鼾项",
+          "unit": "score"
+        },
+        {
+          "key": "tiredness_score",
+          "label_zh": "白天疲倦项",
+          "unit": "score"
+        },
+        {
+          "key": "observed_apnea_score",
+          "label_zh": "目击呼吸暂停项",
+          "unit": "score"
+        },
+        {
+          "key": "hypertension_score",
+          "label_zh": "高血压项",
+          "unit": "score"
+        },
+        {
+          "key": "bmi_score",
+          "label_zh": "BMI项",
+          "unit": "score"
+        },
+        {
+          "key": "age_score",
+          "label_zh": "年龄项",
+          "unit": "score"
+        },
+        {
+          "key": "neck_score",
+          "label_zh": "颈围项",
+          "unit": "score"
+        },
+        {
+          "key": "male_score",
+          "label_zh": "男性项",
+          "unit": "score"
+        },
+        {
+          "key": "stop_score",
+          "label_zh": "STOP肯定项总分",
+          "unit": "score"
+        },
+        {
+          "key": "stop_bang_score",
+          "label_zh": "STOP-Bang肯定项总分",
+          "unit": "score"
+        },
+        {
+          "key": "stop_category",
+          "label_zh": "STOP风险档",
+          "note_zh": "high=高风险，low=低风险；2008原版二档筛查分类。"
+        },
+        {
+          "key": "stop_bang_category",
+          "label_zh": "STOP-Bang风险档",
+          "note_zh": "high=高风险，low=低风险；2008原版二档筛查分类。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1097/aln.0b013e31816d83e4",
+        "title": "STOP questionnaire: a tool to screen patients for obstructive sleep apnea.",
+        "title_zh": "STOP问卷：阻塞性睡眠呼吸暂停筛查工具",
+        "journal": "Anesthesiology",
+        "year": 2008
       }
     },
     {
@@ -39433,6 +44750,576 @@
         "title_zh": "葫芦巴碱记录",
         "journal": "Nature Metabolism",
         "year": 2024
+      }
+    },
+    {
+      "name": "ucla-loneliness-scale-v3",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "method",
+      "domains": [
+        "心理与社交"
+      ],
+      "blurb_zh": "用UCLA第三版完整问卷的原始回答计算孤独感总分，逐题显示反向计分。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Calculates the UCLA Loneliness Scale Version 3 total and item scores from a person's complete original questionnaire responses. Use for UCLA第三版孤独感量表、 孤独感计分 or scoring an already completed 20-item UCLA V3 questionnaire. Shows reverse scoring and explains the result in Chinese without diagnostic cutoffs.",
+      "intents": [],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "ucla_v3_item_01_response_score",
+          "label_zh": "UCLA第三版第1题原始回答",
+          "aliases": [
+            "UCLA V3 Q1",
+            "UCLA Loneliness Scale Version 3 item 1",
+            "UCLA第三版第1题",
+            "Q1"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_02_response_score",
+          "label_zh": "UCLA第三版第2题原始回答",
+          "aliases": [
+            "UCLA V3 Q2",
+            "UCLA Loneliness Scale Version 3 item 2",
+            "UCLA第三版第2题",
+            "Q2"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_03_response_score",
+          "label_zh": "UCLA第三版第3题原始回答",
+          "aliases": [
+            "UCLA V3 Q3",
+            "UCLA Loneliness Scale Version 3 item 3",
+            "UCLA第三版第3题",
+            "Q3"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_04_response_score",
+          "label_zh": "UCLA第三版第4题原始回答",
+          "aliases": [
+            "UCLA V3 Q4",
+            "UCLA Loneliness Scale Version 3 item 4",
+            "UCLA第三版第4题",
+            "Q4"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_05_response_score",
+          "label_zh": "UCLA第三版第5题原始回答",
+          "aliases": [
+            "UCLA V3 Q5",
+            "UCLA Loneliness Scale Version 3 item 5",
+            "UCLA第三版第5题",
+            "Q5"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_06_response_score",
+          "label_zh": "UCLA第三版第6题原始回答",
+          "aliases": [
+            "UCLA V3 Q6",
+            "UCLA Loneliness Scale Version 3 item 6",
+            "UCLA第三版第6题",
+            "Q6"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_07_response_score",
+          "label_zh": "UCLA第三版第7题原始回答",
+          "aliases": [
+            "UCLA V3 Q7",
+            "UCLA Loneliness Scale Version 3 item 7",
+            "UCLA第三版第7题",
+            "Q7"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_08_response_score",
+          "label_zh": "UCLA第三版第8题原始回答",
+          "aliases": [
+            "UCLA V3 Q8",
+            "UCLA Loneliness Scale Version 3 item 8",
+            "UCLA第三版第8题",
+            "Q8"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_09_response_score",
+          "label_zh": "UCLA第三版第9题原始回答",
+          "aliases": [
+            "UCLA V3 Q9",
+            "UCLA Loneliness Scale Version 3 item 9",
+            "UCLA第三版第9题",
+            "Q9"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_10_response_score",
+          "label_zh": "UCLA第三版第10题原始回答",
+          "aliases": [
+            "UCLA V3 Q10",
+            "UCLA Loneliness Scale Version 3 item 10",
+            "UCLA第三版第10题",
+            "Q10"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_11_response_score",
+          "label_zh": "UCLA第三版第11题原始回答",
+          "aliases": [
+            "UCLA V3 Q11",
+            "UCLA Loneliness Scale Version 3 item 11",
+            "UCLA第三版第11题",
+            "Q11"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_12_response_score",
+          "label_zh": "UCLA第三版第12题原始回答",
+          "aliases": [
+            "UCLA V3 Q12",
+            "UCLA Loneliness Scale Version 3 item 12",
+            "UCLA第三版第12题",
+            "Q12"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_13_response_score",
+          "label_zh": "UCLA第三版第13题原始回答",
+          "aliases": [
+            "UCLA V3 Q13",
+            "UCLA Loneliness Scale Version 3 item 13",
+            "UCLA第三版第13题",
+            "Q13"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_14_response_score",
+          "label_zh": "UCLA第三版第14题原始回答",
+          "aliases": [
+            "UCLA V3 Q14",
+            "UCLA Loneliness Scale Version 3 item 14",
+            "UCLA第三版第14题",
+            "Q14"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_15_response_score",
+          "label_zh": "UCLA第三版第15题原始回答",
+          "aliases": [
+            "UCLA V3 Q15",
+            "UCLA Loneliness Scale Version 3 item 15",
+            "UCLA第三版第15题",
+            "Q15"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_16_response_score",
+          "label_zh": "UCLA第三版第16题原始回答",
+          "aliases": [
+            "UCLA V3 Q16",
+            "UCLA Loneliness Scale Version 3 item 16",
+            "UCLA第三版第16题",
+            "Q16"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_17_response_score",
+          "label_zh": "UCLA第三版第17题原始回答",
+          "aliases": [
+            "UCLA V3 Q17",
+            "UCLA Loneliness Scale Version 3 item 17",
+            "UCLA第三版第17题",
+            "Q17"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_18_response_score",
+          "label_zh": "UCLA第三版第18题原始回答",
+          "aliases": [
+            "UCLA V3 Q18",
+            "UCLA Loneliness Scale Version 3 item 18",
+            "UCLA第三版第18题",
+            "Q18"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_19_response_score",
+          "label_zh": "UCLA第三版第19题原始回答",
+          "aliases": [
+            "UCLA V3 Q19",
+            "UCLA Loneliness Scale Version 3 item 19",
+            "UCLA第三版第19题",
+            "Q19"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "ucla_v3_item_20_response_score",
+          "label_zh": "UCLA第三版第20题原始回答",
+          "aliases": [
+            "UCLA V3 Q20",
+            "UCLA Loneliness Scale Version 3 item 20",
+            "UCLA第三版第20题",
+            "Q20"
+          ],
+          "unit": "score",
+          "range": [
+            1,
+            4
+          ],
+          "accept": {},
+          "required": true,
+          "from": "measurements",
+          "group": "questionnaire",
+          "note_zh": "依表1原题序：1=从不Never，2=很少Rarely，3=有时Sometimes，4=总是Always。填写原始回答，不要预先反向计分；不接受旧版或短版题号。"
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "unit": "a",
+          "range": [
+            0,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "可选上下文，不改变分数；0–120岁只用于输入错误防护，不表示论文验证了所有年龄。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选上下文，不改变分数；男/女/其他/未知或male/female/other/unknown。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "ucla_v3_total_score",
+          "label_zh": "UCLA第三版孤独感总分",
+          "unit": "score",
+          "note_zh": "20题按表1计分后求和，理论范围20–80分，越高表示自报孤独感越强；不设诊断分档。"
+        },
+        {
+          "key": "item_01_score",
+          "label_zh": "第1题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_02_score",
+          "label_zh": "第2题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_03_score",
+          "label_zh": "第3题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_04_score",
+          "label_zh": "第4题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_05_score",
+          "label_zh": "第5题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_06_score",
+          "label_zh": "第6题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_07_score",
+          "label_zh": "第7题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_08_score",
+          "label_zh": "第8题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_09_score",
+          "label_zh": "第9题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_10_score",
+          "label_zh": "第10题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_11_score",
+          "label_zh": "第11题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_12_score",
+          "label_zh": "第12题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_13_score",
+          "label_zh": "第13题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_14_score",
+          "label_zh": "第14题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_15_score",
+          "label_zh": "第15题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_16_score",
+          "label_zh": "第16题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_17_score",
+          "label_zh": "第17题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_18_score",
+          "label_zh": "第18题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_19_score",
+          "label_zh": "第19题计分后得分",
+          "unit": "score"
+        },
+        {
+          "key": "item_20_score",
+          "label_zh": "第20题计分后得分",
+          "unit": "score"
+        }
+      ],
+      "paper": {
+        "doi": "10.1207/s15327752jpa6601_2",
+        "title": "UCLA Loneliness Scale (Version 3): reliability, validity, and factor structure.",
+        "title_zh": "UCLA第三版孤独感量表的信度、效度与因子结构",
+        "journal": "Journal of Personality Assessment",
+        "year": 1996
       }
     },
     {
