@@ -4,7 +4,7 @@
 
 1. **只填用户说过或资料里写明的事实。** 没提到的不填；引擎会把依赖它的注意事项标为 `unknown`，并在 `missing_facts` 里列出，宿主据此追问。只要还有 avoid 或 caution 级的注意事项因缺事实而无法判定，倾向就是 `needs_facts`（还缺关键事实），不会给出"可以考虑"。
 2. **否定句照样是事实。** "已排除缺铁""没有慢性病""不吃药"表示相应项不存在：疾病和用药填空列表（`--no-conditions`、`--no-medications`），是非项填 `no`。只有用户明确表示"没有其他疾病/用药"时才填空列表；只说"没有糖尿病"时，应把已知的其他疾病列出，不能据此推断没有其他疾病。
-3. **数值带单位填写。** 数值可以按本清单的单位直接填，也可以连同报告上的单位一起交给引擎换算（`--fact ferritin=120 ng/mL`）。引擎只换算下表列出的单位，其他单位不使用该数值并在 `notes` 中说明，不会猜测。
+3. **数值带单位填写。** 超出合理范围的数值（如把 g/dL 的血红蛋白 13 当作 g/L）不使用并在 `notes` 中提示；"1,200" 这类可能是千位分隔也可能是小数逗号的写法不使用；是非项只认是/否，"不确定"按未知处理。 数值可以按本清单的单位直接填，也可以连同报告上的单位一起交给引擎换算（`--fact ferritin=120 ng/mL`）。引擎只换算下表列出的单位，其他单位不使用该数值并在 `notes` 中说明，不会猜测。
 4. **剂量只填用户自己说的。** 用"数值 + 单位 + 频次"填写，引擎换算为每周毫克数后与说明书或已发表人体试验的范围比较。引擎从不建议剂量。
 5. **诊断名称按定义归类。** 用户的说法（"肾不好""血糖高""心梗放过支架"）由宿主对照下面的定义判断归入哪一项；拿不准时不填，并向用户确认。引擎也接受常见的中英文名称（如 stroke、脑梗、肝硬化、华法林、二甲双胍，见 `tools/lk/advise.py` 的 `SYNONYMS`），以及较宽的词（见下文"较宽的词怎样读"）。**无法识别的词不会被忽略**：只要病史（或用药）列表里有一个词引擎不认识，依赖病史（或用药）的所有核对项都按未知处理，并在 `notes` 中写明。
 6. **有些病况由数值直接推出**，阈值都有出处（规则表 `thresholds` 一节）：年龄 <18 岁为 child_or_adolescent（≥18 岁即不是）；成人 BMI <18.5 为 underweight、≥25 为 overweight_or_obesity（WHO）；15–65 岁男性血红蛋白 <130 g/L、非妊娠女性 <120 g/L、孕妇 <105 g/L 为 anaemia（WHO 2024）；20 岁及以上铁蛋白 <15 µg/L 为 iron_deficiency（WHO 2020）；血清总钙 >2.60 mmol/L 为 hypercalcaemia（MSD 手册）。数值只用来推出"有"，不用来推出"没有"（年龄除外）。性别为男性时，pregnant 与 breastfeeding 自动按"否"处理，不再追问。
@@ -152,9 +152,11 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | calcineurin_inhibitor | 钙调磷酸酶抑制剂：环孢素、他克莫司 |
 | glucocorticoid | 全身用糖皮质激素：泼尼松、甲泼尼龙、地塞米松 |
 | strong_cyp3a4_inhibitor | 强效 CYP3A4 抑制剂（说明书列举）：酮康唑、伏立康唑、伊曲康唑、红霉素、泰利霉素、克拉霉素、利托那韦 |
-| cyp3a4_inhibitor | 中效或弱效 CYP3A4 抑制剂：地尔硫䓬、维拉帕米、氟康唑、尼卡地平、西咪替丁、大量西柚汁；强度不清楚时向医生或药师确认，不要猜 |
+| cyp3a4_inhibitor | CYP3A4 抑制剂，强度不清楚（引擎把"是否强效"按未知处理） |
+| moderate_cyp3a4_inhibitor | 中效或弱效 CYP3A4 抑制剂：地尔硫䓬、维拉帕米、氟康唑、尼卡地平、西咪替丁、大量西柚汁 |
 | strong_cyp3a4_inducer | 强效 CYP3A4 诱导剂：利福平、利福布汀、卡马西平、苯妥英、苯巴比妥 |
-| cyp3a4_inducer | 中效或弱效 CYP3A4 诱导剂：圣约翰草、利福喷丁等 |
+| cyp3a4_inducer | CYP3A4 诱导剂，强度不清楚（引擎把"是否强效"按未知处理） |
+| moderate_cyp3a4_inducer | 中效或弱效 CYP3A4 诱导剂：圣约翰草、利福喷丁等 |
 | qt_prolonging_drug | 延长 QT 间期的药：胺碘酮、索他洛尔、美沙酮、部分抗精神病药和大环内酯类 |
 | acid_reducer | 抑酸药：质子泵抑制剂（奥美拉唑等）、H2 受体拮抗剂 |
 | statin | 他汀类 |
@@ -228,7 +230,9 @@ longevity advise rapamycin --input facts.json        # 与 MCP 工具 advise_int
 | myocardial_infarction（心梗）/ angina（心绞痛） | 有 coronary_heart_disease；是否近期事件、是否不稳定型心绞痛未知 |
 | diabetes（糖尿病，未说类型） | 1 型、2 型都未知 |
 | cancer_history | 是否仍在活动期、是否乳腺癌/前列腺癌/激素敏感肿瘤都未知 |
-| breast_cancer | 是否激素敏感未知 |
+| active_cancer（癌症，未说部位） | 是否乳腺癌、前列腺癌、激素敏感肿瘤未知 |
+| breast_cancer / prostate_cancer | 是否激素敏感（乳腺癌）、是否仍在活动期未知 |
+| cyp3a4_inhibitor / cyp3a4_inducer（未说强度） | 是否强效未知；填 moderate_ 开头的词表示确定不是强效 |
 | copd / emphysema / chronic_bronchitis，吸入用呼吸系统药物 | 有 chronic_lung_disease |
 | hypertension | 是否 uncontrolled_hypertension 未知（填上血压数值可以判断数值规则） |
 | cirrhosis | 同时有 liver_disease；反过来，liver_disease 是否为肝硬化未知 |

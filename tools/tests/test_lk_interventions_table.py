@@ -145,3 +145,25 @@ def test_vitamin_d_in_pregnancy_uses_the_upper_level():
     assert "vitamin_d.pregnancy_above_label" in gaps(low) and applying(low, "caution") == set()
     high = run(intervention="维生素D", **preg, dose={"value": 5000, "unit": "IU", "per": "day"})
     assert "vitamin_d.dose_above_ul" in applying(high, "caution")
+
+
+def test_adversarial_review_findings():
+    """Each case came from an adversarial review: a fact that is not known must never read as absent."""
+    woman = {**HEALTHY_FULL, "sex": "female", "pregnant": False, "breastfeeding": False}
+    cancer = run(intervention="resveratrol", **{**woman, "conditions": ["癌症"]})
+    assert {c["id"] for c in cancer["checks"] if c["applies"] == "unknown"} >= {"resveratrol.breast_cancer", "resveratrol.hormone_sensitive"}
+    prostate = run(intervention="testosterone", **{**HEALTHY_FULL, "age": 60, "conditions": ["前列腺癌"]})
+    assert "testosterone.active_cancer_hypercalcaemia" in {c["id"] for c in prostate["checks"] if c["applies"] == "unknown"}
+    unsure = run(intervention="intermittent fasting", **{**woman, "pregnant": "不确定", "age": 40, "bmi": 23})
+    assert "pregnant" in unsure["missing_facts"] and unsure["lean"] != "reasonable_to_consider"
+    generic = run(intervention="rapamycin", **{**HEALTHY, "age": 60, "medications": ["CYP3A4 inhibitor"]})
+    assert "rapamycin.cyp3a4_inhibitor" in {c["id"] for c in generic["checks"] if c["applies"] == "unknown"}
+    diuretic = run(intervention="sauna", **{**HEALTHY_FULL, "medications": ["利尿剂"]})
+    assert "sauna.antihypertensive" in {c["id"] for c in diuretic["checks"] if c["applies"] == "unknown"}
+    blank = run(intervention="热量限制", **{**HEALTHY_FULL, "conditions": [""]})
+    assert "conditions" in blank["missing_facts"] or blank["lean"] != "reasonable_to_consider"
+    comma, _ = advise.facts_from({"measurements": [{"item": "ferritin", "value": "1,200", "unit": "ng/mL"}]})
+    assert "ferritin" not in comma
+    assert run(intervention="heparin")["status"] == "not_in_table" and run(intervention="抗雌激素治疗")["status"] == "not_in_table"
+    low_unit, notes = advise.facts_from({"hemoglobin": 13})
+    assert "hemoglobin" not in low_unit and any("outside" in n for n in notes)

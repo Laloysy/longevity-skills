@@ -85,7 +85,7 @@ MEDICATIONS = ("insulin", "sulfonylurea", "sglt2_inhibitor", "anticoagulant", "a
                "calcineurin_inhibitor", "orlistat", "lithium", "carbonic_anhydrase_inhibitor",
                "cyp3a4_substrate",
                # 2026-11-30: the labels grade strong and moderate/weak CYP3A4 modulators differently
-               "strong_cyp3a4_inhibitor", "strong_cyp3a4_inducer",
+               "strong_cyp3a4_inhibitor", "strong_cyp3a4_inducer", "moderate_cyp3a4_inhibitor", "moderate_cyp3a4_inducer",
                # used by survival-v2 (clinical_v2.MEDICATION_TERMS); read here through TERMS
                "oral_antidiabetic", "dpp4_inhibitor", "ace_inhibitor", "arb", "beta_blocker", "calcium_channel_blocker",
                "loop_diuretic", "antianginal", "nitrate", "inhaled_respiratory", "bronchodilator",
@@ -106,7 +106,6 @@ TERMS: Dict[str, Dict[str, Tuple[str, ...]]] = {
     "coronary_heart_disease": {"may_be": ("unstable_angina", "recent_cardiac_event")},
     "diabetes": {"may_be": ("type_1_diabetes", "type_2_diabetes")},
     "cancer_history": {"may_be": ("active_cancer", "breast_cancer", "prostate_cancer", "hormone_sensitive_cancer")},
-    "breast_cancer": {"may_be": ("hormone_sensitive_cancer",)},
     "copd": {"is": ("chronic_lung_disease",)},
     "emphysema": {"is": ("chronic_lung_disease",)},
     "chronic_bronchitis": {"is": ("chronic_lung_disease",)},
@@ -122,8 +121,18 @@ TERMS: Dict[str, Dict[str, Tuple[str, ...]]] = {
     "on_dialysis": {"is": ("chronic_kidney_disease",)},
     "sleep_apnoea": {"may_be": ("untreated_sleep_apnoea",)},
     "untreated_sleep_apnoea": {"is": ("sleep_apnoea",)},
-    "underweight": {},
-    # medicines
+    "active_cancer": {"may_be": ("breast_cancer", "prostate_cancer", "hormone_sensitive_cancer")},
+    "breast_cancer": {"may_be": ("hormone_sensitive_cancer", "active_cancer")},
+    "prostate_cancer": {"may_be": ("active_cancer",)},
+    "hormone_sensitive_cancer": {"may_be": ("breast_cancer", "active_cancer")},
+    # medicines. "cyp3a4_inhibitor" / "cyp3a4_inducer" without a strength may be strong; the moderate/weak terms say
+    # it is not strong ("is_not"), so the label's avoid rule for strong ones does not stay unknown for them
+    "cyp3a4_inhibitor": {"may_be": ("strong_cyp3a4_inhibitor",)},
+    "cyp3a4_inducer": {"may_be": ("strong_cyp3a4_inducer",)},
+    "strong_cyp3a4_inhibitor": {"is": ("cyp3a4_inhibitor",)},
+    "strong_cyp3a4_inducer": {"is": ("cyp3a4_inducer",)},
+    "moderate_cyp3a4_inhibitor": {"is": ("cyp3a4_inhibitor",), "is_not": ("strong_cyp3a4_inhibitor",)},
+    "moderate_cyp3a4_inducer": {"is": ("cyp3a4_inducer",), "is_not": ("strong_cyp3a4_inducer",)},
     "ace_inhibitor": {"is": ("antihypertensive",)},
     "arb": {"is": ("antihypertensive",)},
     "beta_blocker": {"is": ("antihypertensive",)},
@@ -247,10 +256,10 @@ _SYN_MEDICATIONS: Dict[str, Tuple[str, ...]] = {
                        "地塞米松", "糖皮质激素"),
     "strong_cyp3a4_inhibitor": ("ketoconazole", "itraconazole", "voriconazole", "clarithromycin", "erythromycin",
                                 "telithromycin", "酮康唑", "伊曲康唑", "伏立康唑", "克拉霉素", "红霉素"),
-    "cyp3a4_inhibitor": ("diltiazem", "verapamil", "fluconazole", "nicardipine", "地尔硫䓬", "维拉帕米", "氟康唑", "尼卡地平"),
+    "moderate_cyp3a4_inhibitor": ("diltiazem", "verapamil", "fluconazole", "nicardipine", "地尔硫䓬", "维拉帕米", "氟康唑", "尼卡地平"),
     "strong_cyp3a4_inducer": ("rifampin", "rifampicin", "rifabutin", "carbamazepine", "phenytoin", "phenobarbital",
                               "利福平", "利福布汀", "卡马西平", "苯妥英", "苯巴比妥"),
-    "cyp3a4_inducer": ("st john's wort", "st. john's wort", "圣约翰草"),
+    "moderate_cyp3a4_inducer": ("st john's wort", "st. john's wort", "圣约翰草"),
     "qt_prolonging_drug": ("amiodarone", "胺碘酮"),
     "acid_reducer": ("ppi", "proton pump inhibitor", "omeprazole", "esomeprazole", "pantoprazole", "rabeprazole", "famotidine",
                      "质子泵抑制剂", "奥美拉唑", "埃索美拉唑", "泮托拉唑", "雷贝拉唑", "法莫替丁", "抑酸药"),
@@ -278,9 +287,11 @@ _SYN_MEDICATIONS: Dict[str, Tuple[str, ...]] = {
 }
 _SYN_MULTI_MEDICATIONS: Dict[str, Tuple[str, ...]] = {
     # labelled as weak/moderate CYP3A4 inhibitors by the sirolimus label and also calcium channel blockers
-    "diltiazem": ("cyp3a4_inhibitor", "calcium_channel_blocker"), "地尔硫䓬": ("cyp3a4_inhibitor", "calcium_channel_blocker"),
-    "verapamil": ("cyp3a4_inhibitor", "calcium_channel_blocker"), "维拉帕米": ("cyp3a4_inhibitor", "calcium_channel_blocker"),
-    "cimetidine": ("cyp3a4_inhibitor", "acid_reducer"), "西咪替丁": ("cyp3a4_inhibitor", "acid_reducer")}
+    "diltiazem": ("moderate_cyp3a4_inhibitor", "calcium_channel_blocker"),
+    "地尔硫䓬": ("moderate_cyp3a4_inhibitor", "calcium_channel_blocker"),
+    "verapamil": ("moderate_cyp3a4_inhibitor", "calcium_channel_blocker"),
+    "维拉帕米": ("moderate_cyp3a4_inhibitor", "calcium_channel_blocker"),
+    "cimetidine": ("moderate_cyp3a4_inhibitor", "acid_reducer"), "西咪替丁": ("moderate_cyp3a4_inhibitor", "acid_reducer")}
 # Recognised words that no rule of the table depends on: not used as facts, and a note says so (they do not make the
 # rest of the list unknown, because the engine knows they change nothing).
 IGNORED: Dict[str, str] = {
@@ -460,6 +471,29 @@ UMBRELLA = {"nad": ("nicotinamide_riboside", "nmn"), "nad+": ("nicotinamide_ribo
             "衰老细胞清除剂": ("dasatinib_quercetin", "fisetin")}
 
 
+def _raw_names(item: Dict[str, Any]) -> List[str]:
+    return [item["id"]] + list(item.get("names_en") or []) + list(item.get("names_zh") or [])
+
+
+def _contains(query: str, listed: str) -> bool:
+    """The query names a listed name: as whole words for Latin names ("heparin" does not contain EPA), and not right
+    after 抗 ("anti-") for Chinese names."""
+    if len(_fold(listed)) < 3:
+        return False
+    q = str(query).casefold()
+    if re.fullmatch(r"[\x00-\x7f]+", listed):
+        words = re.sub(r"[\s_\-]+", " ", listed.casefold()).strip()
+        pattern = r"(?<![a-z0-9])" + r"[\s_\-]*".join(re.escape(w) for w in words.split(" ")) + r"(?![a-z0-9])"
+        return re.search(pattern, q) is not None
+    folded, target = _fold(query), _fold(listed)
+    at = folded.find(target)
+    while at >= 0:
+        if not folded[max(0, at - 1):at] == "抗":
+            return True
+        at = folded.find(target, at + 1)
+    return False
+
+
 def _names(item: Dict[str, Any]) -> List[str]:
     return [_fold(n) for n in [item["id"]] + list(item.get("names_en") or []) + list(item.get("names_zh") or [])]
 
@@ -474,7 +508,7 @@ def match_intervention(table: Dict[str, Any], name: str) -> Tuple[Optional[Dict[
         if want in _names(item):
             return item, []
     # a name that contains a listed one ("16:8 间歇性禁食"), or a listed name that starts with the query ("keto")
-    hits = [item for item in items if any(len(n) >= 3 and n in want for n in _names(item))]
+    hits = [item for item in items if any(_contains(name, n) for n in _raw_names(item))]
     if not hits and len(want) >= 4:
         hits = [item for item in items if any(n.startswith(want) for n in _names(item))]
     if len(hits) == 1:
@@ -495,7 +529,7 @@ def convert(fact: str, value: Any, unit: Any) -> Optional[float]:
         factor = 1.0
     if factor is None:
         return None
-    return round(float(str(value).replace(",", ".")) * factor, 4)
+    return round(_number(value) * factor, 4)
 
 
 def weekly_dose(dose: Dict[str, Any], item: Optional[Dict[str, Any]]) -> Tuple[float, str]:
@@ -548,16 +582,47 @@ SYNONYMS = _syn_index()
 _IGNORED_FOLDED = {_fold(k): v for k, v in IGNORED.items()}
 
 
+def _expand(terms: Iterable[str]) -> Dict[str, Set[str]]:
+    """One word's terms -> what is present, what is possible, and conditions implied (present / possible)."""
+    present: Set[str] = set()
+    possible: Set[str] = set()
+    excluded: Set[str] = set()
+    implied: Set[str] = set()
+    implied_possible: Set[str] = set()
+    stack = list(terms)
+    while stack:
+        term = stack.pop()
+        if term in present:
+            continue
+        present.add(term)
+        spec = TERMS.get(term) or {}
+        stack.extend(spec.get("is", ()))
+        possible.update(spec.get("may_be", ()))
+        excluded.update(spec.get("is_not", ()))
+        implied.update(spec.get("is_condition", ()))
+        implied_possible.update(spec.get("may_be_condition", ()))
+    # what a possible term implies is possible too (a diuretic may be a thiazide, so may be an antihypertensive)
+    queue = list(possible)
+    while queue:
+        spec = TERMS.get(queue.pop()) or {}
+        for t in list(spec.get("is", ())) + list(spec.get("may_be", ())):
+            if t not in possible:
+                possible.add(t)
+                queue.append(t)
+        implied_possible.update(tuple(spec.get("is_condition", ())) + tuple(spec.get("may_be_condition", ())))
+    return {"present": present, "possible": possible - present - excluded, "implied": implied, "implied_possible": implied_possible}
+
+
 def read_terms(key: str, given: Iterable[Any]) -> Dict[str, Any]:
     """A list of conditions or medicines as the person gave it -> present terms (with what they imply), possible
-    terms, conditions implied by medicines, unrecognised words and ignored words."""
+    terms, conditions implied by medicines, unrecognised words and ignored words. Each word is expanded on its own, so
+    "not strong" said of one medicine does not settle another."""
     present: Set[str] = set()
     possible: Set[str] = set()
     implied: Set[str] = set()
     implied_possible: Set[str] = set()
     unrecognised: List[str] = []
     ignored: List[str] = []
-    stack: List[str] = []
     for word in given:
         if word is None or not str(word).strip():
             continue
@@ -569,17 +634,11 @@ def read_terms(key: str, given: Iterable[Any]) -> Dict[str, Any]:
         if not terms:
             unrecognised.append(str(word))
             continue
-        stack.extend(terms)
-    while stack:
-        term = stack.pop()
-        if term in present:
-            continue
-        present.add(term)
-        spec = TERMS.get(term) or {}
-        stack.extend(spec.get("is", ()))
-        possible.update(spec.get("may_be", ()))
-        implied.update(spec.get("is_condition", ()))
-        implied_possible.update(spec.get("may_be_condition", ()))
+        one = _expand(terms)
+        present |= one["present"]
+        possible |= one["possible"]
+        implied |= one["implied"]
+        implied_possible |= one["implied_possible"]
     return {"present": present, "possible": possible - present, "implied_conditions": implied,
             "possible_conditions": implied_possible, "unrecognised": unrecognised, "ignored": ignored}
 
@@ -622,6 +681,38 @@ def _analyte(name: str) -> Optional[str]:
     return analyte
 
 
+_YES = {"true", "yes", "y", "1", "是", "有", "是的"}
+_NO = {"false", "no", "n", "0", "否", "无", "没有", "不是"}
+# values outside these ranges (in the engine's unit) are not used: a number in another unit (haemoglobin 13 meant as
+# g/dL) is not read as written, and the note asks for the unit
+PLAUSIBLE = {"age": (0, 120), "bmi": (8, 90), "weight_kg": (2, 400), "egfr": (1, 200), "serum_creatinine": (0.1, 25),
+             "hba1c": (2, 20), "fasting_glucose": (1, 40), "ldl": (0.1, 20), "systolic_bp": (50, 300), "diastolic_bp": (20, 200),
+             "alt": (1, 5000), "platelets": (1, 2000), "vitamin_d_25oh": (1, 1000), "calcium": (0.5, 6), "ferritin": (0.5, 20000),
+             "transferrin_saturation": (0.5, 100), "hemoglobin": (30, 250), "hematocrit": (10, 80), "psa": (0, 10000),
+             "ejection_fraction": (5, 90), "months_since_cardiac_event": (0, 1200), "unintentional_weight_loss_pct": (0, 80)}
+
+
+def _number(value: Any) -> float:
+    """A number as given; a thousands comma ("1,200") is refused because "1,2" style decimals also occur."""
+    if isinstance(value, bool):
+        raise ValueError("a yes/no is not a number")
+    text = str(value).strip()
+    if re.fullmatch(r"[-+]?\d{1,3}(,\d{3})+", text):
+        raise ValueError(f"{text} could be a thousands separator or a decimal comma")
+    number = float(text.replace(",", "."))
+    if number != number or number in (float("inf"), float("-inf")):
+        raise ValueError("not a finite number")
+    return number
+
+
+def _plausible(key: str, value: float, notes: List[str]) -> bool:
+    low, high = PLAUSIBLE.get(key, (float("-inf"), float("inf")))
+    if low <= value <= high:
+        return True
+    notes.append(f"{key}: {value:g} is outside {low:g}-{high:g} {NUMERIC.get(key, '')}; not used (give the unit if it is another one)")
+    return False
+
+
 def facts_from(payload: Dict[str, Any], item: Optional[Dict[str, Any]] = None,
                table: Optional[Dict[str, Any]] = None) -> Tuple[Dict[str, Any], List[str]]:
     """What is known about the person: numbers, yes/no facts, conditions and medicines, and where each came from."""
@@ -639,20 +730,31 @@ def facts_from(payload: Dict[str, Any], item: Optional[Dict[str, Any]] = None,
             if value is None:
                 notes.append(f"{key}: unit {given.get('unit')!r} not converted, value not used")
                 continue
-            facts[key] = value
+            if _plausible(key, value, notes):
+                facts[key] = value
             continue
         try:
-            facts[key] = float(given)
+            value = _number(given)
         except (TypeError, ValueError) as exc:
-            raise LKError(f"{key} must be a number in {NUMERIC[key]}", "bad_input", 3) from exc
+            raise LKError(f"{key} must be a number in {NUMERIC[key]} ({exc})", "bad_input", 3) from exc
+        if _plausible(key, value, notes):
+            facts[key] = value
     if payload.get("dose") is not None and "weekly_dose_mg" not in facts:
         if not isinstance(payload["dose"], dict):
             raise LKError("dose must be an object: value, unit, per (day|week|month), times, or every_days", "bad_input", 3)
         facts["weekly_dose_mg"], how = weekly_dose(payload["dose"], item)
         notes.append("dose: " + how)
     for key in BOOLEAN:
-        if payload.get(key) is not None:
-            facts[key] = payload[key] is True or str(payload[key]).strip().lower() in ("true", "yes", "y", "1", "是")
+        given = payload.get(key)
+        if given is None:
+            continue
+        word = str(given).strip().lower()
+        if given is True or word in _YES:
+            facts[key] = True
+        elif given is False or word in _NO:
+            facts[key] = False
+        else:
+            notes.append(f"{key}: {given!r} is neither yes nor no; treated as not known")
     lists: Dict[str, Dict[str, Any]] = {}
     for key in ("conditions", "medications"):
         given = payload.get(key)
@@ -660,9 +762,15 @@ def facts_from(payload: Dict[str, Any], item: Optional[Dict[str, Any]] = None,
             continue
         if isinstance(given, str):
             given = [g for g in re.split(r"[,，、;；]+", given) if g.strip()]
+            if not given:
+                continue
         if not isinstance(given, list):
             raise LKError(f"{key} must be a list", "bad_input", 3)
-        lists[key] = read_terms(key, given)
+        usable = [g for g in given if g is not None and str(g).strip()]
+        if given and not usable:
+            notes.append(f"{key}: the list holds only blank entries; treated as not given")
+            continue
+        lists[key] = read_terms(key, usable)
         if lists[key]["unrecognised"]:
             notes.append(f"{key}: not recognised: {', '.join(lists[key]['unrecognised'])}; every rule that depends on "
                          f"{key} is treated as unknown (use the terms in docs/intervention-checklist.md)")
@@ -714,11 +822,12 @@ def facts_from(payload: Dict[str, Any], item: Optional[Dict[str, Any]] = None,
             continue
         try:
             value = convert(fact, row.get("value"), row.get("unit"))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError) as exc:
+            notes.append(f"{name}: value {row.get('value')!r} not used ({exc})")
             continue
         if value is None:
             notes.append(f"{name}: unit {row.get('unit')!r} not converted, value not used")
-        elif fact not in facts:
+        elif fact not in facts and _plausible(fact, value, notes):
             facts[fact] = value
     if facts.get("sex") == "male":
         for key in ("pregnant", "breastfeeding"):
