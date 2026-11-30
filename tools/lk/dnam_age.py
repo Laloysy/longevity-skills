@@ -682,9 +682,13 @@ def gate(lib: Library, values: Dict[str, Any], stated: Optional[str] = None) -> 
         if not readings:
             return {"status": "failed", "scale": None, "scale_reason_zh": sc.get("reason_zh") or "数值范围不像任何一种量纲",
                     "message_zh": "数值范围不像 beta（0–1）、百分比（0–100）或 M 值（约 −15 到 15）。"}
-        if any(_spread(list(r.values())) < MIN_SPREAD_M for r in readings.values() if r):
+        # degenerate only when every reading the range allows is degenerate: a set of betas read as M values can look
+        # flat while the beta reading is a normal profile; such readings are dropped from the candidates instead
+        alive = {k: r for k, r in readings.items() if r and _spread(list(r.values())) >= MIN_SPREAD_M}
+        if not alive:
             return {"status": "failed", "scale": None, "scale_reason_zh": "数值几乎相同",
                     "message_zh": "各位点的数值几乎相同（例如全为 0.5）：不像一份实测的甲基化数据。"}
+        readings = alive
         if len(readings) == 1:
             name = next(iter(readings))
             return {"status": "ok", "scale": name, "scale_reason_zh": f"按数值范围读作 {name}", "m": readings[name]}

@@ -245,7 +245,8 @@ def _single(text: str) -> Dict[str, float]:
     return out
 
 
-def _methylation_on_m(lib: Library, pairs: Dict[str, Tuple[float, float]], scales: Optional[List[Optional[str]]] = None
+def _methylation_on_m(lib: Library, pairs: Dict[str, Tuple[float, float]], scales: Optional[List[Optional[str]]] = None,
+                      full: Optional[List[Dict[str, float]]] = None
                       ) -> Tuple[Optional[Dict[str, Tuple[float, float]]], Dict[str, Any]]:
     """Both samples on the M scale, each judged on its own (one may be percent and the other beta); a CpG dropped from
     either side (out of its scale, NaN) leaves the vote. Before any vote both samples pass the same gates as a single
@@ -254,7 +255,13 @@ def _methylation_on_m(lib: Library, pairs: Dict[str, Tuple[float, float]], scale
     from . import dnam_age
     scales = scales or [None, None]
     raw = [{k: v[i] for k, v in pairs.items() if k.startswith("cg")} for i in (0, 1)]
-    gates = [dnam_age.gate(lib, raw[i], scales[i]) for i in (0, 1)]
+    # the gates judge each sample on all of its own CpGs, not only on the CpGs the two share: the shared subset of two
+    # differently selected profiles can sit on one side of the range and look degenerate when neither sample is
+    if full and len(full) == 2 and all(full):
+        whole = [{k: v for k, v in full[i].items() if k.startswith("cg")} or raw[i] for i in (0, 1)]
+    else:
+        whole = raw
+    gates = [dnam_age.gate(lib, whole[i], scales[i]) for i in (0, 1)]
     info: Dict[str, Any] = {"A": {"judged": gates[0]["scale"], "reason_zh": gates[0]["scale_reason_zh"]},
                             "B": {"judged": gates[1]["scale"], "reason_zh": gates[1]["scale_reason_zh"]},
                             "gate": {"A": gates[0]["status"], "B": gates[1]["status"]}}
@@ -266,6 +273,20 @@ def _methylation_on_m(lib: Library, pairs: Dict[str, Tuple[float, float]], scale
     if all(g["status"] == "ok" for g in gates):
         ma, mb = gates[0]["m"], gates[1]["m"]
         return {k: (ma[k], mb[k]) for k in ma if k in mb}, info
+    # one sample's scale is known and the other's range allows that same scale (too few CpGs in the age model to decide
+    # between readings): read the second on the first's scale, and say so
+    kinds = [g["status"] for g in gates]
+    if sorted(kinds) == ["ok", "scale_unknown"]:
+        known = gates[kinds.index("ok")]
+        other_i = kinds.index("scale_unknown")
+        if known["scale"] in (gates[other_i].get("readings") or []):
+            other_vals = {k: v[other_i] for k, v in pairs.items() if k.startswith("cg")}
+            m_other = dnam_age._convert(other_vals, known["scale"])
+            m_known = known["m"]
+            info["assumed_same_scale"] = True
+            info["assumed_scale"] = known["scale"]
+            ma, mb = (m_known, m_other) if other_i == 1 else (m_other, m_known)
+            return {k: (ma[k], mb[k]) for k in ma if k in mb}, info
     # the reference cannot tell the scale of either sample (e.g. none of the CpGs is in the age model): only when
     # both samples allow exactly the same readings, were stated the same way and are not degenerate are they taken
     # to share one scale; the vote then only compares them, and the output says so
@@ -278,7 +299,8 @@ def _methylation_on_m(lib: Library, pairs: Dict[str, Tuple[float, float]], scale
 
 
 def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: Optional[str] = None,
-                tissue: Optional[str] = None, scales: Optional[List[Optional[str]]] = None) -> Dict[str, Any]:
+                tissue: Optional[str] = None, scales: Optional[List[Optional[str]]] = None,
+                full: Optional[List[Dict[str, float]]] = None) -> Dict[str, Any]:
     if not pairs:
         return {"status": "input_problem", "message_zh": "没有读到两份可以逐项比较的数值（例如 ELN (A: 0.3, B: -0.1) 或两段 Participant A/B）。"}
     if modality is None:
@@ -288,7 +310,7 @@ def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: O
     table_tissue, own_table = None, True
     raw_pairs, scale_info = pairs, None
     if modality == "methylation":  # vote on the M scale: each sample converted from its own scale first
-        pairs, scale_info = _methylation_on_m(lib, pairs, scales)
+        pairs, scale_info = _methylation_on_m(lib, pairs, scales, full)
         posteriors = scale_info.pop("_posteriors", None)
         if pairs is None:
             return {"method": "age-direction vote (methylation)", "status": "abstained", "scale": scale_info, **lib.stamp(),
@@ -570,11 +592,12 @@ def compare_two_profiles(lib: Library, two: Dict[str, Any], modality: Optional[s
         out = compare_transcriptomes(lib, pa, pb, tissue, bands)
     else:
         pairs = pairs_of(lib, two, modality)
-        scales = None
+        scales, full = None, None
         if modality == "methylation" and two["layout"] == "blocks":
             from .dnam_age import percent_marked
             scales = ["percent" if percent_marked(t) else None for t in two["texts"]]
-        out = compare_age(lib, pairs, modality, scales=scales)
+            full = [_single(t) for t in two["texts"]]
+        out = compare_age(lib, pairs, modality, scales=scales, full=full)
         if modality == "proteomics" and out.get("status") == "ok":
             rel = proteome.relative_pair(lib, {k: v[0] for k, v in pairs.items()}, {k: v[1] for k, v in pairs.items()})
             if rel:
