@@ -43,6 +43,7 @@ REFS = {
 }
 _CACHE: Dict[Tuple[str, str], Dict[str, Tuple[float, float, float]]] = {}
 _PROTEIN_SIG_P = 2.305e-6  # the paper's Bonferroni threshold over principal components
+_HAS_AB = re.compile(r"\bA:\s*-?\d[^\n]{0,200}?\bB:\s*-?\d|\bA:\s*-?\.\d", re.S)
 _NUM = r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?"
 
 
@@ -72,6 +73,8 @@ def parse_pairs(text: str) -> Dict[str, Tuple[float, float]]:
     """Feature -> (value A, value B) from text such as 'ELN (A: 0.31, B: -0.12)' or 'cg16867657 (...) ... A: 0.73, B: 0.54',
     or from two blocks 'Participant A: ... GENE (0.3); ...' / 'Participant B: ...'."""
     pairs: Dict[str, Tuple[float, float]] = {}
+    if not _HAS_AB.search(text):  # the lazy cg ... A: scan below is quadratic on long text without any "A:"
+        return _blocks(text)
     for m in re.finditer(rf"\b(cg\d{{8}})\b.*?\bA:\s*({_NUM}),\s*B:\s*({_NUM})", text, re.S):
         pairs.setdefault(m.group(1), (float(m.group(2)), float(m.group(3))))
     for m in re.finditer(rf"\b([A-Za-z][A-Za-z0-9_.\-]*)\s*\(\s*A:\s*({_NUM}),\s*B:\s*({_NUM})", text):
@@ -79,6 +82,10 @@ def parse_pairs(text: str) -> Dict[str, Tuple[float, float]]:
             pairs.setdefault(m.group(1).upper(), (float(m.group(2)), float(m.group(3))))
     if pairs:
         return pairs
+    return _blocks(text)
+
+
+def _blocks(text: str) -> Dict[str, Tuple[float, float]]:
     blocks = re.split(r"(?im)^\s*(?:participant|individual|person|sample|subject)\s+B\s*[:：]", text)
     if len(blocks) == 2:
         a, b = (_single(x) for x in blocks)
@@ -171,5 +178,7 @@ def compare_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any
 
 
 def looks_pairwise_omics(text: str) -> bool:
+    if not _HAS_AB.search(text):
+        return False
     return len(re.findall(rf"\(\s*A:\s*{_NUM},\s*B:\s*{_NUM}", text)) >= 10 or \
         len(re.findall(rf"\bcg\d{{8}}\b.*?\bA:\s*{_NUM},\s*B:\s*{_NUM}", text[:200000], re.S)) >= 10
