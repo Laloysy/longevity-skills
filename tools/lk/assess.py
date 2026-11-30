@@ -71,9 +71,37 @@ def _published(lib: Library, name: str, person: Dict[str, Any], rows: List[Dict[
             if isinstance(missing, (int, float)) and missing > total / 2:
                 result["reliability"] = "too_many_missing"
                 result["reliability_zh"] = f"缺项过多（{int(missing)}/{total} 项没有给出、按 0 计），结果仅供参考，不宜当作年龄读数。"
+        notes = _method_notes(name, out)
+        if notes:
+            result["notes"] = notes
     else:
-        result["message_zh"] = out.get("message_zh") or "; ".join(str(p) for p in (out.get("problems") or [])[:3]) or None
+        # the specific reason ("HbA1c 的单位 mmol/mol 不能换算成 %"), not only the method's generic message
+        reasons = [str(p.get("message_zh") or p.get("message") or p) if isinstance(p, dict) else str(p)
+                   for p in (out.get("problems") or [])[:4]]
+        result["message_zh"] = "；".join(reasons) or out.get("message_zh") or out.get("message") or None
     return result
+
+
+# LinAge inputs that are history answers (scored 0/1/2); not given -> counted as 0 ("no") by the method
+_LINAGE_HISTORY = ("hypertension", "diabetes_mellitus", "renal_impairment", "asthma", "anemia", "arthritis", "coronary_heart_disease",
+                   "angina", "previous_myocardial_infarction", "previous_stroke", "emphysema", "thyroid_disease", "obesity",
+                   "chronic_bronchitis", "liver_disease", "malignancy", "previous_hip_fracture", "previous_wrist_fracture",
+                   "previous_spine_fracture", "osteoporosis", "cognitive_impairment", "overnight_hospitalization", "fair_general_health")
+
+
+def _method_notes(name: str, out: Dict[str, Any]) -> List[str]:
+    """What a reader must know about a published method's readouts that the numbers do not say."""
+    notes: List[str] = []
+    if name == "principal-component-clinical-aging":
+        outputs = out.get("outputs") or {}
+        if (outputs.get("ldl_mmol_l") or {}).get("value") is not None:
+            notes.append("ldl_mmol_l is computed by the method from total cholesterol, HDL and triglycerides (Friedewald), not "
+                         "the LDL printed on the report; the two can differ")
+        matched = set(((out.get("checked") or {}).get("matched") or {}))
+        if not matched & set(_LINAGE_HISTORY):
+            notes.append("no history answers (comorbidities, hospital stays, self-rated health) were given: the method counts "
+                         "each missing one as 0 (absent); if the person has any of them, run_method with those answers")
+    return notes
 
 
 def _reference(lib: Library, person: Dict[str, Any], rows: List[Dict[str, Any]], bands: Any) -> Optional[Dict[str, Any]]:
@@ -131,9 +159,61 @@ def _sex_value(value: Any, where: str) -> Optional[str]:
     return sex
 
 
+_BG_LISTS = ("conditions", "medications", "conditions_unknown")
+_BG_SCALARS = ("rx_count", "smoking", "self_rated_health", "activity_limited", "education")
+MODALITIES = ("transcriptomics", "proteomics", "methylation")
+VALUE_SCALES = ("tpm", "log1p_tpm", "log2_tpm1")
+PROTEIN_SCALES = ("npx", "standardised", "offset_levels")
+
+
 def _check_background(bg: Any, where: str) -> None:
-    if bg is not None and not isinstance(bg, dict):
+    """background {conditions: [..], medications: [..], rx_count, smoking, ...}: lists of words and single values."""
+    if bg is None:
+        return
+    if not isinstance(bg, dict):
         raise _bad(f"{where}: background must be an object {{conditions, medications, rx_count, smoking, ...}}")
+    for k in _BG_LISTS:
+        v = bg.get(k)
+        if v is None or isinstance(v, str):
+            continue
+        if not isinstance(v, list) or not all(isinstance(x, str) for x in v):
+            raise _bad(f"{where}: background.{k} must be a list of words (or one comma-separated string), not {type(v).__name__}"
+                       + (" holding non-text items" if isinstance(v, list) else ""))
+    for k in _BG_SCALARS:
+        v = bg.get(k)
+        if v is not None and not isinstance(v, (str, int, float, bool)):
+            raise _bad(f"{where}: background.{k} must be a single value, not {type(v).__name__}")
+    if bg.get("rx_count") is not None:
+        try:
+            if isinstance(bg["rx_count"], bool) or aliases.parse_number(bg["rx_count"]) < 0:
+                raise ValueError
+        except (TypeError, ValueError):
+            raise _bad(f"{where}: background.rx_count must be a number of medicines (0 or more)")
+
+
+def _check_prior(value: Any, where: str = "prior_age") -> None:
+    """prior_age: an age interval from the population context ('15-50', '65+', [lo, hi]); a wrong type is bad_input."""
+    if value in (None, "", []):
+        return
+    if isinstance(value, bool) or not isinstance(value, (str, int, float, list, tuple)):
+        raise _bad(f"{where} must be an age interval such as '20-45', '60+' or [20, 45], not {type(value).__name__}")
+    if isinstance(value, (list, tuple)) and (len(value) != 2 or not all(isinstance(x, (int, float)) and not isinstance(x, bool)
+                                                                        for x in value)):
+        raise _bad(f"{where} as a list must be two numbers [low, high]")
+    try:
+        lo, hi = dnam_age.parse_prior(value)
+    except LKError:
+        raise
+    except (TypeError, ValueError):
+        raise _bad(f"{where} {value!r}: use an age interval such as '20-45', '60+' or '<18'")
+    if not 0 <= lo <= hi <= 110:
+        raise _bad(f"{where} {value!r} must lie within 0-110 years")
+
+
+def _check_choice(p: Dict[str, Any], key: str, allowed: tuple) -> None:
+    v = p.get(key)
+    if v is not None and v not in allowed:
+        raise _bad(f"{key} {v!r} is not one of {', '.join(allowed)}")
 
 
 def validate(payload: Any) -> Dict[str, Any]:
@@ -141,7 +221,7 @@ def validate(payload: Any) -> Dict[str, Any]:
     if not isinstance(payload, dict):
         raise _bad("the input must be a JSON object")
     p = dict(payload)
-    for k in ("panel_text", "panel_ref"):
+    for k in ("panel_text", "panel_ref", "tissue"):
         if p.get(k) is not None and not isinstance(p[k], str):
             raise _bad(f"{k} must be a string")
     if p.get("measurements") is not None:
@@ -151,6 +231,12 @@ def validate(payload: Any) -> Dict[str, Any]:
         for i, r in enumerate(rows):
             if not isinstance(r, dict) or not str(r.get("item") or "").strip() or r.get("value") is None:
                 raise _bad(f"measurements[{i}] must be an object with item and value (unit recommended)")
+            if isinstance(r["value"], (list, dict, bool)):
+                raise _bad(f"measurements[{i}].value must be one number (or its text), not {type(r['value']).__name__}")
+            try:
+                aliases.parse_number(r["value"])
+            except (TypeError, ValueError):
+                raise _bad(f"measurements[{i}].value {r['value']!r} is not a finite number")
             if r.get("unit") is not None and not isinstance(r["unit"], str):
                 raise _bad(f"measurements[{i}].unit must be a string")
         p["measurements"] = [{**r, "item": str(r["item"]).strip()} for r in rows]
@@ -160,6 +246,7 @@ def validate(payload: Any) -> Dict[str, Any]:
     p["age"] = _age_value(p.get("age"), "age")
     p["sex"] = _sex_value(p.get("sex"), "sex")
     _check_background(p.get("background"), "background")
+    _check_prior(p.get("prior_age"))
     pf = p.get("person_facts")
     if pf is not None:
         if not isinstance(pf, dict) or not all(isinstance(v, dict) for v in pf.values()):
@@ -167,23 +254,35 @@ def validate(payload: Any) -> Dict[str, Any]:
         clean = {}
         for label, facts in pf.items():
             where = f"person_facts[{label}]"
-            clean[str(label)] = {**facts, "age": _age_value(facts.get("age"), where), "sex": _sex_value(facts.get("sex"), where)}
+            key = panel.norm_label(label)
+            if key.casefold() in {k.casefold() for k in clean}:
+                raise _bad(f"person_facts: label {label!r} is given twice (labels are compared without regard to case)")
+            clean[key] = {**facts, "age": _age_value(facts.get("age"), where), "sex": _sex_value(facts.get("sex"), where)}
             _check_background(facts.get("background"), where)
         p["person_facts"] = clean
     for k, allowed in (("include_reference", ("auto", "always", "never")), ("library_models", ("auto", "never"))):
         if p.get(k) is not None and p[k] not in allowed:
             raise _bad(f"{k} must be one of {', '.join(allowed)}")
+    _check_choice(p, "modality", MODALITIES)
+    _check_choice(p, "value_scale", VALUE_SCALES)
+    _check_choice(p, "protein_scale", PROTEIN_SCALES)
     if p.get("bands") is not None:
         if not isinstance(p["bands"], (str, list)):
             raise _bad("bands must be text such as '18-30, 30-45, 75+'")
         reference.parse_bands(p["bands"])  # syntax and overlap; the meaning depends on whether age is known
+    if p.get("people") is not None:
+        panel.parse_people(p["people"])  # shape and labels
     return p
 
 
 def _facts_for(payload: Dict[str, Any], label: Optional[str], single: bool) -> Dict[str, Any]:
-    """Age, sex and structured background the caller gave for one person (by label, or for the only person)."""
+    """Age, sex and structured background the caller gave for one person (by label, compared without regard to case,
+    or for the only person)."""
     by = payload.get("person_facts") or {}
-    facts = dict(by.get(str(label)) or by.get(str(label).upper() if label else "") or {}) if label is not None else {}
+    facts: Dict[str, Any] = {}
+    if label is not None:
+        want = str(label).casefold()
+        facts = dict(next((v for k, v in by.items() if str(k).casefold() == want), None) or {})
     if single:
         for k in ("age", "sex", "background"):
             if payload.get(k) is not None and facts.get(k) is None:
@@ -211,21 +310,54 @@ def looks_like_omics(text: str, people: List[Dict[str, Any]]) -> bool:
     return len(gene) >= 20 and len(gene) >= 0.6 * len(rows)
 
 
+# a CpG id with a value after it on the same line ("cg00000029 0.51", "cg00000029: 51%", "cg00000029 A: 0.5")
+_CG_VALUE = re.compile(r"\b(cg\d{6,10})(?:_[A-Za-z]{2}\d+)?\b[ \t:=,;|]*(?:[A-Za-z]{1,12}[ \t]*[:=][ \t]*)?"
+                       r"(?<![A-Za-z0-9_.])[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?![\d.]*[A-Za-z_])", re.I)
+_CG_ID = re.compile(r"\bcg\d{6,10}\b", re.I)
+
+
+def cpgs_with_values(text: str) -> int:
+    """How many different CpG ids carry a value in the text (an id alone, as in a question about a clock, does not count)."""
+    return len({m.group(1).lower() for m in _CG_VALUE.finditer(text or "")})
+
+
+def is_lab_row(row: Dict[str, Any]) -> bool:
+    """A row the lab readers may use: not a CpG, gene or protein value (a symbol-like name without a unit)."""
+    item = str(row.get("item") or "").strip()
+    if _CG_ID.match(item) or re.fullmatch(r"ENSG\d{6,}(?:\.\d+)?", item, re.I):
+        return False
+    return not (not str(row.get("unit") or "").strip() and _GENE_LIKE.fullmatch(item)
+                and reference.analyte_for(item) is None and clinical_v2.feature_for(item) is None)
+
+
+def lab_part(person: Dict[str, Any], omics_text: bool) -> Dict[str, Any]:
+    """The lab rows of one person: CpG and gene rows never; in omics text only rows with a lab name and a written unit
+    (an Olink "CRP 0.4" is a protein level, not a lab value)."""
+    rows = [r for r in person["rows"] if is_lab_row(r)]
+    if omics_text:
+        rows = [r for r in rows if str(r.get("unit") or "").strip()
+                and (reference.analyte_for(r["item"]) or clinical_v2.feature_for(r["item"]))]
+    return {**person, "rows": rows}
+
+
 def has_personal_measurements(text: str) -> bool:
-    """Whether a prompt holds a person's own health measurements: at least 3 lab or body values the library recognises
-    for one person, or an omics profile (CpG, expression or protein values). Questions, prose and answer options
-    without such values do not count; the prompt hook stays silent for them."""
+    """Whether a prompt holds a person's own health measurements: at least 3 lab or body values ("name + value") the
+    library recognises for one person, at least 5 CpG ids with values, or a whole omics profile (gene or protein
+    values, or two profiles side by side). Ids without values, questions, prose and lists of ranges do not count; the
+    prompt hook stays silent for them."""
     if not isinstance(text, str) or not text.strip():
         return False
     head = text[:MAX_TEXT]
-    if dnam_age.looks_like_methylation(head) or compare.looks_pairwise_omics(head):
+    if cpgs_with_values(head) >= 5 or compare.looks_pairwise_omics(head):
         return True
     people = panel.parse_panel(head)
-    if looks_like_omics(head, people):
+    rows = [r for p in people for r in p["rows"]]
+    gene = omics_rows(rows)
+    if len(gene) >= 20 and len(gene) >= 0.6 * len(rows):
         return True
     for p in people:
-        known = {_row_key(r["item"]) for r in p["rows"]
-                 if reference.analyte_for(r["item"]) or clinical_v2.feature_for(r["item"])}
+        known = {_row_key(r["item"]) for r in p["rows"] if is_lab_row(r)
+                 and (reference.analyte_for(r["item"]) or clinical_v2.feature_for(r["item"]))}
         if len(known) >= 3:
             return True
     return False
@@ -262,6 +394,10 @@ def _row_problems(*results: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return out
 
 
+def _is_omics_text(text: str) -> bool:
+    return looks_like_omics(text, panel.parse_panel(text[:MAX_TEXT])) if len(text) <= MAX_TEXT else True
+
+
 def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) -> Dict[str, Any]:
     start = time.monotonic()
     payload = validate(payload)
@@ -272,30 +408,58 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
     if text is not None and payload.get("measurements"):
         notes.append("both panel_text and measurements were given: the text was read and measurements were ignored; "
                      "pass one of them")
+    given_people = payload.get("people")
+    if given_people is not None and text is not None:
+        notes.append("both people and panel_text were given: people was used and the text was not read; pass one of them")
+        text = None
     long_text = text is not None and len(text) > MAX_TEXT  # only omics profiles are read from very long text
     name_map = payload.get("name_map") or {}
-    methyl = text is not None and dnam_age.looks_like_methylation(text)
     omics_text = False
-    if payload.get("people") is not None:
-        people = panel.parse_people(payload["people"])
+    omics_people: List[Dict[str, Any]] = []   # explicit people whose text is an omics profile
+    few_cpgs = 0
+    if given_people is not None:
+        people = []
+        for given, parsed in zip(given_people, panel.parse_people(given_people)):
+            if _is_omics_text(given["text"]):
+                omics_people.append({"label": parsed["label"], "text": given["text"]})
+                part = lab_part(parsed, True)
+                if part["rows"]:
+                    people.append(part)
+            else:
+                people.append(lab_part(parsed, False))
+                few_cpgs += cpgs_with_values(given["text"])
     elif long_text:
         people = []
     elif text is not None:
-        people = panel.parse_panel(text)
-        omics_text = looks_like_omics(text, people)
-        if omics_text:  # gene, protein and CpG values are not lab rows: no lab methods, lab age or survival on them
-            people = []
+        parsed = panel.parse_panel(text)
+        omics_text = looks_like_omics(text, parsed)
+        people = [lab_part(p, omics_text) for p in parsed]
+        if omics_text:  # gene, protein and CpG values are not lab rows; lab rows next to them are still read
+            people = [p for p in people if p["rows"]]
+        else:
+            few_cpgs = cpgs_with_values(text)
     elif payload.get("measurements"):
         people = [{"label": None, "age": None, "sex": None, "rows": payload["measurements"]}]
     else:
         raise LKError("give panel_text, panel_ref, people or measurements", "bad_input", 3)
+    if few_cpgs:
+        notes.append(f"{few_cpgs} CpG value(s) read: too few for a methylation age (at least 5 CpGs with values) and not lab "
+                     "values, so not used")
+    methyl = (text is not None and dnam_age.looks_like_methylation(text)) or any(
+        dnam_age.looks_like_methylation(p["text"]) for p in omics_people)
     include_reference = payload.get("include_reference") or "auto"
     library_models = payload.get("library_models") or "auto"
     if len(people) > 1 and any(payload.get(k) is not None for k in ("age", "sex", "background")):
         given = ", ".join(k for k in ("age", "sex", "background") if payload.get(k) is not None)
         notes.append(f"{given} given without a person label while the text describes {len(people)} people "
                      f"({', '.join(str(p['label']) for p in people)}): not applied to anyone. Give them per person "
-                     f"(person_facts, or A:60 on the command line)")
+                     f"(person_facts, or --age LABEL:60 on the command line)")
+    known_labels = {str(p.get("label")).casefold() for p in people if p.get("label") is not None}
+    known_labels |= {str(p["label"]).casefold() for p in omics_people}
+    for label in payload.get("person_facts") or {}:
+        if len(people) + len(omics_people) > 1 and str(label).casefold() not in known_labels:
+            notes.append(f"person_facts for {label!r}: no person with that label in the text "
+                         f"({', '.join(sorted(str(p.get('label')) for p in people)) or 'none'}); not applied")
     from .methods import methods as list_methods
     out_people, not_run = [], []
     v2_raw: List[Dict[str, Any]] = []
@@ -350,28 +514,45 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
     if len(people) == 1 and len(out_people[0]["conflicts"]) >= 3:
         notes.append(f"{len(out_people[0]['conflicts'])} items appear with different values: the text may describe several "
                      "people. Mark each person (A:, B:, Participant A:) or pass people=[{label, text}]")
-    pair, omics = None, []
+    pair, omics, methylation = None, [], None
     try:
-        two = compare.read_two(text, payload.get("people")) if text is not None else None
+        two = None
+        if len(omics_people) == 2:
+            two = compare.read_two(None, omics_people)
+        elif text is not None:
+            two = compare.read_two(text)
         pair, two_omics = _two_profiles(lib, two, payload, methyl)
     except LKError as exc:  # a missing omics reference must not stop the lab results
-        two, two_omics = None, [{"kind": "omics", "status": "error", "message": str(exc)}]
-    methylation = None
-    if methyl and pair is None:
-        methylation = methylation_summary(dnam_age.estimate_from_payload(
-            lib, {"panel_text": text, "people": payload.get("people"), "prior_age": payload.get("prior_age"), "bands": payload.get("bands")}))
-    meth_ok = bool(methylation) and any(m.get("status") == "ok" for m in methylation)
+        two_omics = [{"kind": "omics", "status": "error", "message": str(exc)}]
     if two_omics is not None:
         omics = two_omics
-    else:
-        try:
-            omics = _omics(lib, text, payload) if (text is not None and not methyl) else []
-        except LKError as exc:
-            omics = [{"kind": "omics", "status": "error", "message": str(exc)}]
+    if pair is None and two_omics is None:
+        singles: List[Dict[str, Any]] = []
+        if omics_people:
+            singles = omics_people
+        elif text is not None:
+            marked = panel.split_people(text) if (methyl or omics_text) and len(text) <= MAX_TEXT else []
+            singles = ([{"label": m["label"], "text": m["text"]} for m in marked] if len(marked) >= 2
+                       else [{"label": None, "text": text}])
+        methylation = []
+        for one in singles:
+            if dnam_age.looks_like_methylation(one["text"]):
+                methylation.extend(_methylation_single(lib, one["label"], one["text"], payload))
+            else:
+                try:
+                    omics.extend(_omics(lib, one["text"], payload, one["label"],
+                                        explain=bool(omics_people) or omics_text or bool(payload.get("tissue"))))
+                except LKError as exc:
+                    omics.append({"kind": "omics", "label": one["label"], "status": "error", "message": str(exc)})
+        methylation = methylation or None
+    meth_ok = bool(methylation) and any(m.get("status") == "ok" for m in methylation)
     pair_v2 = _pair_v2(lib, v2_raw, out_people, payload.get("bands")) if len(v2_raw) == 2 and library_models != "never" else None
-    computed = (any(any(ok(r) for r in p["published"]) or p["reference_estimate"] or ok(p["lab_age_v2"]) or ok(p["survival_v2"])
-                    for p in out_people)
-                or bool(pair) or bool(pair_v2) or meth_ok or any(x.get("status") == "ok" for x in omics))
+    if len(v2_raw) > 2:
+        notes.append(f"{len(v2_raw)} people: no pairwise comparison is made for three or more people; to compare two of "
+                     "them, call assess with just those two (people=[{label, text}, {label, text}])")
+    computed = (any(any(ok(r) for r in p["published"]) or ok(p["reference_estimate"]) or ok(p["lab_age_v2"])
+                    or ok(p["survival_v2"]) for p in out_people)
+                or ok(pair) or ok(pair_v2) or meth_ok or any(ok(x) for x in omics))
     result = {"schema": SCHEMA, "status": "ok" if computed else "nothing_computed",
               "people": out_people, "pair": pair, "pair_v2": pair_v2, "methylation": methylation, "omics": omics, "not_run": not_run,
               "notes": notes, **({"omics_text": True} if omics_text else {}), **lib.stamp()}
@@ -379,34 +560,65 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
     return result
 
 
+def _conflict_entry(kind: str, label: Optional[str], text: str) -> Optional[Dict[str, Any]]:
+    """One person's omics text that lists the same id with different values: refused, with what to do instead."""
+    clash = panel.conflicting_ids(text)
+    if not clash:
+        return None
+    shown = "; ".join(f"{c['id']} {', '.join(f'{v:g}' for v in c['values'])}" for c in clash[:3])
+    return {"kind": kind, "label": label, "status": "input_problem", "conflicting_ids": clash[:20],
+            "message_zh": f"同一份样本里有 {len(clash)} 个编号出现了不同数值（{shown}）：很可能是两个人的数据连在一起，"
+                          "没有计算。请用 people=[{label, text}] 把每个人分开传入。"}
+
+
+def _methylation_single(lib: Library, label: Optional[str], text: str, payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+    clash = _conflict_entry("methylation", label, text)
+    if clash:
+        return [{k: v for k, v in clash.items() if k != "kind"}]
+    out = dnam_age.estimate(lib, dnam_age.parse_values(text), payload.get("prior_age"), payload.get("bands"))
+    return [{"label": label, **m} for m in methylation_summary(out)]
+
+
 def _pair_v2(lib: Library, v2_raw: List[Dict[str, Any]], out_people: List[Dict[str, Any]], bands: Any) -> Optional[Dict[str, Any]]:
-    """Two people: from both survival curves when both ages are known, otherwise from what the labs look like."""
+    """Two people: from both survival curves when both ages are known, otherwise from what the labs look like. Every
+    probability is keyed by the people's real labels."""
     a, b = v2_raw
-    labels = [p["label"] or str(i + 1) for i, p in enumerate(out_people)]
+    la, lb = [str(p["label"]) if p["label"] is not None else str(i + 1) for i, p in enumerate(out_people)]
     if all(x["surv"] and x["surv"].get("status") == "ok" for x in (a, b)):
-        return {**clinical_v2.compare_survival(a["surv"], b["surv"]), "A": labels[0], "B": labels[1]}
+        cs = clinical_v2.compare_survival(a["surv"], b["surv"])
+        p_long, p_old = cs["p_A_survives_longer_from_now"], cs["p_A_dies_at_older_age"]
+        return {"method": "survival-v2 pairwise", "tier": "library_reference", "status": "ok", "people": [la, lb],
+                "p_survives_longer_from_now_by_label": {la: p_long, lb: round(1 - p_long, 3)},
+                "p_dies_at_older_age_by_label": {la: p_old, lb: round(1 - p_old, 3)}, "how": cs["how"]}
     labs = []
     for x in (a, b):  # a person whose age is known still has a lab age distribution for the comparison
         lab = x["lab"] if ok(x["lab"]) else (_lab_age_v2(lib, x["person"], x["rows"], bands) if x["rows"] else None)
         labs.append(lab)
     if not all(ok(x) for x in labs):
         why = [f"{lab}: {(x or {}).get('reason_zh') or (x or {}).get('message') or 'no lab values'}"
-               for lab, x in zip(labels, labs) if not ok(x)]
-        return {"method": "lab-age-v2 pairwise", "tier": "library_reference", "A": labels[0], "B": labels[1],
+               for lab, x in zip((la, lb), labs) if not ok(x)]
+        return {"method": "lab-age-v2 pairwise", "tier": "library_reference", "people": [la, lb],
                 "status": "not_computed", "reason": "; ".join(why)}
-    pa = clinical_v2.p_older(labs[0]["distribution"]["p"], labs[1]["distribution"]["p"])
-    out = {"method": "lab-age-v2 pairwise", "tier": "library_reference", "status": "ok", "A": labels[0], "B": labels[1],
-           "p_A_older_than_B": round(pa, 3), "how": "from the two lab age distributions, taken as independent"}
-    known = [(lab, x["person"].get("age")) for lab, x in zip(labels, (a, b)) if x["person"].get("age") is not None]
+    # the 18..110 grid: the "80 and over" mass spread by the population distribution above 80 (not cut at 80)
+    grids = [clinical_v2.extend_tail(lib, lab["distribution"]["p"], x["person"].get("sex")) for lab, x in zip(labs, (a, b))]
+    pa = clinical_v2.p_older(grids[0][1], grids[1][1])
+    out = {"method": "lab-age-v2 pairwise", "tier": "library_reference", "status": "ok", "people": [la, lb],
+           "p_older_by_label": {la: round(pa, 3), lb: round(1 - pa, 3)},
+           "how": "from the two lab age distributions over 18-110 (80 and over spread by the population distribution), "
+                  "taken as independent; ties count half"}
+    if _near_half(pa):
+        out["near_equal_zh"] = f"两人的化验年龄分布几乎相同，倾向任一方，把握很低（P={round(pa, 3)}）"
+    known = [(lab, x["person"].get("age"), i) for i, (lab, x) in enumerate(zip((la, lb), (a, b))) if x["person"].get("age") is not None]
     if len(known) == 1:
-        (klab, kage), = known
-        other = 1 if klab == labels[0] else 0
-        dist = labs[other]["distribution"]["p"]
+        (klab, kage, k), = known
+        other = 1 - k
+        olab = (la, lb)[other]
+        ages, dist = grids[other]
         tot = sum(dist) or 1.0
-        p_older = sum(p for age, p in zip(range(18, 81), dist) if age > kage) / tot
-        out["known_age"] = {"person": klab, "age": kage, "other": labels[other],
-                            f"p_{labels[other]}_older_than_{kage:g}": round(p_older, 3),
-                            "how": f"{labels[other]}'s lab age distribution against {klab}'s stated age"}
+        p_older = (sum(p for age, p in zip(ages, dist) if age > kage) + 0.5 * sum(p for age, p in zip(ages, dist) if age == kage)) / tot
+        out["known_age"] = {"person": klab, "age": kage, "other": olab,
+                            "p_older_by_label": {olab: round(p_older, 3), klab: round(1 - p_older, 3)},
+                            "how": f"{olab}'s lab age distribution over 18-110 against {klab}'s stated age"}
     return out
 
 
@@ -436,10 +648,12 @@ def _brief_v2(p: Dict[str, Any], needs: List[str]) -> List[str]:
                      f"{acc.get('coverage_90')}]: looks like {o['age_estimate']} y (90% interval {o['interval_90'][0]}-"
                      f"{o['interval_90'][1]}, {o['n_values_used']} values); band probabilities "
                      + ", ".join(f"{b} {_pct(v)}" for b, v in o["band_probability"].items())
-                     + f"; most likely band {o.get('most_likely_band')} (per year of band width), median in {o.get('median_band')}"
+                     + f"; most likely band {o.get('most_likely_band')} (highest probability), median in {o.get('median_band')}"
+                     + (f", densest per year of band width {o['densest_band_per_year']}" if o.get("densest_band_per_year") not in
+                        (None, o.get("most_likely_band")) else "")
                      + (f"; {o['bands_note']}" if o.get("bands_note") else "")
-                     + (f"; P(80 or over) {_pct(o['p_80_and_over'])}: above 80 the labs cannot tell ages apart, that part is "
-                        "spread by the US population age distribution" if (o.get("p_80_and_over") or 0) >= 0.05 else ""))
+                     + (f"; P(80 or over) {_pct(o['p_80_and_over'])}: above 80 spread by the population age distribution "
+                        "(training ages were top-coded at 80)" if (o.get("p_80_and_over") or 0) >= 0.05 else ""))
     elif la and la.get("status") == "abstained":
         lines.append(f"  - lab age v2: not estimated ({la.get('reason_zh')})")
     elif la and la.get("status") == "input_problem":
@@ -474,12 +688,18 @@ def _brief_v2(p: Dict[str, Any], needs: List[str]) -> List[str]:
 
 
 def _pair_entry(got: Dict[str, Any]) -> Dict[str, Any]:
-    pair = {"method": got.get("method"), "tier": "library_reference", "label_zh": got.get("label_zh"), "modality": got.get("modality"),
+    pair = {"method": got.get("method"), "tier": "library_reference", "status": "ok", "label_zh": got.get("label_zh"), "modality": got.get("modality"),
             "labels": got.get("labels"), "reference": got.get("reference"), "readouts": got.get("outputs"),
             "accuracy": got.get("independent_check")}
     for k in ("organage_difference", "age_posterior"):
         if got.get(k):
             pair[k] = got[k]
+    ro = dict(pair.get("readouts") or {})
+    p = ro.get("p_A_older", ro.get("weighted_share_for_A_older"))
+    if _near_half(p):  # identical or constant profiles: no side is named as the older one
+        ro.update({"looks_older": "either", "looks_older_label": None, "near_equal": True,
+                   "near_equal_zh": f"两份几乎相同，倾向任一方，把握很低（P={p}）"})
+        pair["readouts"] = ro
     return pair
 
 
@@ -514,7 +734,13 @@ def _two_profiles(lib: Library, two: Optional[Dict[str, Any]], payload: Dict[str
             return None, None
     got = compare.compare_two_profiles(lib, two, modality, tissue, bands)
     if got.get("status") != "ok":
-        return None, ([{"kind": f"{modality}_pair", **got}] if len(pairs) >= 5 else None)
+        if not pairs:
+            return None, None
+        entry = {"kind": f"{modality}_pair", **got}
+        if not entry.get("message_zh"):
+            entry["message_zh"] = (f"两份谱共有 {len(pairs)} 项，其中能在年龄方向表里找到的不足 5 项，没有比较；"
+                                   "需要更多两份都有的位点或蛋白。")
+        return None, [entry]
     out = []
     if modality == "proteomics":
         for i, lab in enumerate(two["labels"]):
@@ -524,8 +750,9 @@ def _two_profiles(lib: Library, two: Optional[Dict[str, Any]], payload: Dict[str
     return _pair_entry(got), out
 
 
-def _omics(lib: Library, text: str, payload: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """One expression or Olink profile found in the text (structure only)."""
+def _omics(lib: Library, text: str, payload: Dict[str, Any], label: Optional[str] = None, explain: bool = False) -> List[Dict[str, Any]]:
+    """One expression or Olink profile found in the text (structure only). With `explain` (the text is an omics
+    profile), a profile that cannot be read still gets an entry saying why."""
     out: List[Dict[str, Any]] = []
     tissue, bands = payload.get("tissue"), payload.get("bands")
     profile = transcriptome.parse_profile(lib, text)
@@ -533,11 +760,24 @@ def _omics(lib: Library, text: str, payload: Dict[str, Any]) -> List[Dict[str, A
     n_gene = len(profile.get("values") or {})
     olink = len(prot) >= proteome.MIN_PROTEINS and len(prot) >= 0.6 * max(n_gene, 1)
     modality = payload.get("modality") or ("transcriptomics" if tissue else "proteomics" if olink else None)
-    if modality != "proteomics" and profile.get("kind") in ("values", "bins", "ranked", "bins_unordered"):
-        out.append({"kind": "transcriptome", "label": None, **transcriptome.estimate(lib, profile, tissue, bands, payload.get("value_scale"))})
+    readable = profile.get("kind") in ("values", "bins", "ranked", "bins_unordered")
+    if modality != "proteomics" and (readable or (explain and modality == "transcriptomics" and n_gene)):
+        clash = _conflict_entry("transcriptome", label, text)
+        if clash:
+            return [clash]
+        out.append({"kind": "transcriptome", "label": label, **transcriptome.estimate(lib, profile, tissue, bands, payload.get("value_scale"))})
         return out
     if modality == "proteomics" and len(prot) >= proteome.MIN_PROTEINS:
-        out.append({"kind": "proteome", "label": None, **proteome.protein_age(lib, prot, payload.get("protein_scale"), bands)})
+        clash = _conflict_entry("proteome", label, text)
+        if clash:
+            return [clash]
+        out.append({"kind": "proteome", "label": label, **proteome.protein_age(lib, prot, payload.get("protein_scale"), bands)})
+        return out
+    if explain:
+        why = (f"能识别的基因 {n_gene} 个、Olink 蛋白 {len(prot)} 个，" +
+               ("不够组成表达谱（基因+数值至少 50 个，或按表达量分档/排序的基因名单）" if modality == "transcriptomics" else
+                f"蛋白不足 {proteome.MIN_PROTEINS} 个；若是表达谱，需要给出组织（tissue）"))
+        out.append({"kind": "omics", "label": label, "status": "not_computed", "message_zh": why + "；没有计算。"})
     return out
 
 
@@ -571,6 +811,8 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
                                 f"not a usable reading ({r.get('reliability_zh')}): {vals}")
                 else:
                     body.append(f"  - {r['method']} [published method, {src}; {tag}]: {vals}")
+                for n in r.get("notes") or []:
+                    body.append(f"    note: {n}")
             elif r.get("status") in ("input_problem", "refused"):
                 needs.append(f"{who}: {r['method']} not computed ({r.get('message_zh') or r.get('message')})")
         ref = p.get("reference_estimate")
@@ -601,10 +843,13 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
         lab = pair.get("labels") or {"A": "A", "B": "B"}
         fused = (pair.get("age_posterior") or {}).get("p_A_older_fused") is not None
         p_a = ro.get("p_A_older")
+        share = ro.get("weighted_share_for_A_older")
+        lean = (f"Leans to {ro.get('looks_older_label') or ro.get('looks_older')} looking older, confidence {ro.get('confidence')}"
+                if not _near_half(p_a if p_a is not None else share) else
+                "The two are almost the same: leans to either one, very low confidence")
         lines.append(f"Two {pair.get('modality') or 'omics'} profiles compared [age-direction vote, this library's method on published cohorts"
                      f"{'; for methylation fused with both age posteriors, weights validated on held-out series' if fused else ''}]: "
-                     f"A = {_where(lab, 'A')}, B = {_where(lab, 'B')}. Leans to {ro.get('looks_older_label') or ro.get('looks_older')} "
-                     f"looking older, confidence {ro.get('confidence')} (weighted share for A older {ro.get('weighted_share_for_A_older')}"
+                     f"A = {_where(lab, 'A')}, B = {_where(lab, 'B')}. {lean} (weighted share for A older {share}"
                      f"{', P(A older) ' + str(p_a) if p_a is not None else ''}, "
                      f"{ro.get('features_used')} features used{', few strongly age-related features' if ro.get('low_confidence') else ''}).")
         post = pair.get("age_posterior") or {}
@@ -619,18 +864,22 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
                          f"A minus B {od['years_a_minus_b']:+} y, P(A older) {od['p_a_older']}.")
     pv = result.get("pair_v2")
     if pv:
+        la, lb = pv.get("people") or ["A", "B"]
         if pv.get("status") == "not_computed":
             needs.append(f"two-person comparison not computed: {pv.get('reason')}")
-        elif "p_A_older_than_B" in pv:
-            lines.append(f"Two people compared [lab age v2]: P({pv['A']} looks older than {pv['B']}) = {pv['p_A_older_than_B']}.")
+        elif pv.get("p_older_by_label"):
+            p = pv["p_older_by_label"][la]
+            lines.append(f"Two people compared [lab age v2]: " + (
+                f"P({la} looks older than {lb}) = {p}." if not _near_half(p) else
+                f"the two look almost the same, leaning to either one with very low confidence (P({la} looks older than {lb}) = {p})."))
             ka = pv.get("known_age")
             if ka:
-                key = next(k for k in ka if k.startswith("p_"))
                 lines.append(f"  - {ka['person']}'s age is given ({ka['age']:g}); {ka['other']}'s is not: P({ka['other']}'s labs look "
-                             f"older than {ka['age']:g}) = {ka[key]}.")
-        else:
-            lines.append(f"Two people compared [survival v2, from both survival curves]: P({pv['A']} survives longer from now) = "
-                         f"{pv['p_A_survives_longer_from_now']}; P({pv['A']} dies at an older age) = {pv['p_A_dies_at_older_age']}.")
+                             f"older than {ka['age']:g}) = {ka['p_older_by_label'][ka['other']]}.")
+        elif pv.get("p_survives_longer_from_now_by_label"):
+            lines.append(f"Two people compared [survival v2, from both survival curves]: P({la} survives longer from now) = "
+                         f"{pv['p_survives_longer_from_now_by_label'][la]}; P({la} dies at an older age than {lb}) = "
+                         f"{pv['p_dies_at_older_age_by_label'][la]}.")
     for m in result.get("methylation") or []:
         who = f"Methylation sample {m['label']}" if m.get("label") else "Methylation sample"
         inp = m.get("input") or {}
@@ -645,8 +894,8 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
                          + (f", prior {o['prior_age'][0]:g}-{o['prior_age'][1]:g}" if o.get("prior_age") else "")
                          + "; band probabilities " + ", ".join(f"{b} {round(pr * 100)}%" for b, pr in o["band_probability"].items() if pr >= 0.01)
                          + (f"; external check {ext.get('summary')}" if ext.get("summary") else "") + "."
-                         + ("" if o.get("prior_age") else " If the context implies an age range (pregnancy, newborn cord blood, "
-                            "an elderly cohort), estimate_age with prior_age multiplies it in."))
+                         + ("" if o.get("prior_age") else " If a fact about the person's population (not ranges listed in the "
+                            "question) fixes an age range, estimate_age with prior_age multiplies it in."))
         else:
             lines.append(f"{who}: age posterior not computed ({inp.get('cpgs_read', 0)} CpGs read, "
                          f"{inp.get('cpgs_matched', 0)} in the reference): {m.get('message_zh')}")
@@ -662,12 +911,18 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
     if notes:
         out += ["Notes:"] + [f"  - {n}" for n in notes]
     if needs:
-        out += ["Still needs a call (not computed yet):"] + [f"  - {n}" for n in dict.fromkeys(needs)]
+        out += ["还需要调用（尚未计算） / Still needs a call (not computed yet):"] + [f"  - {n}" for n in dict.fromkeys(needs)]
+        out.append("  在此之前按最可能的情况作答 / Until then, answer with the most likely case.")
     if computed:
         out.append("Use these numbers rather than judging the values by eye or recomputing by hand; where the list above says a "
                    "call is still needed, make it. Then weigh the results with what the tools did not see (history, medicines, "
                    "pregnancy), say which result you relied on and its source, and say so if you set a result aside.")
     return "\n".join(out)
+
+
+def _near_half(p: Any) -> bool:
+    """A probability so close to 0.5 that neither side can be called more likely (identical or constant profiles)."""
+    return isinstance(p, (int, float)) and abs(float(p) - 0.5) < 0.01
 
 
 def _where(labels: Dict[str, Any], side: str) -> str:
@@ -709,6 +964,8 @@ def _omics_lines(o: Dict[str, Any]) -> List[str]:
             line += (f"; GTEx-trained model: P(A older) {gm.get('p_a_older')}, confidence {gm.get('confidence')} "
                      f"(CV pairwise accuracy {gm.get('pairwise_check')})")
         return [line + "."]
+    if kind == "proteome" and o.get("conflicting_ids"):
+        return [f"{who} (Olink): not computed - {o.get('message_zh')}"]
     if kind == "proteome":
         g = o.get("scale_gate") or {}
         if o.get("status") != "ok":
@@ -720,4 +977,8 @@ def _omics_lines(o: Dict[str, Any]) -> List[str]:
                 f"non-commercial licence, research use only]: "
                 f"age estimate {ro['age_estimate']} (90% {ro['interval_90'][0]}-{ro['interval_90'][1]}; as published {ro['published_prediction']}; "
                 f"{ro['years_vs_ukb_mean_age']:+} y vs the UK Biobank mean age, the only part that counts if the batch was centred)"]
+    if o.get("status") != "ok" and (o.get("message_zh") or o.get("message") or o.get("reason_zh")):
+        what = {"omics": "omics values", "omics_pair": "two omics profiles"}.get(kind or "", str(kind or "omics").replace("_", " "))
+        who = "Two profiles" if str(kind).endswith("_pair") else who
+        return [f"{who} ({what}): not computed - {o.get('message_zh') or o.get('reason_zh') or o.get('message')}"]
     return []

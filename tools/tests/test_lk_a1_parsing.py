@@ -126,7 +126,7 @@ def test_an_answer_key_is_not_a_set_of_people():
 def test_explicit_people_in_assess_cli_and_mcp(tmp_path, capsys):
     people = [{"label": "A", "text": "male " + A_LABS}, {"label": "B", "text": "male " + B_LABS}]
     out = assess.assess(LIB, {"people": people})
-    assert [p["label"] for p in out["people"]] == ["A", "B"] and out["pair_v2"]["p_A_older_than_B"] < 0.5
+    assert [p["label"] for p in out["people"]] == ["A", "B"] and out["pair_v2"]["p_older_by_label"]["A"] < 0.5
     f = tmp_path / "people.json"
     f.write_text(json.dumps(people), encoding="utf-8")
     assert main(["--library", str(ROOT), "assess", "--people", str(f), "--age", "A:50"]) == 0
@@ -199,8 +199,8 @@ def test_global_age_with_several_people_and_conflicting_age_are_reported():
 def test_one_age_known_still_gives_the_comparison():
     out = assess.assess(LIB, {"panel_text": f"A: 50-year-old male\n{A_LABS}\nB: male\n{B_LABS}"})
     pv = out["pair_v2"]
-    assert pv["status"] == "ok" and pv["p_A_older_than_B"] < 0.5
-    assert pv["known_age"]["person"] == "A" and 0 <= pv["known_age"]["p_B_older_than_50"] <= 1
+    assert pv["status"] == "ok" and pv["p_older_by_label"]["A"] < 0.5 and set(pv["p_older_by_label"]) == {"A", "B"}
+    assert pv["known_age"]["person"] == "A" and 0 <= pv["known_age"]["p_older_by_label"]["B"] <= 1
     assert "age is given (50)" in out["brief"]
 
 
@@ -251,12 +251,13 @@ def test_background_synonyms_and_unknown_terms():
     assert cv.canonical_term("Heart failure", "condition") == "heart_failure"
     assert cv.canonical_term("rosuvastatin", "medication") == "statin"
     assert cv.canonical_term("缬沙坦", "medication") == "arb"
-    assert cv.canonical_term("gout", "condition") is None
+    assert cv.canonical_term("zz unheard disease", "condition") is None
     rows = [{"item": "Albumin", "value": 42, "unit": "g/L"}]
-    unknown = cv.survival(LIB, rows, 65, "male", {"conditions": ["diabetes", "gout"]})
+    unknown = cv.survival(LIB, rows, 65, "male", {"conditions": ["diabetes", "zz unheard disease"]})
     nothing = cv.survival(LIB, rows, 65, "male", None)
     assert unknown["outputs"]["survival_probability"] == nothing["outputs"]["survival_probability"], "unknown, not absent"
-    out = assess.assess(LIB, {"panel_text": "Albumin 42 g/L", "age": 65, "sex": "male", "background": {"conditions": ["gout"]}})
+    out = assess.assess(LIB, {"panel_text": "Albumin 42 g/L", "age": 65, "sex": "male",
+                              "background": {"conditions": ["zz unheard disease"]}})
     assert "not recognised" in out["brief"]
     schema = next(t for t in TOOLS if t["name"] == "assess")["inputSchema"]["properties"]["background"]["properties"]
     assert "type_2_diabetes" in schema["conditions"]["items"]["enum"] and "statin" in schema["medications"]["items"]["enum"]
@@ -331,14 +332,16 @@ def test_bands_less_than_is_half_open_overlap_is_refused_and_coverage_reported()
     assert r["outputs"]["bands_total_probability"] < 0.995 and "cover" in r["outputs"]["bands_note"]
 
 
-def test_most_likely_band_is_per_year_and_median_band_is_given():
+def test_most_likely_band_is_the_most_probable_and_density_is_separate():
     rows = [{"item": "Albumin", "value": 45, "unit": "g/L"}, {"item": "Creatinine", "value": 80, "unit": "umol/L"},
             {"item": "Glucose", "value": 5.2, "unit": "mmol/L"}]
     r = cv.lab_age(LIB, rows, "male", "18-24,25-80,81+")
     o = r["outputs"]
     widths = {"18-24": 7, "25-80": 56, "81+": cv.TOP_AGE - 81 + 1}
     dens = {k: o["band_probability"][k] / widths[k] for k in widths}
-    assert o["most_likely_band"] == max(dens, key=dens.get) and o["median_band"] in widths
+    assert o["most_likely_band"] == max(o["band_probability"], key=o["band_probability"].get) == "25-80"
+    assert o["densest_band_per_year"] == max(dens, key=dens.get) and o["median_band"] in widths
+    assert o["open_band_width"]["81+"] == f"81-{cv.TOP_AGE} ({cv.TOP_AGE - 80} years)"
 
 
 def test_lab_age_above_80_is_not_cut_at_80():

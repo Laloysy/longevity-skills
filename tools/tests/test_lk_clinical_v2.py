@@ -124,8 +124,9 @@ def test_survival_refuses_without_age_or_sex_and_keeps_unknown_terms():
     assert cv.survival(LIB, OLD, None, "male")["status"] == "abstained"
     assert cv.survival(LIB, OLD, 60, None)["status"] == "abstained"
     assert cv.survival(LIB, OLD, 120, "male")["status"] == "abstained"
-    r = cv.survival(LIB, OLD, 60, "male", {"conditions": ["gout", "stroke"], "medications": ["nsaid"]})
-    assert "condition gout (not recognised)" in r["not_modelled"] and "medication nsaid (not recognised)" in r["not_modelled"]
+    r = cv.survival(LIB, OLD, 60, "male", {"conditions": ["zz unheard disease", "stroke"], "medications": ["zz unheard pill"]})
+    assert "condition zz unheard disease (not recognised)" in r["not_modelled"]
+    assert "medication zz unheard pill (not recognised)" in r["not_modelled"]
     # one unreadable term: the whole list is unknown (imputed), never "absent"
     assert "stroke" not in r["background_used"] and "not recognised" in r["background_used"]["conditions"]
     assert any(p.get("kind") == "term_not_recognised" for p in r["problems"])
@@ -160,7 +161,7 @@ def test_assess_runs_lab_age_v2_and_pairs_without_age():
     out = assess.assess(LIB, {"panel_text": PAIR_NO_AGE})
     assert out["status"] == "ok"
     assert all(p["lab_age_v2"]["status"] == "ok" for p in out["people"])
-    assert out["pair_v2"]["p_A_older_than_B"] < 0.2
+    assert out["pair_v2"]["p_older_by_label"]["A"] < 0.2
     assert all(p["reference_estimate"] is None for p in out["people"]), "v1 stays as the fallback only"
     assert "lab age v2" in out["brief"] and "uncertain" not in out["brief"].lower()
 
@@ -176,7 +177,7 @@ def test_assess_runs_survival_v2_with_ages_and_background(capsys, tmp_path):
     assert a["survival_v2"]["status"] == b["survival_v2"]["status"] == "ok"
     assert set(a["survival_v2"]["outputs"]["band_probability"]) == {"0-5", "5-10", "10+"}
     assert b["survival_v2"]["background_used"]["heart_failure"].startswith("given")
-    assert out["pair_v2"]["p_A_survives_longer_from_now"] > 0.6
+    assert out["pair_v2"]["p_survives_longer_from_now_by_label"]["A"] > 0.6
     assert "_curve" not in json.dumps(out)
 
 
@@ -187,7 +188,7 @@ def test_estimate_age_keeps_v1_and_adds_v2(capsys, tmp_path):
     out = json.loads(capsys.readouterr().out)
     assert out["status"] == "per_person" and all(p["v2"]["status"] == "ok" for p in out["people"])
     assert all(p["method"] == "nhanes-age-reference" for p in out["people"])
-    assert 0 <= out["pair_v2"]["p_A_older_than_B"] < 0.2
+    assert 0 <= out["pair_v2"]["p_older_by_label"]["A"] < 0.2
 
 
 def test_engine_imports_only_the_standard_library():

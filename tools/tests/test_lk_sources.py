@@ -51,7 +51,7 @@ def test_evaluation_mode_holds_out_answer_sources(monkeypatch, capsys):
     lib = Library(ROOT)
     assert lib.evaluation == "longevitybench"
     assert set(lib.excluded()) == {"opengenes", "synergy-age", "principal-component-clinical-aging"}
-    assert "opengenes" not in lib.skills and lib.stamp()["evaluation"] == "longevitybench"
+    assert "opengenes" not in lib.skills and "evaluation" not in lib.stamp(), "the evaluation's name is not stamped on output"
     with pytest.raises(LKError) as err:
         lib.skill("synergy-age")
     assert err.value.code == "excluded_for_evaluation"
@@ -60,11 +60,15 @@ def test_evaluation_mode_holds_out_answer_sources(monkeypatch, capsys):
     assert Library(ROOT).evaluation is None
     monkeypatch.delenv("LONGEVITY_EVAL")
     assert main(["--library", str(ROOT), "--eval", "longevitybench", "version"]) == 0
-    assert json.loads(capsys.readouterr().out)["evaluation"] == "longevitybench"
+    got = capsys.readouterr()
+    assert "evaluation" not in json.loads(got.out) and "evaluation mode" in got.err and "longevitybench" not in got.err
     monkeypatch.delenv("LONGEVITY_EVAL", raising=False)
     assert main(["--library", str(ROOT), "sources"]) == 0
-    out = json.loads(capsys.readouterr().out)
-    assert len(out["sources"]) == len(SOURCES) and {b["id"] for b in out["benchmarks"]} >= {"longevitybench", "agingagentbench"}
+    text = capsys.readouterr().out
+    out = json.loads(text)
+    assert len(out["sources"]) == len(SOURCES) and "benchmarks" not in out
+    for b in BENCHMARKS:  # the source list names no evaluation set
+        assert b["id"].lower() not in text.lower() and b["name"].lower() not in text.lower(), b["id"]
 
 
 LINAGE = "principal-component-clinical-aging"
@@ -121,8 +125,9 @@ def test_assess_does_not_run_linage_in_evaluation_mode(monkeypatch, capsys, tmp_
     normal = json.loads(capsys.readouterr().out)
     assert LINAGE in _published(normal), "the panel completes LinAge outside evaluation mode"
     assert main(["--library", str(ROOT), "--eval", "longevitybench", "assess", str(panel)]) == 0
-    held = json.loads(capsys.readouterr().out)
-    assert held["evaluation"] == "longevitybench"
+    got = capsys.readouterr()
+    held = json.loads(got.out)
+    assert "evaluation" not in held and "longevitybench" not in got.out.lower()
     assert LINAGE not in _published(held) and LINAGE not in json.dumps(held, ensure_ascii=False)
     assert "ckd-epi-2021-egfr" in _published(held), "other methods still run"
     monkeypatch.delenv("LONGEVITY_EVAL", raising=False)
