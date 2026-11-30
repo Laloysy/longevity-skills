@@ -97,12 +97,19 @@ TOOLS: List[Dict[str, Any]] = [
                     "library fitted on public US NHANES data (2011-2016; held-out 2017-2018 mean error about 10 years). "
                     "Not a published method and not a biological age. Returns an estimate, a 90% interval and the "
                     "probability of each age band (18-29 ... 70+). Use when the age is unknown or to compare people. "
-                    "Pass panel_text (any language; several people are estimated one by one) or measurements, and sex.",
+                    "Pass panel_text (any language; several people are estimated one by one) or measurements, and sex. "
+                    "Also: blood DNA methylation. Text (or a file) with CpG ids and values (beta, percent or M, any layout; "
+                    "any subset of CpGs) returns an age posterior over 0-110 years from a model this library fitted on public "
+                    "whole-blood GEO series (estimate, 90% interval, band probabilities, CpGs used, informative or not); pass "
+                    "prior_age when the context implies an age range (pregnant: 15-50, newborn cord blood: 0-1).",
      "inputSchema": {"type": "object", "properties": {
          "panel_text": {"type": "string"},
          "panel_ref": {"type": "string", "description": "id of the prompt saved by the prompt hook; use instead of copying long data"},
          "measurements": _MEAS,
          "sex": {"type": "string", "enum": ["male", "female"]},
+         "file": {"type": "string", "description": "path to a text file of CpG values"},
+         "values": {"type": "object", "additionalProperties": {"type": "number"}, "description": "{cg id: value}"},
+         "prior_age": {"type": "string", "description": "methylation only: age interval implied by the context, e.g. '15-50', '0-1', '65+'"},
          "bands": {"type": "string", "description": "age bands to report probabilities for, e.g. '18-30, 30-45, 45-60, 60-75, 75+' "
                                                     "(a shared edge belongs to the higher band); default decades"}}}},
     {"name": "compare_age",
@@ -310,7 +317,7 @@ def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
                           allow_mixed_dates=args.get("allow_mixed_dates") is True,
                           include_report=args.get("include_report") is True)
     if name == "estimate_age":
-        return reference.estimate_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "measurements", "sex", "bands")})
+        return reference.estimate_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "measurements", "sex", "bands", "file", "values", "prior_age")})
     if name == "compare_age":
         return compare.compare_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "profile_a", "profile_b", "modality")})
     if name == "fetch_geo_series":

@@ -1,0 +1,340 @@
+{
+ "schema": "longevity-dnam-partial-age/1",
+ "knots": [
+  1,
+  4,
+  10,
+  20,
+  35,
+  50,
+  65,
+  80
+ ],
+ "factors": 12,
+ "clip_sd": 4.0,
+ "sd_floor": 0.05,
+ "min_cpgs": 5,
+ "prior_soft_years": 3.0,
+ "uninformative_ratio": 0.9,
+ "misfit_warn": 2.5,
+ "temperature": {
+  "table": [
+   [
+    4,
+    2.238
+   ],
+   [
+    7,
+    2.603
+   ],
+   [
+    12,
+    2.738
+   ],
+   [
+    24,
+    3.184
+   ],
+   [
+    62,
+    5.268
+   ],
+   [
+    124,
+    7.127
+   ],
+   [
+    254,
+    12.4
+   ],
+   [
+    647,
+    27.754
+   ],
+   [
+    2602,
+    97.735
+   ],
+   [
+    5000,
+    97.735
+   ]
+  ],
+  "how": "per CpG count, the smallest divisor of the summed log likelihood whose 90% intervals cover 90% of people in a training series left out of the fit (each series weighted equally)"
+ },
+ "fusion": {
+  "use": true,
+  "w_vote": 0.6931,
+  "w_posterior": 0.8804,
+  "how": "logistic regression without intercept on logit(vote share) and logit(posterior P(A older)), fitted on pairs within left-out training series; used only if it was at least as accurate as the vote at every CpG count"
+ },
+ "evidence": {
+  "min_cpgs_for_estimate": 29,
+  "rule": "below this many CpGs used, the external MAE was not 2 years better than always guessing the training median, so results are labelled corroborating only"
+ },
+ "parameters": {
+  "file": "data/reference/dnam_partial_age_blood.csv.gz",
+  "cpgs": 120000,
+  "bytes": 7722876,
+  "columns": "cpg, mean spline coefficients b0..b9, residual SD, unique variance psi, factor loadings l0..l11, information score"
+ },
+ "model_card": {
+  "tier": "library_reference",
+  "what": "age posterior from any subset of whole-blood CpG values (Illumina 27K/450K/EPIC probe ids)",
+  "training_series": {
+   "GSE40279": {
+    "n": 656,
+    "age_min": 19.0,
+    "age_max": 101.0,
+    "what": "Hannum 2013, whole blood, 656 adults 19-101"
+   },
+   "GSE87571": {
+    "n": 365,
+    "age_min": 14.0,
+    "age_max": 86.0,
+    "what": "Johansson 2013 NSPHS, whole blood, 14-94 y"
+   },
+   "GSE36054": {
+    "n": 132,
+    "age_min": 1.0,
+    "age_max": 16.91666603088379,
+    "what": "Alisch 2012, blood leukocytes, children 1-17 y"
+   },
+   "GSE83334": {
+    "n": 30,
+    "age_min": 0.0,
+    "age_max": 5.0,
+    "what": "Perez 2019, cord blood at birth and blood at 5 y"
+   },
+   "GSE62924": {
+    "n": 38,
+    "age_min": 0.0,
+    "age_max": 0.0,
+    "what": "Rojas 2015, cord blood leukocytes"
+   }
+  },
+  "training_median_age": 55.0,
+  "exclusion": "every series and sample of the LongevityBench test list (16 GEO series, 869 samples) excluded by series id and sample id; training series checked for re-submitted samples by title, description, contributor and super-series; no derived table built from those series is used",
+  "calibration_leave_one_series_out": {
+   "20": {
+    "people": 356,
+    "mae": 21.34,
+    "coverage_90": 0.747,
+    "median_cpgs_used": 4
+   },
+   "50": {
+    "people": 604,
+    "mae": 16.53,
+    "coverage_90": 0.849,
+    "median_cpgs_used": 7
+   },
+   "100": {
+    "people": 758,
+    "mae": 14.7,
+    "coverage_90": 0.888,
+    "median_cpgs_used": 12
+   },
+   "200": {
+    "people": 799,
+    "mae": 13.24,
+    "coverage_90": 0.895,
+    "median_cpgs_used": 24
+   },
+   "500": {
+    "people": 800,
+    "mae": 11.29,
+    "coverage_90": 0.9,
+    "median_cpgs_used": 62
+   },
+   "1000": {
+    "people": 800,
+    "mae": 9.43,
+    "coverage_90": 0.919,
+    "median_cpgs_used": 124
+   },
+   "2000": {
+    "people": 800,
+    "mae": 8.7,
+    "coverage_90": 0.905,
+    "median_cpgs_used": 254
+   },
+   "5000": {
+    "people": 800,
+    "mae": 8.44,
+    "coverage_90": 0.906,
+    "median_cpgs_used": 647
+   },
+   "20000": {
+    "people": 800,
+    "mae": 7.21,
+    "coverage_90": 0.884,
+    "median_cpgs_used": 2602
+   },
+   "0": {
+    "people": 800,
+    "mae": 5.75,
+    "coverage_90": 0.892,
+    "median_cpgs_used": 5000
+   }
+  },
+  "external_validation": {
+   "series": "GSE246337",
+   "people": 500,
+   "age_range": [
+    18.09000015258789,
+    90.0
+   ],
+   "platform": "Illumina EPIC v2 (GPL33022); probes from the first part of the deposited matrix in probe-id order",
+   "cpgs_after_qc": 21966,
+   "single": {
+    "random_50": {
+     "people": 500,
+     "median_cpgs_matched": 15,
+     "mae": 18.37,
+     "median_ae": 15.52,
+     "coverage_90": 0.934,
+     "decade_accuracy": 0.132,
+     "uninformative_share": 0.078,
+     "baseline_mae": 18.41,
+     "baseline_decade_accuracy": 0.12
+    },
+    "random_100": {
+     "people": 500,
+     "median_cpgs_matched": 29,
+     "mae": 15.05,
+     "median_ae": 12.51,
+     "coverage_90": 0.964,
+     "decade_accuracy": 0.202,
+     "uninformative_share": 0.018,
+     "baseline_mae": 18.41,
+     "baseline_decade_accuracy": 0.12
+    },
+    "random_200": {
+     "people": 500,
+     "median_cpgs_matched": 59,
+     "mae": 14.16,
+     "median_ae": 12.28,
+     "coverage_90": 0.972,
+     "decade_accuracy": 0.2,
+     "uninformative_share": 0.006,
+     "baseline_mae": 18.41,
+     "baseline_decade_accuracy": 0.12
+    },
+    "random_500": {
+     "people": 500,
+     "median_cpgs_matched": 148,
+     "mae": 11.43,
+     "median_ae": 9.79,
+     "coverage_90": 0.978,
+     "decade_accuracy": 0.26,
+     "uninformative_share": 0.004,
+     "baseline_mae": 18.41,
+     "baseline_decade_accuracy": 0.12
+    },
+    "random_2000": {
+     "people": 500,
+     "median_cpgs_matched": 596,
+     "mae": 9.75,
+     "median_ae": 8.59,
+     "coverage_90": 0.996,
+     "decade_accuracy": 0.29,
+     "uninformative_share": 0.002,
+     "baseline_mae": 18.41,
+     "baseline_decade_accuracy": 0.12
+    },
+    "extreme_100_high_100_low": {
+     "people": 500,
+     "median_cpgs_matched": 1,
+     "mae": 19.92,
+     "median_ae": 18.74,
+     "coverage_90": 0.966,
+     "decade_accuracy": 0.12,
+     "uninformative_share": 0.906,
+     "baseline_mae": 18.41,
+     "baseline_decade_accuracy": 0.12
+    }
+   },
+   "pairs": {
+    "chosen_table": "dir_gs_nsphs_gs23",
+    "by_table": {
+     "gs": {
+      "50": {
+       "pairs": 500,
+       "vote": 0.658,
+       "posterior": 0.672
+      },
+      "200": {
+       "pairs": 500,
+       "vote": 0.66,
+       "posterior": 0.748
+      },
+      "1000": {
+       "pairs": 500,
+       "vote": 0.676,
+       "posterior": 0.88
+      }
+     },
+     "dir_gs_nsphs": {
+      "50": {
+       "pairs": 500,
+       "vote": 0.664,
+       "posterior": 0.672
+      },
+      "200": {
+       "pairs": 500,
+       "vote": 0.648,
+       "posterior": 0.748
+      },
+      "1000": {
+       "pairs": 500,
+       "vote": 0.666,
+       "posterior": 0.88
+      }
+     },
+     "dir_gs_nsphs_gs23": {
+      "50": {
+       "pairs": 500,
+       "vote": 0.68,
+       "posterior": 0.672
+      },
+      "200": {
+       "pairs": 500,
+       "vote": 0.65,
+       "posterior": 0.748
+      },
+      "1000": {
+       "pairs": 500,
+       "vote": 0.69,
+       "posterior": 0.88
+      }
+     }
+    },
+    "fusion": {
+     "50": {
+      "pairs": 500,
+      "vote": 0.68,
+      "posterior": 0.672,
+      "fused": 0.712
+     },
+     "200": {
+      "pairs": 500,
+      "vote": 0.65,
+      "posterior": 0.748,
+      "fused": 0.76
+     },
+     "1000": {
+      "pairs": 500,
+      "vote": 0.69,
+      "posterior": 0.88,
+      "fused": 0.862
+     }
+    },
+    "fusion_weights": [
+     0.6931203828386697,
+     0.8804368031679057
+    ]
+   },
+   "summary": "GSE246337 (EPIC v2, 500 people): mean error 15.05 / 11.43 / 9.75 years with 29 / 148 / 596 CpGs used (100 / 500 / 2000 drawn at random), against 18.41 for always guessing the training median; 90% intervals covered 0.964 / 0.978 / 0.996"
+  }
+ }
+}

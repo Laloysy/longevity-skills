@@ -23,8 +23,10 @@
    "library_overlap": {
     "nhanes-age-reference": "none (fitted on 2011-2016)",
     "olink-age-direction-ckb": "none",
-    "dnam-age-direction-gs": "none",
-    "accelerated-biological-aging-risk": "none (PhenoAge was trained on NHANES III)"
+    "accelerated-biological-aging-risk": "none (PhenoAge was trained on NHANES III)",
+    "dnam-partial-age-blood": "none: its 16 GEO series and 869 samples excluded by series and sample id; training series checked for re-submitted samples (title, description, contributor, super-series)",
+    "dnam-partial-age-blood-card": "none (settings and validation from the same non-test series and GSE246337)",
+    "dnam-age-direction": "none (Generation Scotland and NSPHS are not on GEO)"
    }
   },
   {

@@ -33,21 +33,6 @@
    "sha256": "d6c85034e9c3c2ba6b462d237e952d855a1eea71da9827a259d4664febc05029"
   },
   {
-   "id": "dnam-age-direction-gs",
-   "path": "data/reference/dnam_age_direction_gs.csv.gz",
-   "kind": "reference",
-   "tier": "library_reference",
-   "what_zh": "228,490 个甲基化位点随年龄升降的方向和强度",
-   "source": "McCartney et al., Genome Med 2020, doi 10.1186/s13073-019-0693-z; data doi 10.7488/ds/2709 (Generation Scotland)",
-   "licence": "CC BY 4.0",
-   "derived_by": "copied (direction replicated in the second wave, discovery P < 1e-5; z = (t1 + t2) / sqrt(2))",
-   "used_by": [
-    "compare-age",
-    "assess"
-   ],
-   "sha256": "185ce69cee06824ab07f65b7a5986c2f60d12886722ffe642a0973aa4ac92d52"
-  },
-  {
    "id": "biological-variation",
    "path": "data/biological_variation.json",
    "kind": "variation",
@@ -135,6 +120,68 @@
     "epiage",
     "series-clocks"
    ]
+  },
+  {
+   "id": "dnam-age-direction",
+   "path": "data/reference/dnam_age_direction.csv.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "甲基化位点随年龄升降的方向和强度（多个血液年龄 EWAS 按逆方差合并）",
+   "source": "McCartney et al., Genome Med 2020 (doi 10.1186/s13073-019-0693-z; data doi 10.7488/ds/2709, Generation Scotland) + Johansson et al., PLoS One 2013 (doi 10.1371/journal.pone.0067378, NSPHS, Table S1)",
+   "licence": "CC BY 4.0 (both)",
+   "derived_by": "tools/reference/build_dnam_direction.py",
+   "used_by": [
+    "compare-age",
+    "assess"
+   ],
+   "sha256": "9e587a69513ec704488c94ef6b9826fc90b0cbd928c3b220cc909b444a31d34b"
+  },
+  {
+   "id": "dnam-partial-age-blood",
+   "path": "data/reference/dnam_partial_age_blood.csv.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "120,000 个血液 CpG 的 M 值随年龄的均值和离散度曲线（样条系数），用于任意位点组合的年龄后验",
+   "source": "public whole-blood GEO series: GSE40279 (n=656, 19-101 y), GSE87571 (n=365, 14-86 y), GSE36054 (n=132, 1-16.9167 y), GSE83334 (n=30, 0-5 y), GSE62924 (n=38, 0-0 y); external validation GSE246337 (not used for fitting)",
+   "licence": "GEO public data; derived coefficients",
+   "derived_by": "tools/reference/fit_dnam_partial_age.py fit",
+   "used_by": [
+    "estimate-age",
+    "compare-age",
+    "assess"
+   ],
+   "sha256": "1fd966aad1b43d0f64a18de907c2f2ebbe0234c5c38f8c0e92abb23a35b7a462"
+  },
+  {
+   "id": "dnam-partial-age-blood-card",
+   "path": "data/reference/dnam_partial_age_blood.json",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "上表的推理设置（温度表、融合权重、量纲阈值）和模型卡（训练系列、排除规则、外部验证成绩）",
+   "source": "tools/reference/fit_dnam_partial_age.py fit/validate/card on the series above",
+   "licence": "derived",
+   "derived_by": "tools/reference/fit_dnam_partial_age.py card",
+   "used_by": [
+    "estimate-age",
+    "compare-age",
+    "assess"
+   ],
+   "sha256": "e646276876524fb9f61825eb9b5b94fba11d569f4f2bec75d7b9a1077a287bc4"
+  },
+  {
+   "id": "dnam-age-direction",
+   "path": "data/reference/dnam_age_direction.csv.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "甲基化位点随年龄升降的方向和强度（多个血液年龄 EWAS 按逆方差合并）",
+   "source": "McCartney et al., Genome Med 2020 (doi 10.1186/s13073-019-0693-z; data doi 10.7488/ds/2709, Generation Scotland) + Johansson et al., PLoS One 2013 (doi 10.1371/journal.pone.0067378, NSPHS, Table S1)",
+   "licence": "CC BY 4.0 (both)",
+   "derived_by": "tools/reference/build_dnam_direction.py",
+   "used_by": [
+    "compare-age",
+    "assess"
+   ],
+   "sha256": "9e587a69513ec704488c94ef6b9826fc90b0cbd928c3b220cc909b444a31d34b"
   }
  ]
 }

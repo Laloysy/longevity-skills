@@ -28,6 +28,7 @@ longevity: methods, evidence and within-person variation from the longevity-skil
   longevity assess labs.txt                            run everything a pasted panel allows, per person, in one call
   longevity detect labs.txt                            which methods a pasted panel completes, per person
   longevity estimate-age --panel-file labs.txt         what age the labs look like (reference model, not a paper)
+  longevity estimate-age --panel-file cpgs.txt --prior-age 18-45   what age any set of blood CpG values looks like
   longevity compare-age --panel-file two.txt           which of two protein/methylation profiles looks older
   longevity contrast --input spec.json                 case vs control for a clock readout in a public dataset (research)
   longevity annotations GSE_series_matrix_header.txt   sample annotations of a GEO series, to pick age and individual fields
@@ -247,30 +248,43 @@ def main(argv: Optional[List[str]] = None) -> int:
             out = methods.methods(lib, intent=a.intent, have=_split_csv(a.have), include_lookups=a.all)
         elif cmd == "estimate-age":
             p = Parser(prog="longevity estimate-age",
-                       description="What age a person's routine labs look like (reference model fitted on NHANES; not a published method).")
-            p.add_argument("--panel-file", help="pasted panel as text (any language; several people are estimated one by one); - for stdin")
+                       description="What age a person's routine labs look like (reference model fitted on NHANES), or any set of "
+                                   "blood CpG values (cg id + beta/percent/M value, any layout; posterior over 0-110 years). "
+                                   "Library reference models, not published methods.")
+            p.add_argument("--panel-file", help="pasted panel or CpG values as text (several people are estimated one by one); - for stdin")
+            p.add_argument("--panel-ref", help="id of the prompt saved by the prompt hook")
+            p.add_argument("--prior-age", help="methylation only: an age interval the context implies, e.g. 18-45, 60+, <1")
             p.add_argument("--sex")
             p.add_argument("--bands", help="e.g. '18-30,30-45,45-60,60-75,75+' (default decades)")
             p.add_argument("-m", "--measurement", action="append", default=[], metavar="ITEM=VALUE UNIT")
             a = p.parse_args(rest)
             payload: Dict[str, Any] = {"bands": a.bands} if a.bands else {}
-            if a.sex:
+            if a.prior_age:
+                payload["prior_age"] = a.prior_age
+            if a.panel_ref:
+                payload["panel_ref"] = a.panel_ref
                 payload["sex"] = {"男": "male", "女": "female", "m": "male", "f": "female"}.get(a.sex.strip().lower(), a.sex.strip().lower())
             if a.panel_file:
                 payload["panel_text"] = sys.stdin.read() if a.panel_file == "-" else open(a.panel_file, encoding="utf-8").read()
             if a.measurement:
                 payload["measurements"] = [parse_measurement(x) for x in a.measurement]
-            if not payload.get("panel_text") and not payload.get("measurements"):
-                raise LKError("give --panel-file or -m ITEM=VALUE UNIT", "usage", 2)
+            if not payload.get("panel_text") and not payload.get("measurements") and not payload.get("panel_ref"):
+                raise LKError("give --panel-file, --panel-ref or -m ITEM=VALUE UNIT", "usage", 2)
             out = reference.estimate_from_payload(lib, payload)
         elif cmd == "compare-age":
             p = Parser(prog="longevity compare-age",
                        description="Which of two proteomic or methylation profiles looks older (age-direction vote; no age estimate).")
-            p.add_argument("--panel-file", required=True, help="text with both profiles (GENE (A: x, B: y) ... or Participant A/B blocks); - for stdin")
+            p.add_argument("--panel-file", help="text with both profiles (GENE (A: x, B: y) ... or Participant A/B blocks); - for stdin")
+            p.add_argument("--panel-ref", help="id of the prompt saved by the prompt hook")
             p.add_argument("--modality", choices=["proteomics", "methylation"])
             a = p.parse_args(rest)
-            text = sys.stdin.read() if a.panel_file == "-" else open(a.panel_file, encoding="utf-8").read()
-            out = compare.compare_from_payload(lib, {"panel_text": text, "modality": a.modality})
+            if a.panel_ref:
+                out = compare.compare_from_payload(lib, {"panel_ref": a.panel_ref, "modality": a.modality})
+            elif a.panel_file:
+                text = sys.stdin.read() if a.panel_file == "-" else open(a.panel_file, encoding="utf-8").read()
+                out = compare.compare_from_payload(lib, {"panel_text": text, "modality": a.modality})
+            else:
+                raise LKError("give --panel-file or --panel-ref", "usage", 2)
         elif cmd == "advise":
             p = Parser(prog="longevity advise",
                        description="Is an intervention suitable for this person? Evidence in people, every caution checked against "

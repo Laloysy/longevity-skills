@@ -236,7 +236,13 @@ def estimate_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], b
 
 
 def estimate_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Routine labs go to the NHANES model; CpG values (text with cg ids, a file of them, or `values`) go to the
+    methylation age posterior (dnam_age)."""
+    from . import dnam_age
     payload = {**payload, "panel_text": store.resolve(payload)}
+    text = payload.get("panel_text")
+    if payload.get("values") or payload.get("file") or (isinstance(text, str) and dnam_age.looks_like_methylation(text)):
+        return dnam_age.estimate_from_payload(lib, payload)
     if payload.get("panel_text") is not None:
         people = panel.parse_panel(str(payload["panel_text"]))
         if len(people) > 1:
