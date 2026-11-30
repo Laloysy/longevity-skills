@@ -242,9 +242,13 @@ def _with_v2(lib: Library, v1: Dict[str, Any], rows: List[Dict[str, Any]], sex: 
 
 
 def estimate_from_payload(lib: Library, payload: Dict[str, Any]) -> Dict[str, Any]:
-    """v1 (Gaussian reference, kept as the fallback) at the top level and lab age v2 under "v2"."""
-    from . import clinical_v2
+    """Routine labs: v1 (Gaussian reference, kept as the fallback) at the top level and lab age v2 under "v2".
+    CpG values (text with cg ids, a file of them, or `values`) go to the methylation age posterior (dnam_age)."""
+    from . import clinical_v2, dnam_age
     payload = {**payload, "panel_text": store.resolve(payload)}
+    text = payload.get("panel_text")
+    if payload.get("values") or payload.get("file") or (isinstance(text, str) and dnam_age.looks_like_methylation(text)):
+        return dnam_age.estimate_from_payload(lib, payload)
     bands = payload.get("bands")
     if payload.get("panel_text") is not None:
         people = panel.parse_panel(str(payload["panel_text"]))

@@ -23,7 +23,6 @@
    "library_overlap": {
     "nhanes-age-reference": "none (fitted on 2011-2016)",
     "olink-age-direction-ckb": "none",
-    "dnam-age-direction-gs": "none",
     "accelerated-biological-aging-risk": "none (PhenoAge was trained on NHANES III)",
     "lab-age-v2": "same source, different individuals and cycles: NHANES 2003-2016 training, 2017-2018 held out; the benchmark's NHANES 1999-2000/2001-2002 participants are never read (their SEQNs are also checked against the exclusion list)",
     "survival-v2": "same source, different individuals and cycles: NHANES 2003-2018 with linked mortality; 1999-2002 never read",
@@ -33,7 +32,10 @@
     "tx-age-effects-nongtex": "none (no GTEx study used)",
     "gene-aliases": "none",
     "olink-age-effects-merged": "none: UK Biobank-PPP (Sun 2023, Eldjarn 2023) and CKB are not LongevityBench sources (its Olink items come from small public non-UKB cohorts); the two UKB papers analyse the same participants and enter once per protein",
-    "olink-organage-goeminne2025": "none: trained on UK Biobank, not a LongevityBench source; never fitted or calibrated on any small Olink cohort"
+    "olink-organage-goeminne2025": "none: trained on UK Biobank, not a LongevityBench source; never fitted or calibrated on any small Olink cohort",
+    "dnam-partial-age-blood": "none: its 16 GEO series and 869 samples excluded by series and sample id; training series checked for re-submitted samples (title, description, contributor, super-series)",
+    "dnam-partial-age-blood-card": "none (settings and validation from the same non-test series and GSE246337)",
+    "dnam-age-direction": "none (Generation Scotland and NSPHS are not on GEO)"
    }
   },
   {

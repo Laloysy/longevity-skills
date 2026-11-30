@@ -9,7 +9,8 @@ uses them as this library's own method.
 | `lab_age_v2.json.gz` | `estimate-age` (`v2`), `assess` (age unknown) | Fitted by `tools/reference/fit_lab_age_v2.py` on NHANES 2003-2004 to 2015-2016 (adults, not pregnant); held out 2017-2018; LightGBM trees exported as JSON | NHANES: US public domain |
 | `survival_v2.json.gz` | `assess` (age known) | Fitted by `tools/reference/fit_survival_v2.py` on NHANES 2003-2004 and 2007-2018 with the NCHS 2019 public-use linked mortality files; held out 2005-2006 | NHANES and LMF: US public domain |
 | `olink_age_direction_ckb.csv.gz` | `compare-age` (proteomics) | Iona et al., Eur J Epidemiol 2025, doi 10.1007/s10654-025-01311-z, eTable 5 (sex All, main model, exposure Age); values copied, rounded to 5 significant digits | CC BY 4.0 |
-| `dnam_age_direction_gs.csv.gz` | `compare-age` (methylation) | McCartney et al., Genome Med 2020, doi 10.1186/s13073-019-0693-z; Edinburgh DataShare doi 10.7488/ds/2709, Supplementary Table 1 (autosomes); kept CpGs whose discovery and replication t have the same sign and discovery P < 1e-5; z = (t1 + t2) / sqrt(2) | CC BY 4.0 |
+| `dnam_age_direction.csv.gz` | `compare-age` (methylation) | Built by `tools/reference/build_dnam_direction.py --with-gs23`: McCartney et al., Genome Med 2020 (doi 10.1186/s13073-019-0693-z; data doi 10.7488/ds/2709, Supplementary Table 1, autosomes, waves agreeing in sign; z = (t1 + t2) / sqrt(2)), Johansson et al., PLoS One 2013 (doi 10.1371/journal.pone.0067378, Table S1; z from P and slope sign) and Bernabeu et al., Genome Med 2023 (doi 10.7488/ds/3792, ewas_age_linear; t = beta / se, a partial effect) combined by inverse variance on the correlation scale; kept pooled P < 1e-5 with no source significant in the other direction; 265,395 CpGs, 1.9 MB | CC BY 4.0 (all three) |
+| `dnam_partial_age_blood.csv.gz`, `dnam_partial_age_blood.json` | `estimate-age`, `compare-age`, `assess` (methylation age posterior) | Fitted by `tools/reference/fit_dnam_partial_age.py` on public whole-blood GEO series GSE40279, GSE87571 (first 200 MB of the deposited matrix), GSE36054, GSE83334, GSE62924; temperature and fusion chosen on whole series left out in turn; externally validated on GSE246337. 120,000 CpGs: spline coefficients, residual SD, 12 factor loadings; 7.7 MB. Details in `docs/dnam-partial-age.md` | GEO public data; derived coefficients |
 
 | `tx_age_effects_nongtex.csv.gz` | `compare-age` (transcriptomics) | Per gene x tissue x study age effects from ten non-GTEx studies (Peters 2015, Glass 2013, Li 2026, Xu 2024, Su 2015, Zahn 2006, Tumasian 2021, Rodwell 2004, Reynolds 2015, An 2025); built by `tools/reference/build_tx_direction.py` | CC BY / CC0 |
 | `tx_age_direction_nongtex.csv.gz` | `compare-age` (transcriptomics) | Stouffer merge of the above per gene x tissue; `any` = across tissues | CC BY / CC0 |
@@ -30,3 +31,7 @@ The v2 models never read NHANES 1999-2000 or 2001-2002 for fitting, tuning or ch
 refuse to load them, and check every training SEQN against the benchmark's exclusion list). 2001-2002 is read only by
 `tools/reference/compare_mortality_2001.py`, which scores the finished survival model. Method, data, results and
 limits: `docs/clinical-v2.md`.
+
+The methylation age posterior is fitted on GEO series: its training and validation series are checked against the
+benchmark's 16 series and 869 samples by id, and by sample title, description, contributor and super-series for
+re-submissions (none found). Method, data and results: `docs/dnam-partial-age.md`.

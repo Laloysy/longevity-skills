@@ -17,10 +17,11 @@ Names the library does not recognise are returned as `unmatched`; the host can m
 
 from __future__ import annotations
 
+import re
 import time
 from typing import Any, Dict, List, Optional
 
-from . import aliases, clinical_v2, compare, panel, proteome, reference, store, transcriptome
+from . import aliases, clinical_v2, compare, dnam_age, panel, proteome, reference, store, transcriptome
 from .library import Library, LKError
 from .run import run as run_method
 
@@ -109,10 +110,14 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
     name_map = payload.get("name_map") or {}
     if not isinstance(name_map, dict):
         raise LKError("name_map must be an object {name in the text: name the library knows}", "bad_input", 3)
+    methyl = text is not None and dnam_age.looks_like_methylation(text)
     if long_text:
         people = []
     elif text is not None:
         people = panel.parse_panel(text)
+        if methyl:  # CpG values are not lab rows
+            for p in people:
+                p["rows"] = [r for r in p["rows"] if not re.fullmatch(r"cg\d{0,8}(?:_[A-Z]{2}\d+)?", str(r["item"]).strip(), re.I)]
     elif payload.get("measurements"):
         people = [{"label": None, "age": payload.get("age"), "sex": payload.get("sex"), "rows": payload["measurements"]}]
     else:
@@ -162,15 +167,22 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
                            "lab_age_v2": _strip(lab_v2), "survival_v2": _strip(surv_v2),
                            "unmatched": list(dict.fromkeys(unmatched))})
     pair = None
-    if text is not None and not long_text and compare.looks_pairwise_omics(text):
+    if text is not None and (not long_text or methyl) and compare.looks_pairwise_omics(text):
         got = compare.compare_from_payload(lib, {"panel_text": text})
         if got.get("status") == "ok":
             pair = {"method": got.get("method"), "tier": "library_reference", "label_zh": got.get("label_zh"),
                     "reference": got.get("reference"), "readouts": got.get("outputs"), "accuracy": got.get("independent_check")}
             if got.get("organage_difference"):
                 pair["organage_difference"] = got["organage_difference"]
+            if got.get("age_posterior"):
+                pair["age_posterior"] = got["age_posterior"]
+    methylation = None
+    if methyl and pair is None:
+        methylation = methylation_summary(dnam_age.estimate_from_payload(
+            lib, {"panel_text": text, "prior_age": payload.get("prior_age"), "bands": payload.get("bands")}))
+    meth_ok = bool(methylation) and any(m.get("status") == "ok" for m in methylation)
     try:
-        omics = _omics(lib, text, payload) if text is not None else []
+        omics = _omics(lib, text, payload) if (text is not None and not methyl) else []
     except LKError as exc:  # a missing omics reference must not stop the lab results
         omics = [{"kind": "omics", "status": "error", "message": str(exc)}]
     pair_v2 = None
@@ -184,9 +196,9 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
         elif all(x["surv"] and x["surv"].get("status") == "ok" for x in (a, b)):
             pair_v2 = {**clinical_v2.compare_survival(a["surv"], b["surv"]), "A": labels[0], "B": labels[1]}
     computed = (any(p["published"] or p["reference_estimate"] or ok(p["lab_age_v2"]) or ok(p["survival_v2"]) for p in out_people)
-                or pair or pair_v2 or any(x.get("status") == "ok" for x in omics))
+                or pair or pair_v2 or meth_ok or any(x.get("status") == "ok" for x in omics))
     result = {"schema": SCHEMA, "status": "ok" if computed else "nothing_computed",
-              "people": out_people, "pair": pair, "pair_v2": pair_v2, "omics": omics, "not_run": not_run, **lib.stamp()}
+              "people": out_people, "pair": pair, "pair_v2": pair_v2, "methylation": methylation, "omics": omics, "not_run": not_run, **lib.stamp()}
     result["brief"] = brief(result)
     return result
 
@@ -268,6 +280,13 @@ def _omics(lib: Library, text: str, payload: Dict[str, Any]) -> List[Dict[str, A
     return out
 
 
+def methylation_summary(out: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """One entry per methylation sample: the age posterior, what was read, and the model card."""
+    items = out["people"] if out.get("status") == "per_person" else [{"label": None, **out}]
+    keep = ("label", "method", "tier", "label_zh", "evidence_level", "status", "outputs", "input", "message_zh", "caveats_zh", "model_card")
+    return [{k: it.get(k) for k in keep if it.get(k) is not None} for it in items]
+
+
 def brief(result: Dict[str, Any]) -> Optional[str]:
     """A short plain-text digest for a model's context, or None when nothing was computed."""
     lines: List[str] = []
@@ -301,11 +320,21 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
     pair = result.get("pair")
     if pair and pair.get("readouts"):
         ro = pair["readouts"]
-        lines.append(f"Two profiles compared [age-direction vote, this library's method on a published cohort]: "
-                     f"{ro.get('looks_older')} looks older (weighted share for A older {ro.get('weighted_share_for_A_older')}, "
-                     f"{ro.get('features_used')} features used{', low confidence' if ro.get('low_confidence') else ''})."
-                     + (f" OrganAge on the difference: A minus B {pair['organage_difference']['years_a_minus_b']:+} y, "
-                        f"P(A older) {pair['organage_difference']['p_a_older']}." if pair.get("organage_difference") else ""))
+        fused = (pair.get("age_posterior") or {}).get("p_A_older_fused") is not None
+        lines.append(f"Two profiles compared [age-direction vote, this library's method on published cohorts"
+                     f"{'; for methylation fused with both age posteriors, weights validated on held-out series' if fused else ''}]: "
+                     f"{ro.get('looks_older')} looks older (weighted share for A older {ro.get('weighted_share_for_A_older')}"
+                     f"{', P(A older) ' + str(ro['p_A_older']) if ro.get('p_A_older') is not None else ''}, "
+                     f"{ro.get('features_used')} features used{', low confidence' if ro.get('low_confidence') else ''}).")
+        post = pair.get("age_posterior") or {}
+        if post.get("status") == "ok":
+            lines.append(f"  - age posteriors [library reference model on public blood series]: A {post['A']['age_estimate']} "
+                         f"(90% {post['A']['interval_90'][0]}-{post['A']['interval_90'][1]}), B {post['B']['age_estimate']} "
+                         f"(90% {post['B']['interval_90'][0]}-{post['B']['interval_90'][1]}); P(A older) from posteriors "
+                         f"{post['p_A_older_posterior']}" + (f", fused with the vote {post['p_A_older_fused']}" if post.get("p_A_older_fused") is not None else ""))
+        if pair.get("organage_difference"):
+            lines.append(f"  - OrganAge on the difference: A minus B {pair['organage_difference']['years_a_minus_b']:+} y, "
+                         f"P(A older) {pair['organage_difference']['p_a_older']}.")
     pv = result.get("pair_v2")
     if pv:
         if "p_A_older_than_B" in pv:
@@ -313,6 +342,25 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
         else:
             lines.append(f"Two people compared [survival v2, from both survival curves]: P({pv['A']} survives longer from now) = "
                          f"{pv['p_A_survives_longer_from_now']}; P({pv['A']} dies at an older age) = {pv['p_A_dies_at_older_age']}.")
+    for m in result.get("methylation") or []:
+        who = f"Methylation sample {m['label']}" if m.get("label") else "Methylation sample"
+        inp = m.get("input") or {}
+        if m.get("status") == "ok":
+            o, card = m["outputs"], m.get("model_card") or {}
+            ext = (card.get("external_validation") or {})
+            lines.append(f"{who} [age posterior, fitted by this library on public whole-blood GEO series, not a published clock"
+                         f"{'; corroborating evidence only' if m.get('evidence_level') == 'corroborating_only' else ''}]: "
+                         f"estimate {o['age_estimate']} y, 90% interval {o['interval_90'][0]}-{o['interval_90'][1]}, "
+                         f"{o['cpgs_used']} of {inp.get('cpgs_read')} CpGs used, values read as {(inp.get('scale') or {}).get('judged')}, "
+                         f"{'informative' if o['informative'] else 'uninformative (interval no narrower than the prior)'}"
+                         + (f", prior {o['prior_age'][0]:g}-{o['prior_age'][1]:g}" if o.get("prior_age") else "")
+                         + "; band probabilities " + ", ".join(f"{b} {round(pr * 100)}%" for b, pr in o["band_probability"].items() if pr >= 0.01)
+                         + (f"; external check {ext.get('summary')}" if ext.get("summary") else "") + "."
+                         + ("" if o.get("prior_age") else " If the context implies an age range (pregnancy, newborn cord blood, "
+                            "an elderly cohort), estimate_age with prior_age multiplies it in."))
+        else:
+            lines.append(f"{who}: age posterior not computed ({inp.get('cpgs_read', 0)} CpGs read, "
+                         f"{inp.get('cpgs_matched', 0)} in the reference): {m.get('message_zh')}")
     for o in result.get("omics") or []:
         lines.extend(_omics_lines(o))
     if not lines:
