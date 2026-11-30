@@ -1,0 +1,177 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "osta-handgrip-screen",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "cohort",
+  "topic": [
+    "musculoskeletal_frailty",
+    "screening_prevention"
+  ],
+  "domains": [
+    "骨质疏松与肌少症筛查"
+  ],
+  "blurb_zh": "用年龄、体重和优势手平均握力，计算OSTA分档与可能骨肌减少症联合筛查结果。",
+  "intents": [
+    "frailty_mortality"
+  ],
+  "triage": {
+    "reason_zh": "人体研究公布OSTA公式、风险分档及男女握力切点，可输出个人联合筛查分类；无完整个人算例，验证暂定。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.1093/gerona/glag211",
+    "title": "Possible osteosarcopenia is associated with loss in intrinsic capacity and early cognitive deficits: a longitudinal study of older adults in Singapore.",
+    "title_zh": "可能骨肌减少症与内在能力损失及早期认知缺损：新加坡老年人纵向研究",
+    "journal": "The Journals of Gerontology: Series A, Biological Sciences and Medical Sciences",
+    "year": 2026,
+    "authors": "Koh 等",
+    "article_url": "https://academic.oup.com/biomedgerontology/article/81/11/glag211/8771243",
+    "supplements": [
+      {
+        "label": "补充文本、表S1–S19与图S1–S2（Europe PMC文件包）",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13641826/supplementaryFiles"
+      }
+    ],
+    "card_notes": [
+      "采用正文的优势手两次握力均值；补表S2诊断参照采用最大握力，二者不混用。",
+      "DXA参与人数正文为895，补表S3诊断性能分析脚注为515；这些人群指标不代表个人患病概率。"
+    ],
+    "summary_zh": "这项研究在新加坡社区老年人中发现，可能骨肌减少症与较低内在能力及后续认知表现有关。个人报告只计算基于年龄、体重和握力的筛查分档，不计算认知下降概率或治疗收益。",
+    "summary_status": "draft"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "marker",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true
+  },
+  "inputs_status": "draft",
+  "inputs": [
+    {
+      "key": "body_weight_kg",
+      "label_zh": "体重",
+      "aliases": [
+        "Body weight",
+        "weight",
+        "体质量"
+      ],
+      "unit": "kg",
+      "accept": {
+        "g": 0.001,
+        "lb": 0.45359237
+      },
+      "range": [
+        20,
+        300
+      ],
+      "unit_required": true,
+      "required": true,
+      "from": "measurements",
+      "note_zh": "当前测量体重；20–300 kg为软件防误填范围，不是论文风险切点。"
+    },
+    {
+      "key": "dominant_grip_mean_kg",
+      "label_zh": "优势手平均握力",
+      "aliases": [
+        "dominant hand mean grip strength",
+        "mean dominant handgrip strength",
+        "优势手两次握力均值",
+        "惯用手平均握力"
+      ],
+      "unit": "kg",
+      "accept": {
+        "g": 0.001,
+        "lb": 0.45359237
+      },
+      "range": [
+        0,
+        120
+      ],
+      "unit_required": true,
+      "required": true,
+      "from": "measurements",
+      "note_zh": "优势手两次握力的算术均值，不能用最大值替代。论文每次记录到0.5 kg，均值可为0.25 kg的倍数；软件不额外舍入。0–120 kg为软件防误填范围。"
+    },
+    {
+      "key": "age",
+      "label_zh": "年龄",
+      "aliases": [
+        "Age",
+        "年龄（岁）"
+      ],
+      "unit": "a",
+      "accept": {
+        "years": 1
+      },
+      "range": [
+        60,
+        105
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--age",
+      "note_zh": "岁；按补充文本研究入组范围限定60–105岁，不对范围外人群外推。"
+    },
+    {
+      "key": "sex",
+      "label_zh": "性别",
+      "aliases": [
+        "sex",
+        "gender",
+        "性别"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--sex",
+      "note_zh": "按论文男女切点选择：male/男/1，female/女/0；缺失或其他值不猜测。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "osta_index",
+      "label_zh": "OSTA指数",
+      "unit": "1"
+    },
+    {
+      "key": "osta_category",
+      "label_zh": "OSTA风险分档",
+      "note_zh": "低风险、中风险、高风险；筛查分层，不是诊断。"
+    },
+    {
+      "key": "possible_osteoporosis",
+      "label_zh": "可能骨质疏松筛查定义",
+      "note_zh": "符合/不符合：OSTA≤−1。"
+    },
+    {
+      "key": "possible_sarcopenia",
+      "label_zh": "可能肌少症筛查定义",
+      "note_zh": "符合/不符合：优势手平均握力女性<18 kg，男性<28 kg。"
+    },
+    {
+      "key": "possible_osteosarcopenia",
+      "label_zh": "可能骨肌减少症联合筛查定义",
+      "note_zh": "符合/不符合：两项筛查条件同时满足。"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "gap_zh": "已核对全文Methods、Tables 1–4、Figure 1和完整补充文本、Tables S1–S19、Figures S1–S2。公式与切点齐全，但没有同时给出个人年龄、体重、性别、优势手握力及最终筛查结果的算例；S3是诊断性能汇总，S12及图示是认知回归结果，不能作为本筛查计算的个人复现例。测试核对印出的切点和软件输入处理，不宣称完成个人算例复现。"
+  }
+}

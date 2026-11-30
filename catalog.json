@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.48.0",
   "counts": {
-    "skills": 251,
+    "skills": 254,
     "tiers": {
-      "A": 87,
+      "A": 90,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -35870,6 +35870,160 @@
       }
     },
     {
+      "name": "osta-handgrip-screen",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "骨质疏松与肌少症筛查"
+      ],
+      "blurb_zh": "用年龄、体重和优势手平均握力，计算OSTA分档与可能骨肌减少症联合筛查结果。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Calculates OSTA risk groups and possible osteosarcopenia screening status from age, body weight, sex and mean dominant-hand grip strength. Use when an older adult asks about combined osteoporosis and sarcopenia screening using weight and grip measurements.",
+      "intents": [
+        "frailty_mortality"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "body_weight_kg",
+          "label_zh": "体重",
+          "aliases": [
+            "Body weight",
+            "weight",
+            "体质量"
+          ],
+          "unit": "kg",
+          "accept": {
+            "g": 0.001,
+            "lb": 0.45359237
+          },
+          "range": [
+            20,
+            300
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "当前测量体重；20–300 kg为软件防误填范围，不是论文风险切点。"
+        },
+        {
+          "key": "dominant_grip_mean_kg",
+          "label_zh": "优势手平均握力",
+          "aliases": [
+            "dominant hand mean grip strength",
+            "mean dominant handgrip strength",
+            "优势手两次握力均值",
+            "惯用手平均握力"
+          ],
+          "unit": "kg",
+          "accept": {
+            "g": 0.001,
+            "lb": 0.45359237
+          },
+          "range": [
+            0,
+            120
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "优势手两次握力的算术均值，不能用最大值替代。论文每次记录到0.5 kg，均值可为0.25 kg的倍数；软件不额外舍入。0–120 kg为软件防误填范围。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "Age",
+            "年龄（岁）"
+          ],
+          "unit": "a",
+          "accept": {
+            "years": 1
+          },
+          "range": [
+            60,
+            105
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "岁；按补充文本研究入组范围限定60–105岁，不对范围外人群外推。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "aliases": [
+            "sex",
+            "gender",
+            "性别"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "按论文男女切点选择：male/男/1，female/女/0；缺失或其他值不猜测。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "osta_index",
+          "label_zh": "OSTA指数",
+          "unit": "1"
+        },
+        {
+          "key": "osta_category",
+          "label_zh": "OSTA风险分档",
+          "note_zh": "低风险、中风险、高风险；筛查分层，不是诊断。"
+        },
+        {
+          "key": "possible_osteoporosis",
+          "label_zh": "可能骨质疏松筛查定义",
+          "note_zh": "符合/不符合：OSTA≤−1。"
+        },
+        {
+          "key": "possible_sarcopenia",
+          "label_zh": "可能肌少症筛查定义",
+          "note_zh": "符合/不符合：优势手平均握力女性<18 kg，男性<28 kg。"
+        },
+        {
+          "key": "possible_osteosarcopenia",
+          "label_zh": "可能骨肌减少症联合筛查定义",
+          "note_zh": "符合/不符合：两项筛查条件同时满足。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1093/gerona/glag211",
+        "title": "Possible osteosarcopenia is associated with loss in intrinsic capacity and early cognitive deficits: a longitudinal study of older adults in Singapore.",
+        "title_zh": "可能骨肌减少症与内在能力损失及早期认知缺损：新加坡老年人纵向研究",
+        "journal": "The Journals of Gerontology: Series A, Biological Sciences and Medical Sciences",
+        "year": 2026
+      }
+    },
+    {
       "name": "ovarian-ageing-cancer-mutation",
       "kind": "paper",
       "tier": "B",
@@ -36934,6 +37088,285 @@
         "title_zh": "血小板因子与老年认知",
         "journal": "Nature",
         "year": 2023
+      }
+    },
+    {
+      "name": "plcom2012-lung-cancer-risk",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "rct_secondary",
+      "domains": [
+        "癌症风险与筛查"
+      ],
+      "blurb_zh": "用吸烟史、年龄和病史估计六年肺癌风险。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Estimates six-year lung-cancer incidence risk with the published PLCOm2012 model from age, smoking history, BMI, education, self-reported race or ethnicity, and medical history. Use when a current or former smoker asks to calculate PLCOm2012 risk or compare specified input scenarios. Produces a Chinese report and machine-readable input problems, risk, and sensitivities.",
+      "intents": [
+        "lab_meaning"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "population": {
+        "age_years": [
+          55,
+          74
+        ],
+        "note_zh": "美国PLCO当前或既往吸烟者；不用于从未吸烟或已有肺癌者。原模型的族群和教育分类未针对中国人群校准。"
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "unit": "a",
+          "range": [
+            55,
+            74
+          ],
+          "aliases": [
+            "年龄",
+            "age",
+            "chronological age"
+          ],
+          "required": true,
+          "from": "profile",
+          "accept": {
+            "year": 1
+          },
+          "note_zh": "限制在论文入组年龄范围内；不自动外推。",
+          "flag": "--age"
+        },
+        {
+          "key": "race_code",
+          "label_zh": "自报族群编码",
+          "unit": "1",
+          "range": [
+            1,
+            6
+          ],
+          "aliases": [
+            "race",
+            "race ethnicity",
+            "race/ethnicity",
+            "种族编码"
+          ],
+          "required": true,
+          "from": "measurements",
+          "accept": {},
+          "note_zh": "1=白人；2=黑人；3=西班牙裔；4=亚裔；5=美洲印第安人或阿拉斯加原住民；6=夏威夷原住民或太平洋岛民。按本人自报，不能从国籍推断；未知或无法对应则不计算。编码为本接口映射，权重照原表。"
+        },
+        {
+          "key": "education_level",
+          "label_zh": "教育等级",
+          "unit": "score",
+          "range": [
+            1,
+            6
+          ],
+          "aliases": [
+            "education",
+            "level of education",
+            "受教育程度"
+          ],
+          "required": true,
+          "from": "measurements",
+          "accept": {},
+          "note_zh": "按原文美国教育分类：1=未高中毕业；2=高中毕业；3=高中后职业培训；4=上过大学未毕业；5=大学毕业；6=研究生或专业学位。不是受教育年数；需确认对应关系。"
+        },
+        {
+          "key": "bmi_kg_m2",
+          "label_zh": "体质指数",
+          "unit": "kg/m^2",
+          "range": [
+            10,
+            80
+          ],
+          "aliases": [
+            "BMI",
+            "body mass index",
+            "body-mass index",
+            "体重指数"
+          ],
+          "required": true,
+          "from": "measurements",
+          "accept": {
+            "kg/m2": 1
+          },
+          "note_zh": "10–80为输入合理性检查范围，不是论文风险阈值。"
+        },
+        {
+          "key": "copd",
+          "label_zh": "慢性阻塞性肺疾病史",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "aliases": [
+            "COPD",
+            "chronic obstructive pulmonary disease",
+            "慢阻肺史"
+          ],
+          "required": true,
+          "from": "measurements",
+          "accept": {},
+          "note_zh": "0=无，1=有；未知不能填0。"
+        },
+        {
+          "key": "personal_cancer_history",
+          "label_zh": "个人癌症史",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "aliases": [
+            "personal history of cancer",
+            "cancer history",
+            "既往癌症史"
+          ],
+          "required": true,
+          "from": "measurements",
+          "accept": {},
+          "note_zh": "0=无，1=有；未知不能填0。已有肺癌者不适用本模型。"
+        },
+        {
+          "key": "family_lung_cancer_history",
+          "label_zh": "肺癌家族史",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "aliases": [
+            "family history of lung cancer",
+            "family lung cancer history"
+          ],
+          "required": true,
+          "from": "measurements",
+          "accept": {},
+          "note_zh": "0=无，1=有；必须是肺癌家族史，未知不能填0。"
+        },
+        {
+          "key": "current_smoker",
+          "label_zh": "当前吸烟状态",
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "aliases": [
+            "smoking status",
+            "current smoker",
+            "是否仍吸烟"
+          ],
+          "required": true,
+          "from": "measurements",
+          "accept": {},
+          "note_zh": "0=既往吸烟现已戒烟，1=当前仍吸烟；从未吸烟不属于0，不能计算。当前吸烟者quit_years必须为0。"
+        },
+        {
+          "key": "cigarettes_per_day_count",
+          "label_zh": "吸烟期间每日平均卷烟支数",
+          "unit": "1",
+          "range": [
+            0.01,
+            200
+          ],
+          "aliases": [
+            "cigarettes per day",
+            "smoking intensity",
+            "CPD",
+            "日均吸烟支数"
+          ],
+          "required": true,
+          "from": "measurements",
+          "accept": {},
+          "note_zh": "unit=1表示一天内卷烟支数的计数，填写吸烟期间的历史平均值；戒烟者仍填历史支数。不是包/日、包年或电子烟吸口数，不自动换算。必须大于0；上限是输入检查范围。"
+        },
+        {
+          "key": "smoking_duration_years",
+          "label_zh": "累计吸烟年数",
+          "unit": "a",
+          "range": [
+            0.01,
+            74
+          ],
+          "aliases": [
+            "smoking duration",
+            "duration of smoking",
+            "吸烟年数"
+          ],
+          "required": true,
+          "from": "measurements",
+          "accept": {
+            "mo": 0.08333333333333333,
+            "year": 1
+          },
+          "note_zh": "累计吸烟年数，不是包年；停吸期间不累计。"
+        },
+        {
+          "key": "quit_years",
+          "label_zh": "距戒烟年数",
+          "unit": "a",
+          "range": [
+            0,
+            74
+          ],
+          "aliases": [
+            "smoking quit time",
+            "years since quitting",
+            "quit time",
+            "戒烟年数"
+          ],
+          "required": true,
+          "from": "measurements",
+          "accept": {
+            "mo": 0.08333333333333333,
+            "year": 1
+          },
+          "note_zh": "当前吸烟者填0，刚戒烟者可填0；以年表示，可以为小数。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选上下文，不进入该模型；不因性别改变计算。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "lung_cancer_risk_6y_pct",
+          "label_zh": "六年肺癌发生风险（模型估计）",
+          "unit": "%"
+        }
+      ],
+      "paper": {
+        "doi": "10.1056/nejmoa1211776",
+        "title": "Selection criteria for lung-cancer screening.",
+        "title_zh": "肺癌筛查的选择标准",
+        "journal": "The New England Journal of Medicine",
+        "year": 2013
       }
     },
     {
@@ -38946,6 +39379,149 @@
         "title_zh": "LinAge 临床衰老时钟",
         "journal": "Nature Aging",
         "year": 2024
+      }
+    },
+    {
+      "name": "protein-ret-breakpoint",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "review",
+      "domains": [
+        "饮食与营养",
+        "抗阻训练"
+      ],
+      "blurb_zh": "用体重和每日总蛋白摄入量，对照抗阻训练研究的探索性摄入断点。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Compares an adult's total daily protein intake divided by body weight with the exploratory breakpoint reported for resistance training. Use when a person has a dietary protein record and body weight and wants to locate their intake relative to the study; reports uncertainty without prescribing supplements or predicting muscle gain.",
+      "intents": [
+        "intervention_evidence"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "weight_kg",
+          "label_zh": "体重",
+          "aliases": [
+            "体质量",
+            "Body weight",
+            "Body mass",
+            "Weight"
+          ],
+          "unit": "kg",
+          "accept": {
+            "kg": 1,
+            "g": 0.001,
+            "lb": 0.45359237
+          },
+          "range": [
+            20,
+            400
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "同期实测体重；20–400 kg 为输入排错范围，不是论文纳入切点。"
+        },
+        {
+          "key": "total_protein_g_d",
+          "label_zh": "总蛋白摄入量",
+          "aliases": [
+            "每日总蛋白摄入量",
+            "日均总蛋白质摄入量",
+            "Total protein intake",
+            "Daily protein intake",
+            "Total dietary protein intake"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            1000
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "同一记录期间食物与补充剂所含蛋白质的日均合计；不是蛋白粉重量、单次补充量、血清总蛋白或 g/kg/日。0–1000 g/日仅为排错范围。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "年龄（岁）",
+            "Age"
+          ],
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--age",
+          "note_zh": "仅用于成人范围检查；18–120 为产品成人排错范围，不是试验个体年龄极值，不参与断点调整。"
+        },
+        {
+          "key": "study_context",
+          "label_zh": "研究情境确认",
+          "required": true,
+          "from": "argument",
+          "flag": "--study-context",
+          "note_zh": "eligible：已确认健康成人、未限制能量且抗阻训练至少6周、每周至少2次；outside：不满足；unknown：未确认。后两者返回输入问题，不计算。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别上下文",
+          "required": false,
+          "from": "profile",
+          "note_zh": "可通过 --sex 传入男/女/male/female/other/unknown；不参与运算。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "protein_g_kg_d",
+          "label_zh": "按体重归一化的总蛋白摄入量",
+          "unit": "g/kg/d"
+        },
+        {
+          "key": "difference_from_breakpoint_g_kg_d",
+          "label_zh": "摄入量减去研究断点的有符号差",
+          "unit": "g/kg/d",
+          "note_zh": "算术距离，不是补充量或减量建议。"
+        },
+        {
+          "key": "breakpoint_position",
+          "label_zh": "相对研究断点的位置",
+          "note_zh": "below_breakpoint/at_breakpoint/above_breakpoint；超出论文断点分析的0.9–2.4 g/kg/日范围时为outside_studied_range。CI不是分档阈值。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1136/bjsports-2017-097608",
+        "title": "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults.",
+        "title_zh": "蛋白补充与健康成人抗阻训练增肌及力量收益的系统综述与荟萃分析",
+        "journal": "British Journal of Sports Medicine",
+        "year": 2018
       }
     },
     {

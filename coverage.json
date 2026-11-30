@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 138,
+  "reference_covered": 139,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -16,7 +16,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 9,
+          "papers": 10,
           "skills": [
             "accelerometry-mortality-dose-response",
             "age-stratified-step-range",
@@ -25,10 +25,11 @@
             "modifiable-risk-factor-score",
             "nonoccupational-activity-risk",
             "one-minute-heart-rate-recovery",
+            "protein-ret-breakpoint",
             "sedentary-dose-response",
             "senior-fitness-independence"
           ],
-          "latest": "2026-11-29",
+          "latest": "2026-11-30",
           "reference": 7,
           "covered": 1,
           "missing": [
@@ -351,7 +352,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 11,
+          "papers": 12,
           "skills": [
             "burden-of-proof-dietary-risk",
             "chinese-healthy-eating-index",
@@ -361,11 +362,12 @@
             "healthy-eating-index-2020",
             "medas-mediterranean-diet-adherence",
             "mifflin-st-jeor-ree",
+            "protein-ret-breakpoint",
             "red-meat-burden-of-proof",
             "vegetable-tmrel-gap",
             "whole-grain-dose-response"
           ],
-          "latest": "2026-11-29",
+          "latest": "2026-11-30",
           "reference": 8,
           "covered": 4,
           "missing": [
@@ -1037,7 +1039,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 12,
+          "papers": 13,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-consumption-thresholds",
@@ -1049,10 +1051,11 @@
             "frax-uk-risk-lookup",
             "gbd-alcohol-tmrel-nde",
             "modifiable-risk-factor-score",
+            "plcom2012-lung-cancer-risk",
             "smoking-burden-of-proof",
             "smoking-cessation-mortality-lookup"
           ],
-          "latest": "2026-11-29",
+          "latest": "2026-11-30",
           "reference": 6,
           "covered": 2,
           "missing": [
@@ -2507,7 +2510,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 16,
+          "papers": 18,
           "skills": [
             "calf-circumference-decline-falls",
             "clinical-frailty-scale-7",
@@ -2519,6 +2522,8 @@
             "frax-uk-risk-lookup",
             "genome-wide-proteomics-frailty",
             "lee-mortality-index",
+            "osta-handgrip-screen",
+            "protein-ret-breakpoint",
             "reactive-agility-fall-history",
             "sarc-f",
             "schonberg-mortality-index",
@@ -2526,7 +2531,7 @@
             "share-intrinsic-capacity-domains",
             "short-physical-performance-battery"
           ],
-          "latest": "2026-11-26",
+          "latest": "2026-11-30",
           "reference": 16,
           "covered": 6,
           "missing": [
@@ -3274,7 +3279,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 9,
+          "papers": 11,
           "skills": [
             "audit-c",
             "fib4-hiv-hcv",
@@ -3283,12 +3288,14 @@
             "genome-wide-polygenic-score",
             "montreal-cognitive-assessment",
             "new-chinese-diabetes-risk-score",
+            "osta-handgrip-screen",
+            "plcom2012-lung-cancer-risk",
             "sarc-f",
             "stop-bang"
           ],
           "latest": "2026-11-30",
           "reference": 7,
-          "covered": 0,
+          "covered": 1,
           "missing": [
             {
               "id": "screening-prevention-method-amap-hcc",
@@ -3348,18 +3355,6 @@
               "by": [],
               "doi": [
                 "10.1093/jnci/81.24.1879"
-              ]
-            },
-            {
-              "id": "screening-prevention-method-plcom2012",
-              "item": "PLCOm2012 lung cancer risk model",
-              "item_zh": "PLCOm2012 肺癌风险模型",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1056/nejmoa1211776"
               ]
             },
             {

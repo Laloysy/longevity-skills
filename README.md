@@ -387,6 +387,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/smoking-cessation-mortality-lookup/` — 见「吸烟」。
 
+## 抗阻训练
+
+- `skills/protein-ret-breakpoint/` — 见「饮食与营养」。
+
 ## 死亡风险
 
 - `skills/accelerometry-mortality-dose-response/` — 见「身体活动」。
@@ -416,6 +420,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 癌症风险
 
 - `skills/alcohol-burden-of-proof/` — 见「饮食与营养」。
+
+## 癌症风险与筛查
+
+- `skills/plcom2012-lung-cancer-risk/` — 用吸烟史、年龄和病史估计六年肺癌风险。
 
 ## 睡眠
 
@@ -544,6 +552,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/alcohol-burden-of-proof/` — 用自己的每日平均纯酒精摄入量，查阅论文中各疾病相对于无饮酒的风险比及不确定性区间；不推算个人患病概率。
 - `skills/chinese-healthy-eating-index/` — 用每日食物标准份数、总能量、烹调油、钠、添加糖和酒精摄入计算中国健康膳食指数 CHEI。
+- `skills/protein-ret-breakpoint/` — 用体重和每日总蛋白摄入量，对照抗阻训练研究的探索性摄入断点。
 - `skills/vegetable-tmrel-gap/` — 用饮食记录中的蔬菜日均克数，计算与论文蔬菜摄入参考范围的差距。
 - `skills/whole-grain-dose-response/` — 按每日全谷物食品摄入量匹配论文中的群体相对风险及置信区间。
 
@@ -554,6 +563,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 骨质疏松
 
 - `skills/frax-uk-risk-lookup/` — 见「骨折」。
+
+## 骨质疏松与肌少症筛查
+
+- `skills/osta-handgrip-screen/` — 用年龄、体重和优势手平均握力，计算OSTA分档与可能骨肌减少症联合筛查结果。
 
 ## 只收录，不参与个人调度
 
