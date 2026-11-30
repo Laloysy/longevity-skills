@@ -13,7 +13,8 @@ import numpy as np
 import skillkit
 from paper_card import lines as paper_card_lines
 from presets import (N_LAYERS, MAX_INTENSITY, VERTEX_SUM_CUTOFF, MIN_VERTICES,
-                     MAX_OB_SD, MD_CUTOFF, MAX_OUTLIER_PERCENT, BOUNDARY, COMMIT)
+                     MAX_OB_SD, MD_CUTOFF, MAX_OUTLIER_PERCENT, BOUNDARY, COMMIT,
+                     POPULATION)
 ROOT = Path(__file__).resolve().parents[1]
 TITLE = "颅骨骨髓脂肪代理值"
 
@@ -146,6 +147,7 @@ def save_report(out, manifest, summary):
     def fmt(value):
         return "无法计算" if value is None else f"{value:.3f}"
     lines += ["", f"有效顶点：{summary['calvarial_vertices']}；外板强度标准差：{fmt(summary['outer_table_sd_au'])}；异常顶点：{fmt(summary['md_outlier_percent'])}%。",
+              "", POPULATION,
               "", "本实现为暂定版：尚未复现论文印出的个人输入—输出示例。模型数值移植核对不等于临床验证。",
               "", f"边界: {BOUNDARY}"]
     (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

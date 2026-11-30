@@ -106,6 +106,7 @@ def test_summary_is_equal_weighted_mean_and_json(tmp_path):
     assert result["outputs"]["bma_proxy_au"]["value"] == pytest.approx(expected)
     assert result["outputs"]["qc_status"]["value"] == "pass"
     assert p.BOUNDARY in (tmp_path / "report.md").read_text()
+    assert "UK Biobank 45–82 岁" in (tmp_path / "report.md").read_text()
 
 
 def test_singular_qc_withholds_bma():
