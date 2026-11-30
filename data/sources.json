@@ -135,6 +135,20 @@
     "epiage",
     "series-clocks"
    ]
+  },
+  {
+   "id": "intervention-rules",
+   "path": "data/interventions.json",
+   "kind": "rules",
+   "tier": "published",
+   "what_zh": "26 项干预的人体证据、按个人事实核对的注意事项（avoid/caution/monitor）和监测项目，每行附原文引语",
+   "source": "FDA labels (openFDA), ClinicalTrials.gov eligibility criteria, guidelines and consensus statements, EFSA opinions, NIH fact sheets and open-access trials; see the file's own sources",
+   "licence": "quotes are short excerpts cited for verification; see each source",
+   "derived_by": "curated; quotes verified by tools/reference/intervention_sources.py check --stamp",
+   "used_by": [
+    "advise"
+   ],
+   "sha256": "cd59524a33b34c4d499b9b9b238a4ce476243e00cdc807f0ba6385e723cfc191"
   }
  ]
 }

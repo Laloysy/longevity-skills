@@ -21,6 +21,7 @@ from .common import ROOT, SCHEMA, read_json, read_jsonl
 BIOVAR = ROOT / "data" / "biological_variation.json"
 EFFECTS = ROOT / "data" / "effects.jsonl"
 READOUT_NOISE = ROOT / "data" / "readout_noise.json"
+INTERVENTIONS = ROOT / "data" / "interventions.json"
 
 
 def check_biovar() -> List[str]:
@@ -149,6 +150,96 @@ def check_effects() -> List[str]:
             errors.append(f"{where}: tau_pct needs its own tau_source (doi, quote, locator)")
         if "tau_source" in row and "tau_pct" not in row:
             errors.append(f"{where}: tau_source without tau_pct")
+    return errors
+
+
+_DESIGNS = {"rct", "meta-analysis", "cohort", "pilot", "registry", "case-control", "cross-sectional", "systematic review"}
+_DIRECTIONS = {"benefit", "no_effect", "harm", "mixed", "surrogate_only"}
+_KINDS = {"lifestyle", "supplement", "drug"}
+
+
+def check_interventions() -> List[str]:
+    """data/interventions.json: shape, vocabulary, every row verified against a source, thresholds shown in the quotes.
+
+    Offline: the quotes themselves are matched against the fetched source texts by
+    `python3 -m tools.reference.intervention_sources check data/interventions.json --stamp`, which writes the
+    verified fields this check requires."""
+    if not INTERVENTIONS.exists():
+        return []
+    from tools.lk import advise  # the engine's vocabulary is the one the table must use
+    where = "data/interventions.json"
+    data = read_json(INTERVENTIONS)
+    errors: List[str] = []
+    sources = data.get("sources") or {}
+    for sid, src in sources.items():
+        if not (src.get("doi") or src.get("url")):
+            errors.append(f"{where}: source {sid} has neither doi nor url")
+        if not src.get("fetch"):
+            errors.append(f"{where}: source {sid} has no fetch spec, so its quotes cannot be re-checked")
+        if not src.get("text_sha256"):
+            errors.append(f"{where}: source {sid} was never fetched and checked (run intervention_sources check --stamp)")
+    used = set()
+    ids, row_ids = set(), set()
+    for item in data.get("interventions") or []:
+        iid = item.get("id")
+        if iid in ids:
+            errors.append(f"{where}: duplicate intervention {iid}")
+        ids.add(iid)
+        if item.get("kind") not in _KINDS:
+            errors.append(f"{where}: {iid} kind {item.get('kind')!r} is not one of {sorted(_KINDS)}")
+        if not item.get("names_zh") or not item.get("names_en"):
+            errors.append(f"{where}: {iid} needs names_zh and names_en")
+        for kind in ("human_evidence", "cautions", "monitoring"):
+            for index, row in enumerate(item.get(kind) or []):
+                at = f"{where}: {iid}.{kind}[{index}]"
+                rows = [row] + list(row.get("also") or [])
+                for r in rows:
+                    used.add(r.get("source"))
+                    if r.get("source") not in sources:
+                        errors.append(f"{at}: source {r.get('source')!r} is not in sources")
+                    if r.get("verified") is not True or r.get("verified_by") not in ("quote_match", "person"):
+                        errors.append(f"{at}: not verified against its source (run intervention_sources check --stamp)")
+                    quote = str(r.get("quote") or "")
+                    if not quote or "..." in quote or "\u2026" in quote:
+                        errors.append(f"{at}: needs one continuous quote")
+                if kind == "human_evidence":
+                    if str(row.get("design", "")).lower() not in _DESIGNS:
+                        errors.append(f"{at}: design {row.get('design')!r} not one of {sorted(_DESIGNS)}")
+                    for term in row.get("population_condition") or []:
+                        if term not in advise.CONDITIONS:
+                            errors.append(f"{at}: population_condition {term!r} is not in the vocabulary")
+                    if row.get("direction") not in _DIRECTIONS:
+                        errors.append(f"{at}: direction {row.get('direction')!r} not one of {sorted(_DIRECTIONS)}")
+                if kind != "cautions":
+                    continue
+                rid = row.get("id")
+                if not rid or rid in row_ids:
+                    errors.append(f"{at}: caution id {rid!r} missing or duplicated")
+                row_ids.add(rid)
+                if row.get("level") not in advise.LEVELS:
+                    errors.append(f"{at}: level {row.get('level')!r}")
+                if not row.get("applies_when"):
+                    errors.append(f"{at}: a caution states when it applies")
+                if not row.get("reason_zh"):
+                    errors.append(f"{at}: reason_zh missing")
+                quotes = fold(" ".join(str(r.get("quote") or "") for r in rows))
+                for cond in row.get("applies_when") or []:
+                    why = advise.condition_problem(cond)
+                    if why:
+                        errors.append(f"{at}: {why}")
+                    if cond.get("field") in advise.NUMERIC:
+                        if cond.get("unit") != advise.NUMERIC[cond["field"]]:
+                            errors.append(f"{at}: {cond['field']} needs unit {advise.NUMERIC[cond['field']]}")
+                        printed = cond.get("printed")
+                        shown = [str(printed)] if printed else [f"{cond.get('value'):g}" if isinstance(cond.get("value"), (int, float)) else ""]
+                        number = re.findall(r"\d+(?:[.,]\d+)?", shown[0])
+                        # a threshold with digits must show one of them; a definitional one ("pediatric" -> age < 18) its words
+                        if (not number and fold(shown[0]) not in quotes) or (number and not any(n in quotes for n in number)):
+                            errors.append(f"{at}: threshold {shown[0]!r} does not appear in its quotes; quote the span that prints it "
+                                          "or give printed with the threshold as printed")
+    for sid in sources:
+        if sid not in used:
+            errors.append(f"{where}: source {sid} is not used by any row")
     return errors
 
 

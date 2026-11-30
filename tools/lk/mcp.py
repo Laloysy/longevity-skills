@@ -163,7 +163,8 @@ TOOLS: List[Dict[str, Any]] = [
      "inputSchema": {"type": "object", "required": ["file"], "properties": {"file": {"type": "string"}}}},
     {"name": "advise_intervention",
      "description": "Is a longevity intervention (caloric restriction, intermittent fasting, exercise, rapamycin, metformin, "
-                    "NMN/NR, spermidine, fisetin, epicatechin, omega-3, vitamin D, creatine) suitable for this person? Returns "
+                    "NMN/NR, spermidine, senolytics, resveratrol, omega-3, vitamin D, creatine, diets, training, sauna, "
+                    "acarbose, SGLT2 inhibitors, hormones) suitable for this person? Returns "
                     "the human evidence with sources, every caution checked against the facts you give (a caution whose facts "
                     "are missing comes back as unknown, with the facts to ask for in missing_facts), what to monitor, and a "
                     "lean derived by fixed rules (not_advised, clinician_first, reasonable_to_consider, "
@@ -177,7 +178,14 @@ TOOLS: List[Dict[str, Any]] = [
          **{k: {"type": "number", "description": u} for k, u in advise.NUMERIC.items() if k != "age"},
          **{k: {"type": "boolean"} for k in advise.BOOLEAN},
          "conditions": {"type": "array", "items": {"type": "string", "enum": list(advise.CONDITIONS)}},
-         "medications": {"type": "array", "items": {"type": "string", "enum": list(advise.MEDICATIONS)}}}}},
+         "medications": {"type": "array", "items": {"type": "string", "enum": list(advise.MEDICATIONS)}},
+         "measurements": {"type": "array", "description": "lab values with their units, converted by a fixed table",
+                          "items": {"type": "object", "properties": {"item": {"type": "string"}, "value": {"type": "number"},
+                                                                     "unit": {"type": "string"}}, "required": ["item", "value"]}},
+         "dose": {"type": "object", "description": "the dose the person states (never proposed by the engine); becomes mg per week",
+                  "properties": {"value": {"type": "number"}, "unit": {"type": "string", "enum": ["mg", "g", "mcg", "IU"]},
+                                 "per": {"type": "string", "enum": ["day", "week", "month"]}, "times": {"type": "number"},
+                                 "every_days": {"type": "number"}}, "required": ["value", "unit"]}}}},
     {"name": "query_evidence",
      "description": "What the papers collected in this library state about drugs, supplements, diets, genes or proteins: "
                     "grouped into human studies, animal and cell experiments, each row with DOI and location; plus "
