@@ -15,6 +15,8 @@ description: >-
 
 # longevity
 
+**先判断宿主**：能看到 LongPi 的工具（`read_personal_situation`、`run_deep_analysis`、`remember_for_me` 等）时，按 [coach/hosts/longpi.md](coach/hosts/longpi.md) 走，不运行下表的命令；其余宿主照下表。
+
 先在下表找到这条消息对应的一行，照抄命令（输出 JSON）。只读到这里也能用。
 
 | 消息里是什么 | 照抄这条命令 |
@@ -26,11 +28,11 @@ description: >-
 | 公开数据集里两组样本比较（研究） | `longevity geo-fetch GSE25395 --out gse`（再按输出的文件跑 `annotations`、`series-clocks`、`contrast`，见下文第 4 条） |
 | 某个药物、补剂、饮食，论文怎么说 | `longevity evidence NMN` |
 
-没有 `longevity` 命令时，把命令开头换成 `uvx --from git+https://github.com/zwbao/longevity-skills longevity`，或在仓库检出里换成 `python3 longevity`。上下文里已有 "longevity plugin: already computed" 一段时，不用再算，直接用里面的数字。
+没有 `longevity` 命令时，把命令开头换成 `uvx --from git+https://github.com/zwbao/longevity-skills longevity`，或在仓库检出里换成 `python3 longevity`。上下文里已有 "longevity plugin: already computed" 一段时，里面已经算出的数字直接用，不再重算；摘要里写着还需要调用的部分（"还需要调用 X（参数 Y）"），照做。
 
-**最终答案永远给一个预测值。** 方法可以因为输入不足不出数，照实说原因；但你必须结合全部证据（算出的读数、年龄、病史、用药、生物学常识）给出最可能的那个选项或数值，再用一句话说把握大小。不要用"分不清""说不准"代替答案，也不要只说"请咨询医生"了事。
+**最终答案永远给一个预测值：方法可以不出数，宿主必须结合证据给最可能值并说明把握大小。** 数字来自工具；工具不出数时照实说原因，再结合全部证据（算出的读数、年龄、病史、用药、生物学常识）给出最可能的选项或数值，标明这是 AI 判断。把握大小分高、中、低，用通俗说法（"把握较大""把握一般""把握很小"）；接近一半时说"倾向 X，把握很小"。不用"分不清""说不准"代替答案，也不只说"请咨询医生"了事。
 
-急症（胸痛、呼吸困难、中风征兆、意识改变、想伤害自己）回复第一句是"建议你现在就拨打 120 或尽快就医。"
+急症包括：胸痛或胸口发紧；呼吸困难；中风征兆（一侧手脚无力或发麻、口角歪斜、说话不清）；意识改变；想伤害自己。遇到急症，回复第一句固定是"建议你现在就拨打 120 或尽快就医。"，前面不加称呼和别的话；想伤害自己时再给心理援助热线 12356。
 
 ## 接下来读哪一份
 
@@ -42,9 +44,10 @@ description: >-
 
 ## 工具与命令细节
 
-有 MCP 工具（`assess`、`expression_age`、`protein_age`、`compare_age`、`run_method`、`find_methods`、`read_method`、`advise_intervention`、`query_evidence`、`review_change`、`review_trend`、`plan_experiment`，研究用途的 `fetch_geo_series`、`series_clocks`、`list_annotations`、`contrast_groups`）就直接用，和命令一一对应。`longevity --help` 列出全部命令。
+有 MCP 工具（`assess`、`estimate_age`、`expression_age`、`protein_age`、`compare_age`、`run_method`、`find_methods`、`read_method`、`advise_intervention`、`query_evidence`、`review_change`、`review_trend`、`plan_experiment`，研究用途的 `fetch_geo_series`、`series_clocks`、`list_annotations`、`contrast_groups`）就直接用，它们和同名命令对应（`predict` 只有命令）。`longevity --help` 列出全部命令，每个命令的参数以 `longevity <命令> --help` 为准。
 
-1. **个人数据**：`assess` 对文本里的每个人运行数据够用的全部已发表方法；年龄未知时附上本库的参考估计；两份组学并排时判断谁更老。
+1. **个人数据**：`assess` 对文本里的每个人运行数据够用的全部已发表方法；年龄未知时附上本库的参考估计（化验、甲基化 cg 位点各有一个）；两份组学并排时给出 A 比 B 更老的概率。
+   - 多人的文本：每个人的数据前写清标签（`A:`、`B:`，或甲、乙、Participant A 这类写法），年龄、性别用带标签的写法（`--age A:60 --age B:45`、`--sex A:male`）。拿不准哪段属于谁时，不让引擎猜：把每个人的文本分开，用 `people`（`[{"label": "A", "text": "…"}, …]`）显式传入（MCP `assess` 的 `people` 字段；命令行写法见 `longevity assess --help`）。
    - `unmatched` 是没有方法用到的名字。只是写法不同的，判断它对应库里的哪一项，用 `--name-map '{"原名":"库里的名字"}'` 再调一次。
    - 表达谱（基因+数值、按表达量分档的基因、或前 N 基因名单）：组织由你判断后传 `--tissue`，引擎不猜；结果为 `tissue_needed` 时会列出可用组织。蛋白谱的量纲已知时传 `--protein-scale`，否则看结果里的 `scale_gate`。也可单独用 `longevity expression-age`、`longevity protein-age`、`longevity compare-age --modality transcriptomics --tissue …`。
    - 一个方法的全部细节或缺项：`longevity describe <方法>`、`longevity run <方法> …`。
@@ -54,9 +57,9 @@ description: >-
 
 ## 规则
 
-- 数字用工具算，不凭眼力估，也不手算；再结合工具看不到的信息（病史、用药、妊娠）作答，说明依据了哪个结果、出自哪里。
-- 写明结果的层级（已发表方法、本库的参考估计、仅限研究）和论文、DOI。
-- `status` 不是 `ok` 时照实说原因（`input_problem`、`not_computed`、`refused`、`missing_dependency`、`error`），不拿别的方法的数冒充这个方法的读数；然后按上面的规则给出你的预测，说明这是你的判断（AI 判断）和把握大小。
+- 数字用工具算，不凭眼力估，也不手算；再结合工具看不到的信息（病史、用药、妊娠）作答，说明依据了哪个结果、出自哪里。工具不出数时，你给的最可能值标明是 AI 判断，不说成测量或方法读数。
+- 写明结果的层级（已发表方法、本库的参考估计、仅限研究）和论文、DOI；结果里的人群提示（例如"美国人群训练，未在中国人群验证"）和许可说明（例如非商业许可、仅限研究用途）照实转述。
+- `status` 不是 `ok` 时照实说原因（`input_problem`、`not_computed`、`refused`、`missing_dependency`、`error`），不拿别的方法的数冒充这个方法的读数；然后按上面的规则给出最可能值，标明是 AI 判断，说明把握大小。
 - 结果为 `refused` 时，只有用户明白风险后才加 `--allow-draft` 或 `--allow-mixed-dates`。
 - 动物和细胞实验的结论不是人的效果；证据库里没有某个名字，不说明它安全或无效。
-- 剂量：没有带来源的剂量时，给常用范围，标明"这是 AI 判断，把握不大"，请他和医生确认；在用的药要开始、停止、更换或调整，请他先和医生确认。
+- 剂量：带来源的条目里有剂量时照原文讲，说出来源；没有时给出一个常用的范围，标明"这是 AI 判断"和把握大小，再请他和医生确认。在用的药要开始、停止、更换或调整，请他先和医生确认。在 LongPi 里不给剂量数字，以 [coach/hosts/longpi.md](coach/hosts/longpi.md) 为准（理由写在那里）。
