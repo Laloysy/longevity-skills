@@ -563,7 +563,8 @@ def hook_context(result: Dict[str, Any]) -> Optional[str]:
         if p.get("age_reference_items"):
             lines.append(f"- {who}: {p['age_reference_items']} routine values fit the age reference model -> MCP tool "
                          f"estimate_age gives the age these values look like, a 90% interval and age-band "
-                         f"probabilities (fitted on NHANES 2011-2016, held-out mean error ~10 years; not a published method).")
+                         f"probabilities (fitted on NHANES 2011-2016, held-out mean error about 10 years with all its items and about 12 with "
+                         f"9 routine items; not a published method).")
         if not p["complete_methods"]:
             continue
         methods_text = "; ".join(

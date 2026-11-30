@@ -142,7 +142,9 @@ TOOLS: List[Dict[str, Any]] = [
          "required": ["name"]}},
     {"name": "estimate_age",
      "description": "What age a person's routine labs and body measurements look like, from a reference model this "
-                    "library fitted on public US NHANES data (2011-2016; held-out 2017-2018 mean error about 10 years). "
+                    "library fitted on public US NHANES data (2011-2016; held-out 2017-2018 mean error about 10 years with all its items, "
+                    "about 12 with the 9 PhenoAge items; lab age v2 under 'v2' gives its own error for the items used, about 13 "
+                    "years with 9 items; the result's accuracy field is the one that applies). "
                     "Not a published method and not a biological age. Returns an estimate, a 90% interval and the "
                     "probability of each age band (18-29 ... 70+). Use when the age is unknown or to compare people. "
                     "Pass panel_text (any language; several people are estimated one by one) or measurements, and sex. "
@@ -181,7 +183,10 @@ TOOLS: List[Dict[str, Any]] = [
                     "column and two value columns, or two labelled sections such as Sample A / Sample B, 甲 / 乙), people "
                     "([{label, text}, {label, text}] when the labels are unclear), or profile_a and profile_b (transcripts: "
                     "{gene: value}, {ranked: [...]} or {bins: [[...]]}). A and B follow the real labels; the result says which "
-                    "text each one is and always gives the side it leans to, with a confidence.",
+                    "text each one is and the side it leans to, with a confidence; when the two are almost the same (score within 0.01 "
+                    "of 0.5) looks_older is 'either' and no side is named (answer with the slightly more likely side and say the "
+                    "confidence is very low; at exactly 0.5 pick either and say so). Methylation abstains when either sample "
+                    "fails the single-sample checks (scale, degenerate values, misfit to blood).",
      "inputSchema": {"type": "object", "properties": {
          "panel_text": {"type": "string"},
          "panel_ref": {"type": "string", "description": "id of the prompt saved by the prompt hook; use instead of copying long data"},

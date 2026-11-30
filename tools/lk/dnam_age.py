@@ -268,7 +268,7 @@ def parse_prior(value: Any) -> Optional[Tuple[float, float]]:
         except (TypeError, ValueError):
             raise LKError(f"prior age {value!r}: give two numbers [low, high]", "bad_input", 3) from None
     elif not isinstance(value, (str, int, float)) or isinstance(value, bool):
-        raise LKError(f"prior age {value!r}: use 20-45, 60+ or <18", "bad_input", 3)
+        raise LKError(f"prior age {value!r}: use an interval such as 18-110", "bad_input", 3)
     else:
         p = str(value).strip().replace("–", "-").replace("~", "-").replace(" to ", "-")
         if re.fullmatch(r"\d+(?:\.\d+)?\s*-\s*\d+(?:\.\d+)?", p):
@@ -278,7 +278,7 @@ def parse_prior(value: Any) -> Optional[Tuple[float, float]]:
         elif re.fullmatch(r"<\s*\d+(?:\.\d+)?", p):
             lo, hi = 0.0, float(p.lstrip("< "))
         else:
-            raise LKError(f"prior age {value!r}: use 20-45, 60+ or <18", "bad_input", 3)
+            raise LKError(f"prior age {value!r}: use an interval such as 18-110", "bad_input", 3)
     if not (math.isfinite(lo) and math.isfinite(hi)) or not 0 <= lo <= hi <= 110:
         raise LKError(f"prior age {value!r} must lie within 0-110 years (low <= high)", "bad_input", 3)
     return lo, hi
@@ -479,6 +479,9 @@ def posterior(lib: Library, values: Dict[str, float], prior: Any = None, scale: 
     info: Dict[str, Any] = {"cpgs_read": len(values) + dropped}
     if dropped:
         info["cpgs_dropped_not_finite"] = dropped
+    if not values and dropped:
+        return {"status": "input_problem", "input": info,
+                "message_zh": f"读到 {dropped} 个位点，但数值都不是有限数（NaN、inf 或非数字），没有可用的数值，不作估计。"}
     if not values:
         return {"status": "input_problem", "input": info, "message_zh": "没有读到“cg 编号 + 数值”的甲基化数据。"}
     params = load_params(lib, set(values))

@@ -104,7 +104,7 @@ ZH: Dict[str, List[str]] = {
     "creatinine": ["肌酐", "血肌酐", "血清肌酐", "肌酐(酶法)", "肌酐(苦味酸法)"],
     "glucose": ["空腹血糖", "空腹葡萄糖", "葡萄糖", "血糖", "空腹血浆葡萄糖", "血清葡萄糖", "空腹血糖(GLU)"],
     "crp": ["超敏c反应蛋白", "超敏c-反应蛋白", "高敏c反应蛋白", "c反应蛋白", "c-反应蛋白", "全程c反应蛋白"],
-    "lymphocyte_pct": ["淋巴细胞百分比", "淋巴细胞百分数", "淋巴细胞比率", "淋巴细胞比例", "淋巴细胞%"],
+    "lymphocyte_pct": ["淋巴细胞百分比", "淋巴细胞百分数", "淋巴细胞比率", "淋巴细胞比例", "淋巴细胞%", "淋巴细胞"],
     "neutrophil_pct": ["中性粒细胞百分比", "中性粒细胞百分数", "中性粒细胞比率", "中性粒细胞比例", "中性粒细胞%", "中性细胞百分比"],
     "monocyte_pct": ["单核细胞百分比", "单核细胞百分数", "单核细胞比率", "单核细胞比例", "单核细胞%"],
     "eosinophil_pct": ["嗜酸性粒细胞百分比", "嗜酸性粒细胞百分数", "嗜酸性粒细胞比率", "嗜酸粒细胞百分比", "嗜酸性粒细胞%"],
@@ -354,3 +354,35 @@ def translate_rows(rows: List[dict], known, normalize_unit=None) -> List[dict]:
                         break
         out.append(row)
     return out
+
+
+_LYMPH_ABS = re.compile(r"(?i)^\s*(?:lymphocytes?|lymphs?|lym|ly)\s*(?:count|abs(?:olute)?|#|\(abs\)|绝对值)?\s*#?\s*$|"
+                        r"^\s*淋巴细胞(?:计数|绝对值|数|#)?\s*$|^\s*(?:lymphocytes?|lym)\s*(?:count|absolute|abs|#)\s*$")
+_COUNT_UNITS = {"10^9/l": 1.0, "g/l": 1.0, "10^3/ul": 1.0, "k/ul": 1.0, "/nl": 1.0, "10^3/mm^3": 1.0}
+
+
+def derive_lymphocyte_pct(rows: List[dict]) -> List[dict]:
+    """An absolute lymphocyte count (10^9/L, G/L, 10^3/µL) next to a WBC in the same unit family, and no lymphocyte
+    percentage: the percentage is computed (count / WBC x 100) and the count row replaced by it, marked as derived.
+    Anything else is returned unchanged."""
+    def key(r):
+        return unit_key(r.get("unit") or "")
+    pct = [r for r in rows if analyte_of(str(r.get("item"))) == "lymphocyte_pct" and key(r) in ("%", "")]
+    if pct:
+        return rows
+    wbc = [r for r in rows if analyte_of(str(r.get("item"))) == "wbc" and key(r) in _COUNT_UNITS]
+    lab = [r for r in rows if key(r) in _COUNT_UNITS and (_LYMPH_ABS.match(str(r.get("item")))
+                                                         or analyte_of(str(r.get("item"))) == "lymphocyte_pct")]
+    if len(wbc) != 1 or len(lab) != 1:
+        return rows
+    try:
+        w, ly = parse_number(wbc[0]["value"]), parse_number(lab[0]["value"])
+    except (TypeError, ValueError):
+        return rows
+    if not (w > 0 and 0 <= ly <= w):
+        return rows
+    derived = {"item": "Lymphocyte %", "value": repr(round(100.0 * ly / w, 1)), "unit": "%",
+               "derived_from": f"{lab[0]['item']} {lab[0]['value']} {lab[0].get('unit') or ''} / {wbc[0]['item']} {wbc[0]['value']} "
+                               f"{wbc[0].get('unit') or ''} x 100".replace("  ", " ")}
+    return [derived if r is lab[0] else r for r in rows]
+

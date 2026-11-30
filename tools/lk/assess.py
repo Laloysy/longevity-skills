@@ -341,6 +341,13 @@ def lab_part(person: Dict[str, Any], omics_text: bool) -> Dict[str, Any]:
     return {**person, "rows": rows}
 
 
+# words that make the values a group's summary rather than one person's ("cohort mean", "队列均值", "n=500")
+_GROUP_SUMMARY = re.compile(r"(?i)\b(?:cohort|study|trial|population|group|participants|patients|subjects|sample)\s+"
+                            r"(?:mean|median|average|averages|means|medians)\b|\b(?:mean|median|average)\s+(?:values?|levels?)\b|"
+                            r"\(\s*n\s*=\s*\d+\s*\)|\bn\s*=\s*\d{2,}\b|(?:队列|研究|人群|组|受试者|患者)(?:的)?(?:均值|平均值|平均|中位数)|"
+                            r"均值\s*[±+]|mean\s*±|±\s*SD\b")
+
+
 def has_personal_measurements(text: str) -> bool:
     """Whether a prompt holds a person's own health measurements: at least 3 lab or body values ("name + value") the
     library recognises for one person, at least 5 CpG ids with values, or a whole omics profile (gene or protein
@@ -352,6 +359,8 @@ def has_personal_measurements(text: str) -> bool:
     if cpgs_with_values(head) >= 5 or compare.looks_pairwise_omics(head):
         return True
     people = panel.parse_panel(head)
+    if len(people) == 1 and _GROUP_SUMMARY.search(head):
+        return False  # a cohort's or trial's summary values (mean, median, n=500), not one person's
     rows = [r for p in people for r in p["rows"]]
     gene = omics_rows(rows)
     if len(gene) >= 20 and len(gene) >= 0.6 * len(rows):
@@ -368,6 +377,21 @@ def _row_key(item: str) -> str:
     return reference.analyte_for(item) or clinical_v2.feature_for(item) or aliases._fold(item)
 
 
+def _same_after_conversion(analyte: str, rows: List[Dict[str, Any]]) -> bool:
+    """True when every row converts to the same value (within 1%) in the analyte's reference unit."""
+    vals = []
+    for r in rows:
+        try:
+            v = reference.convert(analyte, aliases.parse_number(r.get("value")), reference._unit_key(r.get("unit") or ""))
+        except (LKError, TypeError, ValueError, KeyError):
+            v = None
+        if v is None:
+            return False
+        vals.append(v)
+    lo, hi = min(vals), max(vals)
+    return hi - lo <= 0.01 * max(abs(hi), abs(lo), 1e-9)
+
+
 def split_conflicts(rows: List[Dict[str, Any]]) -> (List[Dict[str, Any]], List[Dict[str, Any]]):
     """Rows for one person -> (rows to use, conflicts). An item given more than once with different values is dropped
     from every method (no first/last/third value is picked); repeats with the same value are kept once."""
@@ -377,6 +401,8 @@ def split_conflicts(rows: List[Dict[str, Any]]) -> (List[Dict[str, Any]], List[D
     keep, conflicts = [], []
     for key, rs in groups.items():
         seen = {(str(r.get("value")).strip(), reference._unit_key(r.get("unit") or "")) for r in rs}
+        if len(seen) > 1 and _same_after_conversion(key, rs):
+            seen = {next(iter(seen))}  # "Albumin 45 g/L" and "Albumin 4.5 g/dL": one value in two units
         if len(seen) > 1:
             conflicts.append({"item": key, "values": [f"{r['item']} {r.get('value')} {r.get('unit') or ''}".strip() for r in rs]})
         else:
@@ -501,6 +527,7 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
         person["sex"] = aliases.norm_sex(person.get("sex"))
         rows = [{**r, "item": name_map.get(r["item"], r["item"])} for r in person["rows"]]
         rows, conflicts = split_conflicts(rows)
+        rows = aliases.derive_lymphocyte_pct(rows)  # an absolute lymphocyte count with a WBC -> the percentage
         names = [r["item"] for r in rows]
         english = {n: aliases.analyte_of(n) for n in names}
         have = names + [a for a in english.values() if a] + [n for a in english.values() if a for n in aliases.ANALYTES[a]["lib"][:2]]

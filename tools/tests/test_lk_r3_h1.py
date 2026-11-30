@@ -320,3 +320,46 @@ def test_e3_p1_9_methylation_caveats_are_in_the_summary():
     m = r["methylation"][0]
     assert m["status"] == "ok" and m.get("summary_zh")
     assert "Caveats: " + m["summary_zh"] in r["brief"]
+
+
+# ------------------------------------------------------------------ E3-P2 smaller items fixed on the way
+
+def test_e3_p2_same_value_in_two_units_is_not_a_conflict():
+    base = "Male\nAlbumin 45 g/L\nAlbumin {} g/dL\nCreatinine 80 umol/L\nGlucose 5.2 mmol/L\nCRP 1 mg/L"  # rr3/t/g1o.py
+    assert assess.assess(LIB, {"panel_text": base.format("4.5")})["people"][0]["conflicts"] == []
+    assert assess.assess(LIB, {"panel_text": base.format("3.5")})["people"][0]["conflicts"][0]["item"] == "albumin"
+
+
+def test_e3_p2_lymphocyte_percent_and_absolute_count_with_wbc():
+    t = ("male 60 years old\nAlbumin 45 g/L\nCreatinine 80 umol/L\nGlucose 5.2 mmol/L\nCRP 1.2 mg/L\nWBC 6 10^9/L\nMCV 90 fL\n"
+         "RDW 13 %\nALP 70 U/L\n{}")
+    for lymph in ("淋巴细胞 30 %", "淋巴细胞绝对值 1.8 10^9/L", "Lymphocyte 1.8 10^9/L"):  # rr3/t/g1d.py, g1e.py
+        r = assess.assess(LIB, {"panel_text": t.format(lymph)})
+        pheno = next(x for x in r["people"][0]["published"] if x["method"] == "accelerated-biological-aging-risk")
+        assert pheno["status"] == "ok", (lymph, pheno)
+    from tools.lk import aliases
+    got = aliases.derive_lymphocyte_pct([{"item": "WBC", "value": "6", "unit": "10^9/L"},
+                                         {"item": "淋巴细胞绝对值", "value": "1.8", "unit": "10^9/L"}])
+    assert got[1]["value"] == "30.0" and got[1]["unit"] == "%" and "derived_from" in got[1]
+
+
+def test_e3_p2_hook_ignores_group_summary_values():
+    for t in ("Study cohort mean values: Albumin 42 g/L, CRP 3 mg/L, WBC 7 10^9/L (n=500)",  # rr3/new/hk.py
+              "队列均值：白蛋白 42 g/L，肌酐 80 umol/L，血糖 5.2 mmol/L"):
+        assert assess.has_personal_measurements(t) is False
+    assert assess.has_personal_measurements("My doctor said: albumin 45 g/L, creatinine 80 umol/L, glucose 5.2 mmol/L. Am I ok?")
+
+
+def test_e3_p2_mcp_descriptions_match_behaviour():
+    from tools.lk import mcp
+    tools = {t["name"]: t["description"] for t in mcp.TOOLS}
+    assert "about 12 with the 9 PhenoAge items" in tools["estimate_age"]
+    assert "always gives the side" not in tools["compare_age"] and "'either'" in tools["compare_age"]
+    skill = (ROOT / "agent/skills/longevity/SKILL.md").read_text(encoding="utf-8")
+    assert "恰好等于 0.5 时任选一方" in skill
+
+
+def test_e3_p2_methylation_abstention_reason_is_exact():
+    _cp, _young, old = young_old()  # rr3/new/d6.py: every value NaN
+    out = dnam_age.estimate(LIB, {k: float("nan") for k in old})
+    assert out["status"] == "input_problem" and "不是有限数" in out["message_zh"] and "没有读到" not in out["message_zh"]
