@@ -1,0 +1,65 @@
+{
+  "id": "nih-ods-fact-sheets",
+  "title": "NIH Office of Dietary Supplements health-professional fact sheets: index with adult ULs",
+  "title_zh": "美国国立卫生研究院膳食补充剂办公室专业版资料单索引及成人可耐受最高摄入量",
+  "source": "National Institutes of Health, Office of Dietary Supplements (ODS)",
+  "url": "https://ods.od.nih.gov/factsheets/list-all/",
+  "version": "Snapshot of the ODS fact-sheet list and 42 health-professional fact sheets as of 2026-11-30; each row carries the sheet's own \"Updated\" date",
+  "retrieved": "2026-11-30",
+  "license": "Public domain (U.S. government work). ODS Site Policies, Public Use Policy: \"Most of the information available from this site is within the public domain and unless stated otherwise, may be freely downloaded and reproduced, provided the content has not been changed or modified.\" ODS asks users not to imply endorsement of any product. UL values in the sheets are cited from NASEM DRI reports.",
+  "license_url": "https://ods.od.nih.gov/About/Site_Policies.aspx",
+  "file": "ods_hp_fact_sheets.csv",
+  "rows": 53,
+  "columns": [
+    {
+      "name": "supplement",
+      "description_zh": "资料单标题（英文原文）"
+    },
+    {
+      "name": "factsheet_id",
+      "description_zh": "资料单网址中的标识"
+    },
+    {
+      "name": "url",
+      "description_zh": "专业版资料单网址"
+    },
+    {
+      "name": "updated",
+      "description_zh": "资料单页面所标“Updated”日期（原文写法）；ODS 未单独标注“最后审阅日期”，以此替代"
+    },
+    {
+      "name": "ul_table_caption",
+      "description_zh": "资料单中可耐受最高摄入量表格标题（原文，已去掉文献编号）；空白表示该资料单没有此类表格"
+    },
+    {
+      "name": "ul_age_group",
+      "description_zh": "成人年龄组（原文写法）"
+    },
+    {
+      "name": "ul_male",
+      "description_zh": "男性 UL（原文，含单位）"
+    },
+    {
+      "name": "ul_female",
+      "description_zh": "女性 UL（原文，含单位）"
+    },
+    {
+      "name": "ul_pregnancy",
+      "description_zh": "孕期 UL（原文，含单位）；空白表示该年龄组原表未列"
+    },
+    {
+      "name": "ul_lactation",
+      "description_zh": "哺乳期 UL（原文，含单位）"
+    },
+    {
+      "name": "ul_unit",
+      "description_zh": "UL 数值单位（自原文数值读取：mg、mcg 等）"
+    }
+  ],
+  "topic": [
+    "drugs_supplements",
+    "diet_nutrition"
+  ],
+  "subset_zh": "索引覆盖 ODS 资料单总目录中全部 42 份由 ODS 编写的专业版资料单（目录中指向其他机构的条目未收录）。每份资料单至少一行；含 UL 表格者，每个成人年龄组（19 岁及以上）各占一行，共 53 行。儿童年龄组未收录。",
+  "notes_zh": "UL 只取资料单中标题含“Tolerable Upper Intake Level”的表格；《孕期膳食补充剂》资料单的孕期 UL 汇总表不属成人通用表，未提取。生物素、铬、钾、硫胺素、核黄素、维生素 B12、泛酸、维生素 K、ω-3 脂肪酸、肉碱等资料单无 UL 表格，正文多说明 UL 未确定，对应字段留空。镁的 UL 仅指补充剂与药物来源；叶酸 UL 仅指补充剂与强化食品来源；维生素 A 的 UL 仅指预成型维生素 A。"
+}

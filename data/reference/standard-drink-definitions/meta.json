@@ -1,0 +1,57 @@
+{
+  "id": "standard-drink-definitions",
+  "title": "Governmental standard drink definitions and low-risk alcohol consumption guidelines in 37 countries (Table 1)",
+  "title_zh": "37 国政府标准饮酒量定义与低风险饮酒指南（表 1）",
+  "source": "Kalinowski A, Humphreys K. Addiction 2016;111(7):1293-1298",
+  "url": "https://onlinelibrary.wiley.com/doi/10.1111/add.13341",
+  "doi": "10.1111/add.13341",
+  "version": "Version of Record online 13 April 2016; Issue online 07 June 2016 (PMID 27073140)",
+  "retrieved": "2026-11-30",
+  "license": "facts excerpted from a copyrighted article; research use (Wiley \"Free Access\" article; © 2016 Society for the Study of Addiction; not open-licensed)",
+  "license_url": "https://onlinelibrary.wiley.com/doi/10.1111/add.13341",
+  "file": "standard_drinks_37_countries.csv",
+  "rows": 37,
+  "columns": [
+    {
+      "name": "country",
+      "description_zh": "国家（原文）"
+    },
+    {
+      "name": "standard_drink_g",
+      "description_zh": "标准饮酒量，纯乙醇克数（原文，含“~”与范围）",
+      "unit": "g"
+    },
+    {
+      "name": "women_g_per_day",
+      "description_zh": "女性低风险饮酒上限，每日",
+      "unit": "g/day"
+    },
+    {
+      "name": "women_g_per_week",
+      "description_zh": "女性低风险饮酒上限，每周",
+      "unit": "g/week"
+    },
+    {
+      "name": "men_g_per_day",
+      "description_zh": "男性低风险饮酒上限，每日",
+      "unit": "g/day"
+    },
+    {
+      "name": "men_g_per_week",
+      "description_zh": "男性低风险饮酒上限，每周",
+      "unit": "g/week"
+    },
+    {
+      "name": "source_reference_numbers",
+      "description_zh": "原文所引政府来源的参考文献编号"
+    },
+    {
+      "name": "footnote",
+      "description_zh": "表注 a：经与致谢名单中人员私人通信获得"
+    }
+  ],
+  "topic": [
+    "tobacco_alcohol"
+  ],
+  "notes_zh": "“–”表示原文未给出。原文正文说明：奥地利表中标准饮酒量为 20 g，但其卫生部材料另有按 8 g 标准杯给出的指南；南非只给出杯数而未定义标准杯；马耳他、马来西亚只定义标准杯而无低风险指南；日本有克数指南但无标准杯定义；美国另有更低的“适度饮酒”指南（女性每日至多 14 g、男性 28 g）。数据为 2015 年前后各国规定，部分国家此后已修订（例如英国、加拿大），使用时须核对现行官方指南。"
+}

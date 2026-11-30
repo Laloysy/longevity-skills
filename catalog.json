@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.48.0",
   "counts": {
-    "skills": 255,
+    "skills": 256,
     "tiers": {
-      "A": 91,
+      "A": 92,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -13039,6 +13039,191 @@
         "title_zh": "FRAX与英国男性和女性骨折概率的评估",
         "journal": "Osteoporosis International",
         "year": 2008
+      }
+    },
+    {
+      "name": "friend-treadmill-vo2-percentiles",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "心肺耐力",
+        "运动检测"
+      ],
+      "blurb_zh": "用跑台心肺运动测试实测最大摄氧量，查同年龄、同性别的美国参考百分位区间。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Classifies directly measured maximal treadmill CPX oxygen uptake against the FRIEND age- and sex-specific reference percentiles. Use for an existing CPX report with VO2max, peak RER, test age, sex, and confirmed test eligibility. Reports a printed reference interval without interpolation or risk prediction.",
+      "intents": [
+        "lab_meaning"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "population": {
+        "age_years": [
+          20,
+          79
+        ],
+        "note_zh": "美国FRIEND跑台CPX参考组；无已知心血管病或慢阻肺，峰值RER≥1.00。并非中国人群标准，也非全体均健康。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "vo2max_ml_kg_min",
+          "label_zh": "最大摄氧量",
+          "aliases": [
+            "VO2max",
+            "VO₂max",
+            "VO2 peak",
+            "VO2peak",
+            "峰值摄氧量",
+            "最大耗氧量",
+            "maximal oxygen uptake",
+            "peak oxygen uptake"
+          ],
+          "unit": "mL/kg/min",
+          "accept": {
+            "mL/kg/min": 1
+          },
+          "range": [
+            5,
+            120
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "只接受直接气体交换测得的相对摄氧量，不接受手表、负荷或运动时间估计值；合理范围是输入保护，不是临床阈值。"
+        },
+        {
+          "key": "peak_rer",
+          "label_zh": "峰值呼吸交换率",
+          "aliases": [
+            "RER",
+            "peak RER",
+            "呼吸交换率",
+            "respiratory exchange ratio"
+          ],
+          "unit": "1",
+          "accept": {
+            "ratio": 1
+          },
+          "range": [
+            0.5,
+            2.5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "同次测试峰值VCO2/VO2；还须达到原文RER≥1.00条件。0.5–2.5仅为输入合理性保护。"
+        },
+        {
+          "key": "age",
+          "label_zh": "测试时实足年龄",
+          "aliases": [
+            "年龄",
+            "age"
+          ],
+          "unit": "a",
+          "accept": {
+            "years": 1,
+            "岁": 1
+          },
+          "range": [
+            20,
+            79
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "用测试时已满的整数周岁，不取当前年龄，不外推到表外年龄。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "参考表性别",
+          "aliases": [
+            "性别",
+            "sex"
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "原文分层仅有male（男）或female（女）；未知时不猜测。"
+        },
+        {
+          "key": "protocol",
+          "label_zh": "测试方式及完成情况",
+          "required": true,
+          "from": "argument",
+          "flag": "--protocol",
+          "note_zh": "确认跑台CPX直接气体测量达到自主最大努力，且非异常临床发现提前终止后，填写treadmill-cpx-maximal。"
+        },
+        {
+          "key": "reference_population",
+          "label_zh": "参考人群适用性",
+          "required": true,
+          "from": "argument",
+          "flag": "--reference-population",
+          "note_zh": "确认测试时无已知冠心病、外周动脉病、心力衰竭或慢阻肺后，填写no-cvd-copd；未知不能默认符合。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "age_group",
+          "label_zh": "参考年龄组"
+        },
+        {
+          "key": "percentile_band",
+          "label_zh": "表列百分位参考区间",
+          "note_zh": "相等仅指等于印出的舍入值；区间不插值，尾部不外推。"
+        },
+        {
+          "key": "percentile_lower",
+          "label_zh": "下方表列百分位",
+          "unit": "%",
+          "note_zh": "低于P5时为null；恰好等于表列值时与上界相同，不代表精确排名。"
+        },
+        {
+          "key": "percentile_upper",
+          "label_zh": "上方表列百分位",
+          "unit": "%",
+          "note_zh": "高于P95时为null；不是置信区间。"
+        },
+        {
+          "key": "threshold_lower_ml_kg_min",
+          "label_zh": "下方表列摄氧量",
+          "unit": "mL/kg/min"
+        },
+        {
+          "key": "threshold_upper_ml_kg_min",
+          "label_zh": "上方表列摄氧量",
+          "unit": "mL/kg/min"
+        },
+        {
+          "key": "reference_p50_ml_kg_min",
+          "label_zh": "参考组中位数摄氧量",
+          "unit": "mL/kg/min"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/j.mayocp.2015.07.026",
+        "title": "Reference Standards for Cardiorespiratory Fitness Measured With Cardiopulmonary Exercise Testing: Data From the Fitness Registry and the Importance of Exercise National Database.",
+        "title_zh": "心肺运动测试心肺适能参考标准：FRIEND 数据库",
+        "journal": "Mayo Clinic Proceedings",
+        "year": 2015
       }
     },
     {
