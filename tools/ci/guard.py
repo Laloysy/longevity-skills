@@ -1,4 +1,4 @@
-"""CI guard: no benchmark question layer in the engine, the skills, the docs or the tests.
+r"""CI guard: no benchmark question layer in the engine, the skills, the docs or the tests.
 
 Three checks.
 
@@ -16,9 +16,15 @@ Three checks.
        "NHANES codebook"), also when written as regex source (60\s*sec\.\s*pulse);
      - a benchmark score: a score word (accuracy, score, percent, rank, 准确率, 答对, 名次 ...) and a number next to a
        benchmark name, the abbreviation LB, or the word benchmark / 基准; or a benchmark name next to a proportion
-       (0.94) or a percentage (82%, 71 percent);
+       (0.94) or a percentage (82%, 71 percent); a benchmark followed by a count of right answers ("bench: 94/100");
+     - score wording without a benchmark name: "15/17 correct", "8 of 10 questions right", an exam or held-out
+       questions next to a percentage or "we got / scored ...";
+     - ranking wording: leaderboard, 排行榜, 打榜, "placed 4th", "we rank fourth", "4th among 28", "among 28 systems";
+     - abstain wording also covers 'say "insufficient information to decide"' and 'answer "either"'; answer-choice
+       wording also covers "pick the option", "the band from the question"; a list of answer letters ("A)", "B)", "C)");
      - in runtime code (tools/lk/) and the host package (agent/) only: a benchmark name (LongevityBench,
-       AgingAgentBench), also spelled in pieces ("Longevity" + "Bench", r"longevity[\s_-]*bench", adjacent literals).
+       AgingAgentBench), also spelled in pieces ("Longevity" + "Bench", r"longevity[\s_-]*bench", adjacent literals
+       with or without string prefixes such as r"Longev" r"ity", "".join(["Longevity", "Bench"])).
        docs/ and skills/ may name a benchmark (provenance, exclusion), but not its items or scores.
    Each rule runs only on the lines holding one of its key words (PREFILTER). The guard's own source and its test are
    not scanned (they spell the patterns). PENDING lists findings in files that another change is rewriting; they are
@@ -102,7 +108,10 @@ RULES += [
     # copying a question's answer choices into a tool argument
     ("answer-choices wording", re.compile(
         r"(?i)\banswer\s+choices?\b|\b(?:copy|copies|copied|copying|paste|pass|put|feed)\s+(?:in\s+)?(?:the\s+|its\s+|their\s+)?"
-        r"(?:question'?s?\s+)?(?:answer\s+)?(?:choices|options)\b|题目(?:里|中)?的?选项|把选项")),
+        r"(?:question'?s?\s+)?(?:answer\s+)?(?:choices|options)\b|题目(?:里|中)?的?选项|把选项|"
+        r"\b(?:pick|choose|select)\s+the\s+(?:option|choice)\b|\b(?:band|option)s?\s+(?:given\s+)?(?:from|in)\s+the\s+question\b")),
+    # a list of answer letters ("A)", "B)", "C)" ...): parsing a question's lettered choices
+    ("option-letter set", re.compile(r"[\[({,]\s*[\"'][A-Ea-e][).:]\s*[\"']\s*(?:,\s*[\"'][A-Ea-e][).:]\s*[\"']\s*){2,}")),
     # a set, list or tuple of the words option / options (skipping a question's option lines while parsing)
     # (a subscript such as j["options"] is not one: "[" right after a name, ] or ) is an index)
     ("option-skip set", re.compile(r"(?i)(?:[{(,]|(?<![\w\])\]])\[)\s*[\"']options?[\"']\s*(?:,\s*[\"']options?[\"']\s*)*,?\s*[\]})]")),
@@ -112,7 +121,9 @@ RULES += [
     ("abstain wording", re.compile(
         r"(?i)[\"'`](?:unsure|not\s+sure|undecided)[\"'`]|\b(?:answer|reply|respond|say|output|return|choose)\w*\s+"
         r"(?:with\s+|that\s+)?[\"'`]?(?:unsure|not\s+sure|undecided)\b|\b(?:cannot|can't|can\s+not)\s+be\s+"
-        r"(?:distinguished|told\s+apart)\b")),
+        r"(?:distinguished|told\s+apart)\b|\b(?:answer|reply|respond|say|output|return|choose)\w*\s+(?:with\s+|that\s+)?[\"'`]?"
+        r"(?:insufficient\s+(?:information|data|evidence)\s+to\s+(?:decide|tell|answer|choose)|cannot\s+decide|can't\s+decide)\b|"
+        r"\b(?:answer|reply|respond|say|output|choose)\w*\s+(?:with\s+)?[\"'`]either[\"'`]")),
     ("benchmark score", re.compile(r"(?i)\d+(?:\.\d+)?\s*%\s*(?:correct|accura\w*)\b[^\n]{0,80}" + _BENCH)),
     ("benchmark score", re.compile(r"(?i)" + _BENCH + r"[^\n]{0,60}?" + _SCORE + r"[^\n]{0,24}?\d")),
     ("benchmark score", re.compile(r"(?i)" + _SCORE + r"[^\n]{0,24}?\d[^\n]{0,60}?" + _BENCH)),
@@ -120,6 +131,27 @@ RULES += [
     ("benchmark score", re.compile(r"(?i)" + _NAMED + r"[^\n]{0,60}?(?<![\d.])(?:0\.\d{2,}\b|\d{1,3}(?:\.\d+)?\s*(?:%|percent\b))")),
     ("benchmark score", re.compile(r"(?i)(?<![\d.])(?:0\.\d{2,}\b|\d{1,3}(?:\.\d+)?\s*(?:%|percent\b))[^\n]{0,40}?\bon\s+(?:the\s+)?"
                                    + _NAMED)),
+    # a benchmark (name or word) followed by a count of right answers ("bench: 94/100"); a score word, then the benchmark,
+    # then the number ("Accuracy on the bench: 94")
+    ("benchmark score", re.compile(r"(?i)" + _BENCH + r"[^\n]{0,24}?(?<![\d./])\d+\s*/\s*\d+(?![\d./])")),
+    ("benchmark score", re.compile(r"(?i)" + _SCORE + r"[^\n]{0,40}?" + _BENCH + r"[^\n]{0,24}?\d")),
+    # a count of right answers or an exam result without a benchmark name ("15/17 correct", "on the held-out exam we got
+    # 82 percent"); in Chinese only next to a benchmark word (the rules above), because docs report the library's own
+    # member-question checks as 答对 n/n
+    ("score wording", re.compile(
+        r"(?i)(?<![\d./])\d+\s*/\s*\d+\s+(?:(?:questions?|items?|prompts?|tasks?)\s+)?(?:correct(?:ly)?|right|answered)\b|"
+        r"\b\d+\s+(?:of|out\s+of)\s+\d+\s+(?:questions?|items?|prompts?)\b[^\n]{0,20}?\b(?:correct|right)\b")),
+    ("score wording", re.compile(
+        r"(?i)\b(?:held[\s-]*out\s+(?:exam|quiz|questions?|items?)|exams?|quiz(?:zes)?|test\s+questions?)\b[^\n]{0,60}?"
+        r"(?:(?<![\d.])\d{1,3}(?:\.\d+)?\s*(?:%|percent\b)|\b(?:scored|got|reached|achieved|answered)\b[^\n]{0,20}?\d)")),
+    # a placing on a leaderboard ("placed 4th among 28 systems", "we rank fourth", "leaderboard", "排行榜")
+    ("ranking wording", re.compile(r"(?i)\bleader\s*-?\s*boards?\b|排行榜|打榜|榜单|排名第|名列第")),
+    ("ranking wording", re.compile(
+        r"(?i)\b(?:placed|ranked|ranks?|ranking|came|finished)\s+(?:(?:at|in|as)\s+)?(?:the\s+)?(?:(?:no\.?|number|#)\s*\d+|"
+        r"\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|top[\s-]*\d+|top\s+(?:three|five|ten))\b")),
+    ("ranking wording", re.compile(
+        r"(?i)\b(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+(?:place\s+)?"
+        r"(?:out\s+of|among)\s+(?:the\s+)?\d+\b|\bamong\s+\d+\s+(?:systems|models|entries|teams|agents|submissions|competitors|llms)\b")),
 ]
 # Rules that apply only under some top-level paths.
 SCOPED_RULES: List[Tuple[str, Tuple[str, ...], "re.Pattern[str]"]] = [
@@ -131,15 +163,21 @@ SCOPED_RULES: List[Tuple[str, Tuple[str, ...], "re.Pattern[str]"]] = [
 # Checked on a squeezed copy of the file (escapes and classes blanked, then everything but letters and digits dropped).
 SPLIT_NAME = ("benchmark name spelled in pieces in runtime code or the host package", ("tools/lk/", "agent/"),
               re.compile(r"longevitybench|agingagentbench"))
-_REGEX_NOISE = re.compile(r"\\[sSwWdDbB]|\[[^\]\n]{0,40}\]|\{\d*,?\d*\}|\(\?[:!=<]*")
+# (a bracket holding a quote is a list such as ["Longevity", "Bench"], not a character class; a string prefix r, b, u, f
+# before a quote is dropped, so r"Longev" r"ity" joins)
+_REGEX_NOISE = re.compile(r"\\[sSwWdDbB]|\[[^\]\n\"']{0,40}\]|\{\d*,?\d*\}|\(\?[:!=<]*|(?<![A-Za-z0-9_])[rRbBuUfF]{1,2}(?=[\"'])")
 _DEREGEX = (re.compile(r"\\[sS][*+?]?"), re.compile(r"\\(.)"))
 # Cheap whole-file tests: a rule runs on a file's lines only when the file holds one of these strings (casefolded).
 PREFILTER: Dict[str, Tuple[str, ...]] = {
     "benchmark score": ("bench", "基准", "LB"),
-    "answer-choices wording": ("answer", "choices", "options", "选项"),
+    "score wording": ("correct", "right", "answered", "exam", "quiz", "held", "test question"),
+    "ranking wording": ("leader", "排行", "打榜", "榜单", "排名第", "名列第", "placed", "rank", "came", "finished",
+                        "out of", "among"),
+    "option-letter set": (')"', ")'", '."', ".'", ':"', ":'"),
+    "answer-choices wording": ("answer", "choices", "option", "选项", "pick", "choose", "select", "band"),
     "option-skip set": ("option",),
     "codebook wording": ("pres", "rdg", "pulse", "kg/m**2", "codebook"),
-    "abstain wording": ("unsure", "not sure", "undecided", "distinguished", "told apart"),
+    "abstain wording": ("unsure", "not sure", "undecided", "distinguished", "told apart", "insufficient", "decide", "either"),
     "option-ranges wording": ("option", "选项"),
     "benchmark name in runtime code or the host package": ("bench",),
     "exam wording": ("考",),
