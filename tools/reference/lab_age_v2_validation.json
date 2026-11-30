@@ -124,7 +124,7 @@
  "training": {
   "data": "NHANES 2003-2004 to 2015-2016 (cycles C-I), adults 18+, not pregnant, took part in the blood draw",
   "held_out": "NHANES 2017-2018 (J)",
-  "excluded_cycles": "1999-2000 and 2001-2002 never read",
+  "excluded_cycles": "1999-2000 and 2001-2002 not used for fitting, tuning or feature choice (1999-2000 never loaded; 2001-2002 read only by the final mortality comparison, which does not use this model)",
   "n_train_people": 37303,
   "n_held_out": 5227,
   "rounds": 511,

@@ -1,7 +1,14 @@
 """NHANES 2001-2002 all-cause mortality: survival v2 against the library's PhenoAge and chronological age (LinAge2 protocol).
 
-This is the only script that reads 2001-2002, and it only scores the finished model (data/reference/survival_v2.json.gz);
-nothing here feeds back into fitting. Cohort, following Fong et al., npj Aging 2025 (LinAge2) where the paper says so:
+Final evaluation only. This is the only script in the repository that reads 2001-2002, and it scores the finished
+model (data/reference/survival_v2.json.gz) after it was fixed: its results were not used to choose the model, the
+penalty, the features or any coefficient, and nothing here feeds back into fitting (nhanes_v2_data.load always refuses
+1999-2000 and refuses 2001-2002 unless allow_test is passed, which only this script does). The choice of a Cox model
+over gradient boosting was structural (boosting on follow-up time gives no 20-year survival), see docs/clinical-v2.md.
+Outside the repository, the PhenoAge skill's 2026-10-24 audit read the 1999-2002 public files once for one correlation
+(its validation gap_zh); that is unrelated to this comparison.
+
+Cohort, following Fong et al., npj Aging 2025 (LinAge2) where the paper says so:
   * NHANES 2001-2002 participants eligible for mortality linkage, followed through 2019-12-31 (public-use LMF);
   * age 20-84 at the examination (85 is the top code and was excluded in the paper); accidental deaths left out
     (UCOD_LEADING = 004, as in the paper);

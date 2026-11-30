@@ -319,7 +319,7 @@ def main() -> None:
                             "precision": [[round(float(v), 6) for v in row] for row in np.linalg.inv(normal[s]["cov"])]} for s in normal},
              "baseline": base, "population_lp_quantiles": {"ages": [18, 85], "q": qs.round(2).tolist(), **pop},
              "training": {"data": "NHANES 2003-2004, 2007-2018 (cycles C, E-J) with the public-use linked mortality file (deaths through 2019-12-31)",
-                          "held_out": "NHANES 2005-2006 (D)", "excluded_cycles": "1999-2000 and 2001-2002 never read",
+                          "held_out": "NHANES 2005-2006 (D)", "excluded_cycles": "1999-2000 never loaded; 2001-2002 read only after the model was final, to score it (tools/reference/compare_mortality_2001.py); neither used for fitting, tuning or feature choice",
                           "n_people": int(len(tr)), "deaths": int(tr.event.sum()), "person_years": round(float(py.exposure.sum())),
                           "max_follow_up_years": round(float(tr.PERMTH_EXM.max() / 12), 1), "penalizer": pen, "penalizer_tuning_c": tune,
                           "fit_seconds": fit_seconds, "top_coded_left_out": int(df[df.cycle.isin(TRAIN)].top_coded.sum())}}

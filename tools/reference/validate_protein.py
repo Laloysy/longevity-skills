@@ -3,7 +3,17 @@
 Data: Filbin et al., Cell Rep Med 2021, MGH emergency-department COVID-19 cohort, Olink Explore 1536 NPX, day-0
 samples (Mendeley Data doi 10.17632/nf853r8xsj.2, CC BY 4.0). Ages are given only in categories
 (1 = 20-34, 2 = 36-49, 3 = 50-64, 4 = 65-79, 5 = 80+). Nothing is fitted on it: every threshold and coefficient was fixed
-before this script was run. The script refuses to run if any sample id is on the exclusion list.
+before this script was run.
+
+Not the benchmark's cohort. Per the LongevityBench paper (Methods, "Proteomic aging"), its proteomic items come from the
+PRIDE dataset PAD000022: Olink Explore 3072 plasma of 78 healthy people aged 18-22 or 55-65. The MGH cohort is a
+different deposit (Mendeley Data), a different panel (Explore 1536) and a different population (emergency-department
+patients, all ages). The sample-id check below is a second line: the exclusion list's Olink ids
+(longevitybench_test_individuals.json, olink_sample_ids, read from outside the repository and never printed) are
+compared with the MGH ids exactly, case- and punctuation-insensitively, and with the day suffix removed; any match stops
+the script. The two id families have different shapes (MGH: <number>_D<day>; the list: other prefixes or long
+numbers), so the id check alone cannot prove the cohorts are disjoint; the report says so, and the cohort-level facts
+above are the evidence.
 
 Checks
   1. OrganAge (published) through the engine: as given (plate-control NPX levels: the gate should refuse an absolute age)
@@ -20,6 +30,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -38,6 +49,30 @@ CAT = {1: (20, 34), 2: (36, 49), 3: (50, 64), 4: (65, 79), 5: (80, 100)}
 MID = {1: 27.0, 2: 42.5, 3: 57.0, 4: 72.0}
 
 
+def _norm_id(value) -> str:
+    return re.sub(r"[^0-9a-z]", "", str(value).casefold())
+
+
+def _shape(value) -> str:
+    return re.sub(r"[0-9]+", "9", re.sub(r"[A-Za-z]+", "a", str(value)))
+
+
+def exclusion_check(ids, excluded) -> dict:
+    """Matches between cohort sample ids and the exclusion list's Olink ids (counts and id shapes only, never ids)."""
+    ids = [str(i) for i in ids]
+    excluded = [str(e) for e in excluded]
+    forms = set(ids) | {re.sub(r"_D\d+$", "", i) for i in ids}
+    exact = forms & set(excluded)
+    normalised = {_norm_id(f) for f in forms} & {_norm_id(e) for e in excluded}
+    ours, theirs = {_shape(i) for i in ids}, {_shape(e) for e in excluded}
+    shared = sorted(ours & theirs)
+    return {"exact": len(exact), "normalised": len(normalised), "cohort_id_shapes": sorted(ours),
+            "list_id_shapes": sorted(theirs), "shared_shapes": shared,
+            "note": ("id shapes differ, so the id check alone cannot show the cohorts are disjoint; the evidence is the "
+                     "cohort (PRIDE PAD000022, Explore 3072, vs Mendeley MGH, Explore 1536)") if not shared else
+                    "some id shapes are shared and none of those ids match"}
+
+
 def load():
     a = pd.read_excel(D / "st2.xlsx", "2A-Olink-Assay", header=1)
     oid2g = dict(zip(a["OlinkID"], a["Assay"]))
@@ -45,9 +80,10 @@ def load():
     c = pd.read_excel(D / "clinical.xlsx", "Subject-level metadata")
     o = o[o["Day"].astype(str) == "0"].copy()
     o["sid"] = o["Public ID"].str.replace("_D0", "").astype(int)
-    excl = set(map(str, json.loads(EXCL.read_text())["olink_sample_ids"]))
-    if excl & set(o["Public ID"].astype(str)) or excl & set(o["sid"].astype(str)):
+    check = exclusion_check(o["Public ID"].astype(str), json.loads(EXCL.read_text())["olink_sample_ids"])
+    if check["exact"] or check["normalised"]:
         raise SystemExit("a sample id is on the exclusion list")
+    load.exclusion_check = check
     o = o.merge(c[["Public ID", "Age cat"]].rename(columns={"Public ID": "sid"}), on="sid")
     X = o[[k for k in o.columns if str(k).startswith("OID")]].rename(columns=oid2g)
     X = X.T.groupby(level=0).mean().T
@@ -60,6 +96,7 @@ def main():
     names = {c: proteome.norm_name(lib, c) for c in X.columns}
     X = X[[c for c in X.columns if names[c]]].rename(columns=names)
     out = {"cohort": "MGH COVID-19 ED cohort (Filbin 2021), Olink Explore 1536, day 0", "n": int(len(X)),
+           "exclusion_check": getattr(load, "exclusion_check", None),
            "proteins_matched": int(X.shape[1]), "age_categories": {int(k): int(v) for k, v in zip(*np.unique(cat, return_counts=True))}}
     versions = {"as_given": X, "centred": X - X.median(), "z_scored": (X - X.mean()) / X.std()}
     d = proteome._data(lib)

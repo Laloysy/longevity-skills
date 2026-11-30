@@ -2,6 +2,7 @@
 and the overlap check finds a shared fragment. All planted text is synthetic and built at run time."""
 from __future__ import annotations
 
+import io
 import json
 import sys
 import tempfile
@@ -26,6 +27,11 @@ PLANTED = [
     "value " + "cannot" + "_tell",
     'if reply == "' + U + '":',
     "always answer " + U + " when in doubt",
+    "--bands: " + "option" + " ranges as numbers",
+    "宿主把" + "选项" + "的区间抄成数值区间",
+    "independent check about 87% " + "correct on public " + "benchmark pairs",
+    "在 Longevity" + "Bench 上准确率 0.61",
+    "基准" + "成绩门槛 4.37",
 ]
 BENIGN = [
     "--" + U + " F003,F004",
@@ -34,6 +40,9 @@ BENIGN = [
     "a wide honest range beats a narrow guess; say how " + U + " it is",
     "follow the steps below",
     "week 6 of the trial",
+    "the benchmark registry lives in data/benchmarks.json",
+    "five-fold accuracy 0.76 within GTEx donors",
+    "options: see --help",
 ]
 SENTENCE = ("Synthetic guard fixture sentence that is long enough to be hashed as one fragment of text here")
 
@@ -41,6 +50,11 @@ SENTENCE = ("Synthetic guard fixture sentence that is long enough to be hashed a
 class RepositoryIsClean(unittest.TestCase):
     def test_no_forbidden_text(self) -> None:
         self.assertEqual(guard.forbidden(), [])
+
+    def test_ci_mode_exits_zero(self) -> None:
+        import contextlib
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(guard.main(["--no-overlap"]), 0)
 
 
 class Rules(unittest.TestCase):
@@ -66,9 +80,84 @@ class Rules(unittest.TestCase):
             root = Path(tmp)
             (root / "data").mkdir()
             (root / "data" / "benchmarks.json").write_text(PLANTED[0], encoding="utf-8")
-            (root / "docs").mkdir()
-            (root / "docs" / "notes.md").write_text(PLANTED[1], encoding="utf-8")
             self.assertEqual(guard.forbidden(root), [])
+
+    def test_docs_and_skills_are_scanned(self) -> None:
+        for top in ("docs", "skills/some-skill/references"):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / top).mkdir(parents=True)
+                (root / top / "notes.md").write_text(PLANTED[1] + "\n" + PLANTED[-1] + "\n", encoding="utf-8")
+                self.assertEqual(len(guard.forbidden(root)), 2, top)
+
+    def test_benchmark_name_only_in_runtime_code_and_agent(self) -> None:
+        name = "Longevity" + "Bench"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rel in ("tools/lk/x.py", "agent/skills/a.md", "docs/a.md", "skills/s/SKILL.md", "tools/reference/b.py"):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(f"# not a {name} source\n", encoding="utf-8")
+            found = sorted(f.split(":")[0] for f in guard.forbidden(root))
+            self.assertEqual(found, ["agent/skills/a.md", "tools/lk/x.py"])
+
+    def test_pending_entries_do_not_fail_and_stale_ones_are_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "tools" / "lk").mkdir(parents=True)
+            (root / "tools" / "lk" / "cli.py").write_text('help="option" + " ranges"\nhelp="' + "option" + ' ranges as numbers"\n',
+                                                         encoding="utf-8")
+            pending = {("tools/lk/cli.py", "option-ranges wording"), ("tools/lk/mcp.py", "option-ranges wording")}
+            failing, held, stale = guard.forbidden_report(root, pending)
+            self.assertEqual(failing, [])
+            self.assertEqual(len(held), 1)
+            self.assertEqual(stale, ["tools/lk/mcp.py: option-ranges wording"])
+
+
+class TestIndividuals(unittest.TestCase):
+    """Synthetic exclusion list (made-up ids built here), never the real one."""
+
+    def make(self, tmp: Path):
+        home, root = tmp / "home", tmp / "repo"
+        listed = {"nhanes_seqn": [90001, 90002, 90003], "geo_gsm": ["GSM" + "9900001"], "gtex_donors": ["GTEX-" + "ZZ9Z"],
+                  "gtex_samples": ["GTEX-" + "ZZ8Z-0011-R10A-SM-ZZZZ"]}
+        path = guard.exclusion_list_path(home)
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(listed), encoding="utf-8")
+        (root / "skills" / "s").mkdir(parents=True)
+        return root, home
+
+    def test_ids_in_text_tables_and_json_are_found_without_echoing_them(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root, home = self.make(Path(tmp))
+            (root / "skills" / "s" / "a.md").write_text(
+                "worked example (NHANES " + "SEQN 90001, male)\nrows SE" + "QN 90002 and 90003\nnot an id: 90001 mg\n",
+                encoding="utf-8")
+            (root / "skills" / "s" / "b.json").write_text('{"se' + 'qn": 90002, "sample": "GSM' + '9900001"}', encoding="utf-8")
+            (root / "skills" / "s" / "c.csv").write_text("SE" + "QN,age\n90003,50\n12,40\n", encoding="utf-8")
+            (root / "skills" / "s" / "d.txt").write_text("donor GTEX-" + "ZZ9Z-0126 and GTEX-" + "ZZ8Z, GTEX-" + "AAAA\n",
+                                                        encoding="utf-8")
+            findings, allowed, _notes, n = guard.individuals(root, home)
+            self.assertEqual(n, 3 + 1 + 2)
+            self.assertEqual(allowed, [])
+            per_file = sorted(f.split(":")[0] for f in findings)
+            self.assertEqual(per_file, ["skills/s/a.md", "skills/s/a.md", "skills/s/a.md", "skills/s/b.json", "skills/s/b.json",
+                                        "skills/s/c.csv", "skills/s/d.txt", "skills/s/d.txt"])
+            self.assertFalse(any(x in " ".join(findings) for x in ("90001", "90002", "9900001", "ZZ9Z")))
+
+    def test_allowed_place_and_unlisted_ids(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root, home = self.make(Path(tmp))
+            (root / "tests" / "reference_repro").mkdir(parents=True)
+            (root / "tests" / "reference_repro" / "rows.py").write_text("# SE" + "QN 90001\n", encoding="utf-8")
+            (root / "skills" / "s" / "a.md").write_text("SE" + "QN 12345, GSM" + "1234567\n", encoding="utf-8")
+            findings, allowed, _notes, _n = guard.individuals(root, home)
+            self.assertEqual((findings, len(allowed)), ([], 1))
+
+    def test_no_list_on_this_machine(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            findings, allowed, notes, n = guard.individuals(Path(tmp), Path(tmp))
+            self.assertEqual((findings, allowed, n), ([], [], None))
+            self.assertTrue(notes)
 
 
 class Overlap(unittest.TestCase):

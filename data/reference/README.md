@@ -22,15 +22,28 @@ uses them as this library's own method.
 `olink_organage_goeminne2025.json.gz` holds a published method (tier `published`), not a fit of this library; its licence
 does not allow commercial use without the authors' licence. Details, validation and open questions: `docs/omics-v1.md`.
 
-None of the first three sources is a LongevityBench source. Checked against the benchmark's own source labels on
-2026-11-16: its clinical items are NHANES 1999-2000 participants; its methylation items come from 16 named GEO
-series; its proteomic items come from small public Olink Explore cohorts (not UK Biobank). Generation Scotland and
-China Kadoorie Biobank individual data are not on GEO and are not among those cohorts.
+How each file relates to the LongevityBench test data (checked against the benchmark paper's Methods and its own
+source labels; the exclusion list `longevitybench_test_individuals.json` stays outside the repository):
 
-The v2 models never read NHANES 1999-2000 or 2001-2002 for fitting, tuning or choosing features (the training scripts
-refuse to load them, and check every training SEQN against the benchmark's exclusion list). 2001-2002 is read only by
-`tools/reference/compare_mortality_2001.py`, which scores the finished survival model. Method, data, results and
-limits: `docs/clinical-v2.md`.
+- NHANES (`nhanes_age_reference.json`, `lab_age_v2.json.gz`, `survival_v2.json.gz`): **same source, different
+  people**. The benchmark's clinical items are NHANES 1999-2000 participants (and per the paper 2001-2002); these files
+  are fitted on other NHANES cycles (2003-2018, or 2011-2016 for the first); every training SEQN of the two v2 models
+  is checked against the exclusion list.
+- GTEx (`gtex_tx_age_models.json.gz`, `gtex_tx_age_validation.json`): **same source, different people**: GTEx v10 is
+  the benchmark's GTEx source; every sample of its 146 test donors was removed before fitting.
+- Methylation (`dnam_partial_age_blood.*`): GEO, the same repository as the benchmark's 16 methylation series, but
+  different series and samples (checked by series and sample id and for re-submissions; see below).
+- Proteins (`olink_age_direction_ckb.csv.gz`, `olink_age_effects_merged.csv.gz`, `olink_organage_goeminne2025.json.gz`):
+  different cohorts. The benchmark's proteomic items come from one Olink Explore 3072 plasma dataset on PRIDE
+  (PAD000022; 78 people aged 18-22 or 55-65, per the paper's Methods); these files come from China Kadoorie Biobank and
+  UK Biobank, whose individual data are not on PRIDE or GEO.
+- `dnam_age_direction.csv.gz` (Generation Scotland, NSPHS): summary statistics of cohorts that are not on GEO.
+- `tx_age_*_nongtex.csv.gz`: ten non-GTEx expression studies; the benchmark's transcriptomic items are GTEx only.
+
+The v2 models do not use NHANES 1999-2000 or 2001-2002 for fitting, tuning or choosing features (the data loader never
+loads 1999-2000 and refuses 2001-2002 to the training scripts, which also check every training SEQN against the
+benchmark's exclusion list). 2001-2002 is read only by `tools/reference/compare_mortality_2001.py`, the final
+evaluation, which scores the finished survival model. Method, data, results and limits: `docs/clinical-v2.md`.
 
 The methylation age posterior is fitted on GEO series: its training and validation series are checked against the
 benchmark's 16 series and 869 samples by id, and by sample title, description, contributor and super-series for

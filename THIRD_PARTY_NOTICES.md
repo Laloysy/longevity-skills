@@ -104,3 +104,12 @@ These skills hold only a questionnaire's scoring rules (item score ranges, rever
 - `data/biological_variation.json`: numbers from the journal articles named in each row, with the quoted sentence or table row that prints them. No values from the EFLM Biological Variation Database, whose terms restrict redistribution.
 - `data/effects.jsonl`: trial and meta-analysis averages, each with a short quotation (at most a sentence) and its DOI.
 
+
+## Reference files in `data/reference/` under non-commercial terms
+
+| Path | Source | Licence |
+| --- | --- | --- |
+| `data/reference/olink_organage_goeminne2025.json.gz` | OrganAge (conventional and organismal 1st-generation models, fold 1) coefficients and UK Biobank NPX SDs: Goeminne et al., *Cell Metabolism* 2025;37:205-222, https://doi.org/10.1016/j.cmet.2024.10.005, Table S1A / S3, via [ludgergoeminne/organAging](https://github.com/ludgergoeminne/organAging) @ 5147b03 | organAging repository: **Academic / Non-Commercial licence**. Research and personal use only; commercial use needs a licence from the authors. Engine outputs that use it (`protein-age`, the protein part of `assess` and `compare-age`) say so. |
+| `data/reference/olink_age_effects_merged.csv.gz` | Per-protein age effects from three CC BY 4.0 papers (Iona 2025, Sun 2023, Eldjarn 2023); the NPX SDs used to put Eldjarn's slopes on the SD scale come from the organAging repository above | CC BY 4.0 for the effects; the SD-derived part follows the organAging terms (non-commercial) |
+
+The other files in `data/reference/` come from US public-domain NHANES data, GTEx open-access data, HGNC (CC0), public GEO series and CC BY or CC0 articles; `data/sources.json` gives the source, licence and derivation of every one.

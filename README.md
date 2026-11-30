@@ -76,7 +76,7 @@ python3 -m tools.lsk check        # 所有一致性检查（CI 同款），包�
 python3 -m tools.lsk test         # 每个技能的测试，一个技能一个进程
 python3 -m tools.lsk build        # 重新生成 catalog.json、下面的技能列表、旧格式注册表和各技能里的共享文件
 python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过的技能
-python3 -m tools.ci.guard          # 引擎、技能和测试里不得有基准题号、考卷用语、"答不确定"的写法；本机有基准文件时另做 60 字以上片段的哈希比对
+python3 -m tools.ci.guard          # 引擎、技能、文档和测试里不得有基准题号、考卷用语、"答不确定"的写法、选项区间措辞和基准成绩，运行时代码和 agent/ 里不得出现基准名；本机有基准文件和排除名单时另做 60 字以上片段的哈希比对和测试个体编号（SEQN、GSM、GTEx 供体）扫描（CI 用 --no-overlap 跳过这两项）
 python3 -m pytest -q tools/tests tests/coach tests/deep   # 引擎、教练、深度分析的测试
 ```
 

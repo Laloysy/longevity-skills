@@ -6,7 +6,7 @@
   },
   "homepage": "https://github.com/zwbao/longevity-skills",
   "repository": "https://github.com/zwbao/longevity-skills",
-  "license": "MIT",
+  "license": "MIT for the code; some bundled data keep their own licences, including non-commercial ones (see THIRD_PARTY_NOTICES.md)",
   "keywords": [
     "longevity",
     "ageing",

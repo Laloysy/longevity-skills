@@ -8,8 +8,8 @@
 | --- | --- | --- |
 | 转录组方向投票（`compare-age --modality transcriptomics`） | `library_reference` | 完全不同的队列：十项研究都不用 GTEx |
 | 转录组年龄段模型（`expression-age`、`assess`） | `library_reference`，模型卡标 `same_source_different_individuals` | 同源不同人：GTEx v10，训练前剔除 146 名测试供体的全部组织样本 |
-| 蛋白年龄（`protein-age`、`assess`） | `published`（Goeminne 2025 OrganAge）；量纲闸门和覆盖校正是本库加的 | 训练于英国生物银行，不是题源；从未在任何小型 Olink 队列上拟合或校准 |
-| 蛋白方向投票（`compare-age`） | `library_reference` | CKB + UKB-PPP，均不是题源 |
+| 蛋白年龄（`protein-age`、`assess`） | `published`（Goeminne 2025 OrganAge）；量纲闸门和覆盖校正是本库加的 | 不同队列：训练于英国生物银行；基准的蛋白题来自 PRIDE PAD000022（Olink Explore 3072，78 人，论文 Methods）；从未在任何小型 Olink 队列上拟合或校准 |
+| 蛋白方向投票（`compare-age`） | `library_reference` | 不同队列：CKB + UKB-PPP |
 
 排除清单（`~/longevity-bench-eval/splits/longevitybench_test_individuals.json`）只在训练和验证脚本运行时从仓库外读取，用于剔除，没有复制进仓库；单测检查参考文件里没有任何 `GTEX-` 编号。没有读取任何基准题面文件。
 
@@ -48,6 +48,14 @@ atlas 里标为 GTEx 派生的五份表（Yang 2015、Chatsirisupachai 2019、Ji
   - 前 N 名单：名单内基因记 1 − (位次−1)/N，名单外记 0，N ∈ {50, 100, 200, 400, 1000} 各训练一个模型，推理时取最接近的 N。
 - 模型：训练折内与年龄最相关的 K 个基因（完整/分档 K=1000，名单 K=500）上的岭回归，惩罚由广义交叉验证选；输出经区间删失正态校准（真实年龄 ~ N(a + b·ŷ, s²)，只观测到所在 10 岁档），得到 20–29 … 70–79 六档概率、点估计（截断正态均值）和 90% 区间；`--bands` 给的任意年龄段按同一连续分布积分（共享边界归较高一档）。两份样本：P(A 比 B 老) = Φ((μA − μB)/√(sA² + sB²))。
 - 验证：5 折、按供体分组（合并模型里同一供体的多个部位在同一折）；每折的校准只用该折训练部分的内层 4 折袋外预测。
+
+#### 分档与前 N 名单子模型：会员场景依据（待主线决定）
+
+- 完整表达（TPM 或计数矩阵）是会员最常见的形态：测序服务交付的定量表、GEO/ArrayExpress 下载的表达矩阵都是这一种，依据充分。
+- 只给部分基因的数值（例如某份报告只列了几十个基因的 TPM）：常见于论文补充表和面向个人的检测报告摘录，依据较充分。
+- 分档（每个基因给"高/中/低"或 3–20 个等量档）和前 N 名单（只给按表达量排序的前 N 个基因、不给数值）：**没有找到会员数据以这两种形态出现的具体供应商报告样例**。能说出的公开数据形态只有间接的：Human Protein Atlas 等数据库给组织层面的表达分级、论文常列"表达最高的前 N 个基因"，但都不是某一个人的样本。另一方面，基准论文写明其生成式任务使用 GTEx 样本的"高表达基因名单"，名单形态与基准的输入形态相近。
+- 按修复原则，没有会员场景依据的部分应移到评测仓库。分档和名单子模型存放在 `gtex_tx_age_models.json.gz`，由 `tools/lk/transcriptome.py` 选用；这两处由组学修复组（A2）在改，本次没有移动，留待主线决定：要么补出具体的会员数据来源，要么把这两类子模型和对应的输入解析移出产品库。
+
 - 推理：`tools/lk/transcriptome.py`，纯标准库；模型 JSON 里只有基因名、均值、系数、校准参数、表达基因名单和对数 TPM 参考分位数，没有任何样本或供体编号。
 - 输入稳健性：完整表达且覆盖组织表达基因一半以上时只用样本内秩（与单位无关）；只给了部分基因且宿主说明了单位（tpm / log1p_tpm / log2_tpm1）时，把数值放到该组织典型的样本内对数 TPM 分布上；未说明单位时仍用秩并在回显中写明。模型读数远在训练范围外（不像该组织的 GTEx 样本）时按边界处理并明确警告。
 
@@ -176,11 +184,11 @@ UKB 量纲与“按蛋白中心化”在单份数据上无法区分；两种情�
 
 ### 3.4 两两比较参考表
 
-`olink_age_effects_merged.csv.gz`：每个 Olink 蛋白，CKB（Iona 2025 eTable 5，SD/年）与 UKB-PPP（Sun 2023 ST5，SD/年；Sun 没有的 210 个蛋白用 Eldjarn 2023 ST14 的每年 β 除以 UKB NPX 标准差、SE 由 P 反推）逆方差合并。Sun 与 Eldjarn 分析的是同一批 UKB 参与者，每个蛋白只取其一，不重复计入。2,927 个蛋白，其中 2,917 个两队列都有。`compare-age` 的蛋白投票改用这张表；蛋白两两比较另附 OrganAge 系数乘以两份之差（`organage_difference`，同批偏移相互抵消）。UKB 不是 LongevityBench 的题源，已在 `data/benchmarks.json` 的 `library_overlap` 写明。
+`olink_age_effects_merged.csv.gz`：每个 Olink 蛋白，CKB（Iona 2025 eTable 5，SD/年）与 UKB-PPP（Sun 2023 ST5，SD/年；Sun 没有的 210 个蛋白用 Eldjarn 2023 ST14 的每年 β 除以 UKB NPX 标准差、SE 由 P 反推）逆方差合并。Sun 与 Eldjarn 分析的是同一批 UKB 参与者，每个蛋白只取其一，不重复计入。2,927 个蛋白，其中 2,917 个两队列都有。`compare-age` 的蛋白投票改用这张表；蛋白两两比较另附 OrganAge 系数乘以两份之差（`organage_difference`，同批偏移相互抵消）。UKB、CKB 与基准的蛋白数据（PRIDE PAD000022）是不同队列，已在 `data/benchmarks.json` 的 `library_overlap` 写明。
 
 ### 3.5 在公开 Olink 数据上的检验
 
-数据：Filbin 等 2021（Cell Rep Med）MGH 急诊 COVID-19 队列，Olink Explore 1536，第 0 天 383 份（Mendeley Data doi 10.17632/nf853r8xsj.2，CC BY 4.0）。年龄只有类别（20–34、36–49、50–64、65–79、80+），病人为急性呼吸症状就诊者。脚本先核对样本编号与排除清单无交集；没有在这份数据上拟合任何东西。`tools/reference/validate_protein.py`：
+数据：Filbin 等 2021（Cell Rep Med）MGH 急诊 COVID-19 队列，Olink Explore 1536，第 0 天 383 份（Mendeley Data doi 10.17632/nf853r8xsj.2，CC BY 4.0）。年龄只有类别（20–34、36–49、50–64、65–79、80+），病人为急性呼吸症状就诊者。这份数据不是基准的蛋白数据：基准的蛋白题来自 PRIDE PAD000022（Olink Explore 3072，78 名 18–22 岁或 55–65 岁的健康人，见基准论文 Methods），MGH 是另一个存放处（Mendeley）、另一种面板（Explore 1536）、另一类人群（各年龄急诊病人）。脚本另把样本编号与排除清单的 Olink 编号逐一比对（原样、忽略大小写和标点、去掉第几天后缀），命中即中止；实测 0 命中。但两边编号格式不同（MGH 是“数字_D天数”，清单是别的前缀或长数字），编号比对本身不能证明两者无交集，证据是上面队列层面的事实。没有在这份数据上拟合任何东西。`tools/reference/validate_protein.py`：
 
 383 份样本，1403 个检测项对上参考名（Explore 1536 只含常规模型约一半蛋白：在场蛋白覆盖模型年龄敏感度的 70%）。年龄类别人数 {'1': 36, '2': 73, '3': 110, '4': 99, '5': 65}。
 
