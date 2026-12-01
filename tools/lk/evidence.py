@@ -80,6 +80,23 @@ def _effect(q, row: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _without_benchmark_sources(lib: Library, rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """In evaluation mode, drop rows drawn from a held-out skill or from the benchmark's own paper (same DOI)."""
+    name = lib.evaluation
+    if not name:
+        return rows
+    bench = lib._benchmarks().get(name) or {}
+    dois = {d.lower().rstrip(".") for d in re.findall(r"10\.\d{4,9}/[^\s,;)]+", str(bench.get("citation") or ""))}
+    hidden = set(lib.excluded())
+
+    def keep(row: Dict[str, Any]) -> bool:
+        src = row.get("source") or {}
+        doi = str(src.get("doi") or row.get("doi") or "").lower().rstrip(".")
+        return not (doi and doi in dois) and src.get("skill") not in hidden
+
+    return [r for r in rows if keep(r)]
+
+
 def query(lib: Library, entities: List[str], limit: int = 12, medications: Optional[List[str]] = None) -> Dict[str, Any]:
     for group in (entities or [], medications or []):
         if not isinstance(group, list) or not all(isinstance(x, str) for x in group):
@@ -90,8 +107,8 @@ def query(lib: Library, entities: List[str], limit: int = 12, medications: Optio
         raise LKError("give at least one entity (a drug, supplement, diet, gene or protein name)", "bad_input", 3)
     limit = max(1, min(int(limit), 100))
     q = _query_module(lib)
-    claims = q.load_claims(lib.root / "skills" / "longevity-evidence" / "data" / "claims.jsonl")
-    trials = q.load_claims(lib.root / "data" / "effects.jsonl")
+    claims = _without_benchmark_sources(lib, q.load_claims(lib.root / "skills" / "longevity-evidence" / "data" / "claims.jsonl"))
+    trials = _without_benchmark_sources(lib, q.load_claims(lib.root / "data" / "effects.jsonl"))
     results = []
     for name in entities:
         rows = q.search(claims, name)
