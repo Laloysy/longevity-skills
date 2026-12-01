@@ -672,7 +672,9 @@ IF_DIES_CHECK = {"cohort": "NHANES 2001-2002 decedents (n=1,391, evaluation only
                  # band for 48% of decedents, whose true share was 17% (follow-up there ended by 18.5 years, before the horizon)
                  "highest_is_last_band_share": 0.476, "true_last_band_share": 0.17, "follow_up_max_years": 18.5,
                  # same file, added 2026-12-02 (bins fixed before the run): age and sex alone (the same-age, same-sex
-                 # average's highest band), and how often the highest band was right by its lead over the second
+                 # average's highest band), and how often the highest band was right by its lead over the second. The lead
+                 # is not shown in the hook: a host told a small lead was no better than age and sex fell back on the
+                 # all-outcomes line instead of its own judgment (dev run 2026-12-02); kept here as data
                  "age_sex_only_balanced_accuracy": 0.356, "age_sex_only_accuracy": 0.30,
                  "right_by_lead": [(0.0, 0.10, 0.31, 0.684), (0.10, 0.20, 0.375, 0.213), (0.20, 1.01, 0.615, 0.103)]}
 
