@@ -937,6 +937,10 @@
             5,
             80
           ],
+          "range_unit_stated": [
+            1,
+            95
+          ],
           "required": true,
           "from": "measurements",
           "note_zh": "这里要淋巴细胞百分比（%），不是淋巴细胞绝对计数（×10⁹/L）。"
