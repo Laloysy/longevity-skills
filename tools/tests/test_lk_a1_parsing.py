@@ -337,10 +337,10 @@ def test_most_likely_band_is_the_most_probable_and_density_is_separate():
             {"item": "Glucose", "value": 5.2, "unit": "mmol/L"}]
     r = cv.lab_age(LIB, rows, "male", "18-24,25-80,81+")
     o = r["outputs"]
-    widths = {"18-24": 7, "25-80": 56, "81+": cv.TOP_AGE - 81 + 1}
-    dens = {k: o["band_probability"][k] / widths[k] for k in widths}
     assert o["most_likely_band"] == max(o["band_probability"], key=o["band_probability"].get) == "25-80"
-    assert o["densest_band_per_year"] == max(dens, key=dens.get) and o["median_band"] in widths
+    # one reading per band question: no competing "densest per year" or "band holding the median" (they disagreed with
+    # the most probable band and hosts picked them instead)
+    assert "densest_band_per_year" not in o and "median_band" not in o and o["bands_requested"] is True
     assert o["open_band_width"]["81+"] == f"81-{cv.TOP_AGE} ({cv.TOP_AGE - 80} years)"
 
 

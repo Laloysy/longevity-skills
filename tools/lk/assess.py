@@ -724,7 +724,8 @@ def _pct(x: Any) -> str:
 
 
 def _under_ages(la: Dict[str, Any]) -> List[Tuple[int, float]]:
-    """[(age, P(younger than age))] at the model's 5-year bin edges, from the 18..80(+) distribution."""
+    """[(age, P(younger than age))] at the model's 5-year bin edges, from the 18..80(+) distribution (kept for callers;
+    the brief gives the bins themselves)."""
     d = (la.get("distribution") or {})
     p = d.get("p") or []
     lo = (d.get("ages") or [18])[0]
@@ -752,20 +753,30 @@ def _brief_v2(p: Dict[str, Any], needs: List[str], single: bool = True) -> List[
     la = p.get("lab_age_v2")
     if ok(la):
         o, acc = la["outputs"], la.get("accuracy") or {}
+        bc = acc.get("band_check") or {}
         lines.append(f"  - lab age v2 [fitted by this library on NHANES 2003-2016, not a published method, {NOT_CN_VALIDATED}; "
                      f"held-out mean error {acc.get('mae_years')} y with {acc.get('basis')}, 90% interval coverage "
-                     f"{acc.get('coverage_90')}]: looks like {o['age_estimate']} y (90% interval {o['interval_90'][0]}-"
-                     f"{o['interval_90'][1]}, {o['n_values_used']} values); band probabilities "
-                     + ", ".join(f"{b} {_pct(v)}" for b, v in o["band_probability"].items())
-                     + f"; most likely band {o.get('most_likely_band')} (highest probability)"
-                     + (f"; {o['bands_note']}" if o.get("bands_note") else "")
-                     + (f"; P(80 or over) {_pct(o['p_80_and_over'])}: above 80 spread by the population age distribution "
-                        "(training ages were top-coded at 80)" if (o.get("p_80_and_over") or 0) >= 0.05 else ""))
-        cum = _under_ages(la) if single else []   # with two people the pair line is the reading
-        if cum:
-            lines.append("    for any other age band (the model's own 5-year resolution): "
-                         + ", ".join(f"P(under {a}) {_pct(v)}" for a, v in cum)
-                         + "; P(a to b) = P(under b) - P(under a)")
+                     f"{acc.get('coverage_90')}]: looks like {o['age_estimate']} y (the mean of its age distribution; 90% interval "
+                     f"{o['interval_90'][0]}-{o['interval_90'][1]}; {o['n_values_used']} values)")
+        if single and o.get("bands_requested"):   # with two people the pair line is the reading
+            lines.append("    probability of each band asked (the model's probabilities, calibrated on its training years): "
+                         + ", ".join(f"{b} {_pct(v)}" for b, v in o["band_probability"].items())
+                         + f"; highest {o.get('most_likely_band')}" + (f"; {o['bands_note']}" if o.get("bands_note") else ""))
+        elif single and o.get("bin_probability"):
+            lines.append("    probability of each age (the model's own 5-year bins; calibrated on its training years): "
+                         + ", ".join(f"{b} {float(v) * 100:.1f}%" for b, v in o["bin_probability"].items())
+                         + ". For any age band add its bins (a band a-b holds ages a up to b; ages shared by two bands go "
+                           "to the higher one); the band with the largest total is the model's answer"
+                         + ("; 80+ is spread over 80-110 by the population age distribution above 80 (training ages were "
+                            "top-coded at 80)" if (o.get("p_80_and_over") or 0) >= 0.05 else ""))
+        if single and bc.get("15-year"):
+            lines.append(f"    check on held-out people ({bc.get('held_out')}, {bc.get('basis')}): the band with the highest "
+                         f"probability was right {_pct(bc['15-year']['accuracy'])} of the time with 15-year bands and "
+                         f"{_pct(bc['10-year']['accuracy'])} with 10-year bands (one band at random: "
+                         f"{_pct(bc['15-year']['chance'])} and {_pct(bc['10-year']['chance'])}). The mean age above is pulled "
+                         "toward the middle, as any estimate from noisy values is; the bin probabilities already allow for "
+                         "that, so do not pick a band by where the mean falls and do not shift the bins for it. A modest "
+                         "signal: weigh it with what the rest of the prompt tells you.")
         unseen = [n for n in dict.fromkeys(la.get("not_modelled") or []) if n not in (p.get("unmatched") or [])]
         if unseen:
             lines.append(f"    given but not in this model: {', '.join(unseen)} (it did not see them; weigh them yourself)")
@@ -794,7 +805,13 @@ def _brief_v2(p: Dict[str, Any], needs: List[str], single: bool = True) -> List[
                            "when); the line above for how long someone will live from now. Weak signal: on "
                          + f"{chk.get('cohort', 'held-out decedents')} its highest band was right for "
                          + f"{chk.get('balanced_accuracy_of_highest_band')} balanced accuracy over {chk.get('bands')} "
-                         + f"(chance {chk.get('chance')}); weigh it with history and medicines the model did not see.")
+                         + f"(chance {chk.get('chance')})"
+                         + (f"; it named the last band for {_pct(chk['highest_is_last_band_share'])} of them against a true "
+                            f"{_pct(chk['true_last_band_share'])} (their follow-up ended by {chk.get('follow_up_max_years'):g} y, "
+                            f"before the {cd['horizon_years']:g}-y horizon here), so it over-calls the last band; what the labs "
+                            "add is the gap from the same-age, same-sex share in brackets"
+                            if chk.get("highest_is_last_band_share") is not None else "")
+                         + ". Weigh it with the history and medicines the model did not see.")
         if (o.get("bands_total_probability") or 1) < 0.995:
             lines.append(f"    the bands cover {_pct(o['bands_total_probability'])} of the survival distribution; the rest lies outside them")
         used = sv.get("background_used") or {}
