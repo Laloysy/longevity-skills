@@ -1,0 +1,57 @@
+{
+ "cohort": {
+  "cycle": "NHANES 2001-2002",
+  "who": "adults who died during follow-up",
+  "n": 1391,
+  "max_follow_up_years": 18.5,
+  "gold_share": {
+   "0-5": 0.262,
+   "5-10": 0.296,
+   "10-15": 0.272,
+   "15+": 0.17
+  }
+ },
+ "horizon_years": 20.0,
+ "readings": {
+  "unconditional, with history": {
+   "balanced_accuracy": 0.394,
+   "accuracy": 0.333,
+   "predicted_share": {
+    "0-5": 0.236,
+    "5-10": 0.106,
+    "10-15": 0.035,
+    "15+": 0.623
+   }
+  },
+  "if_dies_within, with history": {
+   "balanced_accuracy": 0.4,
+   "accuracy": 0.355,
+   "predicted_share": {
+    "0-5": 0.24,
+    "5-10": 0.137,
+    "10-15": 0.147,
+    "15+": 0.476
+   }
+  },
+  "unconditional, without history": {
+   "balanced_accuracy": 0.38,
+   "accuracy": 0.318,
+   "predicted_share": {
+    "0-5": 0.242,
+    "5-10": 0.101,
+    "10-15": 0.006,
+    "15+": 0.65
+   }
+  },
+  "if_dies_within, without history": {
+   "balanced_accuracy": 0.398,
+   "accuracy": 0.353,
+   "predicted_share": {
+    "0-5": 0.246,
+    "5-10": 0.128,
+    "10-15": 0.145,
+    "15+": 0.482
+   }
+  }
+ }
+}

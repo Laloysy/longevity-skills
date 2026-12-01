@@ -415,12 +415,19 @@ def lab_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], bands:
                         "above_80": "training ages were top-coded at 80, so the probability of 80 and over is spread over "
                                     "80-110 by the population age distribution above 80 (US, this library's survival baseline)",
                         "sex_used": sex if sex in ("male", "female") else None},
-            "distribution": {"ages": [18, 80], "p": [round(p, 5) for p in dist80], "note": "80 = 80 and over"},
+            "distribution": {"ages": [18, 80], "p": [round(p, 5) for p in dist80], "note": "80 = 80 and over",
+                             "bin_edges": meta["bins"], "bin_edges_are": "the model's own age bins (each spread evenly over its years)"},
             "used": used, "missing": {"features": missing, "handling": "not measured: the trees route a missing value as learned under random masking; nothing is filled in"},
             "problems": problems, "not_modelled": not_modelled + ([] if sex in ("male", "female") else ["sex (unknown: averaged over as learned in training)"]),
             "accuracy": lab_accuracy(meta, len(values)),
             "caveats_zh": ["美国成人人群训练，没有在中国人群验证；训练数据的年龄上限记为 80 岁，80 岁以上的概率按美国人群 80 岁以上的年龄分布分摊。",
                            "这是“这些数值像多少岁的人”，不是生物年龄；与实际年龄之差没有验证过与健康结局的关系。"]}
+
+
+# P(A older) checked on held-out NHANES 2017-2018 same-sex pairs (tools/reference/check_lab_age_v2_pairs.py ->
+# lab_age_v2_pairs.json): calibrated; numbers for 21 items kept at random, concordance 0.857 with all items.
+PAIR_CHECK = {"held_out": "NHANES 2017-2018 same-sex pairs", "concordance_21_items": 0.788, "concordance_all_items": 0.857,
+              "right_by_P_21_items": {"0.5-0.6": 0.59, "0.6-0.7": 0.712, "0.7-0.8": 0.821, "0.8-0.9": 0.909, "0.9-1.0": 0.975}}
 
 
 def p_older(dist_a: List[float], dist_b: List[float]) -> float:
@@ -621,6 +628,28 @@ def band_probs(c: List[float], bands: List[Tuple[str, float, float]]) -> Dict[st
     return {lab: round(at(c, lo) - (0.0 if hi == math.inf else at(c, hi)), 4) for lab, lo, hi in bands}
 
 
+IF_DIES_HORIZON = 20.0   # the longest horizon the model reports (5/10/15/20 y); fixed by that, not by any benchmark
+# Checked once, evaluation only, on NHANES 2001-2002 decedents (follow-up to 18.5 y; tools/reference/check_death_bands_2001.py
+# writes death_bands_2001_2002.json next to it): the highest band of this conditional reading, bands 0-5/5-10/10-15/15+,
+# was right for 0.40 balanced accuracy (chance 0.25), the unconditional reading for 0.39.
+IF_DIES_CHECK = {"cohort": "NHANES 2001-2002 decedents (n=1,391, evaluation only)", "bands": "0-5, 5-10, 10-15, 15+",
+                 "balanced_accuracy_of_highest_band": 0.40, "chance": 0.25}
+
+
+def if_dies_within(c: List[float], bands: List[Tuple[str, float, float]], horizon: float = IF_DIES_HORIZON) -> Dict[str, Any]:
+    """Given death within `horizon` years: the probability that it falls in each band (bands cut at the horizon; an
+    open band "N+" becomes "N-horizon"). The bands' probabilities sum to 1 when they cover 0..horizon."""
+    p_dies = 1.0 - at(c, horizon)
+    out: Dict[str, float] = {}
+    for lab, lo, hi in bands:
+        if lo >= horizon:
+            continue
+        top = min(hi, horizon)
+        name = lab if hi <= horizon else f"{lo:g}-{horizon:g}"
+        out[name] = (at(c, lo) - at(c, top)) / p_dies if p_dies > 1e-9 else 0.0
+    return {"horizon_years": horizon, "p_dies_within": p_dies, "band_probability": out}
+
+
 def population_curves(model: Dict[str, Any], sex: str, age: float) -> List[List[float]]:
     pq = model["population_lp_quantiles"]
     a = int(round(min(max(age, pq["ages"][0]), pq["ages"][1])))
@@ -644,6 +673,14 @@ def survival_core(model: Dict[str, Any], age: float, sex: str, values: Dict[str,
             out["population_band_probability"] = {k: round(v, 4) for k, v in pop.items()}
             out["likelihood_ratio"] = {k: (round(bp[k] / pop[k], 3) if pop[k] > 1e-6 else None) for k in bp}
             out["population_survival"] = {str(h): round(sum(at(pc, h) for pc in pops) / len(pops), 4) for h in horizons}
+            cond = if_dies_within(c, bl)
+            pcs = [if_dies_within(pc, bl)["band_probability"] for pc in pops]
+            pcond = {k: sum(x[k] for x in pcs) / len(pcs) for k in cond["band_probability"]}
+            out["if_dies_within"] = {
+                "horizon_years": cond["horizon_years"], "p_dies_within": round(cond["p_dies_within"], 4),
+                "band_probability": {k: round(v, 4) for k, v in cond["band_probability"].items()},
+                "population_band_probability": {k: round(v, 4) for k, v in pcond.items()},
+                "likelihood_ratio": {k: (round(v / pcond[k], 3) if pcond[k] > 1e-6 else None) for k, v in cond["band_probability"].items()}}
     return out
 
 
@@ -901,6 +938,12 @@ def survival(lib: Library, rows: List[Dict[str, Any]], age: Any, sex: Optional[s
                         "population_band_probability": core["population_band_probability"],
                         "likelihood_ratio": core["likelihood_ratio"],
                         "likelihood_ratio_is": "each band's probability relative to people of the same age and sex (times the same-age average)",
+                        "if_dies_within": {**core["if_dies_within"],
+                                           "is": f"given death within the next {IF_DIES_HORIZON:g} years, when it happens: each band's "
+                                                 "probability among those deaths (an open last band is cut at the horizon). "
+                                                 "Use it when death is taken as given (how long someone who died survived; "
+                                                 "'if it happens, when'); use band_probability for how long someone will live from now.",
+                                           "check": IF_DIES_CHECK},
                         "age_at_death_quantiles": {"median": life_q["0.5"], "25%_die_by": life_q["0.75"], "75%_die_by": life_q["0.25"]},
                         "log_hazard_vs_same_age_sex_average": round(core["lp"] - _pop_mean_lp(model, sex, age_f), 3),
                         "n_values_used": len(values), "n_background_known": len(known_bg),
