@@ -264,7 +264,9 @@ def test_partial_values_and_bins_use_partial_ranks():
     genes = sorted(young, key=lambda g: -young[g])[:1200]
     text = "Highest: " + ", ".join(genes[:400]) + "\nMedium: " + ", ".join(genes[400:800]) + "\nLowest: " + ", ".join(genes[800:])
     got = transcriptome.estimate(LIB, transcriptome.parse_profile(LIB, text), TISSUE)
-    assert got["input"]["feature"].startswith("partial rank") and got["status"] == "abstain"
+    # bins holding the most expressed genes are the head of the sample's order (v1.2: the per-gene likelihood reader)
+    assert got["input"]["feature"].startswith("head of the sample's order") and got["validation_entry"].startswith("ranked_top")
+    assert got["status"] == "ok" or got["reason"] == "no_skill_for_this_input"
     prof = transcriptome.parse_profile(LIB, text)
     levels = {g: float(len(prof["bins"]) - i) for i, b in enumerate(prof["bins"]) for g in b}
     assert _partial_reading(levels) < middle + 2, "the top 1,200 genes in three bins do not read as an old profile"

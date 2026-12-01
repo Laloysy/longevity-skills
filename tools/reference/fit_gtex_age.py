@@ -5,20 +5,19 @@ and the public subject phenotypes (10-year age band, sex). Every sample of the d
 (LongevityBench GTEx test donors, `gtex_donors`) is dropped before anything is computed; the list is read from
 outside the repository and never copied into it.
 
-One model per tissue, on the complete expression profile only:
+One model per tissue, on the complete expression profile:
   f_g = percentile of log1p TPM of gene g among the tissue's expressed genes (median TPM >= 0.5)
-Partial inputs (only some genes, expression bins, an ordered gene list) are not given models of their own: at inference
-they are mapped onto this model by the general partial-rank method of tools/lk/transcriptome.py (`rank_matched`: the
-order of the given genes, mapped to the percentile scale by a monotone curve fitted on the model genes present; genes
-not given enter at their training mean). The cross-validation below scores the full model on such inputs built from the
-held-out samples (an ordered list of the 100 / 400 / 1000 most expressed genes, 5 or 10 equal-count expression bins,
-half of the genes at random), through the same functions the engine uses.
-The model is a ridge regression of the age-band midpoint on the K genes most correlated with age in the training
-data; its output is mapped to an age distribution by an interval-censored normal calibration
-(true age ~ N(a + b * yhat, s^2), observed as its 10-year band), fitted on out-of-fold predictions.
-Validation: 5-fold cross-validation grouped by donor; the calibration inside each fold is fitted on inner
-out-of-fold predictions of the training part only. Earlier versions also fitted separate top-N list and binned models;
-they were removed from the product (docs/omics-v1.md has the before/after comparison).
+  full  the K genes most correlated with age; a joint Gaussian of their standardised features (covariance W W' + D,
+        R_FACTORS factors) and age, so that age can be predicted from ANY subset of the genes, each known exactly or
+        only within an interval (tools/lk/transcriptome.fg_read); interval-censored normal calibration on out-of-fold
+        predictions of complete profiles
+  nb    per-gene linear age likelihoods for K_NB genes with a temperature tau, read when absence from a head-of-order
+        list carries information (tools/lk/transcriptome.nb_read)
+No models per input shape. Validation: 5-fold cross-validation grouped by donor; inside each fold the model, the
+calibration and tau use the training part only (inner 4-fold). Each held-out sample is rebuilt in every checked input
+form (complete; 50/20/10% of the expressed genes with values; 5/10 complete bins; 20 bins with stated sizes listing
+200 genes each plus the 400 most expressed with values; the 100/400/1000 most expressed genes in order) through the
+engine's own interval functions and scored (docs/omics-v1.md, v1.2 section).
 
 usage: python3 tools/reference/fit_gtex_age.py [--tissues whole_blood,muscle_skeletal] [--jobs 6]
 writes data/reference/gtex_tx_age_models.json.gz and data/reference/gtex_tx_age_validation.json

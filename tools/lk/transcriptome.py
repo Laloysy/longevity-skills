@@ -9,9 +9,10 @@ Inputs (structure only; nothing is read from the wording around the data):
            profile covers most of the tissue's expressed genes)
   bins     genes grouped into expression bins, ordered from highest to lowest
   ranked   an ordered list of genes by expression (first = highest)
-There is one model per tissue, fitted on complete profiles. A partial input (some genes, an ordered list, bins that
-cover part of the genes) is mapped onto it by the general partial-rank method (`rank_matched`); there are no models
-made for a particular input shape.
+There is one model per tissue, fitted on complete profiles. Any input becomes a percentile interval per given gene
+(a point for complete values, a rank interval, a group's span when group sizes are stated: `counted_intervals`); the
+model predicts age from whatever subset of its genes is given (`fg_read`), and a head-of-order list, where absence is
+informative, is read by tempered per-gene likelihoods (`nb_read`). There are no models made for an input shape.
 The tissue is given by the caller; the engine never guesses it. Standard library only.
 """
 

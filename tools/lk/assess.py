@@ -1048,8 +1048,12 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
     if not lines and not needs and not notes:
         return None
     computed = result.get("status") == "ok"
+    pending = bool(needs) and not computed and not lines
     head = ("longevity plugin: already computed from the measurements in this prompt (only the results listed below)."
-            if computed else "longevity plugin: the prompt has measurements, but no method gave a result for them (why is below). "
+            if computed else
+            "longevity plugin: the prompt has measurements that a method of the library can read, but it needs one more call "
+            "first (below); nothing has been computed yet. Make that call, then answer."
+            if pending else "longevity plugin: the prompt has measurements, but no method gave a result for them (why is below). "
                              "That is about the tools, not the question: answer it anyway with your best estimate from your own "
                              "knowledge of these measurements, in the format the question asks for.")
     out = [head] + lines
@@ -1066,7 +1070,7 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
                    "adjust by your own judgment only for what no tool takes (for example pregnancy). Weigh each result by the check "
                    "shown next to it: a method close to chance should not override what you know. Say which result you "
                    "relied on and its source, and say so if you set a result aside.")
-    else:
+    elif not pending:
         out.append("Nothing above is a reading. If the data type or a value was read wrongly (for example gene expression of "
                    "a named tissue read as plasma protein), call assess again with the right options (tissue, modality, "
                    "protein_scale, name_map); otherwise answer from your own knowledge, as an AI judgement.")
