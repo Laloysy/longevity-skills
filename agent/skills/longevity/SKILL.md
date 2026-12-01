@@ -5,7 +5,7 @@ description: >-
   and a long-term coach. Use first when a message holds one or two people's measurements (blood tests, body
   measurements, DNA methylation cg sites with beta values, plasma protein NPX, gene expression of a named tissue) and
   asks how old they look, which age band, which of two is older, survival or how long they will live: run
-  `longevity assess`. Also:
+  `longevity assess` before answering, not judging the values by eye. Also:
   whether an intervention (fasting, caloric restriction, exercise, rapamycin, a supplement) suits this person
   (`longevity advise`); whether a change or a clock retest is beyond normal variation; two groups of a public dataset
   (research); what papers say about a drug or supplement; coaching one member over time.
@@ -28,7 +28,9 @@ description: >-
 | 公开数据集里两组样本比较（研究） | `longevity geo-fetch GSE25395 --out gse`（再按输出的文件跑 `annotations`、`series-clocks`、`contrast`，见下文第 4 条） |
 | 某个药物、补剂、饮食，论文怎么说 | `longevity evidence NMN` |
 
-没有 `longevity` 命令时，把命令开头换成 `uvx --from git+https://github.com/zwbao/longevity-skills longevity`，或在仓库检出里换成 `python3 longevity`。上下文里已有 "longevity plugin: already computed" 一段时，里面已经算出的数字直接用，不再重算；摘要里写着还需要调用的部分（"还需要调用 X（参数 Y）"），照做。
+没有 `longevity` 命令时，把命令开头换成 `uvx --from git+https://github.com/zwbao/longevity-skills longevity`，或在仓库检出里换成 `python3 longevity`。上下文里已有 "longevity plugin: already computed" 一段时，里面已经算出的数字直接用，不再重算；摘要里写着还需要调用的部分（"还需要调用 X（参数 Y）"），在给最终答案之前照做（传 `panel_ref`，消息里写明的病史、用药、吸烟作为 background 传给工具，不自己凭印象加减）；只有消息里没有这些事实或调用失败时才跳过。上下文里没有这一段、或写着 "nothing could be computed" 时，照上表自己运行一次；数据类型读错了（例如把某个组织的基因表达当成血浆蛋白）就带上正确的参数（`--tissue`、`--modality`）再调。
+
+下表没有一行对得上的问题（例如只问某个基因、某种突变或干预对寿命的作用，消息里没有个人的测量值），不运行命令去找，直接用你自己的知识作答，标明是 AI 判断。
 
 **最终答案永远给一个预测值：方法可以不出数，宿主必须结合证据给最可能值并说明把握大小。** 数字来自工具；工具不出数时照实说原因，再结合全部证据（算出的读数、年龄、病史、用药、生物学常识）给出最可能的选项或数值，标明这是 AI 判断。把握大小分高、中、低，用通俗说法（"把握较大""把握一般""把握很小"）；接近一半时说"倾向 X，把握很小"。不用"分不清""说不准"代替答案，也不只说"请咨询医生"了事。
 
@@ -59,6 +61,7 @@ description: >-
 
 ## 规则
 
+- **答案格式**：题目或用户指定了答案格式时，最后一行严格按该格式给出，只写要求的内容（例如只写选项字母，不写选项文字；要数字就只写数字，负号用 `-`），并且和上文的结论一致。
 - 数字用工具算，不凭眼力估，也不手算；再结合工具看不到的信息（病史、用药、妊娠）作答，说明依据了哪个结果、出自哪里。工具不出数时，你给的最可能值标明是 AI 判断，不说成测量或方法读数。
 - 写明结果的层级（已发表方法、本库的参考估计、仅限研究）和论文、DOI；结果里的人群提示（例如"美国人群训练，未在中国人群验证"）和许可说明（例如非商业许可、仅限研究用途）照实转述。
 - `status` 不是 `ok` 时照实说原因（`input_problem`、`not_computed`、`refused`、`missing_dependency`、`error`），不拿别的方法的数冒充这个方法的读数；然后按上面的规则给出最可能值，标明是 AI 判断，说明把握大小。

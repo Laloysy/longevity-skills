@@ -990,11 +990,20 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
         out += ["Notes:"] + [f"  - {n}" for n in notes]
     if needs:
         out += ["还需要调用（尚未计算） / Still needs a call (not computed yet):"] + [f"  - {n}" for n in dict.fromkeys(needs)]
-        out.append("  在此之前按最可能的情况作答 / Until then, answer with the most likely case.")
+        out.append("  先补这些调用再给最终答案 / Make these calls before the final answer, passing panel_ref and the facts the "
+                   "prompt states (for example history, medicines and smoking as background). Skip one only when its facts are "
+                   "not in the prompt or the call fails; then answer with the most likely case.")
     if computed:
-        out.append("Use these numbers rather than judging the values by eye or recomputing by hand; where the list above says a "
-                   "call is still needed, make it. Then weigh the results with what the tools did not see (history, medicines, "
-                   "pregnancy), say which result you relied on and its source, and say so if you set a result aside.")
+        out.append("Use these numbers rather than judging the values by eye or recomputing by hand. Facts in the prompt that a "
+                   "tool takes (history, medicines, smoking) belong in the call listed above, not in an adjustment by eye; "
+                   "adjust by your own judgment only for what no tool takes (for example pregnancy). Say which result you "
+                   "relied on and its source, and say so if you set a result aside.")
+    else:
+        out.append("Nothing above is a reading. If the data type or a value was read wrongly (for example gene expression of "
+                   "a named tissue read as plasma protein), call assess again with the right options (tissue, modality, "
+                   "protein_scale, name_map); otherwise answer from your own knowledge, as an AI judgement.")
+    out.append("Always give one best answer. When the question sets an answer format (for example one option letter or a "
+               "number), put exactly that on the last line, matching the conclusion above it.")
     return "\n".join(out)
 
 
