@@ -234,7 +234,7 @@ def _hook(lib: Library, compute: bool = True) -> int:
             text = event.get("prompt") or event.get("user_prompt") or "" if isinstance(event, dict) else ""
         except ValueError:
             text = raw
-        if len(text) > assess.MAX_OMICS_TEXT or not assess.has_personal_measurements(text):
+        if len(text) > assess.MAX_OMICS_TEXT or not assess.has_personal_measurements(text, lib):
             return 0  # no personal measurements (at least 3 recognised values or an omics profile): nothing to add
         context = None
         if text and compute:

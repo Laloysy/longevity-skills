@@ -42,6 +42,9 @@ _NUM = r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?"
 SIGMA_EXTERNAL = 4.2  # years: residual SD of a UKB-trained proteomic clock in an external cohort (ProtAge in CKB, R2 0.82, age SD ~10)
 OFFSET_SDS = 3.0      # |median NPX| beyond 3 x the median UKB per-protein NPX SD (about 1.6) is not on the UK Biobank scale
 MIN_PROTEINS = 20
+# the library's check of the single-profile age (docs/omics-v1.md 3.5), shown with every estimate so a host can weigh it
+CHECK_SHORT = ("checked on a public Olink cohort (MGH COVID-19 emergency patients, Explore 1536, per-protein centred): mean error "
+               "6.8 y against age-group midpoints, estimates pulled toward the middle (the youngest read older, the oldest younger)")
 
 
 def _data(lib: Library) -> Dict[str, Any]:

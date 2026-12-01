@@ -42,6 +42,7 @@ _LABEL_STOPWORDS = {"history", "information", "info", "name", "names", "id", "id
                     "type", "types", "collected", "collection", "date", "dates", "age", "sex", "gender", "report", "results",
                     "result", "size", "number", "count", "group", "groups", "values", "value", "list", "level", "levels",
                     "sheet", "source", "status", "and", "or", "of", "the", "is", "was", "has", "with", "from", "at", "in",
+                    "below", "above", "follows", "following", "shown", "here", "there", "as", "for", "to", "on", "by",
                     "line", "processed", "received", "description", "comments", "comment", "remarks", "code", "no", "number",
                     "class", "category", "label", "labels", "tube", "volume", "quality", "storage", "site", "batch",
                     "类型", "编号", "来源", "信息", "姓名", "名称", "状态", "采集", "日期", "时间", "情况", "结果", "资料", "备注",

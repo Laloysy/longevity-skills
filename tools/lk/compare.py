@@ -51,6 +51,17 @@ REFS = {
                     "check": "external GSE246337 (EPIC v2, 500 people; pairs within the series, random CpGs): vote 68% / 65% / 69% "
                              "with 50 / 200 / 1000 CpGs drawn; fused with the age posterior 71% / 76% / 86%"},
 }
+# What each vote achieved in the library's own checks (docs/omics-v1.md 2.3 and 3.5, docs/dnam-partial-age.md), shown next
+# to every vote so a host can weigh it; the share's distance from 0.5 is not calibrated against these.
+VOTE_CHECK = {
+    "proteomics": "checked on constructed pairs of a public Olink cohort (MGH COVID-19, 600 pairs): right 76% of the time, 83% "
+                  "when the two are two or more age groups apart",
+    "transcriptomics": "checked on GTEx donors (pairs of different age bands): right 55% of the time with whole profiles "
+                       "(46-64% by tissue) and 54% with top-400 gene lists (42-65%), against 50% by chance, i.e. close to a coin "
+                       "flip; weigh your own knowledge of these genes more",
+    "methylation": "checked on an external series (GSE246337, pairs, random CpGs): vote right 65-69%, fused with the age "
+                   "posteriors 71-86% (more CpGs, higher)",
+}
 _CACHE: Dict[Tuple[str, str], Dict[str, Tuple[float, float, float]]] = {}
 _PROTEIN_SIG_P = 2.305e-6  # the paper's Bonferroni threshold over principal components
 _HAS_AB = re.compile(r"[:=：]\s*-?\.?\d[^\n]{0,40}?[,;，；]\s*[^\s:：,;()]{1,24}\s*[:=：]\s*-?\.?\d")

@@ -60,7 +60,7 @@ def _block(vals):
 def test_nothing_computed_when_the_pair_could_not_be_compared():
     out = assess.assess(LIB, {"panel_text": "A: male\nAlbumin 45 g/L\nB: female\nAlbumin 40 g/L"})
     assert out["status"] == "nothing_computed" and out["pair_v2"]["status"] == "not_computed"
-    assert "already computed" not in out["brief"] and "nothing could be computed" in out["brief"]
+    assert "already computed" not in out["brief"] and "no method gave a result" in out["brief"]
 
 
 # ---- R-P0-2: one person splitter -------------------------------------------------------------------------------------
