@@ -7,7 +7,7 @@ import json
 import sys
 from typing import Any, Dict, List, Optional
 
-from . import advise, assess, clinical_v2, cohort, compare, evidence, geo, methods, noise, panel, proteome, reference, series, store, transcriptome
+from . import advise, assess, clinical_v2, cohort, compare, evidence, geo, methods, noise, panel, proteome, reference, routing, series, store, transcriptome
 from .library import Library, LKError, open_library
 from .run import parse_measurement
 from .run import run as run_method
@@ -235,7 +235,14 @@ def _hook(lib: Library, compute: bool = True) -> int:
         except ValueError:
             text = raw
         if len(text) > assess.MAX_OMICS_TEXT or not assess.has_personal_measurements(text):
-            return 0  # no personal measurements (at least 3 recognised values or an omics profile): nothing to add
+            # no personal measurements (at least 3 recognised values or an omics profile): nothing to compute, but a
+            # request the library has a command for (a study's two-group clock comparison, an intervention's evidence or
+            # fit for a described person) gets a one-paragraph hint naming that command; silent otherwise
+            hint = routing.prompt_hint(text) if compute else None
+            if hint:
+                sys.stdout.write(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
+                                                                    "additionalContext": hint}}) + "\n")
+            return 0
         context = None
         if text and compute:
             try:
@@ -501,7 +508,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                        description="Case versus control for one clock readout in a study (research use). The JSON gives values "
                                    "{sample: readout} or values_file + value_column, case and control sample lists, measure "
                                    "(age, acceleration_residual, acceleration_difference, rate, other) and optionally ages, "
-                                   "subjects, annotations_file, age_field, subject_field, design, alpha or threshold_text.")
+                                   "subjects, annotations_file, age_field, subject_field, design, alpha or threshold_text. "
+                                   "Without sample lists, define a group by annotation values with annotations_file and "
+                                   "case_where / control_where {field: value or [values]} (exclude_where removes samples), "
+                                   "for example {\"disease state\": \"control\"}; `longevity annotations` lists each "
+                                   "field's values with counts.")
             p.add_argument("--input", required=True, help="JSON file, or - for stdin")
             a = p.parse_args(rest)
             raw = sys.stdin.read() if a.input == "-" else open(a.input, encoding="utf-8").read()

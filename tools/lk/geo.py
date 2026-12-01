@@ -83,8 +83,12 @@ def parse_sdrf(text: str) -> Samples:
     return samples
 
 
+COUNTS_UP_TO = 40
+
+
 def field_summary(samples: Samples) -> List[Dict[str, Any]]:
-    """Every annotation, how many samples carry it, how many different values, and a few examples."""
+    """Every annotation, how many samples carry it, how many different values, a few examples, and for a field with
+    at most COUNTS_UP_TO different values every value with its count."""
     seen: Dict[str, List[str]] = {}
     for entry in samples.values():
         for name, value in entry["fields"].items():
@@ -92,8 +96,11 @@ def field_summary(samples: Samples) -> List[Dict[str, Any]]:
     out = []
     for name, values in seen.items():
         distinct = list(dict.fromkeys(values))
-        out.append({"field": name, "samples": len(values), "distinct": len(distinct), "examples": distinct[:5],
-                    "numeric_share": round(sum(_years(v, name) is not None for v in values) / len(values), 2)})
+        row = {"field": name, "samples": len(values), "distinct": len(distinct), "examples": distinct[:5],
+               "numeric_share": round(sum(_years(v, name) is not None for v in values) / len(values), 2)}
+        if len(distinct) <= COUNTS_UP_TO:   # a categorical field: every value with its count, to define groups from
+            row["counts"] = {v: values.count(v) for v in distinct}
+        out.append(row)
     return sorted(out, key=lambda r: -r["samples"])
 
 
@@ -201,8 +208,35 @@ def _lines(url: str, opener: Any, timeout: float):
             pass
 
 
+RETRIES = 3          # attempts per remote file: connections to the public mirrors drop now and then (TLS EOF, resets,
+RETRY_WAIT = 2.0     # truncated gzip streams); a dropped transfer is started again after RETRY_WAIT * attempt seconds
+
+
+def _retry(fn: Any, attempts: Optional[int] = None, wait: Optional[float] = None) -> Any:
+    """fn() with retries on network and truncation errors; a 404 or a malformed file is not retried."""
+    import time
+    import urllib.error
+    attempts = RETRIES if attempts is None else attempts
+    wait = RETRY_WAIT if wait is None else wait
+    for i in range(attempts):
+        try:
+            return fn()
+        except urllib.error.HTTPError as exc:
+            if exc.code < 500 or i == attempts - 1:
+                raise
+        except (OSError, EOFError) as exc:   # URLError, ssl.SSLError, ConnectionError, socket.timeout, IncompleteRead, gzip
+            if i == attempts - 1:
+                raise
+            del exc
+        except Exception as exc:  # noqa: BLE001 - http.client.IncompleteRead and similar transfer errors
+            if type(exc).__module__ not in ("http.client", "gzip", "zlib") or i == attempts - 1:
+                raise
+        time.sleep(wait * (i + 1))
+    return None
+
+
 def _matrix_files(gse: str, opener: Any, timeout: float) -> List[str]:
-    listing = opener(_ncbi_dir(gse), timeout).read().decode("utf-8", errors="replace")
+    listing = _retry(lambda: opener(_ncbi_dir(gse), timeout).read()).decode("utf-8", errors="replace")
     return sorted(set(re.findall(re.escape(gse) + r"[-_A-Za-z0-9]*series_matrix\.txt\.gz", listing)))
 
 
@@ -217,11 +251,14 @@ def fetch_annotations(gse: str, out_dir: str, opener: Any = None, timeout: float
     try:
         files = []
         for name in _matrix_files(gse, opener, timeout):
-            head: List[str] = []
-            for line in _lines(_ncbi_dir(gse) + name, opener, timeout):
-                if line.startswith("!series_matrix_table_begin"):
-                    break
-                head.append(line)
+            def read_head(name: str = name) -> List[str]:
+                head: List[str] = []
+                for line in _lines(_ncbi_dir(gse) + name, opener, timeout):
+                    if line.startswith("!series_matrix_table_begin"):
+                        break
+                    head.append(line)
+                return head
+            head = _retry(read_head)
             if any(h.startswith("!Sample_geo_accession") for h in head):
                 path = out / (name[:-len(".txt.gz")] + ".header.txt")
                 path.write_text("\n".join(head) + "\n", encoding="utf-8")
@@ -233,7 +270,7 @@ def fetch_annotations(gse: str, out_dir: str, opener: Any = None, timeout: float
         tried.append(f"NCBI GEO: {type(exc).__name__}: {str(exc)[:120]}")
     try:
         url = _ebi_dir(gse) + f"E-GEOD-{_number(gse)}.sdrf.txt"
-        text = opener(url, timeout).read().decode("utf-8", errors="replace")
+        text = _retry(lambda: opener(url, timeout).read()).decode("utf-8", errors="replace")
         if text.lstrip().startswith("Source Name"):
             path = out / f"{gse}.sdrf.txt"
             path.write_text(text, encoding="utf-8")
@@ -260,28 +297,39 @@ def fetch_betas(gse: str, out_dir: str, cpgs: Optional[List[str]] = None, opener
     try:
         files = []
         for name in _matrix_files(gse, opener, timeout):
-            path, rows, in_table, header = out / (name[:-len(".txt.gz")] + ".betas.csv"), 0, False, None
-            with open(path, "w", newline="", encoding="utf-8") as fh:
-                w = _csv.writer(fh)
-                for line in _lines(_ncbi_dir(gse) + name, opener, timeout):
-                    if line.startswith("!series_matrix_table_begin"):
-                        in_table = True
-                        continue
-                    if line.startswith("!series_matrix_table_end"):
-                        break
-                    if not in_table:
-                        continue
-                    cells = [_unquote(c) for c in line.split("\t")]
-                    if header is None:
-                        header = cells
-                        w.writerow(cells)
-                    elif keep is None or cells[0] in keep:
-                        w.writerow(cells)
-                        rows += 1
+            path = out / (name[:-len(".txt.gz")] + ".betas.csv")
+            part = path.with_name(path.name + ".part")   # a dropped transfer never leaves a short table behind
+
+            def stream(name: str = name, part: Any = part) -> Tuple[int, Optional[List[str]]]:
+                rows, in_table, header = 0, False, None
+                with open(part, "w", newline="", encoding="utf-8") as fh:
+                    w = _csv.writer(fh)
+                    for line in _lines(_ncbi_dir(gse) + name, opener, timeout):
+                        if line.startswith("!series_matrix_table_begin"):
+                            in_table = True
+                            continue
+                        if line.startswith("!series_matrix_table_end"):
+                            break
+                        if not in_table:
+                            continue
+                        cells = [_unquote(c) for c in line.split("\t")]
+                        if header is None:
+                            header = cells
+                            w.writerow(cells)
+                        elif keep is None or cells[0] in keep:
+                            w.writerow(cells)
+                            rows += 1
+                return rows, header
+            try:
+                rows, header = _retry(stream)
+            except BaseException:
+                part.unlink(missing_ok=True)
+                raise
             if rows:
+                part.replace(path)
                 files.append({"file": str(path), "rows": rows, "samples": len(header or []) - 1})
             else:
-                path.unlink(missing_ok=True)
+                part.unlink(missing_ok=True)
         if files:
             return {"status": "ok", "source": "NCBI GEO series matrix", "files": files}
         tried.append("NCBI GEO: the series matrix holds no value rows (the data may be in supplementary files)")
@@ -289,7 +337,7 @@ def fetch_betas(gse: str, out_dir: str, cpgs: Optional[List[str]] = None, opener
         tried.append(f"NCBI GEO: {type(exc).__name__}: {str(exc)[:120]}")
     try:
         base = _ebi_dir(gse)
-        sdrf = opener(base + f"E-GEOD-{_number(gse)}.sdrf.txt", timeout).read().decode("utf-8", errors="replace")
+        sdrf = _retry(lambda: opener(base + f"E-GEOD-{_number(gse)}.sdrf.txt", timeout).read()).decode("utf-8", errors="replace")
         reader = _csv.reader(io.StringIO(sdrf), delimiter="\t")
         head = next(reader, [])
         col = next((i for i, h in enumerate(head) if h.strip().lower() == "derived array data file"), None)
@@ -302,14 +350,15 @@ def fetch_betas(gse: str, out_dir: str, cpgs: Optional[List[str]] = None, opener
             raise ValueError("the mirror lists no per-sample value files")
         table: Dict[str, Dict[str, str]] = {}
         for gsm, fname in per_sample.items():
-            first = True
-            for line in _lines(base + fname, opener, timeout):
-                cells = line.split("\t")
-                if first:
-                    first = False
-                    continue
-                if len(cells) >= 2 and (keep is None or cells[0] in keep):
-                    table.setdefault(cells[0], {})[gsm] = cells[1]
+            def one(fname: str = fname) -> Dict[str, str]:
+                got: Dict[str, str] = {}
+                for i, line in enumerate(_lines(base + fname, opener, timeout)):
+                    cells = line.split("\t")
+                    if i and len(cells) >= 2 and (keep is None or cells[0] in keep):
+                        got[cells[0]] = cells[1]
+                return got
+            for cpg, v in _retry(one).items():
+                table.setdefault(cpg, {})[gsm] = v
         if not table:
             raise ValueError("no value rows for the requested CpGs")
         path = out / f"{gse}.betas.csv"
