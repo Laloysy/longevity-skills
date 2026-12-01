@@ -1148,11 +1148,14 @@ def _omics_lines(o: Dict[str, Any], needs: Optional[List[str]] = None) -> List[s
         ro, inp, card = o["outputs"], o["input"], o["model_card"]
         cv = next((v for k, v in card.items() if k.startswith("cv_")), {}) or {}
         return [f"{who} (expression, tissue {o['tissue']}, {inp.get('kind')}, model genes present {inp.get('model_genes_present')}) "
-                f"[age-band model of this library trained on GTEx v10 public data, a held-out donor list excluded; "
-                f"donor-grouped CV band accuracy {cv.get('band_accuracy')}, MAE {cv.get('mae_years_vs_band_midpoint')} y, pairwise {cv.get('pairwise_accuracy')}]: "
+                f"[age-band model of this library trained on GTEx v10 public data, a held-out donor list excluded; read by "
+                f"{o.get('reader')}; donor-grouped CV for this input form ({o.get('validation_entry')}): band accuracy "
+                f"{cv.get('band_accuracy')} (always guessing the commonest band: {cv.get('majority_band_rate')}), MAE "
+                f"{cv.get('mae_years_vs_band_midpoint')} y, pairwise {cv.get('pairwise_accuracy')}]: "
                 f"age estimate {ro['age_estimate']} (90% {ro['interval_90'][0]}-{ro['interval_90'][1]}); band probabilities "
                 + ", ".join(f"{b} {round(p * 100)}%" for b, p in ro["band_probability"].items())
-                + (f"; {inp.get('feature')}" if str(inp.get("feature", "")).startswith("partial rank") else "")
+                + f" (most likely {ro.get('most_likely_band')}; these probabilities already carry the input's lost detail)"
+                + (f"; {inp.get('feature')}" if inp.get("feature") else "")
                 + (f"; {ro['bands_note_zh']}" if ro.get("bands_note_zh") else "")
                 + (f"; {inp['repeated_genes_zh']}" if inp.get("repeated_genes_zh") else "")]
     if kind == "transcriptome_pair":
@@ -1160,7 +1163,13 @@ def _omics_lines(o: Dict[str, Any], needs: Optional[List[str]] = None) -> List[s
                 f"{', across-tissue fallback, low confidence' if not o.get('tissue_specific_table', True) else ''}]: ")
         lab = o.get("labels") or {"A": "A", "B": "B"}
         line += f"A = {_where(lab, 'A')}, B = {_where(lab, 'B')}; "
-        if o.get("status") == "ok":
+        if o.get("status") == "ok" and (o.get("outputs") or {}).get("looks_older") == "no_lean":
+            ro, vc = o["outputs"], o.get("vote_check") or {}
+            line += (f"no lean given: weighted share for A older {ro['weighted_share_for_A_older']} ({ro['features_used']} genes), "
+                     f"but this vote was right only {vc.get('pairwise_accuracy')} of the time on GTEx pairs for this table and input "
+                     f"form, below the {vc.get('no_skill_bar')} no-skill bar (chance 0.5) - close to a coin flip, do not let it "
+                     f"decide")
+        elif o.get("status") == "ok":
             ro = o["outputs"]
             line += (f"vote leans to {ro.get('looks_older_label') or ro['looks_older']} looking older "
                      f"(weighted share for A older {ro['weighted_share_for_A_older']}, {ro['features_used']} genes; how far the "
