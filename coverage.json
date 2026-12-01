@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 192,
+  "reference_covered": 206,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -11,7 +11,7 @@
     {
       "topic": "physical_activity",
       "label_zh": "运动与体力活动",
-      "background_rows": 211,
+      "background_rows": 257,
       "cells": {
         "method": {
           "rows": 0,
@@ -109,11 +109,11 @@
           ]
         },
         "population": {
-          "rows": 489,
-          "effects": 112,
-          "papers": 99,
+          "rows": 546,
+          "effects": 123,
+          "papers": 116,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 16,
           "covered": 5,
           "missing": [
@@ -297,11 +297,11 @@
           ]
         },
         "mechanism": {
-          "rows": 155,
+          "rows": 156,
           "effects": 0,
-          "papers": 4,
+          "papers": 5,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 2,
           "covered": 1,
           "missing": [
@@ -324,7 +324,7 @@
     {
       "topic": "diet_nutrition",
       "label_zh": "饮食与营养",
-      "background_rows": 486,
+      "background_rows": 508,
       "cells": {
         "method": {
           "rows": 0,
@@ -401,11 +401,11 @@
           ]
         },
         "population": {
-          "rows": 669,
-          "effects": 132,
-          "papers": 97,
+          "rows": 692,
+          "effects": 133,
+          "papers": 109,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 23,
           "covered": 9,
           "missing": [
@@ -621,7 +621,7 @@
     {
       "topic": "sleep_circadian",
       "label_zh": "睡眠与昼夜节律",
-      "background_rows": 248,
+      "background_rows": 251,
       "cells": {
         "method": {
           "rows": 0,
@@ -702,13 +702,13 @@
           ]
         },
         "population": {
-          "rows": 159,
-          "effects": 18,
-          "papers": 45,
+          "rows": 177,
+          "effects": 28,
+          "papers": 49,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 17,
-          "covered": 4,
+          "covered": 5,
           "missing": [
             {
               "id": "sleep-circadian-population-aasm-2017-pharmacologic-insomnia",
@@ -841,18 +841,6 @@
               ]
             },
             {
-              "id": "sleep-circadian-population-trauer-2015-cbti",
-              "item": "Cognitive behavioral therapy for chronic insomnia: systematic review and meta-analysis",
-              "item_zh": "慢性失眠认知行为治疗：系统综述和荟萃分析",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.7326/m14-2841"
-              ]
-            },
-            {
               "id": "sleep-circadian-population-uspstf-2022-osa",
               "item": "USPSTF 2022: screening for obstructive sleep apnea in adults",
               "item_zh": "美国预防服务工作组2022：成人阻塞性睡眠呼吸暂停筛查",
@@ -916,7 +904,7 @@
     {
       "topic": "tobacco_alcohol",
       "label_zh": "吸烟与饮酒",
-      "background_rows": 86,
+      "background_rows": 96,
       "cells": {
         "method": {
           "rows": 0,
@@ -992,13 +980,13 @@
           ]
         },
         "population": {
-          "rows": 159,
+          "rows": 183,
           "effects": 67,
-          "papers": 54,
+          "papers": 64,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 21,
-          "covered": 2,
+          "covered": 3,
           "missing": [
             {
               "id": "tobacco-alcohol-population-bagnardi-2015-alcohol-cancer",
@@ -1187,18 +1175,6 @@
               "doi": []
             },
             {
-              "id": "tobacco-alcohol-population-uspstf-2021-tobacco-cessation",
-              "item": "USPSTF 2021: interventions for tobacco smoking cessation in adults",
-              "item_zh": "美国预防服务工作组2021：成人戒烟干预",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2020.25019"
-              ]
-            },
-            {
               "id": "tobacco-alcohol-population-wood-2018-risk-thresholds",
               "item": "Risk thresholds for alcohol consumption: combined analysis of 599,912 current drinkers in 83 prospective studies",
               "item_zh": "饮酒风险阈值：83项前瞻性研究59.9万名饮酒者的个体数据合并分析",
@@ -1275,7 +1251,7 @@
     {
       "topic": "body_weight_metabolism",
       "label_zh": "体重与代谢",
-      "background_rows": 723,
+      "background_rows": 792,
       "cells": {
         "method": {
           "rows": 0,
@@ -1399,13 +1375,13 @@
           ]
         },
         "population": {
-          "rows": 1096,
-          "effects": 153,
-          "papers": 167,
+          "rows": 1182,
+          "effects": 181,
+          "papers": 185,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 22,
-          "covered": 9,
+          "covered": 13,
           "missing": [
             {
               "id": "body-weight-metabolism-population-cds-diabetes-guideline-2024",
@@ -1511,54 +1487,6 @@
               "covered": false,
               "by": [],
               "doi": []
-            },
-            {
-              "id": "body-weight-metabolism-population-select-trial",
-              "item": "SELECT trial (semaglutide and cardiovascular outcomes in obesity without diabetes)",
-              "item_zh": "SELECT 试验（司美格鲁肽对无糖尿病肥胖者心血管结局的影响）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1056/nejmoa2307563"
-              ]
-            },
-            {
-              "id": "body-weight-metabolism-population-step-1",
-              "item": "STEP 1 trial (once-weekly semaglutide for obesity)",
-              "item_zh": "STEP 1 试验（司美格鲁肽每周一次治疗肥胖）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1056/nejmoa2032183"
-              ]
-            },
-            {
-              "id": "body-weight-metabolism-population-surmount-1",
-              "item": "SURMOUNT-1 trial (once-weekly tirzepatide for obesity)",
-              "item_zh": "SURMOUNT-1 试验（每周一次替尔泊肽治疗肥胖）",
-              "priority": "P2",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1056/nejmoa2206038"
-              ]
-            },
-            {
-              "id": "body-weight-metabolism-population-uspstf-prediabetes-t2d-2021",
-              "item": "USPSTF recommendation: screening for prediabetes and type 2 diabetes (2021)",
-              "item_zh": "美国预防服务工作组：糖尿病前期与 2 型糖尿病筛查建议（2021）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2021.12531"
-              ]
             }
           ]
         },
@@ -1649,7 +1577,7 @@
     {
       "topic": "cardiovascular",
       "label_zh": "心血管",
-      "background_rows": 920,
+      "background_rows": 1006,
       "cells": {
         "method": {
           "rows": 0,
@@ -1768,11 +1696,11 @@
           ]
         },
         "population": {
-          "rows": 958,
-          "effects": 60,
-          "papers": 152,
+          "rows": 1103,
+          "effects": 82,
+          "papers": 176,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 24,
           "covered": 11,
           "missing": [
@@ -1958,9 +1886,9 @@
           ]
         },
         "mechanism": {
-          "rows": 61,
+          "rows": 67,
           "effects": 0,
-          "papers": 11,
+          "papers": 12,
           "skills": [],
           "latest": "2026-11-30",
           "reference": 1,
@@ -1972,7 +1900,7 @@
     {
       "topic": "brain_cognition",
       "label_zh": "认知与脑",
-      "background_rows": 718,
+      "background_rows": 766,
       "cells": {
         "method": {
           "rows": 0,
@@ -2079,11 +2007,11 @@
           ]
         },
         "population": {
-          "rows": 2374,
+          "rows": 2482,
           "effects": 41,
-          "papers": 157,
+          "papers": 186,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 18,
           "covered": 4,
           "missing": [
@@ -2303,11 +2231,11 @@
           ]
         },
         "mechanism": {
-          "rows": 217,
+          "rows": 219,
           "effects": 0,
-          "papers": 28,
+          "papers": 29,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 3,
           "covered": 1,
           "missing": [
@@ -2342,7 +2270,7 @@
     {
       "topic": "musculoskeletal_frailty",
       "label_zh": "肌骨与衰弱",
-      "background_rows": 292,
+      "background_rows": 319,
       "cells": {
         "method": {
           "rows": 0,
@@ -2497,13 +2425,13 @@
           ]
         },
         "population": {
-          "rows": 1135,
-          "effects": 37,
-          "papers": 135,
+          "rows": 1209,
+          "effects": 39,
+          "papers": 158,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 18,
-          "covered": 6,
+          "covered": 7,
           "missing": [
             {
               "id": "musculoskeletal-frailty-population-china-osteoporosis-prevalence",
@@ -2585,18 +2513,6 @@
               "by": [],
               "doi": [
                 "10.1007/s12603-018-1139-9"
-              ]
-            },
-            {
-              "id": "musculoskeletal-frailty-population-life-study",
-              "item": "LIFE study (structured physical activity and major mobility disability)",
-              "item_zh": "LIFE 研究（结构化体力活动与重度活动障碍）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2014.5616"
               ]
             },
             {
@@ -2746,7 +2662,7 @@
     {
       "topic": "mental_social",
       "label_zh": "心理与社交",
-      "background_rows": 146,
+      "background_rows": 157,
       "cells": {
         "method": {
           "rows": 0,
@@ -2897,11 +2813,11 @@
           ]
         },
         "population": {
-          "rows": 309,
+          "rows": 349,
           "effects": 13,
-          "papers": 79,
+          "papers": 88,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 13,
           "covered": 3,
           "missing": [
@@ -3100,7 +3016,7 @@
     {
       "topic": "screening_prevention",
       "label_zh": "筛查与疫苗",
-      "background_rows": 169,
+      "background_rows": 188,
       "cells": {
         "method": {
           "rows": 0,
@@ -3198,13 +3114,13 @@
           ]
         },
         "population": {
-          "rows": 192,
+          "rows": 224,
           "effects": 0,
-          "papers": 43,
+          "papers": 50,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 27,
-          "covered": 10,
+          "covered": 13,
           "missing": [
             {
               "id": "screening-prevention-population-china-breast-screening-2021",
@@ -3292,18 +3208,6 @@
               ]
             },
             {
-              "id": "screening-prevention-population-high-dose-influenza-older-2014",
-              "item": "Efficacy of high-dose versus standard-dose influenza vaccine in older adults",
-              "item_zh": "老年人高剂量与标准剂量流感疫苗效力对比试验",
-              "priority": "P2",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1056/nejmoa1315727"
-              ]
-            },
-            {
               "id": "screening-prevention-population-nordicc-2022",
               "item": "NordICC trial: colonoscopy screening and colorectal cancer risk and death",
               "item_zh": "北欧结肠镜筛查随机试验（NordICC）",
@@ -3364,18 +3268,6 @@
               ]
             },
             {
-              "id": "screening-prevention-population-uspstf-hearing-2021",
-              "item": "USPSTF 2021: Screening for Hearing Loss in Older Adults",
-              "item_zh": "美国预防服务工作组 2021 年老年人听力损失筛查推荐",
-              "priority": "P2",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2021.2566"
-              ]
-            },
-            {
               "id": "screening-prevention-population-uspstf-vision-2022",
               "item": "USPSTF 2022: Screening for Impaired Visual Acuity in Older Adults",
               "item_zh": "美国预防服务工作组 2022 年老年人视力受损筛查推荐",
@@ -3396,18 +3288,6 @@
               "covered": false,
               "by": [],
               "doi": []
-            },
-            {
-              "id": "screening-prevention-population-zoe50-recombinant-zoster",
-              "item": "ZOE-50 trial: adjuvanted recombinant zoster vaccine in older adults",
-              "item_zh": "重组带状疱疹疫苗 ZOE-50 试验",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1056/nejmoa1501184"
-              ]
             }
           ]
         },
@@ -3460,7 +3340,7 @@
     {
       "topic": "drugs_supplements",
       "label_zh": "药物与补充剂",
-      "background_rows": 1394,
+      "background_rows": 1458,
       "cells": {
         "method": {
           "rows": 0,
@@ -3541,11 +3421,11 @@
           ]
         },
         "population": {
-          "rows": 1819,
-          "effects": 71,
-          "papers": 121,
+          "rows": 1936,
+          "effects": 113,
+          "papers": 132,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 18,
           "covered": 9,
           "missing": [
@@ -3705,11 +3585,11 @@
           ]
         },
         "mechanism": {
-          "rows": 1025,
+          "rows": 1029,
           "effects": 0,
-          "papers": 45,
+          "papers": 47,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 8,
           "covered": 8,
           "missing": []
@@ -3719,7 +3599,7 @@
     {
       "topic": "environment",
       "label_zh": "环境暴露",
-      "background_rows": 216,
+      "background_rows": 237,
       "cells": {
         "method": {
           "rows": 0,
@@ -3769,11 +3649,11 @@
           ]
         },
         "population": {
-          "rows": 80,
+          "rows": 82,
           "effects": 0,
-          "papers": 14,
+          "papers": 16,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 23,
           "covered": 2,
           "missing": [
@@ -4067,7 +3947,7 @@
     {
       "topic": "biological_age",
       "label_zh": "生物年龄与时钟",
-      "background_rows": 246,
+      "background_rows": 252,
       "cells": {
         "method": {
           "rows": 0,
@@ -4241,11 +4121,11 @@
           ]
         },
         "population": {
-          "rows": 1464,
+          "rows": 1509,
           "effects": 11,
-          "papers": 92,
+          "papers": 102,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 12,
           "covered": 4,
           "missing": [
@@ -4404,11 +4284,11 @@
           ]
         },
         "mechanism": {
-          "rows": 162,
+          "rows": 163,
           "effects": 0,
-          "papers": 19,
+          "papers": 20,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 4,
           "covered": 3,
           "missing": [
@@ -4431,7 +4311,7 @@
     {
       "topic": "genetics",
       "label_zh": "遗传",
-      "background_rows": 440,
+      "background_rows": 528,
       "cells": {
         "method": {
           "rows": 0,
@@ -4524,11 +4404,11 @@
           ]
         },
         "population": {
-          "rows": 1454,
+          "rows": 1467,
           "effects": 0,
-          "papers": 77,
+          "papers": 84,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 21,
           "covered": 2,
           "missing": [
@@ -4862,7 +4742,7 @@
     {
       "topic": "aging_biology",
       "label_zh": "衰老机制",
-      "background_rows": 2090,
+      "background_rows": 2165,
       "cells": {
         "method": {
           "rows": 0,
@@ -4882,11 +4762,11 @@
           "missing": []
         },
         "population": {
-          "rows": 1783,
+          "rows": 1809,
           "effects": 2,
-          "papers": 82,
+          "papers": 90,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 4,
           "covered": 0,
           "missing": [
@@ -4976,13 +4856,13 @@
           ]
         },
         "mechanism": {
-          "rows": 3051,
+          "rows": 3101,
           "effects": 0,
-          "papers": 101,
+          "papers": 106,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 22,
-          "covered": 17,
+          "covered": 18,
           "missing": [
             {
               "id": "aging-biology-mechanism-aging-atlas",
@@ -5031,18 +4911,6 @@
               "doi": [
                 "10.1038/s41586-020-2975-4"
               ]
-            },
-            {
-              "id": "aging-biology-mechanism-telomere-biology-aging",
-              "item": "Human telomere biology: a contributory and interactive factor in aging",
-              "item_zh": "人类端粒生物学：衰老与疾病风险的参与和交互因素",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1126/science.aab3389"
-              ]
             }
           ]
         }
@@ -5051,7 +4919,7 @@
     {
       "topic": "organ_aging",
       "label_zh": "器官与系统老化",
-      "background_rows": 849,
+      "background_rows": 1019,
       "cells": {
         "method": {
           "rows": 0,
@@ -5148,11 +5016,11 @@
           ]
         },
         "population": {
-          "rows": 2214,
+          "rows": 2283,
           "effects": 9,
-          "papers": 168,
+          "papers": 182,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 31,
           "covered": 4,
           "missing": [
@@ -5554,13 +5422,13 @@
           ]
         },
         "mechanism": {
-          "rows": 707,
+          "rows": 746,
           "effects": 0,
-          "papers": 39,
+          "papers": 42,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-01",
           "reference": 6,
-          "covered": 2,
+          "covered": 5,
           "missing": [
             {
               "id": "organ-aging-mechanism-cochlear-aging",
@@ -5572,42 +5440,6 @@
               "by": [],
               "doi": [
                 "10.1002/jnr.24439"
-              ]
-            },
-            {
-              "id": "organ-aging-mechanism-meta-hallmarks-aging-cancer",
-              "item": "Meta-hallmarks of aging and cancer",
-              "item_zh": "衰老与癌症的共同元标志",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.cmet.2022.11.001"
-              ]
-            },
-            {
-              "id": "organ-aging-mechanism-ovarian-aging",
-              "item": "Ovarian aging: mechanisms and clinical consequences",
-              "item_zh": "卵巢衰老：机制与临床后果",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1210/er.2009-0006"
-              ]
-            },
-            {
-              "id": "organ-aging-mechanism-twilight-of-immunity",
-              "item": "The twilight of immunity: emerging concepts in aging of the immune system",
-              "item_zh": "免疫的黄昏：免疫系统衰老的新概念",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s41590-017-0006-x"
               ]
             }
           ]
