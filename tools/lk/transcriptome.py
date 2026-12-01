@@ -529,7 +529,11 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
     if not tissue:
         # the tissue is not guessed from the text; but when no tissue's model would give an age for this input (e.g. too
         # few model genes whatever the tissue), asking for the tissue only leads to an abstention: say so now
-        tries = {k: estimate(lib, profile, k, bands, value_scale) for k in meta["models"]}
+        tries: Dict[str, Any] = {}
+        for k in meta["models"]:  # stops at the first tissue whose model would run
+            tries[k] = estimate(lib, profile, k, bands, value_scale)
+            if tries[k].get("status") in ("ok", "outside_training_range"):
+                break
         if tries and not any(r.get("status") in ("ok", "outside_training_range") for r in tries.values()):
             best = max(tries.values(), key=lambda r: _present_share((r.get("input") or {}).get("model_genes_present")))
             why = best.get("reason_zh") or best.get("message_zh") or best.get("status")
