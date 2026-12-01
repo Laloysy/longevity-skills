@@ -235,7 +235,9 @@ def _hook(lib: Library, compute: bool = True) -> int:
         except ValueError:
             text = raw
         if len(text) > assess.MAX_OMICS_TEXT or not assess.has_personal_measurements(text):
-            return 0  # no personal measurements (at least 3 recognised values or an omics profile): nothing to add
+            # no personal measurements: nothing to compute; which command a plain question needs is the host's call,
+            # guided by the skill's description (no keyword routing here)
+            return 0
         context = None
         if text and compute:
             try:
@@ -501,7 +503,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                        description="Case versus control for one clock readout in a study (research use). The JSON gives values "
                                    "{sample: readout} or values_file + value_column, case and control sample lists, measure "
                                    "(age, acceleration_residual, acceleration_difference, rate, other) and optionally ages, "
-                                   "subjects, annotations_file, age_field, subject_field, design, alpha or threshold_text.")
+                                   "subjects, annotations_file, age_field, subject_field, design, alpha or threshold_text. "
+                                   "Without sample lists, define a group by annotation values with annotations_file and "
+                                   "case_where / control_where {field: value or [values]} (exclude_where removes samples), "
+                                   "for example {\"disease state\": \"control\"}; `longevity annotations` lists each "
+                                   "field's values with counts.")
             p.add_argument("--input", required=True, help="JSON file, or - for stdin")
             a = p.parse_args(rest)
             raw = sys.stdin.read() if a.input == "-" else open(a.input, encoding="utf-8").read()
@@ -546,7 +552,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             if a.annotations:
                 text = open(a.annotations, encoding="utf-8", errors="replace").read()
                 samples = geo.parse_sdrf(text) if text.lstrip().startswith("Source Name") else geo.parse_series_matrix_header(text)
-                ages = geo.ages_from(samples, a.age_field)["ages"]
+                try:
+                    ages = geo.ages_from(samples, a.age_field)["ages"]
+                except ValueError as exc:
+                    raise LKError(f"--age-field: {exc}", "bad_input", 3) from exc
                 field = (a.sex_field or next((f for f in ("sex", "gender") if any(f in e["fields"] for e in samples.values())), "")).lower()
                 sexes = {s_: e["fields"][field] for s_, e in samples.items() if field and e["fields"].get(field)}
             out = series.series_clocks(lib, a.betas, a.out, [c for c in (a.clocks or "").split(",") if c.strip()] or None, ages, sexes)

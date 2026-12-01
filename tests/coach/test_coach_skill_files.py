@@ -248,6 +248,9 @@ class DecisionTableRunsTest(unittest.TestCase):
         self.assertEqual(len(commands), 6, commands)
         with tempfile.TemporaryDirectory() as tmp:
             Path(tmp, "msg.txt").write_text(self.PANEL, encoding="utf-8")
+            Path(tmp, "spec.json").write_text(json.dumps({   # the smallest spec the contrast row's command reads
+                "values": {"S1": 50.1, "S2": 52.3, "S3": 49.8, "S4": 55.0, "S5": 56.2, "S6": 54.1},
+                "case": ["S4", "S5", "S6"], "control": ["S1", "S2", "S3"], "measure": "age"}), encoding="utf-8")
             for cmd in commands:
                 args = shlex.split(cmd)
                 if args[0] == "geo-fetch":

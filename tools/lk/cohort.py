@@ -307,21 +307,46 @@ def contrast_from_payload(lib: Any, payload: Dict[str, Any]) -> Dict[str, Any]:
         values = _read_values(str(payload["values_file"]), str(payload["value_column"]), payload.get("id_column"))
     if not isinstance(values, dict) or not values:
         raise LKError("give values {sample: clock readout}, or values_file and value_column", "bad_input", 3)
-    case, control = payload.get("case"), payload.get("control")
-    if not isinstance(case, list) or not isinstance(control, list) or not case or not control:
-        raise LKError("give case and control as lists of sample ids", "bad_input", 3)
     samples = None
     if payload.get("annotations_file"):
         text = open(str(payload["annotations_file"]), encoding="utf-8", errors="replace").read()
         samples = geo.parse_sdrf(text) if text.lstrip().startswith("Source Name") else geo.parse_series_matrix_header(text)
     chosen: Dict[str, Any] = {}
+    case, control = payload.get("case"), payload.get("control")
+    for g in ("case", "control"):
+        if payload.get(f"{g}_where") and not (isinstance(payload.get(g), list) and payload.get(g)):
+            if not samples:
+                raise LKError(f"{g}_where needs annotations_file (the samples' annotations)", "bad_input", 3)
+            ids, desc = select_samples(samples, payload[f"{g}_where"], payload.get("exclude_where"))
+            ids = [s for s in ids if s in values]
+            chosen[f"{g}_group"] = {"where": desc, "samples": len(ids)}
+            if g == "case":
+                case = ids
+            else:
+                control = ids
+    if not isinstance(case, list) or not isinstance(control, list) or not case or not control:
+        if any(chosen.get(f"{g}_group") for g in ("case", "control")):
+            return {"method": "cohort contrast", "label_zh": LABEL_ZH, **lib.stamp(), "status": "input_problem",
+                    "reason": "empty_group", "chosen": chosen,
+                    "message": "a group defined by annotation values matched no sample with a readout; check the field "
+                               "names and values against `longevity annotations` (counts are listed per field)"}
+        raise LKError("give case and control as lists of sample ids, or case_where/control_where with annotations_file",
+                      "bad_input", 3)
     ages = payload.get("ages")
     if ages is None and samples:
-        got = geo.ages_from(samples, payload.get("age_field"))
+        try:
+            got = geo.ages_from(samples, payload.get("age_field"))
+        except ValueError as exc:
+            raise LKError(f"age_field: {exc}", "bad_input", 3) from exc
+        if payload.get("age_field") and not got["ages"]:
+            raise LKError(f"age_field {payload['age_field']!r} holds no readable ages (years, months, weeks or days)", "bad_input", 3)
         ages, chosen["age_field"] = got["ages"], {"field": got["field"], "guessed": got["guessed"], "samples_with_age": len(got["ages"])}
     subjects = payload.get("subjects")
     if subjects is None and samples:
-        got = geo.subjects_from(samples, payload.get("subject_field"))
+        try:
+            got = geo.subjects_from(samples, payload.get("subject_field"))
+        except ValueError as exc:
+            raise LKError(f"subject_field: {exc}", "bad_input", 3) from exc
         subjects, chosen["subject_field"] = got["subjects"], {"field": got["field"], "guessed": got["guessed"]}
     alpha = payload.get("alpha")
     if alpha is None:
@@ -337,6 +362,40 @@ def contrast_from_payload(lib: Any, payload: Dict[str, Any]) -> Dict[str, Any]:
     return {"method": "cohort contrast", "label_zh": LABEL_ZH, **lib.stamp(), **result, "chosen": chosen, "caveats_zh": caveats}
 
 
+def _norm(v: Any) -> str:
+    return re.sub(r"\s+", " ", str(v)).strip().lower()
+
+
+def select_samples(samples: Dict[str, Dict[str, Any]], where: Any, exclude: Any = None) -> Tuple[List[str], Dict[str, Any]]:
+    """Sample ids whose annotations match `where`: {field: value or [values]}, every field must match (values are
+    compared without case and surrounding spaces; the fields `title` and `source` are the sample's title and source
+    name). `exclude` has the same form and removes the samples it matches."""
+    def parse(w: Any, name: str) -> Dict[str, List[str]]:
+        if w in (None, {}, []):
+            return {}
+        if not isinstance(w, dict):
+            raise LKError(f"{name} must be an object {{field: value or [values]}}", "bad_input", 3)
+        return {_norm(k): [_norm(x) for x in (v if isinstance(v, list) else [v])] for k, v in w.items()}
+
+    def cell(entry: Dict[str, Any], field: str) -> str:
+        return _norm(entry.get(field, "") if field in ("title", "source") else entry["fields"].get(field, ""))
+
+    from . import geo
+
+    def key(f: str) -> str:
+        if f in ("title", "source"):
+            return f
+        try:
+            return geo.resolve_field(samples, f)
+        except ValueError as exc:
+            raise LKError(f"{exc} (or title, source)", "bad_input", 3) from exc
+    want = {key(f): v for f, v in parse(where, "case_where/control_where").items()}
+    drop = {key(f): v for f, v in parse(exclude, "exclude_where").items()}
+    ids = [s for s, e in samples.items() if all(cell(e, f) in vals for f, vals in want.items())
+           and not any(cell(e, f) in vals for f, vals in drop.items())]
+    return ids, {"include": want, **({"exclude": drop} if drop else {})}
+
+
 def annotations_from_file(lib: Any, path: str) -> Dict[str, Any]:
     """Every sample annotation of a series with examples, plus this library's guess of the age and individual fields."""
     from . import geo
@@ -345,6 +404,12 @@ def annotations_from_file(lib: Any, path: str) -> Dict[str, Any]:
     if not samples:
         return {"status": "input_problem", "message_zh": "没有读到样本注释（需要 GEO series matrix 文件的表头部分，或 EBI 的 sdrf 文件）。", **lib.stamp()}
     age, subject = geo.ages_from(samples), geo.subjects_from(samples)
+    notes = ["Groups without sample lists: pass case_where / control_where {field: value or [values]} to contrast, "
+             "using the values listed under counts."]
+    if not age["field"]:
+        notes.append("No annotation looks like chronological age: acceleration measures (residual on age, clock minus age) "
+                     "cannot be computed from these annotations; check every field before concluding.")
     return {"status": "ok", "samples": len(samples), "fields": geo.field_summary(samples),
             "guess": {"age_field": age["field"], "samples_with_age": len(age["ages"]), "subject_field": subject["field"]},
+            "notes": notes,
             "titles": [e["title"] for e in list(samples.values())[:5]], **lib.stamp()}

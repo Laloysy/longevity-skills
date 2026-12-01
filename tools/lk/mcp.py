@@ -249,11 +249,16 @@ TOOLS: List[Dict[str, Any]] = [
                     "individuals are in both groups, age-adjusted regression for a raw clock output with known ages, Welch "
                     "otherwise. Ages and individuals come from ages/subjects, or from annotations_file with age_field and "
                     "subject_field (call list_annotations first and choose the fields yourself; unchosen fields are guessed "
-                    "and flagged). Returns call, direction, P value, effect and the method used.",
-     "inputSchema": {"type": "object", "required": ["case", "control"], "properties": {
+                    "and flagged). Without sample lists, define a group by annotation values: annotations_file with "
+                    "case_where / control_where {field: value or [values]} and optionally exclude_where (list_annotations "
+                    "gives each field's values with counts). Returns call, direction, P value, effect and the method used.",
+     "inputSchema": {"type": "object", "properties": {
          "values": {"type": "object", "additionalProperties": {"type": "number"}},
          "values_file": {"type": "string"}, "value_column": {"type": "string"}, "id_column": {"type": "string"},
          "case": {"type": "array", "items": {"type": "string"}}, "control": {"type": "array", "items": {"type": "string"}},
+         "case_where": {"type": "object", "description": "annotation field -> value or list of values (used when case is empty)"},
+         "control_where": {"type": "object", "description": "annotation field -> value or list of values (used when control is empty)"},
+         "exclude_where": {"type": "object", "description": "annotation field -> values whose samples are left out of both groups"},
          "measure": {"type": "string", "enum": ["age", "acceleration_residual", "acceleration_difference", "rate", "other"]},
          "ages": {"type": "object", "additionalProperties": {"type": "number"}},
          "subjects": {"type": "object", "additionalProperties": {"type": "string"}},

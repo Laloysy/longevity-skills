@@ -1,16 +1,17 @@
 ---
 name: longevity
 description: >-
-  Longevity and ageing: one entry over the `longevity` engine (published methods, evidence, within-person variation)
-  and a long-term coach. Use first when a message holds one or two people's measurements (blood tests, body
-  measurements, DNA methylation cg sites with beta values, plasma protein NPX, gene expression of a named tissue) and
-  asks how old they look, which age band, which of two is older, survival or how long they will live: run
-  `longevity assess`. Also:
-  whether an intervention (fasting, caloric restriction, exercise, rapamycin, a supplement) suits this person
-  (`longevity advise`); whether a change or a clock retest is beyond normal variation; two groups of a public dataset
-  (research); what papers say about a drug or supplement; coaching one member over time.
-  像多少岁、哪个年龄段、两人谁更老、能活多久、生物年龄、甲基化年龄、蛋白组年龄、死亡风险、某项干预适不适合我、断食、补剂有没有用、
-  变化是不是真的、复测、时钟年轻了吗、公开数据集两组比较、长寿教练、抗衰、健康管理、打卡、复盘、坚持不下去、血压、血糖、血脂、用药、剂量。
+  Longevity and ageing: the `longevity` engine (published methods, sourced evidence, within-person variation,
+  clock comparisons in studies) and a coach. Use it rather than memory or your own ad hoc code, in any
+  phrasing: a person's measurements (blood tests, body measurements, DNA methylation cg sites with beta
+  values, plasma protein NPX, gene expression of a named tissue) and how old they look, which age band, which of two
+  is older, survival (`longevity assess`); whether an intervention (fasting, caloric restriction, exercise,
+  rapamycin, a supplement) suits a described person (`longevity advise`); what human studies show for an intervention
+  (`longevity evidence`); whether a change or a clock retest is beyond normal variation; an ageing-clock readout
+  compared between two groups of samples of a study or public dataset, from per-sample values and annotations
+  (`longevity contrast`); coaching one member over time.
+  像多少岁、两人谁更老、能活多久、生物年龄、甲基化年龄、某项干预适不适合我、补剂有没有用、变化是不是真的、复测、
+  公开数据集两组比较、长寿教练、抗衰、打卡、复盘、血压、血糖、用药。
 ---
 
 # longevity
@@ -25,7 +26,7 @@ description: >-
 | 某项干预适不适合这个人 | `longevity advise 热量限制 --age 52 --sex male --fact bmi=27.5 --condition gout --no-medications` |
 | 一项指标前后两次的变化是不是真的 | `longevity change --marker 收缩压 --before 138 141 135 --after 131 129 128 --gap-days 30` |
 | 三次及以上带日期的结果，或衰老时钟复测 | `longevity trend --marker 空腹血糖 --series 2024-09-03:5.0 2025-09-02:5.3 2026-09-01:5.6` |
-| 公开数据集里两组样本比较（研究） | `longevity geo-fetch GSE25395 --out gse`（再按输出的文件跑 `annotations`、`series-clocks`、`contrast`，见下文第 4 条） |
+| 一项研究或公开数据集里两组样本的衰老时钟读数比较（研究），包括手里已有每个样本的读数和样本注释的情况 | 先运行 `annotations <注释文件>` 看字段，写好 spec 后运行 `longevity contrast --input spec.json`；还没有数据时先用 `geo-fetch` 取数（见下文第 4 条） |
 | 某个药物、补剂、饮食，论文怎么说 | `longevity evidence NMN` |
 
 没有 `longevity` 命令时，把命令开头换成 `uvx --from git+https://github.com/zwbao/longevity-skills longevity`，或在仓库检出里换成 `python3 longevity`。上下文里已有 "longevity plugin: already computed" 一段时，里面已经算出的数字直接用，不再重算；摘要里写着还需要调用的部分（"还需要调用 X（参数 Y）"），照做。
@@ -55,7 +56,12 @@ description: >-
    - 一个方法的全部细节或缺项：`longevity describe <方法>`、`longevity run <方法> …`。
 2. **干预**：从用户的话里读出疾病和用药，按 `longevity advise --help` 的固定取值传 `--condition`、`--medication`；确实没有就传 `--no-conditions`、`--no-medications`。数值用 `--fact 键=值`。结果的 `missing_facts` 是还该问的信息。要填哪些事实见 `docs/intervention-checklist.md`，规则表在 `data/interventions.json`。
 3. **变化**：两次用 `change`，三次及以上用 `trend`；`plan` 算单人实验能不能看出效果，`predict` 算对他有用的概率（统计模型估计）。
-4. **队列分析（研究用途）**：`geo-fetch` 取数，`series-clocks --betas … --out values.csv` 算时钟，`annotations` 看字段，由你判断哪个是实足年龄、哪个标识同一个人，再写 spec 运行 `longevity contrast --input spec.json`。
+4. **队列分析（研究用途）**：组间检验用 `contrast` 算，不自己写检验代码——它按研究设计选检验（同一批人前后测用配对、一人多份样本先按人取均值、原始时钟读数按年龄校正、加速度先对年龄取残差），并在结果里写明方法。
+   - 数据：已有每个样本的时钟读数（如 values.csv）就直接用；没有时 `geo-fetch` 取注释和 CpG 值（只访问 NCBI GEO 和 EBI 镜像，传输中断会自动重试），再 `series-clocks --betas … --out values.csv` 算时钟。
+   - 字段：`annotations <注释文件>` 列出每个字段、分类字段每个取值的样本数，并猜实足年龄和个体字段。由你核对后在 spec 里写 `age_field`、`subject_field`；没有年龄字段时加速度类读数算不出来，照实说。
+   - 分组：有样本编号列表就传 `case`、`control`；没有列表时按研究对组的定义，用注释取值写 `case_where`、`control_where`（`{"字段": "取值"或["取值", …]}`），研究剔除的样本写 `exclude_where`。
+   - spec 例：`{"values_file": "values.csv", "value_column": "Hannum", "annotations_file": "annotations.txt", "measure": "acceleration_residual", "case_where": {"disease state": "patient"}, "control_where": {"disease state": "control"}, "age_field": "age", "threshold_text": "P < 0.05"}`。`measure` 取 `age`（原始读数）、`acceleration_residual`、`acceleration_difference`、`rate`、`other`。
+   - 结果不是 `ok` 时照实说原因（缺年龄、组太小、分组没匹配到样本），按上面的规则仍给出最可能的结论并标明是判断。
 
 ## 规则
 
