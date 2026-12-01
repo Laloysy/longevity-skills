@@ -53,5 +53,24 @@
     "15+": 0.482
    }
   }
+ },
+ "age_sex_only_baseline": {
+  "what": "highest band of the same-age, same-sex average (age and sex alone)",
+  "balanced_accuracy": 0.356,
+  "accuracy": 0.3
+ },
+ "by_lead": {
+  "0-0.1": {
+   "share": 0.684,
+   "right": 0.31
+  },
+  "0.1-0.2": {
+   "share": 0.213,
+   "right": 0.375
+  },
+  "0.2-1": {
+   "share": 0.103,
+   "right": 0.615
+  }
  }
 }

@@ -9,6 +9,10 @@ the examination did death fall in? Readings compared, each taking the band with 
   * unconditional: P(death in each band), the last band "15+" being S(15) (it includes everyone who outlives 15 years);
   * if_dies_within: P(band | death within 20 years), the engine's `if_dies_within` output.
 Balanced accuracy (mean recall over the four bands) and plain accuracy, with and without the history answers.
+Added 2026-12-02 (bins fixed before this ran, nothing fitted): for the if_dies_within reading with history, the
+age-and-sex-only baseline (the same-age, same-sex average curve's highest band, i.e. what age and sex alone say) and how
+often the highest band was right by how far it led the second (lead < 0.10, 0.10-0.20, >= 0.20), so that a host can tell
+a near tie from a clear call.
 
 usage: python3 tools/reference/check_death_bands_2001.py     (writes death_bands_2001_2002.json next to this file)
 """
@@ -48,14 +52,27 @@ def main() -> None:
                       "max_follow_up_years": round(float(years.max()), 1),
                       "gold_share": {b[0]: round(float(np.mean(gold == i)), 3) for i, b in enumerate(BANDS)}},
            "horizon_years": cv.IF_DIES_HORIZON, "readings": {}}
+    LEAD_BINS = [(0.0, 0.10), (0.10, 0.20), (0.20, 1.01)]
     for bg in (True, False):
-        unc, cond = [], []
+        unc, cond, base, lead = [], [], [], []
         for row in engine_rows(df, bg):
-            c = cv.survival_core(model, row["age"], row["sex"], row["values"], row["background"])["curve"]
+            core = cv.survival_core(model, row["age"], row["sex"], row["values"], row["background"], bands="0-5,5-10,10-15,15+",
+                                    with_population=True)
+            c = core["curve"]
             u = cv.band_probs(c, BANDS)
             k = cv.if_dies_within(c, BANDS)["band_probability"]
             unc.append(int(np.argmax(list(u.values()))))
             cond.append(int(np.argmax(list(k.values()))))
+            srt = sorted(k.values())
+            lead.append(srt[-1] - srt[-2])
+            base.append(int(np.argmax(list(core["if_dies_within"]["population_band_probability"].values()))))
+        if bg:
+            cp, ld, bp = np.array(cond), np.array(lead), np.array(base)
+            res["age_sex_only_baseline"] = {"what": "highest band of the same-age, same-sex average (age and sex alone)",
+                                            "balanced_accuracy": round(bacc(gold, bp), 3), "accuracy": round(float(np.mean(gold == bp)), 3)}
+            res["by_lead"] = {f"{lo:g}-{min(hi, 1):g}": {"share": round(float(np.mean((ld >= lo) & (ld < hi))), 3),
+                                                        "right": round(float(np.mean(cp[(ld >= lo) & (ld < hi)] == gold[(ld >= lo) & (ld < hi)])), 3)}
+                              for lo, hi in LEAD_BINS}
         for name, pred in (("unconditional", np.array(unc)), ("if_dies_within", np.array(cond))):
             res["readings"][f"{name}, {'with' if bg else 'without'} history"] = {
                 "balanced_accuracy": round(bacc(gold, pred), 3), "accuracy": round(float(np.mean(gold == pred)), 3),

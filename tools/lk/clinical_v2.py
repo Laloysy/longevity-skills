@@ -670,7 +670,11 @@ IF_DIES_CHECK = {"cohort": "NHANES 2001-2002 decedents (n=1,391, evaluation only
                  "balanced_accuracy_of_highest_band": 0.40, "chance": 0.25,
                  # tools/reference/death_bands_2001_2002.json, "if_dies_within, with history": the highest band was the open last
                  # band for 48% of decedents, whose true share was 17% (follow-up there ended by 18.5 years, before the horizon)
-                 "highest_is_last_band_share": 0.476, "true_last_band_share": 0.17, "follow_up_max_years": 18.5}
+                 "highest_is_last_band_share": 0.476, "true_last_band_share": 0.17, "follow_up_max_years": 18.5,
+                 # same file, added 2026-12-02 (bins fixed before the run): age and sex alone (the same-age, same-sex
+                 # average's highest band), and how often the highest band was right by its lead over the second
+                 "age_sex_only_balanced_accuracy": 0.356, "age_sex_only_accuracy": 0.30,
+                 "right_by_lead": [(0.0, 0.10, 0.31, 0.684), (0.10, 0.20, 0.375, 0.213), (0.20, 1.01, 0.615, 0.103)]}
 
 
 def if_dies_within(c: List[float], bands: List[Tuple[str, float, float]], horizon: float = IF_DIES_HORIZON) -> Dict[str, Any]:
