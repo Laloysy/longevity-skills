@@ -115,6 +115,6 @@ EGFR_UNITS = ('ml/min/1.73m^2', 'ml/min/1.73m2')
 # Inputs a person can write a target for; age, sex, treatment flags, diabetes and eGFR are not targets.
 TARGET_KEYS = ('sbp_mmhg', 'tc_mmol_l', 'hdl_mmol_l', 'smoker', 'bmi_kg_m2', 'uacr_mg_g')
 
-BOUNDARY = ('边界：仅适用于 30–79 岁、没有已知心血管病的成年人；这是 PREVENT 简化方程对十年和三十年首次心血管病、'
+BOUNDARY = ('边界：方程在美国 30–79 岁、没有已知心血管病的成年人中推导和验证，仅适用于这一年龄段且没有已知心血管病的人，用于其他国家人群时可能偏高或偏低；这是 PREVENT 简化方程对十年和三十年首次心血管病、'
             '动脉粥样硬化性心血管病和心力衰竭的模型估计，不是诊断，也不预测个人寿命；目标情景只是模型里的数字变化，'
             '不代表干预效果，不能据此开始、停用或调整任何药物。')
