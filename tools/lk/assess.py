@@ -302,13 +302,22 @@ def omics_rows(rows: List[Dict[str, Any]]) -> List[str]:
             and reference.analyte_for(r["item"]) is None and clinical_v2.feature_for(r["item"]) is None]
 
 
-def looks_like_omics(text: str, people: List[Dict[str, Any]]) -> bool:
-    """Omics text (gene expression, Olink, CpG values) is not read as a lab panel."""
+def looks_like_omics(text: str, people: List[Dict[str, Any]], lib: Optional[Library] = None) -> bool:
+    """Omics text (gene expression, Olink, CpG values) is not read as a lab panel. With `lib`, the omics readers
+    themselves decide too (an Olink 'NAME (value)' list or an expression profile in bins or as a ranked list)."""
     if dnam_age.looks_like_methylation(text) or compare.looks_pairwise_omics(text):
         return True
     rows = [r for p in people for r in p["rows"]]
     gene = omics_rows(rows)
-    return len(gene) >= 20 and len(gene) >= 0.6 * len(rows)
+    if len(gene) >= 20 and len(gene) >= 0.6 * len(rows):
+        return True
+    if lib is None:
+        return False
+    if proteome.looks_like_proteins(lib, text[:MAX_TEXT]):
+        return True
+    two = compare.read_two(text[:MAX_TEXT]) if len(rows) < 20 else None
+    texts = two["texts"] if two and two.get("layout") == "blocks" else [text[:MAX_TEXT]]
+    return all(transcriptome.looks_like_expression(lib, t) for t in texts)
 
 
 # a CpG id with a value after it on the same line ("cg00000029 0.51", "cg00000029: 51%", "cg00000029 A: 0.5")
@@ -348,11 +357,14 @@ _GROUP_SUMMARY = re.compile(r"(?i)\b(?:cohort|study|trial|population|group|parti
                             r"均值\s*[±+]|mean\s*±|±\s*SD\b")
 
 
-def has_personal_measurements(text: str) -> bool:
+def has_personal_measurements(text: str, lib: Optional[Library] = None) -> bool:
     """Whether a prompt holds a person's own health measurements: at least 3 lab or body values ("name + value") the
     library recognises for one person, at least 5 CpG ids with values, or a whole omics profile (gene or protein
     values, or two profiles side by side). Ids without values, questions, prose and lists of ranges do not count; the
-    prompt hook stays silent for them."""
+    prompt hook stays silent for them.
+
+    With `lib`, an omics profile is recognised by the same readers `assess` uses (Olink 'NAME (value)' lists, expression
+    values, bins or ranked gene lists), so the hook does not stay silent on a profile `assess` would compute from."""
     if not isinstance(text, str) or not text.strip():
         return False
     head = text[:MAX_TEXT]
@@ -364,6 +376,8 @@ def has_personal_measurements(text: str) -> bool:
     rows = [r for p in people for r in p["rows"]]
     gene = omics_rows(rows)
     if len(gene) >= 20 and len(gene) >= 0.6 * len(rows):
+        return True
+    if lib is not None and (proteome.looks_like_proteins(lib, head) or transcriptome.looks_like_expression(lib, head)):
         return True
     for p in people:
         known = {_row_key(r["item"]) for r in p["rows"] if is_lab_row(r)
@@ -421,8 +435,8 @@ def _row_problems(*results: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return out
 
 
-def _is_omics_text(text: str) -> bool:
-    return looks_like_omics(text, panel.parse_panel(text[:MAX_TEXT])) if len(text) <= MAX_TEXT else True
+def _is_omics_text(text: str, lib: Optional[Library] = None) -> bool:
+    return looks_like_omics(text, panel.parse_panel(text[:MAX_TEXT]), lib) if len(text) <= MAX_TEXT else True
 
 
 def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) -> Dict[str, Any]:
@@ -447,7 +461,7 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
     if given_people is not None:
         people = []
         for given, parsed in zip(given_people, panel.parse_people(given_people)):
-            if _is_omics_text(given["text"]):
+            if _is_omics_text(given["text"], lib):
                 omics_people.append({"label": parsed["label"], "text": given["text"]})
                 part = lab_part(parsed, True)
                 if part["rows"]:
@@ -459,7 +473,7 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
         people = []
     elif text is not None:
         parsed = panel.parse_panel(text)
-        omics_text = looks_like_omics(text, parsed)
+        omics_text = looks_like_omics(text, parsed, lib)
         people = [lab_part(p, omics_text) for p in parsed]
         if omics_text:  # gene, protein and CpG values are not lab rows; lab rows next to them are still read
             people = [p for p in people if p["rows"]]
@@ -833,7 +847,10 @@ def _omics(lib: Library, text: str, payload: Dict[str, Any], label: Optional[str
     profile = transcriptome.parse_profile(lib, text)
     prot = proteome.parse_npx(lib, text)
     n_gene = len(profile.get("values") or {})
-    olink = len(prot) >= proteome.MIN_PROTEINS and len(prot) >= 0.6 * max(n_gene, 1)
+    # genes in a binned or ranked profile count too: an expression profile written as bins has thousands of genes and
+    # only its top bin with numbers, which must not make it look like an Olink list
+    listed = len({x for b in (profile.get("bins") or []) for x in b} | {x for x in (profile.get("ranked") or []) if x})
+    olink = len(prot) >= proteome.MIN_PROTEINS and len(prot) >= 0.6 * max(n_gene, listed, 1)
     modality = payload.get("modality") or ("transcriptomics" if tissue else "proteomics" if olink else None)
     readable = profile.get("kind") in ("values", "bins", "ranked", "bins_unordered")
     if modality != "proteomics" and (readable or (explain and modality == "transcriptomics" and n_gene)):
@@ -927,7 +944,8 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
                      f"{'; for methylation fused with both age posteriors, weights validated on held-out series' if fused else ''}]: "
                      f"A = {_where(lab, 'A')}, B = {_where(lab, 'B')}. {lean} (weighted share for A older {share}"
                      f"{', P(A older) ' + str(p_a) if p_a is not None else ''}, "
-                     f"{ro.get('features_used')} features used{', few strongly age-related features' if ro.get('low_confidence') else ''}).")
+                     f"{ro.get('features_used')} features used{', few strongly age-related features' if ro.get('low_confidence') else ''})"
+                     + (f"; {compare.VOTE_CHECK[pair.get('modality')]}" if pair.get("modality") in compare.VOTE_CHECK else "") + ".")
         post = pair.get("age_posterior") or {}
         if post.get("status") == "ok":
             lines.append(f"  - age posteriors [library reference model on public blood series]: A {post['A']['age_estimate']} "
@@ -978,13 +996,15 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
             lines.append(f"{who}: age posterior not computed ({inp.get('cpgs_read', 0)} CpGs read, "
                          f"{inp.get('cpgs_matched', 0)} in the reference): {m.get('message_zh')}")
     for o in result.get("omics") or []:
-        lines.extend(_omics_lines(o))
+        lines.extend(_omics_lines(o, needs))
     notes = list(result.get("notes") or [])
     if not lines and not needs and not notes:
         return None
     computed = result.get("status") == "ok"
     head = ("longevity plugin: already computed from the measurements in this prompt (only the results listed below)."
-            if computed else "longevity plugin: the prompt has measurements, but nothing could be computed from them yet.")
+            if computed else "longevity plugin: the prompt has measurements, but no method gave a result for them (why is below). "
+                             "That is about the tools, not the question: answer it anyway with your best estimate from your own "
+                             "knowledge of these measurements, in the format the question asks for.")
     out = [head] + lines
     if notes:
         out += ["Notes:"] + [f"  - {n}" for n in notes]
@@ -996,7 +1016,8 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
     if computed:
         out.append("Use these numbers rather than judging the values by eye or recomputing by hand. Facts in the prompt that a "
                    "tool takes (history, medicines, smoking) belong in the call listed above, not in an adjustment by eye; "
-                   "adjust by your own judgment only for what no tool takes (for example pregnancy). Say which result you "
+                   "adjust by your own judgment only for what no tool takes (for example pregnancy). Weigh each result by the check "
+                   "shown next to it: a method close to chance should not override what you know. Say which result you "
                    "relied on and its source, and say so if you set a result aside.")
     else:
         out.append("Nothing above is a reading. If the data type or a value was read wrongly (for example gene expression of "
@@ -1059,15 +1080,24 @@ def _where(labels: Dict[str, Any], side: str) -> str:
     return f"'{labels.get(side)}'" + (f" ({where})" if where else "")
 
 
-def _omics_lines(o: Dict[str, Any]) -> List[str]:
+TISSUE_CALL = ("expression age needs the tissue, which the engine does not guess from the text: call assess again with "
+               "tissue=<the tissue the prompt names> and the same panel_ref (names such as 'Whole Blood', 'Lung', 'Adipose "
+               "Tissue' are normalised)")
+
+
+def _omics_lines(o: Dict[str, Any], needs: Optional[List[str]] = None) -> List[str]:
     who = f"Profile {o['label']}" if o.get("label") else "The profile"
     kind = o.get("kind")
+    needs = needs if needs is not None else []
     if kind == "transcriptome":
         if o.get("status") == "outside_training_range":
             return [f"{who} (expression, tissue {o.get('tissue')}): outside the training range, no age given - {o.get('message_zh')}"]
+        if o.get("status") == "tissue_needed":
+            if not any(n.startswith(TISSUE_CALL) for n in needs):
+                needs.append(TISSUE_CALL)
+            return []
         if o.get("status") != "ok":
-            return [f"{who} (expression): not computed - {o.get('message_zh') or o.get('reason_zh') or o.get('status')}"
-                    + (f" Tissues: {', '.join(o.get('tissues', [])[:70])}." if o.get("status") == "tissue_needed" else "")]
+            return [f"{who} (expression): no age from the expression model - {o.get('message_zh') or o.get('reason_zh') or o.get('status')}"]
         ro, inp, card = o["outputs"], o["input"], o["model_card"]
         cv = next((v for k, v in card.items() if k.startswith("cv_")), {}) or {}
         return [f"{who} (expression, tissue {o['tissue']}, {inp.get('kind')}, model genes present {inp.get('model_genes_present')}) "
@@ -1085,12 +1115,15 @@ def _omics_lines(o: Dict[str, Any]) -> List[str]:
         line += f"A = {_where(lab, 'A')}, B = {_where(lab, 'B')}; "
         if o.get("status") == "ok":
             ro = o["outputs"]
-            conf = f", confidence {ro['confidence']}" if ro.get("confidence") else ""
-            line += (f"vote leans to {ro.get('looks_older_label') or ro['looks_older']} looking older{conf} "
-                     f"(weighted share for A older {ro['weighted_share_for_A_older']}, {ro['features_used']} genes)")
+            line += (f"vote leans to {ro.get('looks_older_label') or ro['looks_older']} looking older "
+                     f"(weighted share for A older {ro['weighted_share_for_A_older']}, {ro['features_used']} genes; how far the "
+                     f"share is from 0.5 is not a validated confidence - {compare.VOTE_CHECK['transcriptomics']})")
         else:
             line += f"vote not computed - {o.get('message_zh')}"
         gm = o.get("gtex_model") or {}
+        if gm.get("status") == "tissue_needed":
+            needs.append(TISSUE_CALL + "; for two profiles it adds the GTEx-trained model next to the vote")
+            gm = {}
         if gm.get("status") == "ok":
             conf = f", confidence {gm['confidence']}" if gm.get("confidence") else ""
             by = gm.get("p_older_by_label") or {}
@@ -1115,7 +1148,8 @@ def _omics_lines(o: Dict[str, Any]) -> List[str]:
                 f"[published OrganAge conventional model, Goeminne 2025 Cell Metab{'; rescaled for missing proteins by this library' if corrected else ''}; "
                 f"non-commercial licence, research use only]: "
                 f"age estimate {ro['age_estimate']} (90% {ro['interval_90'][0]}-{ro['interval_90'][1]}; as published {ro['published_prediction']}; "
-                f"{ro['years_vs_ukb_mean_age']:+} y vs the UK Biobank mean age, the only part that counts if the batch was centred)"]
+                f"{ro['years_vs_ukb_mean_age']:+} y vs the UK Biobank mean age, the only part that counts if the batch was centred; "
+                f"{proteome.CHECK_SHORT})"]
     if o.get("status") != "ok" and (o.get("message_zh") or o.get("message") or o.get("reason_zh")):
         what = {"omics": "omics values", "omics_pair": "two omics profiles"}.get(kind or "", str(kind or "omics").replace("_", " "))
         who = "Two profiles" if str(kind).endswith("_pair") else who

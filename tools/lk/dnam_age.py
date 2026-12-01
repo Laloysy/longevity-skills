@@ -124,7 +124,14 @@ def parse_values(text: str) -> Dict[str, float]:
             if len(vals) >= len(ids):
                 vals = vals[len(vals) - len(ids):]
                 return {_base(c): _num(v) for c, v in zip(ids, vals)}
-    records = [r for r in re.split(r"[\n;|]", text) if _CG.search(r)]
+    # records: one CpG id each; a piece without an id (an annotation split by ';' between the id and its value, as in
+    # "cg.. (chr1:..). In GENE1 ...; GENE2 ... Beta: 0.41.") belongs to the record before it
+    records: List[str] = []
+    for piece in re.split(r"[\n;|]", text):
+        if _CG.search(piece):
+            records.append(piece)
+        elif records and piece.strip():
+            records[-1] += " ; " + piece
     if records and sum(len(_CG.findall(r)) == 1 for r in records) >= 0.8 * len(records):
         out: Dict[str, float] = {}
         for r in records:
@@ -148,9 +155,16 @@ def parse_values(text: str) -> Dict[str, float]:
     return out
 
 
+_LABELLED = re.compile(r"(?i)\b(?:beta(?:[ _-]?values?)?|m[ _-]?values?|methylation(?:[ _-]?(?:level|value|beta))?|value)\s*[:=：]\s*"
+                       r"([-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?%?)(?![A-Za-z0-9_])")
+
+
 def _pick(seg: str, last: bool = False) -> Optional[float]:
     """The measurement in a piece of text next to a CpG id: a number with a decimal point (or %, or exponent) is
     preferred over bare integers such as chromosome numbers or positions."""
+    lab = _LABELLED.findall(seg)  # a value named as one with ':' or '=' ("Beta: 0.41", "M value = -1.2") wins
+    if lab:
+        return _num(lab[-1] if last else lab[0])
     nums = _NUM.findall(_NOISE.sub(" ", seg))
     if not nums:
         return None
@@ -434,6 +448,44 @@ def p_older(pa: List[float], pb: List[float]) -> float:
 
 # ---------------------------------------------------------------- the method ----------------------------------------
 
+EXTREME_LOW, EXTREME_HIGH = 0.2, 0.8  # beta: a profile with no value between these is a list of the sample's end sites
+MIN_FORM_CPGS = 20
+
+
+def extremes_only(values: Dict[str, float]) -> bool:
+    """Whether the profile holds only sites at the two ends of the beta scale (no value between 0.2 and 0.8, at least
+    20 sites): a list of a sample's most and least methylated sites, not a random or age-chosen set. Read on beta or
+    percent; M values and unknown ranges are not judged."""
+    vals = [v for v in values.values() if isinstance(v, (int, float)) and math.isfinite(v)]
+    if len(vals) < MIN_FORM_CPGS:
+        return False
+    lo, hi = _bulk_range(vals)
+    if lo < 0 or hi > 100:
+        return False
+    scale = 100.0 if hi > 1 else 1.0
+    return not any(EXTREME_LOW * scale < v < EXTREME_HIGH * scale for v in vals)
+
+
+def external_check(meta: Dict[str, Any], n_used: Optional[int] = None, extremes: bool = False) -> Optional[str]:
+    """The external check of single-sample estimates for the closest input form: the end-sites form, or random draws
+    whose median number of CpGs used is closest to n_used. One sentence with the numbers, or None."""
+    ext = (meta.get("model_card") or {}).get("external_validation") or {}
+    single = ext.get("single") or {}
+    if extremes:
+        e = single.get("extreme_100_high_100_low")
+        if not e:
+            return None
+        return (f"外部检验（{ext.get('series')}）里这种输入形态（每人只给甲基化最高、最低的各 100 个位点）平均误差 {e['mae']} 岁，"
+                f"一律猜训练中位年龄为 {e['baseline_mae']} 岁，年龄段准确率 {e['decade_accuracy']}（基线 {e['baseline_decade_accuracy']}）："
+                "这种形态对年龄几乎没有信息（两端的位点大多是终生不变的全甲基化或无甲基化位点）")
+    rand = [(k, v) for k, v in single.items() if k.startswith("random_") and isinstance(v, dict) and v.get("median_cpgs_matched")]
+    if not rand or n_used is None:
+        return None
+    k, e = min(rand, key=lambda kv: abs(math.log(max(kv[1]["median_cpgs_matched"], 1)) - math.log(max(n_used, 1))))
+    return (f"外部检验（{ext.get('series')}，随机位点）里用到约 {e['median_cpgs_matched']} 个位点时平均误差 {e['mae']} 岁"
+            f"（一律猜训练中位年龄为 {e['baseline_mae']} 岁），90% 区间覆盖 {e['coverage_90']}")
+
+
 def _head(lib: Library, meta: Dict[str, Any]) -> Dict[str, Any]:
     card = meta["model_card"]
     ext = card.get("external_validation") or {}
@@ -486,9 +538,14 @@ def posterior(lib: Library, values: Dict[str, float], prior: Any = None, scale: 
         return {"status": "input_problem", "input": info, "message_zh": "没有读到“cg 编号 + 数值”的甲基化数据。"}
     params = load_params(lib, set(values))
     info["cpgs_matched"] = len(params)
+    ends = extremes_only(values) and scale in (None, "beta", "percent")
+    if ends:
+        info["input_form"] = "extremes_only"
+    form = ("；输入只有两端的位点（没有一个数值在 0.2–0.8 之间，像是这份样本甲基化最高、最低的位点名单），"
+            + external_check(meta, extremes=True) if ends and external_check(meta, extremes=True) else "")
     if len(params) < meta["min_cpgs"]:
         return {"status": "input_problem", "input": info,
-                "message_zh": f"读到 {len(values)} 个位点，参考模型里有的只有 {len(params)} 个，至少要 {meta['min_cpgs']} 个。"}
+                "message_zh": f"读到 {len(values)} 个位点，参考模型里有的只有 {len(params)} 个，至少要 {meta['min_cpgs']} 个{form}。"}
     matched = {k: v for k, v in values.items() if k in params}
     scale_, m, why = judge_scale(matched, params, scale)
     info["scale"] = {"judged": scale_, "reason_zh": why}
@@ -504,6 +561,9 @@ def posterior(lib: Library, values: Dict[str, float], prior: Any = None, scale: 
         return {"status": "abstained", "input": info,
                 "message_zh": f"按 {scale_} 读时只有 {len(m)} 个数值在合理范围内，至少要 {meta['min_cpgs']} 个，不作估计。"}
     if _spread(list(m.values())) < MIN_SPREAD_M:
+        if ends:  # real values, but the sites the reference knows all sit at one end (and were rounded there)
+            return {"status": "abstained", "input": info, "reason": "extremes_only",
+                    "message_zh": f"参考模型里有的 {len(m)} 个位点数值几乎相同（都在 beta 两端、按两位小数记录），没有可用的年龄差别，不作估计{form}。"}
         return {"status": "abstained", "input": info, "reason": "degenerate_input",
                 "message_zh": "各位点的数值几乎相同（例如全为 0、全为 0.5 或同一个数）：不像一份实测的甲基化数据，不作估计。"}
     if len(m) > MAX_CPGS:
@@ -515,7 +575,7 @@ def posterior(lib: Library, values: Dict[str, float], prior: Any = None, scale: 
     if misfit > MISFIT_ABSTAIN:
         return {"status": "abstained", "input": info, "reason": "misfit",
                 "message_zh": f"数值与血液参考在任何年龄都对不上（最贴合年龄处的中位 |z| 为 {misfit:.2f}，超过 {MISFIT_ABSTAIN}）："
-                              "可能不是全血、量纲有误（例如整体乘过系数）或经过了别的标准化，不作估计。"}
+                              "可能不是全血、量纲有误（例如整体乘过系数）或经过了别的标准化，不作估计" + (form or "") + "。"}
     n = len(m)
     t = temperature(meta, n)
     ll = log_likelihood(meta, m, params)
@@ -592,8 +652,12 @@ def estimate(lib: Library, values: Dict[str, float], prior: Any = None, bands: A
             why.append(f"用到的位点（{n_used} 个）少于 {min_n} 个")
         if min_info is not None and info_used < min_info:
             why.append(f"这些位点的年龄信息量合计（{info_used:g}）低于 {min_info:g}")
-        caveats.append(("、".join(why) or "没有可用的证据阈值") + "：在训练系列轮流留出的检验里，这种情况下误差没有比“一律猜该系列自身的"
-                       "年龄中位数”好 2 岁以上，本结果只能作旁证。")
+        ext_n = None if got["input"].get("input_form") == "extremes_only" else external_check(meta, n_used)
+        caveats.append(("、".join(why) or "没有可用的证据阈值") + "：在训练系列轮流留出的检验里，这种情况下误差没有在每个系列都比“一律猜该系列自身的"
+                       "年龄中位数”好 2 岁以上，按事先定的规则标为旁证（corroborating_only）"
+                       + (f"；{ext_n}，可据此给它权重" if ext_n else "") + "。")
+    if got["input"].get("input_form") == "extremes_only" and external_check(meta, extremes=True):
+        caveats.append("输入只有两端的位点（像是这份样本甲基化最高、最低的位点名单）：" + external_check(meta, extremes=True) + "。")
     if width >= WIDE_INTERVAL:
         caveats.append(f"90% 区间宽达 {width} 岁：这些位点对年龄的信息有限，点估计只能粗看。")
     if not_used:

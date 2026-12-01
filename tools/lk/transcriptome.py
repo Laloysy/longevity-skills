@@ -137,8 +137,17 @@ def _bin_word(label: str) -> Optional[float]:
     return None
 
 
+_RANGE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:-|–|—|to|~)\s*(\d+(?:\.\d+)?)")  # unsigned: '1-100' is a range, not 1 and -100
+_DECIMAL_RANGE = re.compile(r"\d+\.\d+\s*(?:-|–|—|to|~)\s*\d+\.\d+")
+
+
 def _bin_number(label: str) -> Optional[float]:
-    m = re.findall(r"\d+(?:\.\d+)?", label)  # unsigned: '1-100' is a range, not 1 and -100
+    """The number a bin label stands for: the midpoint of a range when the label has one ('1046 genes (5.70-6.49)' is
+    6.1: a count of genes in front of the range is not the level), otherwise the first one or two numbers."""
+    r = _RANGE.search(label)
+    if r:
+        return (float(r.group(1)) + float(r.group(2))) / 2
+    m = re.findall(r"\d+(?:\.\d+)?", label)
     if not m:
         return None
     nums = [float(x) for x in m[:2]]
@@ -151,7 +160,8 @@ def order_bins(labels: List[str]) -> Optional[List[float]]:
     Words decide (highest / top / high / medium / low / lowest / bottom and Chinese equivalents). Labels with only
     numbers are ordered by the bins that carry a word ('Bin 1 (highest)' ... 'Bin 5 (lowest)': smaller number = higher),
     or, when the labels name an expression unit (TPM, FPKM, counts ...), by the number itself. Numbers alone ('Rank
-    1-100', 'Group 2') could run either way and are left unordered."""
+    1-100', 'Group 2') could run either way and are left unordered; ranges with decimals ('0.69-4.69') are value
+    ranges and are ordered by their midpoints."""
     words = [_bin_word(x) for x in labels]
     nums = [_bin_number(x) for x in labels]
     if all(w is not None for w in words) and len(set(words)) == len(words):
@@ -175,7 +185,9 @@ def order_bins(labels: List[str]) -> Optional[List[float]]:
                    if wa is not None and wb is not None):
                 return levels
             return None
-        if all(_LEVEL_UNITS.search(x) for x in labels):
+        # an expression unit in every label, or value ranges with decimals in every label ('(5.70-6.49)'): ranks, group
+        # numbers and counts are whole numbers, so decimal ranges are levels and a larger number is a higher level
+        if all(_LEVEL_UNITS.search(x) for x in labels) or all(_DECIMAL_RANGE.search(x) for x in labels):
             return nums
     return None
 
@@ -499,6 +511,14 @@ def _quantile(cal: Dict[str, float], yhat: float, q: float) -> float:
     return round((lo + hi) / 2, 1)
 
 
+def _present_share(text: Any) -> float:
+    try:
+        a, b = str(text).split("/")
+        return int(a) / max(int(b), 1)
+    except (ValueError, AttributeError):
+        return -1.0
+
+
 def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands: Any = None,
              value_scale: Optional[str] = None) -> Dict[str, Any]:
     meta = models(lib)
@@ -507,6 +527,21 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
             "label_zh": "本库的参考模型：GTEx v10 公开表达数据按组织训练的年龄段模型（不是已发表方法）",
             "provenance": meta.get("provenance"), **lib.stamp()}
     if not tissue:
+        # the tissue is not guessed from the text; but when no tissue's model would give an age for this input (e.g. too
+        # few model genes whatever the tissue), asking for the tissue only leads to an abstention: say so now
+        tries: Dict[str, Any] = {}
+        for k in meta["models"]:  # stops at the first tissue whose model would run
+            tries[k] = estimate(lib, profile, k, bands, value_scale)
+            if tries[k].get("status") in ("ok", "outside_training_range"):
+                break
+        if tries and not any(r.get("status") in ("ok", "outside_training_range") for r in tries.values()):
+            best = max(tries.values(), key=lambda r: _present_share((r.get("input") or {}).get("model_genes_present")))
+            why = best.get("reason_zh") or best.get("message_zh") or best.get("status")
+            cover = (best.get("input") or {}).get("model_genes_present")
+            return {**head, "status": "abstain", "reason": "no_tissue_model_applies",
+                    "input": best.get("input") or {},
+                    "reason_zh": f"不论是哪个组织，本库的模型对这份输入都不给年龄（试了全部 {len(tries)} 个组织模型"
+                                 + (f"，模型基因覆盖最多 {cover}" if cover else "") + f"）：{why}"}
         return {**head, "status": "tissue_needed", "message_zh": "需要宿主给出组织（例如 whole_blood、skin、muscle_skeletal）；引擎不从文字里猜组织。",
                 "tissues": keys}
     if key is None:

@@ -20,6 +20,9 @@ def split_people(text: str) -> List[Tuple[str, str, int]]:
     """(label, body, offset) for every labelled person, in order of appearance; [] when fewer than two are labelled
     or a label is marked twice (the caller then asks for `people`)."""
     marks = panel.person_marks(text) if isinstance(text, str) else []
+    # a mention with nothing under it before the next mark ("A. Sample A  B. Sample B" in a list of choices above the
+    # two sections) is not a section: it does not count as marking that person twice
+    marks = [m for i, m in enumerate(marks) if i + 1 == len(marks) or text[m[1]:marks[i + 1][0]].strip(" \t\r\n*#>-")]
     if len(marks) < 2 or len({panel.label_key(m[2]) for m in marks}) != len(marks):
         return []
     return [(p["label"], p["text"], p["offset"]) for p in panel.split_people(text)]

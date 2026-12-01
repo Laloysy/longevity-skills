@@ -234,7 +234,7 @@ def _hook(lib: Library, compute: bool = True) -> int:
             text = event.get("prompt") or event.get("user_prompt") or "" if isinstance(event, dict) else ""
         except ValueError:
             text = raw
-        if len(text) > assess.MAX_OMICS_TEXT or not assess.has_personal_measurements(text):
+        if len(text) > assess.MAX_OMICS_TEXT or not assess.has_personal_measurements(text, lib):
             # no personal measurements: nothing to compute; which command a plain question needs is the host's call,
             # guided by the skill's description (no keyword routing here)
             return 0
