@@ -614,6 +614,100 @@
     ]
    },
    "summary": "GSE246337 (EPIC v2, 500 people): mean error 15.05 / 11.43 / 9.75 years with 29 / 148 / 596 CpGs used (100 / 500 / 2000 drawn at random), against 18.41 for always guessing the training median; 90% intervals covered 0.964 / 0.978 / 0.996; at the shipped evidence thresholds (656 CpGs, information 12.117) the share labelled estimate is 0.0 / 0.0 / 0.002, and the 1 result(s) labelled estimate have mean error 16.02 years against 25.02 (training median) and 26.0 (the series' own median)"
+  },
+  "end_sites_check": {
+   "form": "the 100 lowest and 100 highest CpGs of one sample, betas rounded to two decimals",
+   "test": "5-fold cross-validation within each series (most favourable case), ridge regression; a model is shipped only if its error is at least 2 years below always guessing the training folds' median age in every series (rule fixed before running)",
+   "series": {
+    "GSE40279": {
+     "what": "Hannum 2013, whole blood, 656 adults 19-101 (450K)",
+     "people": 656,
+     "age_range": [
+      19.0,
+      101.0
+     ],
+     "on_exclusion_list": 0,
+     "whole_450k_array": {
+      "sites_on_array": 462356,
+      "distinct_sites_listed": 26428,
+      "listed_sites": {
+       "mae": 11.23,
+       "median_guess_mae": 11.92,
+       "r": 0.292,
+       "passes": false
+      },
+      "listed_sites_values_and_levels": {
+       "mae": 11.25,
+       "median_guess_mae": 11.92,
+       "r": 0.289,
+       "passes": false
+      }
+     },
+     "27k_probes_only": {
+      "sites_on_array": 24813,
+      "distinct_sites_listed": 3818,
+      "listed_sites": {
+       "mae": 11.6,
+       "median_guess_mae": 11.92,
+       "r": 0.225,
+       "passes": false
+      },
+      "listed_sites_values_and_levels": {
+       "mae": 11.48,
+       "median_guess_mae": 11.92,
+       "r": 0.259,
+       "passes": false
+      }
+     }
+    },
+    "GSE36054": {
+     "what": "Alisch 2012, blood leukocytes, 132 children 1-17 (450K)",
+     "people": 132,
+     "age_range": [
+      1.0,
+      16.91666603088379
+     ],
+     "on_exclusion_list": 0,
+     "whole_450k_array": {
+      "sites_on_array": 462565,
+      "distinct_sites_listed": 3805,
+      "listed_sites": {
+       "mae": 3.08,
+       "median_guess_mae": 2.73,
+       "r": -0.057,
+       "passes": false
+      },
+      "listed_sites_values_and_levels": {
+       "mae": 3.1,
+       "median_guess_mae": 2.73,
+       "r": -0.206,
+       "passes": false
+      }
+     },
+     "27k_probes_only": {
+      "sites_on_array": 24827,
+      "distinct_sites_listed": 1508,
+      "listed_sites": {
+       "mae": 3.11,
+       "median_guess_mae": 2.73,
+       "r": -0.049,
+       "passes": false
+      },
+      "listed_sites_values_and_levels": {
+       "mae": 3.09,
+       "median_guess_mae": 2.73,
+       "r": -0.017,
+       "passes": false
+      }
+     }
+    }
+   },
+   "leak_check": {
+    "exclusion_series": 16,
+    "exclusion_samples": 869
+   },
+   "passes": false,
+   "conclusion": "no model for this form: even within one series the error is not 2 years below guessing the median"
   }
  }
 }

@@ -466,12 +466,37 @@ def extremes_only(values: Dict[str, float]) -> bool:
     return not any(EXTREME_LOW * scale < v < EXTREME_HIGH * scale for v in vals)
 
 
+def end_sites_check(meta: Dict[str, Any]) -> Optional[str]:
+    """The check of the end-sites form on complete arrays (tools/reference/check_dnam_end_sites.py): one sentence with
+    the best within-series result per series, or None when the card has no such check."""
+    chk = (meta.get("model_card") or {}).get("end_sites_check") or {}
+    parts = []
+    for g, s in (chk.get("series") or {}).items():
+        rs = [s[u][k] for u in ("whole_450k_array", "27k_probes_only") if isinstance(s.get(u), dict)
+              for k in ("listed_sites", "listed_sites_values_and_levels") if isinstance(s[u].get(k), dict)]
+        if not rs:
+            continue
+        best = min(rs, key=lambda r: r["mae"] - r["median_guess_mae"])
+        parts.append(f"{g}（{s.get('people')} 人，{s['age_range'][0]:.0f}–{s['age_range'][1]:.0f} 岁）平均误差 {best['mae']} 岁，"
+                     f"猜中位年龄 {best['median_guess_mae']} 岁")
+    if not parts:
+        return None
+    verdict = ("未达到事先定的“比猜中位数好 2 岁”的门槛，所以不出数" if chk.get("passes") is False else "达到事先定的门槛")
+    return ("在完整芯片的公开全血系列上按同样形态检验（每人最低、最高各 100 个位点，全 450K 芯片和只含 27K 芯片位点两种；"
+            "用“哪些位点上榜、数值、两端水平”拟合，在同一系列内交叉验证，这是最有利的情形）：最好的结果为 "
+            + "；".join(parts) + f"，{verdict}。这种形态几乎没有年龄信息：两端的位点大多是终生不变的全甲基化或无甲基化位点，"
+            "两端数值离 0 或 1 有多近主要取决于芯片和数据处理，不是年龄")
+
+
 def external_check(meta: Dict[str, Any], n_used: Optional[int] = None, extremes: bool = False) -> Optional[str]:
     """The external check of single-sample estimates for the closest input form: the end-sites form, or random draws
     whose median number of CpGs used is closest to n_used. One sentence with the numbers, or None."""
     ext = (meta.get("model_card") or {}).get("external_validation") or {}
     single = ext.get("single") or {}
     if extremes:
+        es = end_sites_check(meta)
+        if es:
+            return es
         e = single.get("extreme_100_high_100_low")
         if not e:
             return None
