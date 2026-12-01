@@ -21,6 +21,7 @@ import bisect
 import gzip
 import json
 import math
+import operator
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -422,6 +423,232 @@ def partial_features(levels: Dict[str, float], sub: Dict[str, Any], complete: bo
             return censored(iv, sub)
     iv = rank_bounds(levels) if complete else rank_matched(levels, sub, bounds=True)
     return censored(iv, sub)
+
+
+def partial_intervals(levels: Dict[str, float], sub: Dict[str, Any], complete: bool,
+                      universe: Optional[set] = None) -> Tuple[Dict[str, Tuple[float, float]], Optional[Tuple[float, float]]]:
+    """Percentile interval of each given gene from an order over some genes, and the interval of a gene NOT given when
+    absence itself is informative (None otherwise).
+
+    The same rules as `partial_features`, returning the intervals instead of their expectations: complete orders give
+    rank intervals; a head of the sample's own order (an ordered list or bins whose model genes typically sit in the
+    top of the tissue's order, see `partial_features`) gives 1 - k/|universe| for the k-th listed expressed gene and
+    [0, bottom of the list] for every gene not listed; any other partial order goes through the partial-rank curve."""
+    if universe and not complete:
+        mean = dict(zip(sub["genes"], sub["mean"]))
+        given = [g for g in levels if g in universe]
+        means = sorted(mean[g] for g in given if g in mean)
+        if means and means[len(means) // 2] >= TOP_SHARE and len(given) < 0.5 * len(universe):
+            n_u = len(universe)
+            iv = {g: (1.0 - hi_ * len(given) / n_u, 1.0 - lo_ * len(given) / n_u)
+                  for g, (lo_, hi_) in rank_bounds({g: -levels[g] for g in given}).items()}
+            return iv, (0.0, 1.0 - len(given) / n_u)
+    if complete:
+        return rank_bounds(levels), None
+    return rank_matched(levels, sub, bounds=True), None
+
+
+def counted_intervals(groups: List[Dict[str, Any]], universe: set) -> Optional[Dict[str, Tuple[float, float]]]:
+    """Percentile intervals (among the tissue's expressed genes) from expression groups whose sizes are stated.
+
+    groups: highest first, each {'count': genes in the group, 'genes': the genes listed (all or some of them),
+    'values': {gene: value} or None}; a trailing group may list no genes (e.g. 'N genes not detected'). When every group
+    states its size, the groups pin down where each listed gene sits in the WHOLE sample, however few of its members
+    are listed: group i spans the expressed genes below it up to those plus its own. How many of a group's genes are
+    expressed genes of the tissue is estimated from the listed ones (count x expressed share of the listed); a group
+    that lists none counts as holding none (genes not detected are rarely expressed genes of the tissue). Inside a group
+    that carries values the genes are ordered by value; otherwise a listed gene can sit anywhere in its group's span.
+    None when a group with listed genes does not state its size."""
+    est = []
+    for gr in groups:
+        listed = [g for g in gr.get("genes") or [] if g]
+        cnt = gr.get("count")
+        if listed and (not isinstance(cnt, (int, float)) or cnt < len(listed)):
+            return None
+        est.append(float(cnt) * sum(1 for g in listed if g in universe) / len(listed) if listed else 0.0)
+    total = sum(est)
+    if total <= 0:
+        return None
+    out: Dict[str, Tuple[float, float]] = {}
+    top = total
+    for gr, e in zip(groups, est):
+        bottom = top - e
+        inu = [g for g in (gr.get("genes") or []) if g in universe and g not in out]
+        vals = gr.get("values") or {}
+        if inu and all(g in vals for g in inu):
+            srt = sorted(inu, key=lambda g: -vals[g])
+            step = e / len(srt)
+            for k, g in enumerate(srt):
+                out[g] = (max(0.0, (top - (k + 1) * step) / total), min(1.0, (top - k * step) / total))
+        else:
+            for g in inu:
+                out[g] = (max(0.0, bottom / total), min(1.0, top / total))
+        top = bottom
+    return out
+
+
+def value_intervals(vals: Dict[str, float], m: Dict[str, Any], scale: Optional[str]) -> Tuple[Dict[str, Tuple[float, float]], str, bool]:
+    """Percentile intervals of genes given with values: (intervals, how, complete). Most of the tissue's expressed genes
+    given: their rank among the given genes; fewer, with a stated scale: the value placed on the tissue's typical
+    distribution; fewer without a scale: the partial-rank curve (rank intervals)."""
+    uni = set(m["universe"])
+    inu = {k: v for k, v in vals.items() if k in uni}
+    if len(inu) >= 0.5 * len(m["universe"]):
+        pct, how = _percentiles(inu, m["universe"], m["ref_cdf_log1p_tpm"], None)
+        return {g: (p, p) for g, p in pct.items()}, how, True
+    if scale in ("tpm", "log1p_tpm", "log2_tpm1"):
+        pct, how = _percentiles(inu, m["universe"], m["ref_cdf_log1p_tpm"], scale)
+        return {g: (p, p) for g, p in pct.items()}, how, False
+    return rank_matched(inu, m["full"], bounds=True), ("partial rank: rank among the given genes, mapped to the percentile scale by a "
+                                                       "monotone curve fitted on the model genes present (fewer than half of the "
+                                                       "tissue's expressed genes were given and no value scale)"), False
+
+
+def _tn(lo: float, hi: float, mu: float, s: float) -> Tuple[float, float]:
+    """Mean and variance of N(mu, s^2) cut to [lo, hi]; a point interval is the value itself (variance 0)."""
+    if hi - lo < 1e-9:
+        return lo, 0.0
+    if s <= 1e-9:
+        return min(hi, max(lo, mu)), 0.0
+    a, b = (lo - mu) / s, (hi - mu) / s
+    z = _phi(b) - _phi(a)
+    if z < 1e-10:  # far in a tail of the training distribution: its nearer edge
+        return (lo if a > 0 else hi), 0.0
+    pa, pb = math.exp(-0.5 * a * a) / math.sqrt(2 * math.pi), math.exp(-0.5 * b * b) / math.sqrt(2 * math.pi)
+    m = mu + s * (pa - pb) / z
+    # a and b may be infinite-like but are finite here; guard products of 0 * large
+    v = s * s * (1 + ((a * pa) - (b * pb)) / z - ((pa - pb) / z) ** 2)
+    return min(hi, max(lo, m)), min(max(v, 0.0), (hi - lo) ** 2 / 4)
+
+
+def _solve(A: List[List[float]], rhs: List[List[float]]) -> List[List[float]]:
+    """A x = each of rhs (A symmetric positive definite, small): Gaussian elimination with partial pivoting."""
+    n = len(A)
+    M = [row[:] + [r[i] for r in rhs] for i, row in enumerate(A)]
+    k = len(rhs)
+    for c in range(n):
+        p = max(range(c, n), key=lambda r: abs(M[r][c]))
+        M[c], M[p] = M[p], M[c]
+        piv = M[c][c]
+        if abs(piv) < 1e-12:
+            continue
+        inv = 1.0 / piv
+        rowc = M[c]
+        for r in range(n):
+            if r != c and M[r][c] != 0.0:
+                f = M[r][c] * inv
+                rowr = M[r]
+                for j in range(c, n + k):
+                    rowr[j] -= f * rowc[j]
+    return [[M[i][n + j] / M[i][i] if abs(M[i][i]) > 1e-12 else 0.0 for i in range(n)] for j in range(k)]
+
+
+def fg_read(sub: Dict[str, Any], iv: Dict[str, Tuple[float, float]]) -> Optional[Dict[str, float]]:
+    """The full model on any subset of its genes, each known exactly or only to lie in a percentile interval.
+
+    The model is the age regression on the K model genes, written as a joint Gaussian of the standardised gene
+    features (covariance = low-rank factors W W' + diagonal D, fitted on GTEx training samples) and age (covariances
+    c). For the genes given, the best linear prediction of age is beta' z with beta = (W_o W_o' + D_o + E_o + lam)^-1 c_o:
+    missing genes are not filled in with a mean but predicted from the genes given through the factors, and a gene known
+    only to lie in an interval enters at its expected value with its own error variance E (variance of its training
+    distribution cut to the interval), so coarse genes weigh less. Returns the raw prediction and q, the share of the
+    full model's explained variance that this input keeps (1 = every model gene exact)."""
+    genes, mean, sd, W, D, c = sub["genes"], sub["mean"], sub["sd"], sub["W"], sub["D"], sub["c"]
+    lam = sub.get("lam", 1.0)
+    rows, cols_c, cols_z = [], [], []
+    for i, g in enumerate(genes):
+        got = iv.get(g)
+        if got is None:
+            continue
+        x, e = _tn(got[0], got[1], mean[i], sd[i])
+        s = sd[i] if sd[i] > 1e-9 else 1e-9
+        di = 1.0 / (D[i] + e / (s * s) + lam)
+        rows.append((W[i], di))
+        cols_c.append(c[i])
+        cols_z.append((x - mean[i]) / s)
+    if not rows:
+        return None
+    r = len(W[0]) if W else 0
+    dcz = sum(di * ci * zi for (_, di), ci, zi in zip(rows, cols_c, cols_z))
+    dcc = sum(di * ci * ci for (_, di), ci in zip(rows, cols_c))
+    if r == 0:
+        bz, bc = dcz, dcc
+    else:
+        wcols = [[w[a] for w, _ in rows] for a in range(r)]
+        dws = [[w[a] * di for w, di in rows] for a in range(r)]
+        A = [[0.0] * r for _ in range(r)]
+        for a in range(r):
+            da = dws[a]
+            for b in range(a, r):
+                v = sum(map(operator.mul, da, wcols[b]))
+                A[a][b] = v
+                A[b][a] = v
+            A[a][a] += 1.0
+        u = [sum(map(operator.mul, dws[a], cols_c)) for a in range(r)]
+        t = [sum(map(operator.mul, dws[a], cols_z)) for a in range(r)]
+        xu, xt = _solve(A, [u, t])
+        bz = dcz - sum(p * q for p, q in zip(u, xt))
+        bc = dcc - sum(p * q for p, q in zip(u, xu))
+    full = sub.get("full_explained") or 1.0
+    return {"yhat": sub["c0"] + bz, "q": min(1.0, max(0.0, bc / full)), "genes_used": len(rows)}
+
+
+def fg_latent(sub: Dict[str, Any], read: Dict[str, float]) -> Tuple[float, float]:
+    """Calibrated latent age (mean, sd) of an `fg_read`: mean a + b * yhat from the interval-censored calibration on
+    out-of-fold predictions of complete profiles; the spread grows from the calibration's s (q = 1) towards the
+    spread of age itself (q = 0) in proportion to the explained variance the input lacks."""
+    cal = sub["calibration"]
+    m = cal["a"] + cal["b"] * read["yhat"]
+    vy = sub.get("age_var") or cal["s"] ** 2
+    s2 = cal["s"] ** 2 + (1.0 - read["q"]) * max(vy - cal["s"] ** 2, 0.0)
+    return m, math.sqrt(s2)
+
+
+NB_AGES = [20.5 + i for i in range(60)]  # 1-year grid over the GTEx range 20-79
+
+
+def nb_read(nb: Dict[str, Any], iv: Dict[str, Tuple[float, float]], absent: Optional[Tuple[float, float]]) -> List[float]:
+    """Posterior over NB_AGES from per-gene age likelihoods: each gene's percentile is N(a + b * age, s^2) in the
+    training data; a gene known to lie in [lo, hi] contributes P(lo <= x <= hi | age), so a gene NOT in a head-of-order
+    list (`absent` interval) contributes too. The genes are not independent, so the summed log-likelihood is tempered by
+    tau (fitted on held-out training donors, see the model card) before the GTEx age prior is applied."""
+    ll = [0.0] * len(NB_AGES)
+    for g, a, b, s in zip(nb["genes"], nb["a"], nb["b"], nb["s"]):
+        got = iv.get(g, absent)
+        if got is None:
+            continue
+        lo, hi = got
+        exact = hi - lo < 1e-9
+        for j, age in enumerate(NB_AGES):
+            mu = a + b * age
+            if exact:
+                zz = (lo - mu) / s
+                ll[j] += -0.5 * zz * zz - math.log(s)
+            else:
+                p = (_phi((hi - mu) / s) if hi < 1.0 else 1.0) - (_phi((lo - mu) / s) if lo > 0.0 else 0.0)
+                ll[j] += math.log(max(p, 1e-300))
+    tau = nb["tau"]
+    prior = nb["prior"]  # 6 bands of 10 years
+    lp = [tau * v + math.log(max(prior[min(5, int((age - 20) // 10))], 1e-9)) for v, age in zip(ll, NB_AGES)]
+    top = max(lp)
+    p = [math.exp(v - top) for v in lp]
+    z = sum(p)
+    return [v / z for v in p]
+
+
+def _grid_summary(post: List[float], bands: Optional[List[Tuple[str, int, int]]]) -> Dict[str, Any]:
+    mean = sum(p * a for p, a in zip(post, NB_AGES))
+    sd = math.sqrt(max(sum(p * (a - mean) ** 2 for p, a in zip(post, NB_AGES)), 1e-6))
+    probs = {lab: round(sum(p for p, a in zip(post, NB_AGES) if lo <= a < hi), 3) for lab, lo, hi in continuous_bands(bands)}
+
+    def q(x: float) -> float:
+        acc = 0.0
+        for p, a in zip(post, NB_AGES):
+            acc += p
+            if acc >= x:
+                return a
+        return NB_AGES[-1]
+    return {"probs": probs, "mean": mean, "sd": sd, "interval_90": [round(q(0.05) - 0.5, 1), round(q(0.95) + 0.5, 1)]}
 
 
 def _percentiles(vals: Dict[str, float], universe: List[str], ref_cdf: List[float], scale: Optional[str]) -> Tuple[Dict[str, float], str]:
