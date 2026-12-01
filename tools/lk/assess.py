@@ -770,13 +770,12 @@ def _brief_v2(p: Dict[str, Any], needs: List[str], single: bool = True) -> List[
                          + ("; 80+ is spread over 80-110 by the population age distribution above 80 (training ages were "
                             "top-coded at 80)" if (o.get("p_80_and_over") or 0) >= 0.05 else ""))
         if single and bc.get("15-year"):
-            me = bc.get("mean_error_by_true_age") or {}
             lines.append(f"    check on held-out people ({bc.get('held_out')}, {bc.get('basis')}): the band with the highest "
                          f"probability was right {_pct(bc['15-year']['accuracy'])} of the time with 15-year bands and "
                          f"{_pct(bc['10-year']['accuracy'])} with 10-year bands (one band at random: "
                          f"{_pct(bc['15-year']['chance'])} and {_pct(bc['10-year']['chance'])}). The mean age above is pulled "
-                         f"toward the middle (people under 30 read {abs(me.get('18-29', 0)):g} y too old, people 75 and over "
-                         f"{abs(me.get('75+', 0)):g} y too young), so do not pick a band by where the mean falls. A modest "
+                         "toward the middle, as any estimate from noisy values is; the bin probabilities already allow for "
+                         "that, so do not pick a band by where the mean falls and do not shift the bins for it. A modest "
                          "signal: weigh it with what the rest of the prompt tells you.")
         unseen = [n for n in dict.fromkeys(la.get("not_modelled") or []) if n not in (p.get("unmatched") or [])]
         if unseen:
