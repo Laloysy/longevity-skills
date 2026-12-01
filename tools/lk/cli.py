@@ -7,7 +7,7 @@ import json
 import sys
 from typing import Any, Dict, List, Optional
 
-from . import advise, assess, clinical_v2, cohort, compare, evidence, geo, methods, noise, panel, proteome, reference, routing, series, store, transcriptome
+from . import advise, assess, clinical_v2, cohort, compare, evidence, geo, methods, noise, panel, proteome, reference, series, store, transcriptome
 from .library import Library, LKError, open_library
 from .run import parse_measurement
 from .run import run as run_method
@@ -235,13 +235,8 @@ def _hook(lib: Library, compute: bool = True) -> int:
         except ValueError:
             text = raw
         if len(text) > assess.MAX_OMICS_TEXT or not assess.has_personal_measurements(text):
-            # no personal measurements (at least 3 recognised values or an omics profile): nothing to compute, but a
-            # request the library has a command for (a study's two-group clock comparison, an intervention's evidence or
-            # fit for a described person) gets a one-paragraph hint naming that command; silent otherwise
-            hint = routing.prompt_hint(text) if compute else None
-            if hint:
-                sys.stdout.write(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
-                                                                    "additionalContext": hint}}) + "\n")
+            # no personal measurements: nothing to compute; which command a plain question needs is the host's call,
+            # guided by the skill's description (no keyword routing here)
             return 0
         context = None
         if text and compute:

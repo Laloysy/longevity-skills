@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 
 import pytest  # noqa: E402
 
-from tools.lk import cohort, geo, routing  # noqa: E402
+from tools.lk import cohort, geo  # noqa: E402
 from tools.lk.cli import main  # noqa: E402
 from tools.lk.library import LKError  # noqa: E402
 
@@ -107,52 +107,6 @@ def test_contrast_command_and_mcp_take_group_definitions(tmp_path, capsys):
 
 
 # ------------------------------------------------------------------ prompt hint
-
-def test_hint_for_a_study_comparison_of_a_clock():
-    text = ("We have Horvath clock outputs for 80 blood samples of a GEO series and the sample sheet. Is epigenetic age "
-            "acceleration higher in the smokers than in the never-smokers?")
-    hint = routing.prompt_hint(text)
-    assert hint and "longevity contrast" in hint and "case_where" in hint and "without network" in hint
-    assert routing.prompt_hint("比较 GSE12345 里病例组和对照组的甲基化年龄加速有没有差别").startswith("longevity plugin:")
-
-
-@pytest.mark.parametrize("text", [
-    "My clock stopped at 3 a.m.; how do I reset it?",
-    "Compare the two groups of students by exam average using a t test.",
-    "What is the half-life of carbon-14?",
-    "Write a haiku about autumn.",
-    "The study enrolled 300 patients in each arm; what does an intention-to-treat analysis mean?",
-    "这家公司的现金流和利润为什么不一致？",
-    "I want to eat fast food less often, any tips?",
-    "",
-])
-def test_no_hint_for_other_requests(text):
-    assert routing.prompt_hint(text) is None
-
-
-def test_hint_for_intervention_questions():
-    ev = routing.prompt_hint("Is there randomized evidence that metformin slows ageing in people without diabetes?")
-    assert ev and "longevity evidence" in ev and "longevity advise" not in ev
-    fit = routing.prompt_hint("Would a 5:2 intermittent fast be safe for a 71-year-old woman on warfarin?")
-    assert fit and "longevity advise" in fit
-    assert "longevity advise" in routing.prompt_hint("我妈 68 岁，有糖尿病，适合吃二甲双胍抗衰老吗？")
-
-
-def test_hook_names_the_command_when_there_is_nothing_to_compute(monkeypatch, capsys):
-    prompt = "Two groups of samples in a cohort: is the PhenoAge clock readout lower in the treated group than in controls?"
-    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"prompt": prompt})))
-    assert main(["--library", str(ROOT), "assess", "--hook"]) == 0
-    ctx = json.loads(capsys.readouterr().out)["hookSpecificOutput"]["additionalContext"]
-    assert "longevity contrast" in ctx and "already computed" not in ctx
-    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"prompt": "What is the capital of Peru?"})))
-    assert main(["--library", str(ROOT), "assess", "--hook"]) == 0 and capsys.readouterr().out == ""
-
-
-# ------------------------------------------------------------------ retries on dropped transfers
-
-class _Resp(io.BytesIO):
-    pass
-
 
 def test_dropped_transfers_are_retried_and_leave_no_partial_table(tmp_path, monkeypatch):
     import gzip
