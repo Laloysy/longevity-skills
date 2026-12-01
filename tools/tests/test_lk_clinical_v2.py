@@ -205,3 +205,63 @@ def test_loose_inputs_are_normalised():
     b = cv.survival(LIB, OLD, 66, "male", {"conditions": ["stroke", "diabetes"], "medications": ["insulin"]})
     assert a["status"] == "ok" and a["outputs"] == b["outputs"]
     assert cv.lab_age(LIB, OLD, "F")["outputs"]["sex_used"] == "female"
+
+
+# ---- v1.1: conditional death-time bands, any-band cumulative line, named pair lines ----
+
+def test_if_dies_within_is_conditional_on_death_and_cuts_open_band():
+    r = cv.survival(LIB, YOUNG, 60, "female")
+    o = r["outputs"]
+    cd = o["if_dies_within"]
+    assert cd["horizon_years"] == 20 and set(cd["band_probability"]) == {"0-5", "5-10", "10-15", "15-20"}
+    assert sum(cd["band_probability"].values()) == pytest.approx(1, abs=2e-3)
+    assert cd["p_dies_within"] == pytest.approx(1 - o["survival_probability"]["20"], abs=1e-3)
+    # conditional = unconditional / P(death within 20 y) for a closed band
+    assert cd["band_probability"]["0-5"] == pytest.approx(o["band_probability"]["0-5"] / cd["p_dies_within"], abs=2e-3)
+    # the unconditional open band is dominated by survivors; the conditional one is not
+    assert o["band_probability"]["15+"] > 0.5 > cd["band_probability"]["15-20"]
+    # a higher-risk person: deaths come earlier given they come
+    sick = cv.survival(LIB, OLD, 80, "male")["outputs"]["if_dies_within"]["band_probability"]
+    assert sick["0-5"] > cd["band_probability"]["0-5"]
+    assert cd["check"]["chance"] == 0.25 and "decedents" in cd["check"]["cohort"]
+
+
+def test_if_dies_within_drops_bands_beyond_horizon():
+    c = cv.survival_core(cv.survival_model(LIB), 50, "male", {}, {})["curve"]
+    got = cv.if_dies_within(c, cv.parse_survival_bands("0-10,10-25,25+"))
+    assert set(got["band_probability"]) == {"0-10", "10-20"}
+    assert sum(got["band_probability"].values()) == pytest.approx(1, abs=1e-6)
+
+
+def test_brief_survival_gives_both_readings_and_says_which_is_which():
+    text = "Female, 70 years old. Albumin 3.7 g/dL; Creatinine 1.4 mg/dL; Glucose 128 mg/dL; RDW 15.1 %; HbA1c 6.6 %; MCV 95 fL"
+    b = assess.assess(LIB, {"panel_text": text})["brief"]
+    assert "years until death, all outcomes" in b and "if death comes within 20 y" in b
+    assert "how long someone who died survived" in b and "how long someone will live from now" in b
+    assert "0.4 balanced accuracy" in b   # the weak-signal check is stated, not hidden
+
+
+def test_brief_lab_age_single_person_gives_cumulative_line_and_unseen_items():
+    text = ("Female. Albumin 4.8 g/dL; Creatinine 0.8 mg/dL; Glucose 86 mg/dL; RDW 12.2 %; HbA1c 5.0 %; MCV 87 fL; "
+            "Cystatin C 0.7 mg/L; Zzfoo marker 3.1 nmol/L")
+    out = assess.assess(LIB, {"panel_text": text})
+    b = out["brief"]
+    assert "P(under 25)" in b and "P(a to b) = P(under b) - P(under a)" in b
+    assert "median in" not in b and "densest per year" not in b
+    assert "given but not in this model: Cystatin C" in b
+    assert "not used by any method here" in b and "weigh them yourself" in b
+    la = out["people"][0]["lab_age_v2"]
+    under = dict(assess._under_ages(la))
+    assert under[20] <= under[50] <= under[80] <= 1.0
+
+
+def test_brief_two_people_names_the_likelier_older_one():
+    out = assess.assess(LIB, {"panel_text": PAIR_NO_AGE})
+    b = out["brief"]
+    assert "more likely older: B (P(B older than A) =" in b
+    assert "P(under 25)" not in b, "with two people the pair line is the reading"
+    assert "P is calibrated" in b
+    assert set(out["pair_v2"]["p_older_by_label"]) == {"A", "B"}
+    swapped = PAIR_NO_AGE.replace("Participant A:", "Participant X:").replace("Participant B:", "Participant A:").replace("Participant X:", "Participant B:")
+    sb = assess.assess(LIB, {"panel_text": swapped})["brief"]
+    assert "more likely older: A (P(A older than B) =" in sb

@@ -677,7 +677,7 @@ def _pair_v2(lib: Library, v2_raw: List[Dict[str, Any]], out_people: List[Dict[s
     out = {"method": "lab-age-v2 pairwise", "tier": "library_reference", "status": "ok", "people": [la, lb],
            "p_older_by_label": {la: round(pa, 3), lb: round(1 - pa, 3)},
            "how": "from the two lab age distributions over 18-110 (80 and over spread by the population distribution), "
-                  "taken as independent; ties count half"}
+                  "taken as independent; ties count half", "check": clinical_v2.PAIR_CHECK}
     if _near_half(pa):
         out["near_equal_zh"] = f"两人的化验年龄分布几乎相同，倾向任一方，把握很低（P={round(pa, 3)}）"
     known = [(lab, x["person"].get("age"), i) for i, (lab, x) in enumerate(zip((la, lb), (a, b))) if x["person"].get("age") is not None]
@@ -709,7 +709,30 @@ def _pct(x: Any) -> str:
     return f"{round(float(x) * 100)}%" if isinstance(x, (int, float)) else str(x)
 
 
-def _brief_v2(p: Dict[str, Any], needs: List[str]) -> List[str]:
+def _under_ages(la: Dict[str, Any]) -> List[Tuple[int, float]]:
+    """[(age, P(younger than age))] at the model's 5-year bin edges, from the 18..80(+) distribution."""
+    d = (la.get("distribution") or {})
+    p = d.get("p") or []
+    lo = (d.get("ages") or [18])[0]
+    if not p:
+        return []
+    tot = sum(p) or 1.0
+    edges = [a for a in (d.get("bin_edges") or []) if a > lo]
+    return [(a, sum(p[: a - lo]) / tot) for a in edges]
+
+
+def _bucket(p: float, right_by: Dict[str, float]) -> Tuple[str, float]:
+    """The held-out bucket ("0.7-0.8") holding max(p, 1-p), and its share right."""
+    c = max(p, 1 - p)
+    for k, v in right_by.items():
+        lo, hi = (float(x) for x in k.split("-"))
+        if lo <= c < hi or (hi >= 1.0 and c >= lo):
+            return k, v
+    k = next(iter(right_by))
+    return k, right_by[k]
+
+
+def _brief_v2(p: Dict[str, Any], needs: List[str], single: bool = True) -> List[str]:
     lines = []
     who = f"person {p['label']}" if p.get("label") else "the person"
     la = p.get("lab_age_v2")
@@ -720,12 +743,18 @@ def _brief_v2(p: Dict[str, Any], needs: List[str]) -> List[str]:
                      f"{acc.get('coverage_90')}]: looks like {o['age_estimate']} y (90% interval {o['interval_90'][0]}-"
                      f"{o['interval_90'][1]}, {o['n_values_used']} values); band probabilities "
                      + ", ".join(f"{b} {_pct(v)}" for b, v in o["band_probability"].items())
-                     + f"; most likely band {o.get('most_likely_band')} (highest probability), median in {o.get('median_band')}"
-                     + (f", densest per year of band width {o['densest_band_per_year']}" if o.get("densest_band_per_year") not in
-                        (None, o.get("most_likely_band")) else "")
+                     + f"; most likely band {o.get('most_likely_band')} (highest probability)"
                      + (f"; {o['bands_note']}" if o.get("bands_note") else "")
                      + (f"; P(80 or over) {_pct(o['p_80_and_over'])}: above 80 spread by the population age distribution "
                         "(training ages were top-coded at 80)" if (o.get("p_80_and_over") or 0) >= 0.05 else ""))
+        cum = _under_ages(la) if single else []   # with two people the pair line is the reading
+        if cum:
+            lines.append("    for any other age band (the model's own 5-year resolution): "
+                         + ", ".join(f"P(under {a}) {_pct(v)}" for a, v in cum)
+                         + "; P(a to b) = P(under b) - P(under a)")
+        unseen = [n for n in dict.fromkeys(la.get("not_modelled") or []) if n not in (p.get("unmatched") or [])]
+        if unseen:
+            lines.append(f"    given but not in this model: {', '.join(unseen)} (it did not see them; weigh them yourself)")
     elif la and la.get("status") == "abstained":
         lines.append(f"  - lab age v2: not estimated ({la.get('reason_zh')})")
     elif la and la.get("status") == "input_problem":
@@ -738,8 +767,20 @@ def _brief_v2(p: Dict[str, Any], needs: List[str]) -> List[str]:
                      f"{NOT_CN_VALIDATED}; held-out C index {((mc.get('held_out_c_index') or {}).get('v2_full'))}]: alive in 5/10/15/20 y "
                      + "/".join(_pct(o["survival_probability"][k]) for k in ("5", "10", "15", "20"))
                      + " (same age and sex average " + "/".join(_pct(o["population_survival_same_age_sex"][k]) for k in ("5", "10", "15", "20")) + ")")
-        lines.append("    years until death: " + ", ".join(f"{b} {_pct(v)} ({sv['outputs']['likelihood_ratio'][b]} times the same-age, same-sex average)"
-                                                      for b, v in o["band_probability"].items()))
+        lines.append("    years until death, all outcomes (an open last band also holds everyone still alive then): "
+                     + ", ".join(f"{b} {_pct(v)} ({o['likelihood_ratio'][b]} times the same-age, same-sex average)"
+                                 for b, v in o["band_probability"].items()))
+        cd = o.get("if_dies_within") or {}
+        if cd.get("band_probability"):
+            chk = cd.get("check") or {}
+            lines.append(f"    if death comes within {cd['horizon_years']:g} y (P {_pct(cd['p_dies_within'])}), when: "
+                         + ", ".join(f"{b} {_pct(v)} (same-age, same-sex {_pct(cd['population_band_probability'][b])})"
+                                     for b, v in cd["band_probability"].items())
+                         + ". Use this line when death is taken as given (how long someone who died survived; if it happens, "
+                           "when); the line above for how long someone will live from now. Weak signal: on "
+                         + f"{chk.get('cohort', 'held-out decedents')} its highest band was right for "
+                         + f"{chk.get('balanced_accuracy_of_highest_band')} balanced accuracy over {chk.get('bands')} "
+                         + f"(chance {chk.get('chance')}); weigh it with history and medicines the model did not see.")
         if (o.get("bands_total_probability") or 1) < 0.995:
             lines.append(f"    the bands cover {_pct(o['bands_total_probability'])} of the survival distribution; the rest lies outside them")
         used = sv.get("background_used") or {}
@@ -901,7 +942,7 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
             if ref.get("band_probabilities"):
                 line += "; band probabilities " + ", ".join(f"{b} {round(pr * 100)}%" for b, pr in ref["band_probabilities"].items())
             body.append(line)
-        body.extend(_brief_v2(p, needs))
+        body.extend(_brief_v2(p, needs, single=len(result["people"]) == 1))
         for c in p.get("conflicts") or []:
             body.append(f"  - {c['item']} appears with different values ({'; '.join(c['values'][:4])}): not used by any method")
         for q in p.get("problems") or []:
@@ -911,8 +952,8 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
             lines.append(f"{who}{(' (' + known + ')') if known else ''}, {p['values_read']} values read:")
             lines.extend(body)
             if p["unmatched"]:
-                lines.append(f"  - not used by any method: {', '.join(p['unmatched'][:8])} (if a name is just spelled differently, "
-                             f"map it with name_map)")
+                lines.append(f"  - not used by any method here: {', '.join(p['unmatched'][:8])} (that is not a sign they carry no "
+                             f"information: weigh them yourself; if a name is just spelled differently, map it with name_map)")
     pair = result.get("pair")
     if pair and pair.get("readouts"):
         ro = pair["readouts"]
@@ -945,13 +986,19 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
             needs.append(f"two-person comparison not computed: {pv.get('reason')}")
         elif pv.get("p_older_by_label"):
             p = pv["p_older_by_label"][la]
-            lines.append(f"Two people compared [lab age v2]: " + (
-                f"P({la} looks older than {lb}) = {p}." if not _near_half(p) else
-                f"the two look almost the same, leaning to either one with very low confidence (P({la} looks older than {lb}) = {p})."))
+            ck = pv.get("check") or {}
+            rb = ck.get("right_by_P_21_items") or {}
+            w, pw = _likelier(pv["p_older_by_label"])
+            lines.append(f"Two people compared [lab age v2; probabilities keyed by the labels as written]: " + (
+                f"more likely older: {w} (P({w} older than {lb if w == la else la}) = {pw})." if w and not _near_half(p) else
+                f"the two look almost the same, leaning to either one with very low confidence (P({la} looks older than {lb}) = {p}).")
+                + (f" Held-out check ({ck.get('held_out')}, 21 items kept at random): P is calibrated; at P {_bucket(p, rb)[0]} the "
+                   f"person it favours was the older one {round(_bucket(p, rb)[1] * 100)}% of the time." if rb else ""))
             ka = pv.get("known_age")
             if ka:
-                lines.append(f"  - {ka['person']}'s age is given ({ka['age']:g}); {ka['other']}'s is not: P({ka['other']}'s labs look "
-                             f"older than {ka['age']:g}) = {ka['p_older_by_label'][ka['other']]}.")
+                kp = ka['p_older_by_label'][ka['other']]
+                lines.append(f"  - {ka['person']}'s age is given ({ka['age']:g}); {ka['other']}'s is not: more likely older: "
+                             f"{ka['other'] if kp > 0.5 else ka['person']} (P({ka['other']}'s labs look older than {ka['age']:g}) = {kp}).")
         elif pv.get("p_survives_longer_from_now_by_label"):
             lines.extend(_survival_pair_lines(pv, result["people"]))
     for m in result.get("methylation") or []:
