@@ -15,7 +15,7 @@ from . import aliases
 from .library import Library
 
 _NUM = r"[-+]?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?![\d,])|[-+]?\d+(?:[.,]\d+)?"
-_UNIT = r"(?:[A-Za-zµμ%/^*×·0-9.\-⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:\s?(?:cells|million|thousand)[A-Za-zµμ/^0-9]*)?(?:/[A-Za-zµμ0-9.^]+)?|%|‰|㎡|毫米汞柱|公斤|千克|厘米|斤|米)"
+_UNIT = r"(?:mm\s?Hg\b|cm\s?H2O\b|[A-Za-zµμ%/^*×·0-9.\-⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:\s?(?:cells|million|thousand)[A-Za-zµμ/^0-9]*)?(?:/[A-Za-zµμ0-9.^]+)?|%|‰|㎡|毫米汞柱|公斤|千克|厘米|斤|米)"
 # what may follow a value and its unit on the same line: a separator, the end, a flag, a reference range or the next item
 _AFTER = r"(?=\s*(?:[;,，；\n]|$)|\s+(?:[↑↓]|[HL]\b|[(（]?\s*[<>≤≥]?\s*\d+(?:\.\d+)?\s*[-–~～]\s*\d+(?:\.\d+)?)|\s+(?=[^\s\d.,;:+-]))"
 # "Albumin (g/dL) 4.90"  /  "白细胞计数(WBC) 6.2 10^9/L": the bracket holds a unit or the item's abbreviation
@@ -229,9 +229,14 @@ def split_people(text: str) -> List[Dict[str, Any]]:
     out: Dict[str, Dict[str, Any]] = {}
     for i, (a, b, lab, note) in enumerate(marks):
         end = marks[i + 1][0] if i + 1 < len(marks) else len(text)
-        entry = out.setdefault(label_key(lab), {"label": lab, "parts": [], "offset": a})
+        entry = out.setdefault(label_key(lab), {"label": lab, "parts": [], "offset": a, "first_body": None})
         entry["parts"].append((note + "\n" if note else "") + text[b:end])
-    return [{"label": e["label"], "text": "\n".join(e["parts"]), "offset": e["offset"]} for e in out.values()]
+        if entry["first_body"] is None and (note + text[b:end]).strip():
+            entry["first_body"] = a
+    # order: where each person's own text first starts, so a passing mention with nothing under it ("... Participant B" at
+    # the end of a line above both people) does not put B first
+    entries = sorted(out.values(), key=lambda e: e["first_body"] if e["first_body"] is not None else e["offset"])
+    return [{"label": e["label"], "text": "\n".join(e["parts"]), "offset": e["offset"]} for e in entries]
 
 
 _split_people = split_people  # older name

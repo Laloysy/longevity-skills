@@ -348,7 +348,11 @@ def collect_measurements(rows: Sequence[Dict[str, str]], manifest: Dict[str, Any
         if key in out.values and not math.isclose(out.values[key], value, rel_tol=1e-9, abs_tol=1e-12):
             out.problems.append(Problem(key, label, "duplicate", f"{label} 出现了两次，数值不同（{_fmt(out.values[key])} 和 {_fmt(value)}）。请只保留一次。"))
             continue
-        problem = range_problem(spec, value, shown, raw=number if factor == 1.0 else None)
+        # a wider plausible range applies when the unit is written out: it rules out a value read in the wrong unit, so
+        # only the bounds of what the body can show remain (lymphocytes 4.5 % in an acute illness)
+        stated = normalize_unit(unit_text) and spec.get("range_unit_stated")
+        problem = range_problem({**spec, "range": spec["range_unit_stated"]} if stated else spec, value, shown,
+                                raw=number if factor == 1.0 else None)
         if problem:
             out.problems.append(problem)
             continue

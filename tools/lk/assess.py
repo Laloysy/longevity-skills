@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from . import aliases, clinical_v2, compare, dnam_age, panel, proteome, reference, store, transcriptome
 from .library import Library, LKError
@@ -744,8 +744,9 @@ def _brief_v2(p: Dict[str, Any], needs: List[str]) -> List[str]:
             lines.append(f"    the bands cover {_pct(o['bands_total_probability'])} of the survival distribution; the rest lies outside them")
         used = sv.get("background_used") or {}
         if not used:
-            needs.append(f"{who}: history, medicines and smoking were not given and were inferred from the labs; to use them call "
-                         "assess with background {conditions, medications, smoking, self_rated_health, activity_limited}")
+            needs.append(f"{who}: survival v2 did not use any history, medicines or smoking (it does not read them from free "
+                         "text; it took the average for the same age, sex and labs); if the prompt states them, call assess with "
+                         "background {conditions, medications, smoking, self_rated_health, activity_limited}")
         for k in ("conditions", "medications"):
             if k in used:
                 lines.append(f"    {k}: {used[k]}")
@@ -952,9 +953,7 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
                 lines.append(f"  - {ka['person']}'s age is given ({ka['age']:g}); {ka['other']}'s is not: P({ka['other']}'s labs look "
                              f"older than {ka['age']:g}) = {ka['p_older_by_label'][ka['other']]}.")
         elif pv.get("p_survives_longer_from_now_by_label"):
-            lines.append(f"Two people compared [survival v2, from both survival curves]: P({la} survives longer from now) = "
-                         f"{pv['p_survives_longer_from_now_by_label'][la]}; P({la} dies at an older age than {lb}) = "
-                         f"{pv['p_dies_at_older_age_by_label'][la]}.")
+            lines.extend(_survival_pair_lines(pv, result["people"]))
     for m in result.get("methylation") or []:
         who = f"Methylation sample {m['label']}" if m.get("label") else "Methylation sample"
         inp = m.get("input") or {}
@@ -997,6 +996,48 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
                    "call is still needed, make it. Then weigh the results with what the tools did not see (history, medicines, "
                    "pregnancy), say which result you relied on and its source, and say so if you set a result aside.")
     return "\n".join(out)
+
+
+def _likelier(probs: Dict[str, float]) -> Tuple[Optional[str], float]:
+    """(label with the higher probability, its probability); (None, p) when the two are within 0.01 of a half."""
+    lab = max(probs, key=probs.get)
+    return (None if _near_half(probs[lab]) else lab), probs[lab]
+
+
+def _survival_pair_lines(pv: Dict[str, Any], people: List[Dict[str, Any]]) -> List[str]:
+    """Two-person survival in words that name the person, one line per question it answers.
+
+    Two different quantities: time from now until death (who survives longer after this examination) and age at death
+    (who reaches the older age). With different ages they can point to different people; the line says which question
+    each one answers, so neither is read as the other (an older person may reach an older age yet die sooner)."""
+    la, lb = pv.get("people") or ["A", "B"]
+    now, old = pv["p_survives_longer_from_now_by_label"], pv["p_dies_at_older_age_by_label"]
+    w_now, p_now = _likelier(now)
+    w_old, p_old = _likelier(old)
+    out = ["Two people compared [survival v2, from both survival curves; probabilities keyed by the labels as written]:"]
+    out.append("  - survival time from now (who lives longer after this examination, who is the less likely to die first): "
+               + (f"{w_now} more likely, P({w_now} survives longer than {lb if w_now == la else la}) = {p_now}"
+                  if w_now else f"almost even, leaning to either with very low confidence (P({la} survives longer) = {now[la]})"))
+    out.append("  - age at death (who reaches the older age; the person who is older now starts ahead): "
+               + (f"{w_old} more likely, P({w_old} dies at an older age than {lb if w_old == la else la}) = {p_old}"
+                  if w_old else f"almost even (P({la} dies at an older age) = {old[la]})"))
+    if w_now and w_old and w_now != w_old:
+        out.append("  - these two point to different people because the ages differ: a question about time after the examination, "
+                   "death within some years or remaining life is answered by the first; one about lifespan or age at death by "
+                   "the second")
+    risk = {}
+    for p in people:
+        r = next((x for x in p.get("published") or [] if x.get("method") == "accelerated-biological-aging-risk"
+                  and x.get("status") == "ok"), None)
+        if r and (r.get("readouts") or {}).get("mortality_10y_pct"):
+            risk[str(p["label"])] = r["readouts"]["mortality_10y_pct"]["value"]
+    if w_now and len(risk) == 2 and set(risk) == {la, lb} and risk[la] != risk[lb]:
+        lower = min(risk, key=risk.get)
+        if lower != w_now:
+            out.append(f"  - PhenoAge's 10-year mortality (9 labs and age only) is lower for {lower}, the opposite direction: "
+                       "survival v2 also uses body measures, blood pressure, more labs and any background given; say which "
+                       "you followed and why")
+    return out
 
 
 def _near_half(p: Any) -> bool:

@@ -37,7 +37,7 @@ EXTRA_UNITS: Dict[str, Dict[str, float]] = {
     "alt": {"ukat/l": 60}, "ast": {"ukat/l": 60}, "ggt": {"ukat/l": 60}, "alkaline_phosphatase": {"ukat/l": 60}, "ldh": {"ukat/l": 60},
     "vitamin_b12": {"pmol/l": 1, "pg/ml": 0.738, "ng/l": 0.738},
     "mpv": {"fl": 1},
-    "sbp": {"mmhg": 1}, "dbp": {"mmhg": 1},
+    "sbp": {"mmhg": 1, "kpa": 7.50062}, "dbp": {"mmhg": 1, "kpa": 7.50062},
     "pulse": {"/min": 1, "bpm": 1, "beats/min": 1, "次/分": 1, "min-1": 1},
     "crp": {"mg/l": 1, "mg/dl": 10},
 }

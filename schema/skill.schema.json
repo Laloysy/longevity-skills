@@ -568,6 +568,15 @@
             "type": "number"
           }
         },
+        "range_unit_stated": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          },
+          "description": "Plausible range used instead of range when the row states its unit: range also guards against a value read in the wrong unit, which a written unit rules out."
+        },
         "unit_required": {
           "type": "boolean",
           "description": "A row named by a label or alias must state its unit. Use when a common wrong unit still lands inside range (CRP mg/L vs mg/dL)."
