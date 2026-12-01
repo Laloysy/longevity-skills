@@ -127,6 +127,24 @@ _NOT_CHRONOLOGICAL = re.compile(r"gestation|onset|diagnos|death|menopause|menarc
                                 r"maternal|paternal|parent|passage|culture|storage|post[- ]?mortem|pmi", re.I)
 
 
+def resolve_field(samples: Samples, field: str) -> str:
+    """The annotation key a caller's field name refers to. Accepts the key itself in any case, and the column or line
+    it came from: 'Characteristics[age]', 'Characteristics [Age]', 'FactorValue [disease state]',
+    '!Sample_characteristics_ch1 age', 'age:'. Raises ValueError naming the fields when nothing matches."""
+    known = {f for e in samples.values() for f in e["fields"]}
+    raw = re.sub(r"\s+", " ", str(field)).strip().lower()
+    cands = [raw]
+    m = re.match(r"^(?:characteristics|factor ?value|comment)\s*\[\s*(.+?)\s*\]$", raw)
+    if m:
+        cands.append(m.group(1))
+    cands.append(re.sub(r"^!?sample_characteristics(?:_ch\d+)?\s*[:=]?\s*", "", raw))
+    cands.append(raw.rstrip(":").strip())
+    for c in cands:
+        if c in known:
+            return c
+    raise ValueError(f"no annotation field {field!r}; fields: {', '.join(sorted(known))}")
+
+
 def ages_from(samples: Samples, field: Optional[str] = None) -> Dict[str, Any]:
     """{field, ages: {sample: years}, guessed}. With no field given, the best 'age' annotation is guessed."""
     guessed = field is None
@@ -140,6 +158,8 @@ def ages_from(samples: Samples, field: Optional[str] = None) -> Dict[str, Any]:
             if score[0] > best[0] or (score[0] == best[0] and score[1] > best[1]):
                 best = score  # type: ignore[assignment]
         field = best[2] or None
+    else:
+        field = resolve_field(samples, field)
     ages: Dict[str, float] = {}
     if field:
         for s, entry in samples.items():
@@ -161,6 +181,8 @@ def subjects_from(samples: Samples, field: Optional[str] = None) -> Dict[str, An
             if _SUBJECT.match(row["field"]) and 1 < row["distinct"] < row["samples"]:
                 field = row["field"]
                 break
+    else:
+        field = resolve_field(samples, field)
     subjects = {s: e["fields"][field.lower()] for s, e in samples.items() if field and e["fields"].get(field.lower())} if field else {}
     return {"field": field, "subjects": subjects, "guessed": guessed}
 

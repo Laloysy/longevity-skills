@@ -334,11 +334,19 @@ def contrast_from_payload(lib: Any, payload: Dict[str, Any]) -> Dict[str, Any]:
                       "bad_input", 3)
     ages = payload.get("ages")
     if ages is None and samples:
-        got = geo.ages_from(samples, payload.get("age_field"))
+        try:
+            got = geo.ages_from(samples, payload.get("age_field"))
+        except ValueError as exc:
+            raise LKError(f"age_field: {exc}", "bad_input", 3) from exc
+        if payload.get("age_field") and not got["ages"]:
+            raise LKError(f"age_field {payload['age_field']!r} holds no readable ages (years, months, weeks or days)", "bad_input", 3)
         ages, chosen["age_field"] = got["ages"], {"field": got["field"], "guessed": got["guessed"], "samples_with_age": len(got["ages"])}
     subjects = payload.get("subjects")
     if subjects is None and samples:
-        got = geo.subjects_from(samples, payload.get("subject_field"))
+        try:
+            got = geo.subjects_from(samples, payload.get("subject_field"))
+        except ValueError as exc:
+            raise LKError(f"subject_field: {exc}", "bad_input", 3) from exc
         subjects, chosen["subject_field"] = got["subjects"], {"field": got["field"], "guessed": got["guessed"]}
     alpha = payload.get("alpha")
     if alpha is None:
@@ -372,11 +380,17 @@ def select_samples(samples: Dict[str, Dict[str, Any]], where: Any, exclude: Any 
     def cell(entry: Dict[str, Any], field: str) -> str:
         return _norm(entry.get(field, "") if field in ("title", "source") else entry["fields"].get(field, ""))
 
-    want, drop = parse(where, "case_where/control_where"), parse(exclude, "exclude_where")
-    known = {f for e in samples.values() for f in e["fields"]} | {"title", "source"}
-    unknown = [f for f in list(want) + list(drop) if f not in known]
-    if unknown:
-        raise LKError(f"no annotation field {', '.join(map(repr, unknown))}; fields: {', '.join(sorted(known))}", "bad_input", 3)
+    from . import geo
+
+    def key(f: str) -> str:
+        if f in ("title", "source"):
+            return f
+        try:
+            return geo.resolve_field(samples, f)
+        except ValueError as exc:
+            raise LKError(f"{exc} (or title, source)", "bad_input", 3) from exc
+    want = {key(f): v for f, v in parse(where, "case_where/control_where").items()}
+    drop = {key(f): v for f, v in parse(exclude, "exclude_where").items()}
     ids = [s for s, e in samples.items() if all(cell(e, f) in vals for f, vals in want.items())
            and not any(cell(e, f) in vals for f, vals in drop.items())]
     return ids, {"include": want, **({"exclude": drop} if drop else {})}

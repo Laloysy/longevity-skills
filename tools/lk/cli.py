@@ -557,7 +557,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             if a.annotations:
                 text = open(a.annotations, encoding="utf-8", errors="replace").read()
                 samples = geo.parse_sdrf(text) if text.lstrip().startswith("Source Name") else geo.parse_series_matrix_header(text)
-                ages = geo.ages_from(samples, a.age_field)["ages"]
+                try:
+                    ages = geo.ages_from(samples, a.age_field)["ages"]
+                except ValueError as exc:
+                    raise LKError(f"--age-field: {exc}", "bad_input", 3) from exc
                 field = (a.sex_field or next((f for f in ("sex", "gender") if any(f in e["fields"] for e in samples.values())), "")).lower()
                 sexes = {s_: e["fields"][field] for s_, e in samples.items() if field and e["fields"].get(field)}
             out = series.series_clocks(lib, a.betas, a.out, [c for c in (a.clocks or "").split(",") if c.strip()] or None, ages, sexes)

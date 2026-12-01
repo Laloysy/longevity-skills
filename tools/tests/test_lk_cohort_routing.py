@@ -57,6 +57,24 @@ def test_groups_defined_by_annotation_values(tmp_path):
         cohort.contrast_from_payload(lib, {"values": _values(), "case_where": {"status": "patient"}, "control_where": {"status": "healthy"}})
 
 
+def test_field_names_written_as_columns_are_understood(tmp_path):
+    ann = tmp_path / "ann.sdrf.txt"
+    ann.write_text(SDRF)
+    from tools.lk.library import open_library
+    lib = open_library(str(ROOT))
+    base = {"values": _values(), "annotations_file": str(ann), "measure": "age",
+            "case_where": {"Characteristics[status]": "patient"}, "control_where": {"status": "healthy"}}
+    out = cohort.contrast_from_payload(lib, {**base, "age_field": "Characteristics [Age]"})
+    assert out["method"] == "age_adjusted" and out["chosen"]["age_field"]["samples_with_age"] == 12
+    samples = geo.parse_sdrf(SDRF)
+    assert geo.resolve_field(samples, "!Sample_characteristics_ch1 status") == "status"
+    assert geo.resolve_field(samples, "age:") == "age"
+    with pytest.raises(LKError):   # a chosen field that is not there is an error, never a silent unadjusted test
+        cohort.contrast_from_payload(lib, {**base, "age_field": "age at visit"})
+    with pytest.raises(LKError):   # a chosen field without one readable age is an error too
+        cohort.contrast_from_payload(lib, {**base, "age_field": "status"})
+
+
 def test_annotations_list_every_value_of_a_categorical_field(tmp_path, capsys):
     ann = tmp_path / "ann.sdrf.txt"
     ann.write_text(SDRF)
