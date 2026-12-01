@@ -1,0 +1,279 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "phenoage-eight-component",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "cohort",
+  "domains": [
+    "临床年龄与可穿戴"
+  ],
+  "topic": [
+    "biological_age",
+    "organ_aging"
+  ],
+  "blurb_zh": "八项常规血检与实足年龄计算不含 CRP 的重拟合表型年龄。",
+  "intents": [
+    "biological_age",
+    "lab_meaning"
+  ],
+  "triage": {
+    "reason_zh": "补表 S2(a) 公布无 CRP 重拟合八项 PhenoAge 的完整权重和年龄转换参数，可计算个人读数；预印本保留待验证。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.64898/2026.10.15.26365671",
+    "title": "Blood-based PhenoAge may reflect disease burden rather than biological aging in cancer",
+    "title_zh": "癌症患者的血液表型年龄可能反映疾病负担而非生物衰老",
+    "journal": "medRxiv",
+    "year": 2026,
+    "authors": "Simhal 等",
+    "article_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13738914/",
+    "supplements": [
+      {
+        "label": "补充表 S1–S3（S2 为计算参数）",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13738914/bin/media-1.pdf"
+      }
+    ],
+    "code_url": "https://github.com/aksimhal/phenoage",
+    "card_notes": [
+      "预印本，未经同行评审；尚无可复现的个人输入—输出示例。",
+      "采用补表 S2(a) 八项重拟合列；不同于删除 CRP 项的原始九项版。",
+      "作者代码链接核查时返回 404；转换步骤参考其引用的 BioAge，参数全部取自 S2(a)。"
+    ],
+    "summary_zh": "这项研究在接受原发肿瘤切除的人群中发现，血液表型年龄与癌症结局的关联可能主要反映疾病负担，而不能据此确定生物衰老。个人报告只计算不含 C 反应蛋白的八项版表型年龄及其与实足年龄的差，不估计个人癌症预后或衰老速度。",
+    "summary_status": "draft"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--biomarkers",
+    "measurements_header": [
+      "marker",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true,
+    "targets_flag": "--targets",
+    "levers_json": true
+  },
+  "inputs_status": "draft",
+  "inputs": [
+    {
+      "key": "albumin_g_l",
+      "label_zh": "白蛋白",
+      "aliases": [
+        "albumin_gl",
+        "albumin",
+        "ALB",
+        "血清白蛋白",
+        "白蛋白(ALB)"
+      ],
+      "unit": "g/L",
+      "accept": {
+        "g/dL": 10
+      },
+      "range": [
+        5,
+        65
+      ],
+      "required": true,
+      "from": "measurements",
+      "unit_required": true
+    },
+    {
+      "key": "creatinine_umol_l",
+      "label_zh": "肌酐",
+      "aliases": [
+        "creatinine_umol",
+        "creatinine",
+        "CREA",
+        "Cr",
+        "Scr",
+        "血肌酐",
+        "肌酐(CREA)"
+      ],
+      "unit": "umol/L",
+      "accept": {
+        "mg/dL": 88.4
+      },
+      "molar_mass": 113.12,
+      "range": [
+        5,
+        2500
+      ],
+      "required": true,
+      "from": "measurements",
+      "unit_required": true
+    },
+    {
+      "key": "glucose_mmol_l",
+      "label_zh": "血糖",
+      "aliases": [
+        "glucose",
+        "GLU",
+        "FPG",
+        "葡萄糖",
+        "空腹血糖",
+        "空腹葡萄糖",
+        "fasting glucose",
+        "空腹血葡萄糖",
+        "FBG"
+      ],
+      "unit": "mmol/L",
+      "accept": {
+        "mg/dL": 0.0555
+      },
+      "molar_mass": 180.16,
+      "range": [
+        0.5,
+        60
+      ],
+      "required": true,
+      "from": "measurements",
+      "unit_required": true
+    },
+    {
+      "key": "lymphocyte_pct",
+      "label_zh": "淋巴细胞百分比",
+      "aliases": [
+        "lymph%",
+        "lymphocyte %",
+        "LYM%",
+        "LY%",
+        "淋巴细胞%",
+        "淋巴细胞比率",
+        "Lymphocyte percentage"
+      ],
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "这里要淋巴细胞百分比（%），不是淋巴细胞绝对计数（×10⁹/L）。",
+      "unit_required": true
+    },
+    {
+      "key": "mcv_fl",
+      "label_zh": "平均红细胞体积",
+      "aliases": [
+        "mcv",
+        "MCV(平均红细胞体积)",
+        "30428-7",
+        "Mean corpuscular volume"
+      ],
+      "unit": "fL",
+      "range": [
+        40,
+        160
+      ],
+      "required": true,
+      "from": "measurements"
+    },
+    {
+      "key": "rdw_pct",
+      "label_zh": "红细胞分布宽度",
+      "aliases": [
+        "rdw",
+        "RDW-CV",
+        "红细胞分布宽度-CV",
+        "红细胞体积分布宽度",
+        "红细胞体积分布宽度-CV",
+        "红细胞分布宽度-变异系数",
+        "30385-9",
+        "Red cell distribution width"
+      ],
+      "unit": "%",
+      "range": [
+        5,
+        40
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "化验单上常同时有 RDW-CV（%）和 RDW-SD（fL），这里要 RDW-CV。",
+      "unit_required": true
+    },
+    {
+      "key": "alp_u_l",
+      "label_zh": "碱性磷酸酶",
+      "aliases": [
+        "alp",
+        "AKP",
+        "alkaline phosphatase"
+      ],
+      "unit": "U/L",
+      "accept": {
+        "ukat/L": 60
+      },
+      "range": [
+        5,
+        5000
+      ],
+      "required": true,
+      "from": "measurements"
+    },
+    {
+      "key": "wbc_10e3_ul",
+      "label_zh": "白细胞",
+      "aliases": [
+        "wbc",
+        "白细胞计数",
+        "白细胞数",
+        "leukocytes",
+        "White blood cell count"
+      ],
+      "unit": "10^3/uL",
+      "accept": {
+        "10^9/L": 1
+      },
+      "range": [
+        0.1,
+        200
+      ],
+      "required": true,
+      "from": "measurements"
+    },
+    {
+      "key": "age",
+      "label_zh": "实足年龄",
+      "unit": "a",
+      "range": [
+        18,
+        110
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--age"
+    },
+    {
+      "key": "sex",
+      "label_zh": "性别",
+      "from": "profile",
+      "flag": "--sex",
+      "required": false,
+      "note_zh": "仅供个人助手传入上下文，不进入八项版公式。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "phenoage",
+      "label_zh": "八项版表型年龄",
+      "unit": "a"
+    },
+    {
+      "key": "phenoage_advance",
+      "label_zh": "八项版表型年龄减实足年龄",
+      "unit": "a"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "gap_zh": "预印本，未经同行评审。已读取全文（包括 Methods）、图 1–2、Supplement 1 全部补表 S1–S3；S2(a) 参数齐全，但未印出同一个人的完整化验、年龄与对应计算结果。S1 的各项中位数不属于同一个人，不能复现其中位表型年龄。作者 aksimhal/phenoage 仓库返回 404；引用的 BioAge 源码提供转换过程而非本八项重拟合模型的个人示例。测试核对参数抄录、公式恒等关系及输入输出接口，不宣称复现论文算例。"
+  }
+}
