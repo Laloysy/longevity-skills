@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 136,
+  "reference_covered": 192,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -11,24 +11,26 @@
     {
       "topic": "physical_activity",
       "label_zh": "运动与体力活动",
-      "background_rows": 195,
+      "background_rows": 211,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 9,
+          "papers": 11,
           "skills": [
             "accelerometry-mortality-dose-response",
             "age-stratified-step-range",
             "daily-steps-health-lookup",
+            "friend-treadmill-vo2-percentiles",
             "ipaq-activity-score",
             "modifiable-risk-factor-score",
             "nonoccupational-activity-risk",
             "one-minute-heart-rate-recovery",
+            "protein-ret-breakpoint",
             "sedentary-dose-response",
             "senior-fitness-independence"
           ],
-          "latest": "2026-11-29",
+          "latest": "2026-11-30",
           "reference": 7,
           "covered": 1,
           "missing": [
@@ -256,7 +258,7 @@
           "skills": [],
           "latest": null,
           "reference": 4,
-          "covered": 0,
+          "covered": 1,
           "missing": [
             {
               "id": "physical-activity-reference-data-china-fitness-standard-2023",
@@ -267,18 +269,6 @@
               "covered": false,
               "by": [],
               "doi": []
-            },
-            {
-              "id": "physical-activity-reference-data-compendium-2024-adult",
-              "item": "2024 Adult Compendium of Physical Activities",
-              "item_zh": "2024年成人身体活动能量消耗汇编（MET值表）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.jshs.2023.10.010"
-              ]
             },
             {
               "id": "physical-activity-reference-data-compendium-2024-older-adult",
@@ -307,26 +297,14 @@
           ]
         },
         "mechanism": {
-          "rows": 15,
+          "rows": 155,
           "effects": 0,
-          "papers": 3,
+          "papers": 4,
           "skills": [],
-          "latest": "2026-11-09",
+          "latest": "2026-11-30",
           "reference": 2,
-          "covered": 0,
+          "covered": 1,
           "missing": [
-            {
-              "id": "physical-activity-mechanism-motrpac-2024",
-              "item": "MoTrPAC: temporal dynamics of the multi-omic response to endurance exercise training",
-              "item_zh": "MoTrPAC：耐力训练多组学反应的时间动态",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s41586-023-06877-w"
-              ]
-            },
             {
               "id": "physical-activity-mechanism-neufer-2015-mechanisms",
               "item": "Understanding the cellular and molecular mechanisms of physical activity-induced health benefits",
@@ -346,12 +324,12 @@
     {
       "topic": "diet_nutrition",
       "label_zh": "饮食与营养",
-      "background_rows": 343,
+      "background_rows": 486,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 11,
+          "papers": 13,
           "skills": [
             "burden-of-proof-dietary-risk",
             "chinese-healthy-eating-index",
@@ -361,11 +339,13 @@
             "healthy-eating-index-2020",
             "medas-mediterranean-diet-adherence",
             "mifflin-st-jeor-ree",
+            "nut-intake-risk-lookup",
+            "protein-ret-breakpoint",
             "red-meat-burden-of-proof",
             "vegetable-tmrel-gap",
             "whole-grain-dose-response"
           ],
-          "latest": "2026-11-29",
+          "latest": "2026-11-30",
           "reference": 8,
           "covered": 4,
           "missing": [
@@ -590,7 +570,7 @@
           "skills": [],
           "latest": null,
           "reference": 5,
-          "covered": 0,
+          "covered": 2,
           "missing": [
             {
               "id": "diet-nutrition-reference-data-china-dris-2023",
@@ -623,99 +603,41 @@
               "doi": [
                 "10.1093/ajcn/nqab233"
               ]
-            },
-            {
-              "id": "diet-nutrition-reference-data-us-dris",
-              "item": "Dietary Reference Intakes (US/Canada, National Academies) summary tables",
-              "item_zh": "美国与加拿大膳食营养素参考摄入量（美国国家科学院）汇总表",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": []
-            },
-            {
-              "id": "diet-nutrition-reference-data-usda-fooddata-central",
-              "item": "USDA FoodData Central",
-              "item_zh": "美国农业部FoodData Central食物成分数据库",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1093/ajcn/nqab397"
-              ]
             }
           ]
         },
         "mechanism": {
-          "rows": 85,
+          "rows": 98,
           "effects": 0,
-          "papers": 10,
+          "papers": 12,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-30",
           "reference": 3,
-          "covered": 0,
-          "missing": [
-            {
-              "id": "diet-nutrition-mechanism-de-cabo-2019-if",
-              "item": "Effects of intermittent fasting on health, aging, and disease",
-              "item_zh": "间歇性禁食对健康、衰老与疾病的影响",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1056/nejmra1905136"
-              ]
-            },
-            {
-              "id": "diet-nutrition-mechanism-green-2022-dr-mechanisms",
-              "item": "Molecular mechanisms of dietary restriction promoting health and longevity",
-              "item_zh": "饮食限制促进健康与长寿的分子机制",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s41580-021-00411-4"
-              ]
-            },
-            {
-              "id": "diet-nutrition-mechanism-mattison-2017-rhesus-cr",
-              "item": "Caloric restriction improves health and survival of rhesus monkeys",
-              "item_zh": "热量限制改善恒河猴健康与生存",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/ncomms14063"
-              ]
-            }
-          ]
+          "covered": 3,
+          "missing": []
         }
       }
     },
     {
       "topic": "sleep_circadian",
       "label_zh": "睡眠与昼夜节律",
-      "background_rows": 133,
+      "background_rows": 248,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 5,
+          "papers": 6,
           "skills": [
             "epworth-sleepiness-scale",
             "insomnia-severity-index",
+            "pittsburgh-sleep-quality-index",
             "sleep-duration-risk-lookup",
             "stop-bang",
             "wearable-circadian-aging-biomarker"
           ],
-          "latest": "2026-11-26",
+          "latest": "2026-11-30",
           "reference": 9,
-          "covered": 3,
+          "covered": 4,
           "missing": [
             {
               "id": "sleep-circadian-method-consensus-sleep-diary",
@@ -751,18 +673,6 @@
               "by": [],
               "doi": [
                 "10.1177/0748730402239679"
-              ]
-            },
-            {
-              "id": "sleep-circadian-method-psqi",
-              "item": "Pittsburgh Sleep Quality Index (PSQI)",
-              "item_zh": "匹兹堡睡眠质量指数（PSQI）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/0165-1781(89)90047-4"
               ]
             },
             {
@@ -992,63 +902,26 @@
           ]
         },
         "mechanism": {
-          "rows": 14,
+          "rows": 29,
           "effects": 0,
-          "papers": 3,
+          "papers": 5,
           "skills": [],
-          "latest": "2026-09-23",
+          "latest": "2026-11-30",
           "reference": 3,
-          "covered": 0,
-          "missing": [
-            {
-              "id": "sleep-circadian-mechanism-borbely-2016-two-process",
-              "item": "The two-process model of sleep regulation: a reappraisal",
-              "item_zh": "睡眠调节双过程模型的再评价",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1111/jsr.12371"
-              ]
-            },
-            {
-              "id": "sleep-circadian-mechanism-takahashi-2017-circadian-clock",
-              "item": "Transcriptional architecture of the mammalian circadian clock",
-              "item_zh": "哺乳动物昼夜节律钟的转录调控结构",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/nrg.2016.150"
-              ]
-            },
-            {
-              "id": "sleep-circadian-mechanism-xie-2013-glymphatic",
-              "item": "Sleep drives metabolite clearance from the adult brain",
-              "item_zh": "睡眠促进成年脑代谢产物清除",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1126/science.1241224"
-              ]
-            }
-          ]
+          "covered": 3,
+          "missing": []
         }
       }
     },
     {
       "topic": "tobacco_alcohol",
       "label_zh": "吸烟与饮酒",
-      "background_rows": 78,
+      "background_rows": 86,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 12,
+          "papers": 13,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-consumption-thresholds",
@@ -1060,10 +933,11 @@
             "frax-uk-risk-lookup",
             "gbd-alcohol-tmrel-nde",
             "modifiable-risk-factor-score",
+            "plcom2012-lung-cancer-risk",
             "smoking-burden-of-proof",
             "smoking-cessation-mortality-lookup"
           ],
-          "latest": "2026-11-29",
+          "latest": "2026-11-30",
           "reference": 6,
           "covered": 2,
           "missing": [
@@ -1357,7 +1231,7 @@
           "skills": [],
           "latest": null,
           "reference": 2,
-          "covered": 0,
+          "covered": 1,
           "missing": [
             {
               "id": "tobacco-alcohol-reference-data-srnt-2020-biochemical-verification",
@@ -1369,18 +1243,6 @@
               "by": [],
               "doi": [
                 "10.1093/ntr/ntz132"
-              ]
-            },
-            {
-              "id": "tobacco-alcohol-reference-data-standard-drink-definitions",
-              "item": "Governmental standard drink definitions and low-risk drinking guidelines in 37 countries",
-              "item_zh": "37个国家的政府标准杯定义与低风险饮酒指南",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1111/add.13341"
               ]
             }
           ]
@@ -1413,7 +1275,7 @@
     {
       "topic": "body_weight_metabolism",
       "label_zh": "体重与代谢",
-      "background_rows": 582,
+      "background_rows": 723,
       "cells": {
         "method": {
           "rows": 0,
@@ -1707,7 +1569,7 @@
           "skills": [],
           "latest": null,
           "reference": 4,
-          "covered": 0,
+          "covered": 1,
           "missing": [
             {
               "id": "body-weight-metabolism-reference-data-cgm-time-in-range-2019",
@@ -1720,16 +1582,6 @@
               "doi": [
                 "10.2337/dci19-0028"
               ]
-            },
-            {
-              "id": "body-weight-metabolism-reference-data-china-bmi-waist-cutoffs",
-              "item": "Predictive values of BMI and waist circumference for risk factors in Chinese adults (Working Group on Obesity in China cut-offs)",
-              "item_zh": "中国成人 BMI 与腰围对相关疾病危险因素的预测价值（中国肥胖问题工作组切点）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": []
             },
             {
               "id": "body-weight-metabolism-reference-data-nhanes-dxa-body-composition",
@@ -1758,11 +1610,11 @@
           ]
         },
         "mechanism": {
-          "rows": 67,
+          "rows": 111,
           "effects": 0,
-          "papers": 12,
+          "papers": 17,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-30",
           "reference": 2,
           "covered": 0,
           "missing": [
@@ -1797,12 +1649,12 @@
     {
       "topic": "cardiovascular",
       "label_zh": "心血管",
-      "background_rows": 740,
+      "background_rows": 920,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 18,
+          "papers": 20,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-stroke-loglinear-risk",
@@ -1811,19 +1663,21 @@
             "ctt-ldl-relative-risk",
             "daily-steps-health-lookup",
             "framingham-general-cvd-risk",
+            "friend-treadmill-vo2-percentiles",
             "fruit-vegetable-risk-lookup",
             "genome-wide-polygenic-score",
             "interheart-waist-hip-tertiles",
             "ldl-exposure-risk-reduction",
             "lifes-essential-8",
             "nonoccupational-activity-risk",
+            "nut-intake-risk-lookup",
             "one-minute-heart-rate-recovery",
             "pooled-cohort-ascvd-risk",
             "qrisk3-cvd-risk",
             "score2-cvd-risk",
             "sleep-duration-risk-lookup"
           ],
-          "latest": "2026-11-29",
+          "latest": "2026-11-30",
           "reference": 13,
           "covered": 6,
           "missing": [
@@ -1914,9 +1768,9 @@
           ]
         },
         "population": {
-          "rows": 956,
+          "rows": 958,
           "effects": 60,
-          "papers": 151,
+          "papers": 152,
           "skills": [],
           "latest": "2026-11-30",
           "reference": 24,
@@ -2104,50 +1958,38 @@
           ]
         },
         "mechanism": {
-          "rows": 45,
+          "rows": 61,
           "effects": 0,
-          "papers": 7,
+          "papers": 11,
           "skills": [],
           "latest": "2026-11-30",
           "reference": 1,
-          "covered": 0,
-          "missing": [
-            {
-              "id": "cardiovascular-mechanism-eas-ldl-pathophysiology",
-              "item": "EAS consensus: LDL causes ASCVD — pathophysiological, genetic and therapeutic insights",
-              "item_zh": "欧洲动脉粥样硬化学会共识：LDL 致动脉粥样硬化的病理生理、遗传与治疗机制",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1093/eurheartj/ehz962"
-              ]
-            }
-          ]
+          "covered": 1,
+          "missing": []
         }
       }
     },
     {
       "topic": "brain_cognition",
       "label_zh": "认知与脑",
-      "background_rows": 604,
+      "background_rows": 718,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 6,
+          "papers": 7,
           "skills": [
             "apoe-genotype-ad-association",
             "daily-steps-health-lookup",
             "itfnat-face-name-mci-cutoff",
             "mini-mental-state",
+            "montreal-cognitive-assessment",
             "reactive-agility-fall-history",
             "share-intrinsic-capacity-domains"
           ],
           "latest": "2026-11-30",
           "reference": 9,
-          "covered": 1,
+          "covered": 2,
           "missing": [
             {
               "id": "brain-cognition-method-ad8",
@@ -2220,18 +2062,6 @@
               "by": [],
               "doi": [
                 "10.1002/1099-1166(200011)15:11<1021::aid-gps234>3.0.co;2-6"
-              ]
-            },
-            {
-              "id": "brain-cognition-method-moca",
-              "item": "Montreal Cognitive Assessment (MoCA)",
-              "item_zh": "蒙特利尔认知评估（MoCA）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1111/j.1532-5415.2005.53221.x"
               ]
             },
             {
@@ -2473,26 +2303,14 @@
           ]
         },
         "mechanism": {
-          "rows": 197,
+          "rows": 217,
           "effects": 0,
-          "papers": 25,
+          "papers": 28,
           "skills": [],
-          "latest": "2026-11-24",
+          "latest": "2026-11-30",
           "reference": 3,
-          "covered": 0,
+          "covered": 1,
           "missing": [
-            {
-              "id": "brain-cognition-mechanism-amyloid-hypothesis",
-              "item": "The amyloid hypothesis of Alzheimer's disease: progress and problems on the road to therapeutics",
-              "item_zh": "阿尔茨海默病淀粉样蛋白假说：治疗之路上的进展与问题",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1126/science.1072994"
-              ]
-            },
             {
               "id": "brain-cognition-mechanism-cerebral-svd-mechanisms",
               "item": "Small vessel disease: mechanisms and clinical implications",
@@ -2524,14 +2342,15 @@
     {
       "topic": "musculoskeletal_frailty",
       "label_zh": "肌骨与衰弱",
-      "background_rows": 264,
+      "background_rows": 292,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 16,
+          "papers": 19,
           "skills": [
             "calf-circumference-decline-falls",
+            "calvarial-bone-marrow-adiposity",
             "clinical-frailty-scale-7",
             "deficit-accumulation-frailty-index",
             "emfra-factor-scores",
@@ -2541,6 +2360,8 @@
             "frax-uk-risk-lookup",
             "genome-wide-proteomics-frailty",
             "lee-mortality-index",
+            "osta-handgrip-screen",
+            "protein-ret-breakpoint",
             "reactive-agility-fall-history",
             "sarc-f",
             "schonberg-mortality-index",
@@ -2548,7 +2369,7 @@
             "share-intrinsic-capacity-domains",
             "short-physical-performance-battery"
           ],
-          "latest": "2026-11-26",
+          "latest": "2026-11-30",
           "reference": 16,
           "covered": 6,
           "missing": [
@@ -2886,11 +2707,11 @@
           ]
         },
         "mechanism": {
-          "rows": 263,
+          "rows": 381,
           "effects": 0,
-          "papers": 20,
+          "papers": 24,
           "skills": [],
-          "latest": "2026-11-25",
+          "latest": "2026-11-30",
           "reference": 2,
           "covered": 0,
           "missing": [
@@ -2925,7 +2746,7 @@
     {
       "topic": "mental_social",
       "label_zh": "心理与社交",
-      "background_rows": 109,
+      "background_rows": 146,
       "cells": {
         "method": {
           "rows": 0,
@@ -3246,20 +3067,8 @@
           "skills": [],
           "latest": "2026-09-23",
           "reference": 3,
-          "covered": 0,
+          "covered": 1,
           "missing": [
-            {
-              "id": "mental-social-mechanism-allostatic-load",
-              "item": "McEwen 1998: protective and damaging effects of stress mediators (allostatic load)",
-              "item_zh": "应激介质的保护与损伤作用（稳态负荷理论）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1056/nejm199801153380307"
-              ]
-            },
             {
               "id": "mental-social-mechanism-inflammation-depression",
               "item": "Miller & Raison 2016: the role of inflammation in depression",
@@ -3291,24 +3100,28 @@
     {
       "topic": "screening_prevention",
       "label_zh": "筛查与疫苗",
-      "background_rows": 166,
+      "background_rows": 169,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 7,
+          "papers": 11,
           "skills": [
             "audit-c",
+            "fib4-hiv-hcv",
             "fib4-index",
             "finnish-diabetes-risk-score",
             "genome-wide-polygenic-score",
+            "montreal-cognitive-assessment",
             "new-chinese-diabetes-risk-score",
+            "osta-handgrip-screen",
+            "plcom2012-lung-cancer-risk",
             "sarc-f",
             "stop-bang"
           ],
-          "latest": "2026-11-29",
+          "latest": "2026-11-30",
           "reference": 7,
-          "covered": 0,
+          "covered": 1,
           "missing": [
             {
               "id": "screening-prevention-method-amap-hcc",
@@ -3368,18 +3181,6 @@
               "by": [],
               "doi": [
                 "10.1093/jnci/81.24.1879"
-              ]
-            },
-            {
-              "id": "screening-prevention-method-plcom2012",
-              "item": "PLCOm2012 lung cancer risk model",
-              "item_zh": "PLCOm2012 肺癌风险模型",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1056/nejmoa1211776"
               ]
             },
             {
@@ -3617,28 +3418,8 @@
           "skills": [],
           "latest": null,
           "reference": 3,
-          "covered": 0,
+          "covered": 2,
           "missing": [
-            {
-              "id": "screening-prevention-reference-data-cdc-adult-immunization-schedule",
-              "item": "CDC adult immunization schedule by age (United States)",
-              "item_zh": "美国疾控中心成人按年龄免疫接种程序表",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": []
-            },
-            {
-              "id": "screening-prevention-reference-data-uspstf-a-b-list",
-              "item": "USPSTF A and B recommendations list",
-              "item_zh": "美国预防服务工作组 A 级与 B 级推荐清单",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": []
-            },
             {
               "id": "screening-prevention-reference-data-who-routine-immunization-tables",
               "item": "WHO recommendations for routine immunization: summary tables",
@@ -3679,7 +3460,7 @@
     {
       "topic": "drugs_supplements",
       "label_zh": "药物与补充剂",
-      "background_rows": 1092,
+      "background_rows": 1394,
       "cells": {
         "method": {
           "rows": 0,
@@ -3885,18 +3666,8 @@
           "skills": [],
           "latest": null,
           "reference": 4,
-          "covered": 0,
+          "covered": 1,
           "missing": [
-            {
-              "id": "drugs-supplements-population-nih-ods-fact-sheets",
-              "item": "NIH Office of Dietary Supplements fact sheets",
-              "item_zh": "美国国立卫生研究院膳食补充剂办公室成分说明",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": []
-            },
             {
               "id": "drugs-supplements-reference-data-drugbank",
               "item": "DrugBank 6.0 knowledgebase",
@@ -3934,118 +3705,21 @@
           ]
         },
         "mechanism": {
-          "rows": 992,
+          "rows": 1025,
           "effects": 0,
-          "papers": 38,
+          "papers": 45,
           "skills": [],
           "latest": "2026-11-30",
           "reference": 8,
-          "covered": 0,
-          "missing": [
-            {
-              "id": "drugs-supplements-mechanism-drugage",
-              "item": "DrugAge database of aging-related drugs",
-              "item_zh": "DrugAge 衰老相关药物数据库",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1111/acel.12585"
-              ]
-            },
-            {
-              "id": "drugs-supplements-mechanism-geroprotector-drug-discovery-2020",
-              "item": "Partridge 2020: the quest to slow ageing through drug discovery",
-              "item_zh": "通过药物研发延缓衰老（Partridge 2020综述）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s41573-020-0067-7"
-              ]
-            },
-            {
-              "id": "drugs-supplements-mechanism-metformin-hallmarks-2020",
-              "item": "Kulkarni 2020: benefits of metformin in attenuating the hallmarks of aging",
-              "item_zh": "二甲双胍延缓衰老标志的作用（2020综述）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.cmet.2020.04.001"
-              ]
-            },
-            {
-              "id": "drugs-supplements-mechanism-mtor-inhibitors-review-2023",
-              "item": "Mannick & Lamming 2023: targeting the biology of aging with mTOR inhibitors",
-              "item_zh": "以 mTOR 抑制剂靶向衰老生物学（2023综述）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s43587-023-00416-y"
-              ]
-            },
-            {
-              "id": "drugs-supplements-mechanism-nad-metabolism-2021",
-              "item": "Covarrubias 2021: NAD+ metabolism and its roles in cellular processes during ageing",
-              "item_zh": "NAD+ 代谢及其在衰老中的作用（2021综述）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s41580-020-00313-x"
-              ]
-            },
-            {
-              "id": "drugs-supplements-mechanism-nia-itp",
-              "item": "NIA Interventions Testing Program (ITP)",
-              "item_zh": "美国国家衰老研究所干预测试项目（ITP）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.ebiom.2016.11.038"
-              ]
-            },
-            {
-              "id": "drugs-supplements-mechanism-rapamycin-lifespan-2009",
-              "item": "Harrison 2009: rapamycin fed late in life extends lifespan in mice",
-              "item_zh": "雷帕霉素晚年给药延长小鼠寿命（Harrison 2009）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/nature08221"
-              ]
-            },
-            {
-              "id": "drugs-supplements-mechanism-senolytics-2022",
-              "item": "Chaib 2022: cellular senescence and senolytics, the path to the clinic",
-              "item_zh": "细胞衰老与衰老细胞清除剂的临床转化（2022综述）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s41591-022-01923-y"
-              ]
-            }
-          ]
+          "covered": 8,
+          "missing": []
         }
       }
     },
     {
       "topic": "environment",
       "label_zh": "环境暴露",
-      "background_rows": 121,
+      "background_rows": 216,
       "cells": {
         "method": {
           "rows": 0,
@@ -4352,7 +4026,7 @@
           "skills": [],
           "latest": null,
           "reference": 4,
-          "covered": 0,
+          "covered": 2,
           "missing": [
             {
               "id": "environment-reference-data-cdc-blood-lead-reference-2021",
@@ -4367,26 +4041,6 @@
               ]
             },
             {
-              "id": "environment-reference-data-china-gb3095-2026",
-              "item": "China Ambient Air Quality Standard GB 3095-2026",
-              "item_zh": "中国《环境空气质量标准》（GB 3095—2026）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": []
-            },
-            {
-              "id": "environment-reference-data-china-hj633-2026",
-              "item": "China Technical Regulation on Ambient Air Quality Index (AQI) HJ 633-2026",
-              "item_zh": "中国《环境空气质量指数（AQI）技术规定》（HJ 633—2026）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": []
-            },
-            {
               "id": "environment-reference-data-us-epa-aqi-breakpoints",
               "item": "US EPA Technical Assistance Document for the Reporting of Daily Air Quality (AQI breakpoints)",
               "item_zh": "美国环境保护署每日空气质量报告技术文件（AQI 分级断点）",
@@ -4399,58 +4053,21 @@
           ]
         },
         "mechanism": {
-          "rows": 21,
+          "rows": 24,
           "effects": 0,
-          "papers": 1,
+          "papers": 2,
           "skills": [],
-          "latest": "2026-09-23",
+          "latest": "2026-11-30",
           "reference": 3,
-          "covered": 0,
-          "missing": [
-            {
-              "id": "environment-mechanism-air-pollution-cvd-mechanisms",
-              "item": "Rajagopalan 2018 JACC state-of-the-art review: air pollution and cardiovascular disease",
-              "item_zh": "空气污染与心血管疾病机制综述（JACC 2018）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.jacc.2018.07.099"
-              ]
-            },
-            {
-              "id": "environment-mechanism-ctd",
-              "item": "Comparative Toxicogenomics Database (CTD), 2025 update",
-              "item_zh": "比较毒理基因组学数据库（CTD，2025更新）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1093/nar/gkae883"
-              ]
-            },
-            {
-              "id": "environment-mechanism-exposome-concept",
-              "item": "Wild 2005: complementing the genome with an exposome",
-              "item_zh": "以暴露组补充基因组（Wild 2005）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1158/1055-9965.epi-05-0456"
-              ]
-            }
-          ]
+          "covered": 3,
+          "missing": []
         }
       }
     },
     {
       "topic": "biological_age",
       "label_zh": "生物年龄与时钟",
-      "background_rows": 157,
+      "background_rows": 246,
       "cells": {
         "method": {
           "rows": 0,
@@ -4624,9 +4241,9 @@
           ]
         },
         "population": {
-          "rows": 1445,
+          "rows": 1464,
           "effects": 11,
-          "papers": 91,
+          "papers": 92,
           "skills": [],
           "latest": "2026-11-30",
           "reference": 12,
@@ -4787,50 +4404,14 @@
           ]
         },
         "mechanism": {
-          "rows": 156,
+          "rows": 162,
           "effects": 0,
-          "papers": 17,
+          "papers": 19,
           "skills": [],
-          "latest": "2026-11-24",
+          "latest": "2026-11-30",
           "reference": 4,
-          "covered": 0,
+          "covered": 3,
           "missing": [
-            {
-              "id": "biological-age-mechanism-clocks-challenges",
-              "item": "DNA methylation aging clocks: challenges and recommendations",
-              "item_zh": "DNA 甲基化衰老时钟：挑战与建议",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1186/s13059-019-1824-y"
-              ]
-            },
-            {
-              "id": "biological-age-mechanism-epiclock-theory",
-              "item": "DNA methylation-based biomarkers and the epigenetic clock theory of ageing",
-              "item_zh": "DNA 甲基化生物标志物与衰老的表观遗传时钟理论",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s41576-018-0004-3"
-              ]
-            },
-            {
-              "id": "biological-age-mechanism-omics-biological-age-review",
-              "item": "Measuring biological age using omics data",
-              "item_zh": "利用组学数据测量生物年龄",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s41576-022-00511-7"
-              ]
-            },
             {
               "id": "biological-age-mechanism-universal-mammalian-clock",
               "item": "Universal pan-mammalian DNA methylation clock",
@@ -4850,7 +4431,7 @@
     {
       "topic": "genetics",
       "label_zh": "遗传",
-      "background_rows": 342,
+      "background_rows": 440,
       "cells": {
         "method": {
           "rows": 0,
@@ -4943,9 +4524,9 @@
           ]
         },
         "population": {
-          "rows": 1450,
+          "rows": 1454,
           "effects": 0,
-          "papers": 76,
+          "papers": 77,
           "skills": [],
           "latest": "2026-11-30",
           "reference": 21,
@@ -5188,44 +4769,8 @@
           "skills": [],
           "latest": null,
           "reference": 7,
-          "covered": 0,
+          "covered": 3,
           "missing": [
-            {
-              "id": "genetics-reference-data-acmg-secondary-findings",
-              "item": "ACMG secondary findings gene list (SF v3.3)",
-              "item_zh": "ACMG 次要发现可干预基因清单（SF v3.3）",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.gim.2025.101454"
-              ]
-            },
-            {
-              "id": "genetics-reference-data-clinvar",
-              "item": "ClinVar database of variant interpretations",
-              "item_zh": "ClinVar 变异临床意义数据库",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1093/nar/gkx1153"
-              ]
-            },
-            {
-              "id": "genetics-reference-data-cpic",
-              "item": "CPIC pharmacogenomic guidelines",
-              "item_zh": "临床药物基因组学实施联盟（CPIC）指南",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/clpt.2010.279"
-              ]
-            },
             {
               "id": "genetics-reference-data-gnomad",
               "item": "gnomAD population allele frequency database",
@@ -5278,38 +4823,14 @@
           ]
         },
         "mechanism": {
-          "rows": 227,
+          "rows": 236,
           "effects": 0,
-          "papers": 5,
+          "papers": 7,
           "skills": [],
-          "latest": "2026-11-09",
+          "latest": "2026-11-30",
           "reference": 8,
-          "covered": 4,
+          "covered": 6,
           "missing": [
-            {
-              "id": "genetics-mechanism-daf2-lifespan",
-              "item": "daf-2 mutation doubles C. elegans lifespan",
-              "item_zh": "daf-2 突变使秀丽隐杆线虫寿命加倍",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/366461a0"
-              ]
-            },
-            {
-              "id": "genetics-mechanism-hgps-lmna",
-              "item": "LMNA mutation causes Hutchinson–Gilford progeria syndrome",
-              "item_zh": "LMNA 突变导致哈钦森—吉尔福德早衰综合征",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/nature01629"
-              ]
-            },
             {
               "id": "genetics-mechanism-igf1r-centenarians",
               "item": "Functional IGF1R mutations in centenarians",
@@ -5341,7 +4862,7 @@
     {
       "topic": "aging_biology",
       "label_zh": "衰老机制",
-      "background_rows": 1080,
+      "background_rows": 2090,
       "cells": {
         "method": {
           "rows": 0,
@@ -5361,9 +4882,9 @@
           "missing": []
         },
         "population": {
-          "rows": 1738,
+          "rows": 1783,
           "effects": 2,
-          "papers": 79,
+          "papers": 82,
           "skills": [],
           "latest": "2026-11-30",
           "reference": 4,
@@ -5455,13 +4976,13 @@
           ]
         },
         "mechanism": {
-          "rows": 2498,
+          "rows": 3051,
           "effects": 0,
-          "papers": 88,
+          "papers": 101,
           "skills": [],
           "latest": "2026-11-30",
           "reference": 22,
-          "covered": 5,
+          "covered": 17,
           "missing": [
             {
               "id": "aging-biology-mechanism-aging-atlas",
@@ -5488,66 +5009,6 @@
               ]
             },
             {
-              "id": "aging-biology-mechanism-autophagy-healthy-aging",
-              "item": "Autophagy in healthy aging and disease",
-              "item_zh": "自噬与健康衰老及疾病",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s43587-021-00098-4"
-              ]
-            },
-            {
-              "id": "aging-biology-mechanism-cellage",
-              "item": "CellAge database of cell senescence genes",
-              "item_zh": "CellAge 细胞衰老基因数据库",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1186/s13059-020-01990-9"
-              ]
-            },
-            {
-              "id": "aging-biology-mechanism-dna-damage-ageing",
-              "item": "The central role of DNA damage in the ageing process",
-              "item_zh": "DNA 损伤在衰老过程中的核心作用",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s41586-021-03307-7"
-              ]
-            },
-            {
-              "id": "aging-biology-mechanism-epigenetic-information-loss",
-              "item": "Loss of epigenetic information as a cause of mammalian aging",
-              "item_zh": "表观遗传信息丢失是哺乳动物衰老的原因",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.cell.2022.12.027"
-              ]
-            },
-            {
-              "id": "aging-biology-mechanism-heterochronic-parabiosis",
-              "item": "Rejuvenation of aged progenitor cells by exposure to a young systemic environment",
-              "item_zh": "年轻系统环境使衰老祖细胞恢复活力（异时联体）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/nature03260"
-              ]
-            },
-            {
               "id": "aging-biology-mechanism-inflamm-aging-origin",
               "item": "Inflamm-aging: an evolutionary perspective on immunosenescence",
               "item_zh": "炎症衰老：免疫衰老的进化视角",
@@ -5557,66 +5018,6 @@
               "by": [],
               "doi": [
                 "10.1111/j.1749-6632.2000.tb06651.x"
-              ]
-            },
-            {
-              "id": "aging-biology-mechanism-mitochondrial-basis-aging",
-              "item": "The mitochondrial basis of aging",
-              "item_zh": "衰老的线粒体基础",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.molcel.2016.01.028"
-              ]
-            },
-            {
-              "id": "aging-biology-mechanism-mtor-ageing",
-              "item": "mTOR is a key modulator of ageing and age-related disease",
-              "item_zh": "mTOR 是衰老与年龄相关疾病的关键调节因子",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/nature11861"
-              ]
-            },
-            {
-              "id": "aging-biology-mechanism-p16-clearance",
-              "item": "Clearance of p16Ink4a-positive senescent cells delays ageing-associated disorders",
-              "item_zh": "清除 p16Ink4a 阳性衰老细胞延缓衰老相关疾病",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/nature10600"
-              ]
-            },
-            {
-              "id": "aging-biology-mechanism-partial-reprogramming",
-              "item": "In vivo amelioration of age-associated hallmarks by partial reprogramming",
-              "item_zh": "部分重编程在体内改善衰老标志",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1016/j.cell.2016.11.052"
-              ]
-            },
-            {
-              "id": "aging-biology-mechanism-proteostasis-decline",
-              "item": "The proteostasis network and its decline in ageing",
-              "item_zh": "蛋白质稳态网络及其随增龄衰退",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/s41580-019-0101-y"
               ]
             },
             {
@@ -5632,18 +5033,6 @@
               ]
             },
             {
-              "id": "aging-biology-mechanism-stem-cell-aging",
-              "item": "Stem cell aging: mechanisms, regulators and therapeutic opportunities",
-              "item_zh": "干细胞衰老：机制、调控因子与治疗机会",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/nm.3651"
-              ]
-            },
-            {
               "id": "aging-biology-mechanism-telomere-biology-aging",
               "item": "Human telomere biology: a contributory and interactive factor in aging",
               "item_zh": "人类端粒生物学：衰老与疾病风险的参与和交互因素",
@@ -5654,18 +5043,6 @@
               "doi": [
                 "10.1126/science.aab3389"
               ]
-            },
-            {
-              "id": "aging-biology-mechanism-why-do-we-age",
-              "item": "Why do we age? (evolutionary theories of ageing)",
-              "item_zh": "我们为什么会衰老（衰老的进化理论）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1038/35041682"
-              ]
             }
           ]
         }
@@ -5674,22 +5051,25 @@
     {
       "topic": "organ_aging",
       "label_zh": "器官与系统老化",
-      "background_rows": 696,
+      "background_rows": 849,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 7,
+          "papers": 10,
           "skills": [
             "alcohol-burden-of-proof",
+            "calvarial-bone-marrow-adiposity",
             "ckd-epi-2021-egfr",
+            "fib4-hiv-hcv",
             "fruit-vegetable-risk-lookup",
             "hotspot-somatic-sweep",
             "nonoccupational-activity-risk",
+            "nut-intake-risk-lookup",
             "omniage-mitotic-clonal-hematopoiesis",
             "share-intrinsic-capacity-domains"
           ],
-          "latest": "2026-11-25",
+          "latest": "2026-11-30",
           "reference": 7,
           "covered": 1,
           "missing": [
@@ -5768,9 +5148,9 @@
           ]
         },
         "population": {
-          "rows": 2203,
+          "rows": 2214,
           "effects": 9,
-          "papers": 166,
+          "papers": 168,
           "skills": [],
           "latest": "2026-11-30",
           "reference": 31,
@@ -6174,26 +5554,14 @@
           ]
         },
         "mechanism": {
-          "rows": 578,
+          "rows": 707,
           "effects": 0,
-          "papers": 30,
+          "papers": 39,
           "skills": [],
           "latest": "2026-11-30",
           "reference": 6,
-          "covered": 0,
+          "covered": 2,
           "missing": [
-            {
-              "id": "organ-aging-mechanism-aging-kidney-changes",
-              "item": "Structural and functional changes with the aging kidney",
-              "item_zh": "肾脏衰老的结构与功能变化",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1053/j.ackd.2015.08.004"
-              ]
-            },
             {
               "id": "organ-aging-mechanism-cochlear-aging",
               "item": "Pathology and mechanisms of cochlear aging",
@@ -6228,18 +5596,6 @@
               "by": [],
               "doi": [
                 "10.1210/er.2009-0006"
-              ]
-            },
-            {
-              "id": "organ-aging-mechanism-photoaging-mechanisms",
-              "item": "Mechanisms of photoaging and chronological skin aging",
-              "item_zh": "光老化与皮肤自然老化的机制",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/archderm.138.11.1462"
               ]
             },
             {

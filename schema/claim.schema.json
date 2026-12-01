@@ -146,9 +146,10 @@
         },
         "access": {
           "enum": [
-            "fulltext"
+            "fulltext",
+            "abstract"
           ],
-          "description": "What was read: always the full text. A paper whose full text cannot be opened adds no rows."
+          "description": "What the row was read from: the full text, or (only when no legal route opens the full text) the PubMed abstract, with locator 摘要."
         }
       }
     },

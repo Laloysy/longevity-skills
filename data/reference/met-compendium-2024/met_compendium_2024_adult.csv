@@ -1,0 +1,1112 @@
+activity_code,major_heading,activity_description,met_value,unit
+01003,Bicycling,"Bicycling, mountain, uphill, vigorous",14.0,MET
+01004,Bicycling,"Bicycling, mountain, competitive racing",16.0,MET
+01008,Bicycling,"Bicycling, BMX",8.5,MET
+01009,Bicycling,"Bicycling, mountain, general",8.5,MET
+01010,Bicycling,"Bicycling, <10 mph, leisure, to work or for pleasure (Taylor Code 115)",4.0,MET
+01011,Bicycling,"Bicycling, to/from work, self selected pace",6.8,MET
+01013,Bicycling,"Bicycling, on dirt or farm road, moderate pace",5.8,MET
+01014,Bicycling,"Bicycling, general",7.0,MET
+01015,Bicycling,"Bicycling, self-selected easy pace",4.3,MET
+01016,Bicycling,"Bicycling, self-selected moderate pace",7.0,MET
+01017,Bicycling,"Bicycling, self-selected vigorous pace",9.0,MET
+01018,Bicycling,"Bicycling, leisure 5.5 mph",3.5,MET
+01019,Bicycling,"Bicycling, leisure, 9.4 mph",5.8,MET
+01020,Bicycling,"Bicycling, 10-11.9 mph, leisure, slow, light effort",6.8,MET
+01030,Bicycling,"Bicycling, 12-13.9 mph, leisure, moderate effort",8.0,MET
+01040,Bicycling,"Bicycling, 14-15.9 mph, racing or leisure, fast, vigorous effort",10.0,MET
+01050,Bicycling,"Bicycling, 16-19 mph, racing/not drafting or >19 mph drafting, very fast, racing general",12.0,MET
+01060,Bicycling,"Bicycling, >20 mph, racing, not drafting",16.8,MET
+01065,Bicycling,"Bicycling, 12 mph, seated, hands on brake hoods or bar drops, 80 rpm",8.5,MET
+01066,Bicycling,"Bicycling, 12 mph, standing, hands on brake hoods, 60 rpm",9.0,MET
+01070,Bicycling,Unicycling,5.0,MET
+01080,Bicycling,E-bike (electrically assisted) without electronic support,6.8,MET
+01084,Bicycling,E-bike (electrically assisted) with light electronic support,6.0,MET
+01088,Bicycling,E-bike (electrically assisted) with high electronic support,4.0,MET
+01200,Bicycling,"Bicycling, stationary, general",6.8,MET
+01210,Bicycling,"Bicycling, stationary, 25-30 watts, very light to light effort",3.5,MET
+01214,Bicycling,"Bicycling, stationary, 50 watts, light effort",4.0,MET
+01216,Bicycling,"Bicycling, stationary, 60 watts, light to moderate effort",5.0,MET
+01218,Bicycling,"Bicycling, stationary, 70-80 watts",5.8,MET
+01220,Bicycling,"Bicycling, stationary, 90-100 watts, moderate to vigorous",6.0,MET
+01224,Bicycling,"Bicycling, stationary, 101-125 watts",6.8,MET
+01228,Bicycling,"Bicycling, stationary, 126-150 watts",8.0,MET
+01232,Bicycling,"Bicycling, stationary, 151-199 watts",10.3,MET
+01236,Bicycling,"Bicycling, stationary, 200-229 watts, vigorous",10.8,MET
+01240,Bicycling,"Bicycling, stationary, 230-250 watts, very vigorous",12.5,MET
+01244,Bicycling,"Bicycling, stationary, 270-305 watts, very vigorous",13.8,MET
+01248,Bicycling,"Bicycling, stationary, >325 watts, very vigorous",16.3,MET
+01252,Bicycling,"Bicycling, concentric only, 100 W",5.5,MET
+01254,Bicycling,"Bicycling, concentric only, 200 W",11.0,MET
+01262,Bicycling,"Bicycling, eccentric only, 100 to 149 W",2.3,MET
+01264,Bicycling,"Bicycling, eccentric only, 200 W",4.0,MET
+01270,Bicycling,"Bicycling, stationary, RPM/Spin bike class",9.0,MET
+01290,Bicycling,"Bicycling, interactive virtual cycling, indoor cycle ergometer",8.8,MET
+01305,Bicycling,"Bicycling, high intensity interval training",8.8,MET
+02000,Conditioning Exercise,"Aerobic, general",7.3,MET
+02001,Conditioning Exercise,"Aerobic, step, with 4-inch step",5.5,MET
+02002,Conditioning Exercise,"Aerobic, step, with 6 – 8 inch step",7.3,MET
+02003,Conditioning Exercise,"Aerobic, step, with 10 – 12 inch step",9.0,MET
+02004,Conditioning Exercise,"Bench step class, general",7.8,MET
+02005,Conditioning Exercise,"Aerobic dance, low impact, moderate effort",4.8,MET
+02006,Conditioning Exercise,"Aerobic dance, high impact, vigorous effort",8.0,MET
+02007,Conditioning Exercise,Aerobic dance wearing 10-15 lb weights,10.0,MET
+02008,Conditioning Exercise,"Army type obstacle course exercise, boot camp training program",5.0,MET
+02020,Conditioning Exercise,"Calisthenics (e.g., pushups, sit ups, pull-ups, jumping jacks, burpees, battling ropes), vigorous effort",7.5,MET
+02022,Conditioning Exercise,"Calisthenics (e.g., pushups, sit ups, pull-ups, lunges), moderate effort",3.8,MET
+02024,Conditioning Exercise,"Calisthenics (e.g., curl ups, abdominal crunches, plank), light effort",2.8,MET
+02030,Conditioning Exercise,"Calisthenics, light or moderate effort, general (e.g., back exercises), going up & down from floor (Taylor Code 150)",3.5,MET
+02032,Conditioning Exercise,"Circuit training, body weight exercises",6.0,MET
+02034,Conditioning Exercise,"Circuit training, light effort",3.5,MET
+02035,Conditioning Exercise,"Circuit training, moderate effort",5.0,MET
+02040,Conditioning Exercise,"Circuit training, including kettlebells, some aerobic movement with minimal rest, general, vigorous intensity",7.5,MET
+02045,Conditioning Exercise,Curves™ exercise routines in women,3.5,MET
+02048,Conditioning Exercise,"Elliptical trainer, moderate effort",5.0,MET
+02049,Conditioning Exercise,"Elliptical trainer, vigorous effort",9.0,MET
+02050,Conditioning Exercise,"Resistance (weight lifting – free weight, nautilus or universal-type), power lifting or body building, vigorous effort (Taylor Code 210)",6.0,MET
+02052,Conditioning Exercise,"Resistance (weight) training, squats, deadlift, slow or explosive effort",5.0,MET
+02054,Conditioning Exercise,"Resistance (weight) training, multiple exercises, 8-15 reps at varied resistance",3.5,MET
+02055,Conditioning Exercise,"Resistance Training, circuit, reciprocal supersets, peripheral heart action training",5.8,MET
+02056,Conditioning Exercise,"Body weight resistance exercises (e.g., squat, lunge, push-up, crunch), general",3.0,MET
+02057,Conditioning Exercise,"Body weight resistance exercises (e.g., squat, lunge, push-up, crunch), high intensity",6.5,MET
+02058,Conditioning Exercise,Kettlebell swings,9.8,MET
+02060,Conditioning Exercise,"Health club exercise, general (Taylor Code 160)",5.5,MET
+02061,Conditioning Exercise,"Health club exercise classes, general, gym/weight training combined in one visit",5.0,MET
+02062,Conditioning Exercise,"Health club exercise, conditioning classes",7.8,MET
+02064,Conditioning Exercise,"Home exercise, general",3.8,MET
+02065,Conditioning Exercise,"Stair treadmill ergometer, general",9.3,MET
+02068,Conditioning Exercise,"Rope skipping exercise, general",11.0,MET
+02069,Conditioning Exercise,"Jumping rope, Digi-Jump Machine, 120 jumps/minute",9.0,MET
+02070,Conditioning Exercise,"Rowing, stationary ergometer, general, vigorous effort",7.3,MET
+02071,Conditioning Exercise,"Rowing, stationary ergometer, general, <100 watts, moderate effort",5.0,MET
+02072,Conditioning Exercise,"Rowing, stationary, 100 to 149 watts, vigorous effort",7.5,MET
+02073,Conditioning Exercise,"Rowing, stationary, 150 to 199 watts, vigorous effort",11.0,MET
+02074,Conditioning Exercise,"Rowing, stationary, ≥ 200 watts, very vigorous effort",14.0,MET
+02078,Conditioning Exercise,"Shuttle running, forward/backward/lateral",11.0,MET
+02080,Conditioning Exercise,"Ski machine, general",6.8,MET
+02082,Conditioning Exercise,"Ski ergometer, cross country, double poling, slow to moderate speed",10.5,MET
+02084,Conditioning Exercise,"Ski ergometer, cross country, double poling, fast to maximum speed",18.0,MET
+02085,Conditioning Exercise,"Slide board exercise, general",10.5,MET
+02090,Conditioning Exercise,"Slimnastics, jazzercise",6.0,MET
+02101,Conditioning Exercise,"Stretching, mild",2.3,MET
+02103,Conditioning Exercise,"Pilates, traditional, mat",1.8,MET
+02105,Conditioning Exercise,"Pilates, general",2.8,MET
+02107,Conditioning Exercise,"Pound, combination of Pilates and body movements with drumming",8.5,MET
+02108,Conditioning Exercise,"Pole dancing, exercise class",4.5,MET
+02110,Conditioning Exercise,"Teaching exercise classes (e.g., aerobic, water)",6.8,MET
+02112,Conditioning Exercise,"Therapeutic exercise ball, Fitball exercise",2.8,MET
+02114,Conditioning Exercise,"Therapeutic exercise ball, Fitball exercise, high intensity",9.5,MET
+02115,Conditioning Exercise,"Upper body exercise, arm ergometer, general, light",2.8,MET
+02116,Conditioning Exercise,"Arm Ergometer, hand bike, 15W",2.0,MET
+02117,Conditioning Exercise,"Arm Ergometer, hand bike, 25-30W",2.8,MET
+02118,Conditioning Exercise,"Arm Ergometer, hand bike, 45W",3.5,MET
+02119,Conditioning Exercise,"Upper body exercise, stationary bicycle – Airdyne (arms only) 40 rpm, moderate intensity",4.3,MET
+02120,Conditioning Exercise,"Water aerobics, water calisthenics, water exercise",5.3,MET
+02135,Conditioning Exercise,"Whirlpool, sitting",1.3,MET
+02140,Conditioning Exercise,"Video, exercise workouts, TV conditioning programs (e.g., yoga, stretching, seated), light effort",2.5,MET
+02143,Conditioning Exercise,"Video, exercise workouts, TV conditioning programs (e.g., cardio-resistance training), moderate",4.0,MET
+02145,Conditioning Exercise,"Video, exercise workouts, TV conditioning programs (e.g., cardio-resistance training), vigorous",6.0,MET
+02150,Conditioning Exercise,"Yoga, Hatha",2.3,MET
+02153,Conditioning Exercise,"Yoga, Hatha, high intensity",8.0,MET
+02155,Conditioning Exercise,"Yoga, Hot",3.0,MET
+02160,Conditioning Exercise,"Yoga, Power",4.0,MET
+02170,Conditioning Exercise,"Yoga, Nadisodhana",2.0,MET
+02175,Conditioning Exercise,"Yoga, General",2.3,MET
+02180,Conditioning Exercise,"Yoga, Surya Namaskar",3.5,MET
+02185,Conditioning Exercise,"Yoga, Vinyasa",2.7,MET
+02200,Conditioning Exercise,"Native New Zealander PA, (e.g., Haka Powhiri, Poi, Moteatea, etc.), general moderate effort",5.3,MET
+02205,Conditioning Exercise,"Native New Zealander PA, general, vigorous effort",6.8,MET
+02210,Conditioning Exercise,"High intensity interval exercise, moderate effort",7.0,MET
+02214,Conditioning Exercise,"High intensity interval exercise, burpees, mountain climbers, squat jumps, Tabata, vigorous effort",11.0,MET
+02225,Conditioning Exercise,"Balance Exercise Assist Robot (BEAR), simulated skiing, tennis, rodeo",2.3,MET
+02230,Conditioning Exercise,Hooping (formerly known as hula® hooping),5.8,MET
+02240,Conditioning Exercise,"Impulse Training System, Inertial Exercise Trainer",9.0,MET
+02280,Conditioning Exercise,"Virtual Reality Fitness, Supernatural™ “Flow”, “Boxing” vigorous intensity",7.9,MET
+02284,Conditioning Exercise,"ExerCube, workout series",9.3,MET
+02288,Conditioning Exercise,"Blackbox Immersive virtual reality exergaming system, vigorous intensity",13.0,MET
+02300,Conditioning Exercise,"Wand exercise, Life-Build-Line",3.0,MET
+02310,Conditioning Exercise,"Zumba, group class",6.5,MET
+02315,Conditioning Exercise,"Zumba, home video",5.5,MET
+02340,Conditioning Exercise,"Sit to stand exercise, 6-12 times/min",2.8,MET
+02344,Conditioning Exercise,"Sit to stand exercise, 18-24 times/min",4.0,MET
+03005,Dancing,"Afro-Cuban salsa (Cuban cha-cha-cha, mambo, Afro rumba, contratiempo son steps, orisha/santo movements)",6.0,MET
+03010,Dancing,"Ballet, modern, or jazz general, rehearsal or class",5.0,MET
+03011,Dancing,"Ballet exercises (plie, tendus, jetes, rond de Jambes, fondus, grand battement, grand adage, sautes, temp Leve’s)",6.3,MET
+03012,Dancing,"Ballet, modern, or jazz, performance, vigorous effort",6.8,MET
+03014,Dancing,Tap,4.8,MET
+03025,Dancing,"Ethnic or cultural dancing (e.g. Greek, Middle Eastern, hula, salsa, merengue, bamba y plena, flamenco, belly, and swing)",4.5,MET
+03028,Dancing,"Chinese square dance, Ballet & Tibetan dance",5.5,MET
+03029,Dancing,"Chinese square dance, aerobic dance",7.3,MET
+03030,Dancing,"Ballroom dancing, fast (Taylor Code 125)",5.5,MET
+03031,Dancing,"Nightclub or folk dancing, vigorous effort (e.g., nightclub, disco, folk, line dancing, Irish step dancing, polka, contra)",9.8,MET
+03033,Dancing,"Folk dancing, moderate effort",5.0,MET
+03038,Dancing,"Ballroom dancing, competitive, general",11.3,MET
+03039,Dancing,"Ballroom dance, DanceSport competition (modern waltz, tango, Viennese waltz, slow fox, quick step, samba, chacha, rumba, paso doble, jive)",13.0,MET
+03040,Dancing,"Ballroom, slow, examples: waltz, foxtrot, slow dancing, samba tango, rumba, 19th century dance, mambo, cha cha",3.0,MET
+03042,Dancing,"Ballroom Dance, Recreational (Waltz, Foxtrot, Cha-cha, Swing)",6.0,MET
+03050,Dancing,"Anishinaabe Jingle dancing, brisk pace, other traditional American Indian dancing performed by women, moderate effort",5.5,MET
+03060,Dancing,"Caribbean dance (Abakua, Beguine, Bellair, Bongo, Brukin’s, Caribbean Quadrills, Dinki Mini, Gere, Gumbay, Ibo, Jonkonnu, Kumina, Oreisha, Jambu)",3.5,MET
+03070,Dancing,"Contemporary dancing, general",3.8,MET
+03072,Dancing,"Contemporary dancing, nightclub",4.3,MET
+03075,Dancing,Flamenco dance,8.5,MET
+03078,Dancing,"Jazz dancing, general",4.5,MET
+03080,Dancing,"Musical Theater, Singing/dancing",10.3,MET
+03085,Dancing,"Polynesian dance, Hawaiian hula slow, Maori haka, Tongan",5.8,MET
+03086,Dancing,"Polynesian dance, Hawaiian hula fast, Samoan sasa, Fijian style fast, Filipino Tinikling",7.0,MET
+03087,Dancing,"Polynesian dance, Samoan slap, Tahitian",8.8,MET
+03090,Dancing,"Salsa Dancing, with partner",4.8,MET
+03091,Dancing,"Salsa dancing, to a video",6.3,MET
+03093,Dancing,"Square Dancing, American Western, country",5.5,MET
+04001,Fishing & Hunting,"Fishing, general",3.5,MET
+04005,Fishing & Hunting,"Fishing, crab fishing",4.5,MET
+04007,Fishing & Hunting,"Fishing, catching fish with hands",4.0,MET
+04010,Fishing & Hunting,"Fishing related, digging worms, with shovel",4.3,MET
+04020,Fishing & Hunting,Fishing from river bank and walking,4.0,MET
+04030,Fishing & Hunting,"Fishing from boat or canoe, sitting",2.0,MET
+04040,Fishing & Hunting,"Fishing from river bank, standing (Taylor Code 660)",3.5,MET
+04050,Fishing & Hunting,"Fishing in stream, in waders (Taylor Code 670)",6.0,MET
+04060,Fishing & Hunting,"Fishing, ice, sitting",2.0,MET
+04061,Fishing & Hunting,"Fishing, jig or line, standing, general",1.8,MET
+04062,Fishing & Hunting,"Fishing, dip net, setting net and retrieving fish, general",3.5,MET
+04063,Fishing & Hunting,"Fishing, set net, setting net and retrieving fish, general",3.8,MET
+04064,Fishing & Hunting,"Fishing, fishing wheel, setting net and retrieving fish, general",3.0,MET
+04065,Fishing & Hunting,"Fishing with a spear, standing",2.3,MET
+04070,Fishing & Hunting,"Hunting, bow and arrow or crossbow",2.5,MET
+04080,Fishing & Hunting,"Hunting, deer, elk, large game (Taylor Code 170)",6.0,MET
+04081,Fishing & Hunting,"Hunting large game, dragging carcass",9.8,MET
+04083,Fishing & Hunting,Hunting large marine animals,4.0,MET
+04085,Fishing & Hunting,"Hunting, large game from a hunting stand, limited walking",2.5,MET
+04086,Fishing & Hunting,"Hunting large game from a car, plane, or boat",2.0,MET
+04090,Fishing & Hunting,"Hunting, duck, wading",2.5,MET
+04095,Fishing & Hunting,"Hunting flying fox, squirrel",3.0,MET
+04100,Fishing & Hunting,"Hunting, general",5.0,MET
+04110,Fishing & Hunting,"Hunting, pheasants or grouse (Taylor Code 680)",6.0,MET
+04115,Fishing & Hunting,Hunting birds,3.3,MET
+04120,Fishing & Hunting,"Hunting, rabbit, squirrel, prairie chick, raccoon, small game (Taylor Code 690)",5.0,MET
+04123,Fishing & Hunting,"Hunting pigs, wild",3.3,MET
+04124,Fishing & Hunting,"Trapping game, general",2.0,MET
+04125,Fishing & Hunting,Hunting – hiking with hunting gear,9.5,MET
+04130,Fishing & Hunting,"Pistol shooting or trap shooting, standing",2.5,MET
+04140,Fishing & Hunting,"Rifle exercises, shooting, lying down",2.3,MET
+04145,Fishing & Hunting,"Rifle exercises, shooting, kneeling or standing",2.5,MET
+04150,Fishing & Hunting,"Foraging, 0-9.9kg backpack",2.8,MET
+04152,Fishing & Hunting,"Foraging, 10-15kg backpack",3.0,MET
+04160,Fishing & Hunting,"Sitting in boat, passenger",1.0,MET
+04164,Fishing & Hunting,Standing in boat,1.5,MET
+04168,Fishing & Hunting,"Activities in a boat, lifting, lowering",3.3,MET
+05010,Home Activities,"Cleaning, sweeping carpet or floors, general",3.3,MET
+05011,Home Activities,"Cleaning, sweeping, slow, light effort",2.3,MET
+05012,Home Activities,"Cleaning, sweeping, fast, moderate effort",3.8,MET
+05020,Home Activities,"Cleaning heavy or major (e.g., wash car, clean garage), moderate effort",3.5,MET
+05021,Home Activities,"Cleaning, mopping, standing, moderate effort",3.5,MET
+05022,Home Activities,"Cleaning windows, washing windows, general",3.3,MET
+05023,Home Activities,"Mopping, standing, light effort",2.5,MET
+05024,Home Activities,"Polishing floors, standing, walking slowly, using electric polishing machine",4.5,MET
+05025,Home Activities,"Multiple household tasks all at once, light effort",2.8,MET
+05026,Home Activities,"Multiple household tasks all at once, moderate effort",3.3,MET
+05027,Home Activities,"Multiple household tasks all at once, vigorous effort",4.3,MET
+05030,Home Activities,"Cleaning, house or cabin, general, moderate effort",3.3,MET
+05032,Home Activities,"Dusting or polishing furniture, general",2.5,MET
+05035,Home Activities,"Kitchen activity, general, (e.g., cooking, washing dishes, cleaning up) moderate effort",3.3,MET
+05040,Home Activities,"Cleaning, general (straightening up, changing linen, carrying out trash), light effort",2.5,MET
+05041,Home Activities,"Wash dishes, standing or in general (not broken into stand/walk components)",2.0,MET
+05042,Home Activities,"Wash dishes, clearing dishes from table, walking, light effort",2.0,MET
+05043,Home Activities,"Vacuuming, general, moderate effort",3.0,MET
+05044,Home Activities,"Butchering animals, small",3.0,MET
+05045,Home Activities,"Butchering animals, large, vigorous effort",6.0,MET
+05046,Home Activities,"Cutting and smoking fish, drying fish or meat",2.3,MET
+05048,Home Activities,"Tanning hides, general",4.0,MET
+05049,Home Activities,"Cooking or food preparation, moderate effort",3.5,MET
+05050,Home Activities,"Cooking or food preparation – standing or sitting or in general (not broken into stand/walk components), manual appliances, light effort",2.0,MET
+05051,Home Activities,"Cooking or food preparation, walking",2.3,MET
+05052,Home Activities,"Serving food, setting/cleaning table, implied walking or standing",2.3,MET
+05053,Home Activities,Feeding household animals,2.5,MET
+05054,Home Activities,"carrying groceries, on level ground, walking",3.5,MET
+05055,Home Activities,"Putting away groceries (e.g. carrying groceries, carrying packages)",2.5,MET
+05056,Home Activities,Carrying groceries upstairs,5.3,MET
+05057,Home Activities,Cooking Indian bread or other food on an outside stove,3.0,MET
+05060,Home Activities,Food shopping with or without a grocery cart; carrying a 10 lb bag; standing or walking,3.3,MET
+05065,Home Activities,"Non-food shopping, with or without cart, standing or walking",2.3,MET
+05070,Home Activities,Ironing,1.8,MET
+05080,Home Activities,"Knitting, sewing, light effort, wrapping presents, sitting",1.3,MET
+05082,Home Activities,Sewing with a machine,2.8,MET
+05090,Home Activities,"Laundry, fold or hang clothes, put clothes in washer or dryer, packing suitcase, washing clothes by hand, implied standing, light effort",2.3,MET
+05091,Home Activities,"Laundry, fold or hang clothes, sitting",2.0,MET
+05092,Home Activities,"Laundry, moderate effort",4.0,MET
+05095,Home Activities,"Laundry, putting away clothes, gathering clothes to pack, putting away laundry, implied walking",2.0,MET
+05100,Home Activities,"Making bed, changing linens",3.0,MET
+05110,Home Activities,"Maple syruping/sugar bushing (including carrying buckets, carrying wood)",5.0,MET
+05120,Home Activities,"Moving furniture, household items, carrying boxes",5.8,MET
+05121,Home Activities,"Moving, lifting light loads",5.0,MET
+05125,Home Activities,Organizing a room,4.8,MET
+05130,Home Activities,"Scrubbing floors, on hands and knees, scrubbing bathroom, bathtub, moderate effort",3.5,MET
+05131,Home Activities,"Scrubbing floors, on hands and knees, scrubbing bathroom, bathtub, light effort",2.0,MET
+05132,Home Activities,"Scrubbing floors, on hands and knees, scrubbing bathroom, bathtub, vigorous effort",6.5,MET
+05140,Home Activities,"Sweeping garage, sidewalk, or outside house",3.0,MET
+05146,Home Activities,"Standing, packing/unpacking boxes, occasional lifting lightweight household items, loading or unloading items into a car, moderate effort",3.8,MET
+05147,Home Activities,"Implied walking, putting away household items, moderate effort",3.0,MET
+05148,Home Activities,Watering plants,2.0,MET
+05149,Home Activities,Building a fire inside,2.5,MET
+05150,Home Activities,"Moving household items upstairs, carrying boxes or furniture",9.0,MET
+05160,Home Activities,"Standing, light effort tasks (pump gas, change light bulb, etc.)",2.0,MET
+05165,Home Activities,"Walking, moderate effort tasks, non-cleaning (readying to leave, shut/lock doors, close windows, etc.",3.5,MET
+05170,Home Activities,"Sitting, playing with child(ren), light effort, only active periods",2.3,MET
+05171,Home Activities,"Standing, playing with child(ren), light effort, only active periods",2.8,MET
+05175,Home Activities,"Walking/running, playing with child(ren), moderate effort, only active periods",3.5,MET
+05180,Home Activities,"Walking/running, playing with child(ren), vigorous effort, only active periods",5.8,MET
+05181,Home Activities,"Walking and carrying small child, child weighing 15 lbs or more",3.0,MET
+05182,Home Activities,"Walking and carrying small child, child weighing less than 15 lbs",2.5,MET
+05183,Home Activities,"Standing, holding child",2.0,MET
+05184,Home Activities,"Child care, infant, general",2.5,MET
+05185,Home Activities,"Child care: sitting or kneeling, dressing, bathing, grooming, feeding, occasional lifting of child-light effort, general",2.0,MET
+05186,Home Activities,"Child care: standing, dressing, bathing, grooming, feeding, occasional lifting of child- light effort",3.5,MET
+05188,Home Activities,Reclining with baby,1.5,MET
+05189,Home Activities,"Breastfeeding, sitting or reclining",2.0,MET
+05190,Home Activities,"Sit, playing with animals, light, only active period",2.5,MET
+05191,Home Activities,"Stand, playing with animals, light effort, only active periods",2.8,MET
+05192,Home Activities,"Walk or run, playing with animals, general, light effort, only active periods",2.8,MET
+05193,Home Activities,"Walk/run, playing with animals, moderate effort, only active periods",4.0,MET
+05194,Home Activities,"Walk/run, playing with animals, vigorous effort, only active periods",5.0,MET
+05195,Home Activities,"Standing, bathing dog",3.5,MET
+05197,Home Activities,"Animal care, household animals, general",2.3,MET
+05200,Home Activities,"Elder care, disabled adult, bathing, dressing, moving into and out of bed, only active periods",3.0,MET
+05205,Home Activities,"Elder care, disabled adult, feeding, combing hair, light effort, only active periods",1.8,MET
+05300,Home Activities,Handwashing,1.3,MET
+06010,Home Repair,Airplane repair,3.0,MET
+06020,Home Repair,Automobile body work,4.0,MET
+06030,Home Repair,"Automobile repair, light or moderate effort",3.3,MET
+06040,Home Repair,"Carpentry, general, workshop (Taylor Code 620)",3.0,MET
+06050,Home Repair,"Carpentry, outside house, (Taylor Code 640)",6.0,MET
+06052,Home Repair,"Carpentry, outside house, building a fence",3.8,MET
+06060,Home Repair,"Carpentry, finishing, varnishing, or refinishing cabinets or furniture",3.3,MET
+06070,Home Repair,"Carpentry, sawing hardwood, planing and drilling wood, moderate-to-vigorous effort",6.0,MET
+06072,Home Repair,"Carpentry, home remodeling tasks, moderate effort",4.0,MET
+06074,Home Repair,"Carpentry, home remodeling tasks, light effort",2.3,MET
+06080,Home Repair,"Caulking, chinking log cabin",5.0,MET
+06090,Home Repair,"Caulking, except log cabin",4.5,MET
+06100,Home Repair,Cleaning gutters,5.0,MET
+06110,Home Repair,Excavating garage,5.0,MET
+06120,Home Repair,Hanging storm windows,5.0,MET
+06122,Home Repair,Hanging sheet rock inside house,5.0,MET
+06124,Home Repair,Hammering nails,3.0,MET
+06126,Home Repair,"Home repair, general, light effort",2.5,MET
+06127,Home Repair,"Home repair, general, moderate effort",4.5,MET
+06128,Home Repair,"Home repair, general, vigorous effort",6.0,MET
+06130,Home Repair,Laying or removing carpet,4.5,MET
+06140,Home Repair,Laying tile or linoleum,3.8,MET
+06144,Home Repair,Repairing appliances,3.0,MET
+06150,Home Repair,"Painting, outside home (Taylor Code 650)",5.0,MET
+06160,Home Repair,"Painting inside house, wallpapering, scraping paint",3.3,MET
+06165,Home Repair,Painting (Taylor Code 630),4.5,MET
+06167,Home Repair,"Plumbing, general",3.0,MET
+06170,Home Repair,Put on and removal of tarp – sailboat,3.0,MET
+06180,Home Repair,Roofing,6.0,MET
+06190,Home Repair,Sanding floors with a power sander,4.5,MET
+06200,Home Repair,Scraping and painting sailboat or powerboat,4.5,MET
+06205,Home Repair,Sharpening tools,2.0,MET
+06210,Home Repair,Spreading dirt with a shovel,5.0,MET
+06220,Home Repair,Washing and waxing hull of sailboat or airplane,4.5,MET
+06225,Home Repair,Washing and waxing car,2.0,MET
+06230,Home Repair,"Washing fence, painting fence, moderate effort",4.5,MET
+06240,Home Repair,"Wiring, tapping-splicing",3.3,MET
+07009,Inactivity,Lying quietly and watching television,1.0,MET
+07011,Inactivity,"Lying quietly, doing nothing, lying in bed awake, listening to music (not talking or reading)",1.0,MET
+07020,Inactivity,"Sit, watch television",1.0,MET
+07021,Inactivity,"Sitting quietly, general",1.0,MET
+07022,Inactivity,"Sitting quietly, fidgeting, general, fidgeting hands",1.5,MET
+07023,Inactivity,"Sitting, fidget feet",1.8,MET
+07024,Inactivity,Sitting smoking,1.3,MET
+07025,Inactivity,"Sitting, listening to music (not talking or reading) or watching a movie in a theater",1.5,MET
+07026,Inactivity,"Sitting at a desk, resting head in hands",1.3,MET
+07030,Inactivity,Sleeping,1.0,MET
+07040,Inactivity,Standing quietly (standing in a line),1.3,MET
+07041,Inactivity,Standing (fidgeting),1.5,MET
+07045,Inactivity,Standing watching television,1.3,MET
+07050,Inactivity,"Reclining, writing",1.5,MET
+07060,Inactivity,"Reclining, talking or talking on phone",1.3,MET
+07070,Inactivity,"Reclining, reading",1.3,MET
+07075,Inactivity,Meditating,1.0,MET
+08009,Lawn & Garden,"Carrying, loading or stacking wood, loading/unloading or carrying lumber, light-to- moderate effort",4.1,MET
+08010,Lawn & Garden,"Carrying, loading or stacking wood, loading/unloading or carrying lumber, moderate effort",5.5,MET
+08019,Lawn & Garden,"Chopping wood, splitting logs, moderate effort",4.5,MET
+08020,Lawn & Garden,"Chopping wood, splitting logs, vigorous effort",6.5,MET
+08025,Lawn & Garden,"Clearing light brush, thinning garden, moderate effort",3.5,MET
+08030,Lawn & Garden,"Clearing land, haul brush, undergrowth, or ground, vigorous effort",6.3,MET
+08040,Lawn & Garden,"Digging sandbox, shoveling sand",5.0,MET
+08045,Lawn & Garden,"Digging, spading, filling garden, composting, light-to-moderate effort",3.5,MET
+08050,Lawn & Garden,"Digging, spading, filling garden, composting (Taylor Code 590)",5.0,MET
+08052,Lawn & Garden,"Digging, spading, filling garden, composting, vigorous effort",7.3,MET
+08055,Lawn & Garden,Driving tractor,2.8,MET
+08057,Lawn & Garden,"Felling trees, large size",8.3,MET
+08058,Lawn & Garden,"Felling trees, small-medium size",5.3,MET
+08060,Lawn & Garden,"Gardening with heavy power tools, using chain saw, tilling a garden",5.8,MET
+08066,Lawn & Garden,"gardening, general",2.0,MET
+08070,Lawn & Garden,"Irrigation channels, opening and closing ports",4.0,MET
+08080,Lawn & Garden,Laying crushed rock or gravel,6.3,MET
+08090,Lawn & Garden,Laying sod,5.0,MET
+08095,Lawn & Garden,"Mowing lawn, general, walking, moderate effort",5.5,MET
+08100,Lawn & Garden,"Mowing lawn, riding mower (Taylor Code 550)",2.5,MET
+08110,Lawn & Garden,"Mowing lawn, hand mower, vigorous effort (Taylor Code 570)",6.0,MET
+08120,Lawn & Garden,"Mowing lawn, walk, power mower, moderate or vigorous effort",5.0,MET
+08125,Lawn & Garden,"Mowing lawn, power mower, light or moderate effort (Taylor Code 590)",4.5,MET
+08130,Lawn & Garden,"Operating snow blower, walking",2.5,MET
+08135,Lawn & Garden,"Planting, potting, transplanting seedlings or plants, light effort",2.6,MET
+08140,Lawn & Garden,"Planting seedlings, shrubs, stooping, moderate effort",4.3,MET
+08145,Lawn & Garden,"Planting crops or garden, stooping, moderate effort",4.3,MET
+08150,Lawn & Garden,Planting trees,4.5,MET
+08160,Lawn & Garden,"Raking lawn or leaves, moderate effort",4.0,MET
+08165,Lawn & Garden,Raking lawn (Taylor Code 600),4.0,MET
+08170,Lawn & Garden,Raking roof with snow rake,4.0,MET
+08180,Lawn & Garden,Riding snow blower,3.0,MET
+08190,Lawn & Garden,"Sacking grass, leaves",4.0,MET
+08192,Lawn & Garden,Shoveling dirt or mud,5.5,MET
+08195,Lawn & Garden,"Shoveling snow, by hand, moderate effort",5.3,MET
+08200,Lawn & Garden,"Shoveling snow, by hand (Taylor Code 610)",6.0,MET
+08202,Lawn & Garden,"Shoveling snow, by hand, vigorous effort",7.5,MET
+08210,Lawn & Garden,"Trimming shrubs or trees, manual cutter",3.8,MET
+08215,Lawn & Garden,"Trimming shrubs or trees, power cutter, using leaf blower, edger, moderate effort",3.3,MET
+08220,Lawn & Garden,"Walking, applying fertilizer or seeding a lawn, push applicator",3.0,MET
+08230,Lawn & Garden,"Watering lawn or garden, standing or walking",4.0,MET
+08239,Lawn & Garden,"Weeding, cultivating garden, light-to-moderate effort",3.8,MET
+08240,Lawn & Garden,"Weeding, cultivating garden, moderate effort (Taylor Code 580)",4.5,MET
+08241,Lawn & Garden,"Weeding, cultivating garden, using hoe moderate-to-vigorous effort",5.0,MET
+08245,Lawn & Garden,"Gardening, general, moderate effort",3.8,MET
+08246,Lawn & Garden,"Picking fruit or coffee from trees, moderate effort",3.5,MET
+08248,Lawn & Garden,"Harvesting Produce, Picking fruit off trees, gleaning fruits, picking fruits/vegetables, climbing ladder to pick fruit, vigorous effort",4.5,MET
+08250,Lawn & Garden,"Implied walking/standing – picking up yard, light, picking flowers or vegetables",3.0,MET
+08251,Lawn & Garden,"Walking, gathering gardening tools",3.0,MET
+08255,Lawn & Garden,"Wheel barrow, pushing garden cart or wheelbarrow, general",4.8,MET
+08256,Lawn & Garden,"Wheel barrow, pushing large garden cart or heavy wheelbarrow up to 150kg",6.0,MET
+08260,Lawn & Garden,"Yardwork, general, light effort",2.3,MET
+08261,Lawn & Garden,"Yardwork, general, moderate effort",4.0,MET
+08262,Lawn & Garden,"Yardwork, general, vigorous effort",6.0,MET
+09000,Miscellaneous,"Board game playing, sitting",1.3,MET
+09005,Miscellaneous,"Casino gambling, standing",2.5,MET
+09010,Miscellaneous,"Card playing, sitting",1.5,MET
+09013,Miscellaneous,"Chess game, sitting",1.5,MET
+09015,Miscellaneous,"Copying or filing documents, standing",1.5,MET
+09020,Miscellaneous,"Drawing, writing, painting, standing",1.8,MET
+09025,Miscellaneous,"Laughter, sitting",1.0,MET
+09030,Miscellaneous,"Sitting: reading, book, newspaper, magazine",1.0,MET
+09034,Miscellaneous,"sitting, typing or reading on a balance chair/stability ball",1.8,MET
+09036,Miscellaneous,"watching tv, stepping during commercial breaks",2.0,MET
+09040,Miscellaneous,"Sitting: writing, desk work, typing",1.3,MET
+09050,Miscellaneous,"Standing: talking in person, on the phone, computer, text messaging, writing",1.3,MET
+09055,Miscellaneous,"Sitting: talking in person, on the phone, computer, or text messaging, light effort",1.3,MET
+09060,Miscellaneous,"Sitting – studying, general, including reading and/or writing, light effort",1.5,MET
+09065,Miscellaneous,"Sitting – in class, general, including note-taking or class discussion",1.8,MET
+09070,Miscellaneous,Standing – reading,1.0,MET
+09071,Miscellaneous,Standing: miscellaneous,2.5,MET
+09075,Miscellaneous,"Sitting: arts and crafts, carving wood, weaving, spinning wool, light effort",1.8,MET
+09080,Miscellaneous,"Sitting: arts and crafts, carving wood, weaving, spinning wool, moderate effort",3.0,MET
+09085,Miscellaneous,"Standing: arts and crafts, sand painting, carving, weaving, light effort",2.5,MET
+09090,Miscellaneous,"Standing – arts and crafts, sand painting, carving, weaving, moderate effort",3.3,MET
+09095,Miscellaneous,"Standing – arts and crafts, sand painting, carving, weaving, vigorous effort",3.5,MET
+09100,Miscellaneous,"Retreat/family reunion activities involving sitting, relaxing, talking, eating",1.5,MET
+09101,Miscellaneous,Retreat/family reunion activities involving playing games with children,2.5,MET
+09105,Miscellaneous,Touring/traveling/vacation involving riding in vehicle,2.0,MET
+09106,Miscellaneous,Touring/traveling/vacation involving walking,3.5,MET
+09110,Miscellaneous,"Camping involving standing, walking, sitting, light-to-moderate effort",2.5,MET
+09115,Miscellaneous,"Sitting at a sporting event, spectator",1.5,MET
+10010,Music Playing,"Accordion, sitting",1.8,MET
+10020,Music Playing,"Cello, sitting",2.3,MET
+10030,Music Playing,"Conducting orchestra, standing",2.3,MET
+10035,Music Playing,"Double bass, standing",2.5,MET
+10040,Music Playing,"Drums, sitting",3.8,MET
+10045,Music Playing,"Drumming (e.g., bongo, conga, benbe), moderate, sitting",3.0,MET
+10048,Music Playing,"Drumming, concert/live show",8.3,MET
+10050,Music Playing,"Flute, sitting",2.0,MET
+10060,Music Playing,"Horn, standing",1.8,MET
+10070,Music Playing,"Piano, sitting",2.3,MET
+10074,Music Playing,"Playing musical instruments, general",2.0,MET
+10077,Music Playing,"Organ, sitting",2.0,MET
+10080,Music Playing,"Trombone, standing",3.5,MET
+10090,Music Playing,"Trumpet, standing",2.5,MET
+10100,Music Playing,"Violin, sitting",2.5,MET
+10110,Music Playing,"Woodwind instruments, sitting",1.8,MET
+10115,Music Playing,"Brass instruments, sitting",1.8,MET
+10120,Music Playing,"Guitar, classical, folk, sitting",2.0,MET
+10125,Music Playing,"Guitar, rock and roll band, standing",3.0,MET
+10130,Music Playing,"Marching band, baton twirling, walking, moderate pace, general",4.0,MET
+10131,Music Playing,"Marching band, playing an instrument, walking, brisk pace, general",5.5,MET
+10135,Music Playing,"Marching band, drum major, walking",3.5,MET
+11000,Occupation,"Active workstation, Pedal desk, balance chair/ball, General, light effort",2.0,MET
+11001,Occupation,"Active workstation, Pedal desk (40 watts)",3.5,MET
+11002,Occupation,"Active workstation, Pedal desk (80 watts)",5.3,MET
+11003,Occupation,"Active workstation, treadmill desk, walking slowly 1.0 mph or less",2.0,MET
+11004,Occupation,"Active workstation, treadmill desk, walking 1.0 – 2.0 mph",2.8,MET
+11006,Occupation,Airline flight attendant,3.0,MET
+11008,Occupation,Apple Harvesting,4.8,MET
+11010,Occupation,"Bakery, general, moderate effort",4.0,MET
+11015,Occupation,"Bakery, light effort",2.0,MET
+11020,Occupation,Bookbinding,2.3,MET
+11030,Occupation,"Building road, driving heavy machinery",6.0,MET
+11035,Occupation,"Building road, directing traffic, standing",2.0,MET
+11038,Occupation,"Carpentry, general, light effort",2.5,MET
+11040,Occupation,"Carpentry, general, moderate effort",4.3,MET
+11042,Occupation,"Carpentry, general, heavy or vigorous effort",7.0,MET
+11050,Occupation,"Carrying heavy loads (e.g., bricks, tools)",8.0,MET
+11060,Occupation,"Carrying moderate loads up stairs, moving boxes, 25-49 lbs",8.0,MET
+11070,Occupation,"Chambermaid, hotel housekeeper, making bed, cleaning bathroom, pushing cart",4.0,MET
+11072,Occupation,"Cleaning, vacuuming a commercial space",4.3,MET
+11080,Occupation,"Coal mining, drilling coal, rock",5.3,MET
+11090,Occupation,"Coal mining, erecting supports",5.0,MET
+11100,Occupation,"Coal mining, general",5.5,MET
+11110,Occupation,"Coal mining, shoveling coal, by hand",6.3,MET
+11115,Occupation,"Cook, chef",2.5,MET
+11120,Occupation,"Construction, outside, remodeling, new structures (e.g., roof repair, miscellaneous)",4.0,MET
+11124,Occupation,"Construction, rebar, bar bending/fixing",2.3,MET
+11125,Occupation,"Custodial work, light effort (e.g., cleaning sink and toilet, dusting, vacuuming, light cleaning)",2.3,MET
+11126,Occupation,"Custodial work, moderate effort (e.g., buffing floors with electric buffer, feathering or sweeping arena floors, mopping, taking out the trash, vacuuming)",3.8,MET
+11130,Occupation,"Electrical work (e.g., hook up wire, tapping, splicing); plumbing moved to 11516",3.3,MET
+11135,Occupation,"Engineer (e.g., mechanical or electrical)",1.8,MET
+11145,Occupation,"Farming, vigorous effort (e.g., baling hay, cleaning barn), includes former code 11200",7.8,MET
+11146,Occupation,"Farming, moderate effort (e.g., feeding animals, chasing cattle by walking and/or horseback, spreading manure, harvesting crops)",4.8,MET
+11147,Occupation,"Farming, light effort, (e.g., cleaning animal sheds, preparing animal feed)",2.0,MET
+11170,Occupation,"Farming, driving tasks (e.g., driving tractor or harvester)",2.8,MET
+11180,Occupation,"Farming, feeding small animals",3.5,MET
+11190,Occupation,"Farming, feeding cattle, horses",4.3,MET
+11191,Occupation,"Farming, hauling water for animals, fetching water from a well or stream",4.3,MET
+11192,Occupation,"Farming, taking care of animals (e.g., grooming, brushing, shearing sheep, assisting with birthing, medical care, branding), general",4.5,MET
+11195,Occupation,"Farming, rice, planting, grain milling activities",3.8,MET
+11210,Occupation,"Farming, milking by hand, cleaning pails, moderate effort",3.5,MET
+11220,Occupation,"Farming, milking by machine, light effort",1.3,MET
+11222,Occupation,"Farming, milking Cows, full milking process, modern milking parlor with milking machines",3.0,MET
+11240,Occupation,"Fire fighter, general",8.0,MET
+11244,Occupation,"Firefighter, rescue victim, automobile accident, using pike pole",6.8,MET
+11245,Occupation,"Firefighter, raising and climbing ladder with full gear, simulated fire suppression",8.0,MET
+11246,Occupation,"Firefighter, hauling hoses on ground, carrying/hoisting equipment, breaking down walls etc., wearing full gear",9.0,MET
+11247,Occupation,"Fishing, commercial, light effort",3.5,MET
+11248,Occupation,"Fishing, commercial, moderate effort",5.0,MET
+11250,Occupation,"Forestry, ax chopping, very fast, 1.25 kg axe, 51 blows/min, extremely vigorous effort",17.5,MET
+11260,Occupation,"Forestry, ax chopping, slow, 1.25 kg axe, 19 blows/min, moderate effort",5.0,MET
+11262,Occupation,"Forestry, ax chopping, fast, 1.25 kg axe, 35 blows/min, vigorous effort",8.0,MET
+11264,Occupation,"Forestry, moderate effort (e.g., sawing wood with power saw, weeding, hoeing)",5.0,MET
+11266,Occupation,"Forestry, vigorous effort (e.g., barking, felling, or trimming trees, carrying or stacking logs, planting seeds, sawing lumber by hand )",8.5,MET
+11370,Occupation,Furriery,4.8,MET
+11375,Occupation,"Garbage collector, walking, dumping bins into truck, street cleaning",3.8,MET
+11378,Occupation,"Hairstylist (e.g., plaiting hair, manicure, make-up artist)",1.8,MET
+11380,Occupation,"Horse grooming, including feeding, cleaning stalls, bathing, brushing, clipping, longeing and exercising horses.",7.3,MET
+11381,Occupation,"Horse, feeding, watering, cleaning stalls, implied walking and lifting loads",4.3,MET
+11383,Occupation,"Horseback riding, working, cutting cows",4.5,MET
+11390,Occupation,"Horse racing, Jockey, canter",7.8,MET
+11400,Occupation,"Horse racing, Jockey, trotting",6.3,MET
+11410,Occupation,"Horse racing, Jockey, walking",2.3,MET
+11413,Occupation,Kitchen maid,3.0,MET
+11415,Occupation,"Lawn keeper, yardwork, general",4.0,MET
+11416,Occupation,"Lawn keeper, weeding, gas powered",3.0,MET
+11418,Occupation,Laundry worker,3.3,MET
+11420,Occupation,Locksmith,3.0,MET
+11430,Occupation,"Machine tooling (e.g., machining, working sheet metal, machine fitter, operating lathe, welding) light-to-moderate effort",3.0,MET
+11450,Occupation,"Machine tooling, operating punch press, moderate effort",5.0,MET
+11472,Occupation,"Manager, property",1.8,MET
+11475,Occupation,"Manual or unskilled labor, general, light effort",2.8,MET
+11476,Occupation,"Manual or unskilled labor, general, moderate effort",4.5,MET
+11477,Occupation,"Manual or unskilled labor, general, vigorous effort",6.5,MET
+11480,Occupation,"Masonry, concrete, moderate effort",4.3,MET
+11482,Occupation,"Masonry, concrete, light effort",2.5,MET
+11485,Occupation,"Massage therapist, standing",5.5,MET
+11486,Occupation,"Mail carrier, walking to deliver mail",2.3,MET
+11487,Occupation,"Mail delivery, motorbike",1.5,MET
+11488,Occupation,"Mail delivery, Electronically Assisted Bicycle",3.5,MET
+11490,Occupation,"Moving, carrying, or pushing heavy objects, 75 lbs or more, only active time (e.g., desks, moving van work)",7.5,MET
+11493,Occupation,"Mining, general services, drilling, mining support jobs (mechanical, welding, pipe installation, general construction)",8.5,MET
+11495,Occupation,"Skindiving or SCUBA diving as a frogman, Navy Seal",12.0,MET
+11500,Occupation,"Operating heavy-duty equipment, automated, not driving",2.5,MET
+11510,Occupation,"Orange grove work, picking fruit",3.5,MET
+11514,Occupation,"Painting, house, furniture, moderate effort",3.3,MET
+11516,Occupation,Plumbing activities,3.0,MET
+11520,Occupation,"Printing, paper industry worker, standing",2.0,MET
+11524,Occupation,"Police Officer, Walking",3.8,MET
+11525,Occupation,"Police, directing traffic, standing",2.5,MET
+11526,Occupation,"Police, driving a squad car, sitting",2.0,MET
+11527,Occupation,"Police, riding in a squad car, sitting",1.3,MET
+11528,Occupation,"Police, making an arrest, standing",4.0,MET
+11529,Occupation,"Counter terrorism maneuvers, clearing building",9.0,MET
+11530,Occupation,"Shoe repair, general",2.0,MET
+11540,Occupation,"Shoveling, digging ditches",7.3,MET
+11550,Occupation,"Shoveling, more than 16 lbs/minute, deep digging, vigorous effort",8.8,MET
+11560,Occupation,"Shoveling, less than 10 lbs/minute, moderate effort",5.0,MET
+11570,Occupation,"Shoveling, 10 to 15 lbs/minute, vigorous effort",6.5,MET
+11580,Occupation,"Sitting tasks, light effort (e.g., office work, chemistry lab work, light assembly repair, watch repair, reading, desk work)",1.5,MET
+11582,Occupation,"Sitting, computer work",1.3,MET
+11583,Occupation,"Standing workstation, typing, computer work",1.3,MET
+11585,Occupation,"Sitting meetings, light effort, general, and/or with talking involved (e.g., eating at a business meeting)",1.3,MET
+11590,Occupation,"Sitting tasks, moderate effort (e.g. pushing heavy levers, riding mower/forklift, crane operation)",2.5,MET
+11593,Occupation,"Sitting, teaching stretching or yoga, or light effort exercise classes",2.8,MET
+11600,Occupation,"Standing tasks, light effort (e.g., bartending, store clerk, assembling, filing, duplicating, librarian, putting up a Christmas tree, standing and talking at work, changing clothes when teaching physical education)",1.8,MET
+11610,Occupation,"Standing, light/moderate effort (e.g., assemble/repair heavy parts, welding, stocking parts, auto repair, packing boxes, nursing patient care, laundry)",3.3,MET
+11615,Occupation,"Standing, moderate effort, lifting items continuously, 10 – 20 lbs, with limited walking or resting",4.5,MET
+11620,Occupation,"Standing, moderate effort, intermittent lifting 50 lbs, hitch or twisting ropes",3.8,MET
+11630,Occupation,"Standing, moderate/heavy tasks (e.g., lifting more than 50 lbs, masonry, painting, paper hanging)",4.5,MET
+11650,Occupation,"Patient care, healthcare activites",2.3,MET
+11660,Occupation,"Patient care, room cleaning/preperation",3.5,MET
+11708,Occupation,"Steel mill, moderate effort (e.g., fettling, forging, tipping molds)",5.3,MET
+11710,Occupation,"Steel mill, vigorous effort (e.g., hand rolling, merchant mill rolling, removing slag, tending furnace)",8.3,MET
+11720,Occupation,"Tailoring, cutting fabric",2.3,MET
+11730,Occupation,"Tailoring, general",2.5,MET
+11740,Occupation,"Tailoring, hand sewing",1.8,MET
+11750,Occupation,"Tailoring, machine sewing",2.5,MET
+11760,Occupation,"Tailoring, pressing",3.5,MET
+11763,Occupation,"Tailoring, weaving, light effort (e.g., finishing operations, washing, dyeing, inspecting cloth, counting yards, paperwork)",2.0,MET
+11765,Occupation,"Tailoring, weaving, moderate effort (e.g., spinning and weaving operations, delivering boxes of yarn to spinners, loading of warp beam, pinwinding, conewinding, warping, cloth clutting)",4.0,MET
+11766,Occupation,"Truck driving, loading and unloading truck, tying down load, standing, walking and carrying heavy loads",6.5,MET
+11767,Occupation,"Truck driving, delivery truck, taxi, shuttlebus, school bus",2.0,MET
+11770,Occupation,"Typing, electric, manual or computer",1.3,MET
+11780,Occupation,"Using heavy power tools such as pneumatic tools (e.g., jackhammers, drills, etc.)",6.3,MET
+11790,Occupation,"Using heavy tools (not power) such as shovel, pick, tunnel bar, spade",7.8,MET
+11791,Occupation,"Walking on job, less than 2.0 mph, very slow speed, in office or lab area",2.0,MET
+11792,Occupation,"Walking on job, 2.8 to 3.4 mph, in office, moderate speed, not carrying anything",3.8,MET
+11793,Occupation,"Walking on job, 3.5 to 3.9 mph, in office, brisk speed, not carrying anything",4.8,MET
+11795,Occupation,"Walking on job, 2.5 mph, slow speed, carrying light objects less than 25 lbs",3.5,MET
+11796,Occupation,"Walking, gathering things at work, ready to leave",3.0,MET
+11797,Occupation,"Walking, 2.5 mph, slow speed, carrying heavy objects more than 25 lbs",3.8,MET
+11800,Occupation,"Walking, 3.0 mph, moderately and carrying light objects less than 25 lbs",4.5,MET
+11805,Occupation,"Walking, pushing a wheelchair",3.8,MET
+11810,Occupation,"Walking, 3.5 mph, briskly and carrying objects less than 25 lbs",4.5,MET
+11820,Occupation,"Walking or walk downstairs or standing, carrying objects about 25 to 49 lbs",4.0,MET
+11830,Occupation,"Walking or walk downstairs or standing, carrying objects about 50 to 74 lbs",5.5,MET
+11840,Occupation,"Walking or walk downstairs or standing, carrying objects about 75 to 99 lbs",7.0,MET
+11850,Occupation,"Walking or walk downstairs or standing, carrying objects about 100 lbs or more",7.3,MET
+11860,Occupation,"Warehouse/Shipping Center, Loading/Unloading boxes",2.3,MET
+11862,Occupation,"Warehouse/Shipping Center, Moving boxes (~5kg)",4.3,MET
+11870,Occupation,"Working in scene shop, theater actor, backstage employee",3.0,MET
+11880,Occupation,"Soldiers, military marching, unloaded, 1.5 to 2.5 mph",3.5,MET
+11882,Occupation,"Soldiers, military marching, 1.5 to 2.5 mph, 10 to 30 kg load",4.0,MET
+11884,Occupation,"Airborne Shuffle, 2.5 to 3.5 mph, 20-30 kg load",5.0,MET
+11886,Occupation,"Soldiers, military loaded marching, varying terrain, 25-40 kg load",6.3,MET
+11887,Occupation,"Soldiers, walking, 2.8 mph, 5% grade, up to 21.5 kg load",6.0,MET
+11888,Occupation,"Soldiers, walking, 2.8 mph, 10% grade, up to 21.5 kg load",8.5,MET
+11889,Occupation,"Soldiers, walking, 2.8 mph, 15% grade, up to 21.5 kg load",11.0,MET
+11892,Occupation,"Military activities, arterial field preparation, digging defensive positions",6.0,MET
+12010,Running,Jog/walk combination (jogging component of less than 10 minutes) (Taylor Code 180),6.0,MET
+12020,Running,"Jogging, general, self-selected pace",7.5,MET
+12025,Running,"Jogging, in place",4.8,MET
+12026,Running,Jogging 2.6 to 3.7 mph,3.3,MET
+12027,Running,Jogging on a mini-tramp,4.5,MET
+12028,Running,"Running, 4 to 4.2 mph (13 min/mile)",6.5,MET
+12029,Running,Running 4.3 to 4.8 mph,7.8,MET
+12030,Running,"Running, 5.0 to 5.2 mph (12 min/mile)",8.5,MET
+12045,Running,"Running, 5.5 -5.8 mph",9.0,MET
+12050,Running,"Running, 6-6.3 mph (10 min/mile)",9.3,MET
+12060,Running,"Running, 6.7 mph (9 min/mile)",10.5,MET
+12070,Running,"Running, 7 mph (8.5 min/mile)",11.0,MET
+12080,Running,"Running, 7.5 mph (8 min/mile)",11.8,MET
+12090,Running,"Running, 8 mph (7.5 min/mile)",12.0,MET
+12100,Running,"Running, 8.6 mph (7 min/mile)",12.5,MET
+12110,Running,"Running, 9 mph (6.5 min/mile)",13.0,MET
+12115,Running,"Running, 9.3 to 9.6 mph",14.8,MET
+12120,Running,"Running, 10 mph (6 min/mile)",14.8,MET
+12130,Running,"Running, 11 mph (5.5 min/mile)",16.8,MET
+12132,Running,"Running, 12 mph (5.0 min/mile)",18.5,MET
+12134,Running,"Running, 13 mph (4.6 min/mile)",19.8,MET
+12135,Running,"Running, 14 mph (4.3 min/mile)",23.0,MET
+12140,Running,"Running, cross country",9.3,MET
+12145,Running,"Running, self-selected pace",10.5,MET
+12150,Running,Running (Taylor Code 200),8.0,MET
+12170,Running,"Running, stairs, up",15.0,MET
+12180,Running,"Running, on a track, team practice",10.0,MET
+12184,Running,"Running, on track, 500-1500m, competitive",18.0,MET
+12186,Running,"Running, on track, 2000-3000m, competitive",19.3,MET
+12190,Running,"Running, training, pushing a wheelchair or baby carrier",8.0,MET
+12200,Running,"Running, marathon",13.3,MET
+12255,Running,"Running uphill, 4.5mph, 5% incline",10.3,MET
+12260,Running,"Running uphill, 6.0 mph, 5% incline",13.3,MET
+12265,Running,"Running uphill, 7.0 mph, 5% incline",15.5,MET
+12325,Running,"Running uphill, 5.0 to 5.9 mph, 15% incline",17.5,MET
+12335,Running,"Running uphill, 0.6 to 0.79 mph, 30% incline",8.8,MET
+12337,Running,"Running uphill, 0.8 to 0.99 mph, 30% incline",10.3,MET
+12339,Running,"Running uphill, 1.0 to 1.19 mph, 30% incline",11.8,MET
+12341,Running,"Running uphill, 1.2 to 1.39 mph, 30-40% incline",13.5,MET
+12343,Running,"Running uphill, 1.4 to 1.59 mph, 30% incline",14.8,MET
+12345,Running,"Running uphill, >1.6mph, 10-30% incline",16.3,MET
+12350,Running,"Running, hilly terrain, ±100m change in elevation",16.0,MET
+12352,Running,"Running downhill, 5.0 to 5.9 mph, -10% to -15%",5.8,MET
+12353,Running,"Running downhill, 6.0 to 6.9 mph, -10% to -15%",7.5,MET
+12355,Running,"Running downhill, 7.0 to 8.9 mph, -10% to -15%",9.0,MET
+12358,Running,"Running downhill, 6.0 to 7.9 mph, -3% to -9%",9.3,MET
+12361,Running,"Running downhill, 8.0 to 10.5 mph, -3% to -9%",13.8,MET
+12405,Running,"Running/jogging, curved treadmill, 3.0 to 3.9 mph",5.3,MET
+12408,Running,"Running/jogging, curved treadmill, 4.0 to 4.9 mph",6.5,MET
+12410,Running,"Running curved treadmill, 5.0 to 5.9 mph",11.0,MET
+12412,Running,"Running curved treadmill, 7.0 to 7.9 mph",12.0,MET
+12414,Running,"Running curved treadmill, 8.0 to 8.9 mph",14.0,MET
+12416,Running,"Running curved treadmill, 9.0 to 9.9 mph",16.8,MET
+12508,Running,"Running, 5.0 – 5.9 mph, 1.0 to 3.0 kg backpack",8.5,MET
+12510,Running,"Running, 6.0 – 6.9 mph, 1.0 to 3.0 kg backpack",9.5,MET
+12512,Running,"Running, 7.0 – 7.9 mph, 1.0 to 3.0 kg backpack",9.8,MET
+12514,Running,"Running, 8.0 – 8.9 mph, 1.0 to 3.0 kg backpack",12.0,MET
+12555,Running,"Running, barefoot, 3.5-5.9 mph",7.8,MET
+12560,Running,"Running, barefoot, 6.0-7.9 mph",12.0,MET
+12565,Running,"Running, barefoot, 8.0-8.9 mph",13.5,MET
+12585,Running,"Running, jogging stroller, indoors, 5 mph",8.0,MET
+12588,Running,"Running, jogging stroller, indoors, 6 mph",9.0,MET
+12593,Running,"Running, jogging stroller, outdoors, 5 mph",10.0,MET
+12595,Running,"Running, jogging stroller, outdoors, 6 mph",11.5,MET
+12600,Running,"Skipping, 5.5-6.0 mph",11.5,MET
+12620,Running,"Triathlon, Running",13.0,MET
+13000,Self Care,"Getting ready for bed, general, standing",2.3,MET
+13009,Self Care,"Sitting on toilet, eliminating while standing or squatting",2.3,MET
+13010,Self Care,"Bathing, sitting",1.5,MET
+13020,Self Care,"Dressing, undressing, standing or sitting",2.8,MET
+13030,Self Care,"Eating, sitting",1.5,MET
+13035,Self Care,"Talking and eating or eating only, standing",2.0,MET
+13036,Self Care,"Taking medication, sitting or standing",1.5,MET
+13040,Self Care,"Grooming, washing hands, shaving, brushing teeth, putting on make-up, sitting or standing",2.0,MET
+13045,Self Care,"Hairstyling, standing",2.5,MET
+13046,Self Care,"Having hair or nails done by someone else, sitting",1.3,MET
+13050,Self Care,"Showering, toweling off, standing",2.0,MET
+14010,Sexual Activity,"Active, vigorous effort",5.8,MET
+14020,Sexual Activity,"General, moderate effort",3.0,MET
+14030,Sexual Activity,"Passive, light effort, kissing, hugging",1.8,MET
+15000,Sports,"Alaska Native Games, Eskimo Olympics, general",5.5,MET
+15010,Sports,Archery (non-hunting),4.3,MET
+15020,Sports,"Badminton, competitive (Taylor Code 450)",7.0,MET
+15025,Sports,"Badminton, competitive, match play",9.0,MET
+15030,Sports,"Badminton, social singles and doubles, general",5.5,MET
+15040,Sports,"Basketball, game (Taylor Code 490)",8.0,MET
+15050,Sports,"Basketball, non-game, general (Taylor Code 480)",6.0,MET
+15055,Sports,"Basketball, general",7.5,MET
+15060,Sports,"Basketball, officiating (Taylor Code 500)",7.0,MET
+15062,Sports,"Basketball, officiating",5.8,MET
+15070,Sports,"Basketball, shooting baskets",5.0,MET
+15072,Sports,"Basketball, drills, practice",9.3,MET
+15080,Sports,Billiards,2.5,MET
+15090,Sports,Bowling (Taylor Code 390),3.0,MET
+15092,Sports,"Bowling, indoor, bowling alley",3.8,MET
+15100,Sports,"Boxing, in ring, general",12.3,MET
+15110,Sports,"Boxing, punching bag",5.8,MET
+15113,Sports,"Boxing, punching bag, 60 b/min",7.0,MET
+15115,Sports,"Boxing, punching bag, 120 b/min",8.5,MET
+15118,Sports,"Boxing, punching bag, 180 b/min",10.8,MET
+15120,Sports,"Boxing, sparring",7.8,MET
+15125,Sports,"Boxing, simulated boxing round, exercise",9.3,MET
+15130,Sports,Broomball,7.0,MET
+15135,Sports,"Children’s games, adults playing (e.g., hopscotch, 4-square, dodge ball, playground apparatus, t-ball, tetherball, marbles, jacks, arcade games), moderate effort",5.8,MET
+15138,Sports,"Cheerleading, gymnastic moves, competitive",6.0,MET
+15140,Sports,"Coaching, football, soccer, basketball, baseball, swimming, etc.",4.0,MET
+15142,Sports,"Coaching, actively playing sport with players",8.0,MET
+15150,Sports,"Cricket, batting, bowling, fielding",4.8,MET
+15160,Sports,Croquet,3.3,MET
+15170,Sports,Curling,4.0,MET
+15180,Sports,"Darts, wall or lawn",2.5,MET
+15190,Sports,"Drag racing, pushing or driving a car",6.0,MET
+15192,Sports,"Auto racing, open wheel",8.5,MET
+15195,Sports,Futsal,7.8,MET
+15200,Sports,"Fencing, general",6.0,MET
+15203,Sports,"Fencing, epee, competitive",9.8,MET
+15205,Sports,Floorball,10.5,MET
+15210,Sports,"Football, competitive",8.0,MET
+15230,Sports,"Football, touch, flag, general (Taylor Code 510)",8.0,MET
+15232,Sports,"Football, touch, flag, light effort",4.0,MET
+15235,Sports,"Football or baseball, playing catch",2.5,MET
+15240,Sports,"Frisbee playing, general",3.0,MET
+15250,Sports,"Frisbee, ultimate",8.0,MET
+15252,Sports,Frisbee golf,3.8,MET
+15255,Sports,"Golf, general",4.5,MET
+15265,Sports,"Golf, walking, carrying clubs",4.3,MET
+15270,Sports,"Golf, miniature, driving range",3.5,MET
+15285,Sports,"Golf, walking, pulling clubs",4.5,MET
+15290,Sports,"Golf, using power cart (Taylor Code 070)",3.5,MET
+15300,Sports,"Gymnastics, general",3.8,MET
+15310,Sports,Hacky sack,4.0,MET
+15320,Sports,"Handball, general (Taylor Code 520)",12.0,MET
+15330,Sports,"Handball, team",8.0,MET
+15335,Sports,"High ropes course, multiple elements",4.0,MET
+15340,Sports,Hang gliding,3.5,MET
+15350,Sports,"Hockey, field",7.8,MET
+15360,Sports,"Hockey, ice, general",8.0,MET
+15362,Sports,"Hockey, ice, competitive",10.0,MET
+15370,Sports,"Horseback riding, general",5.5,MET
+15380,Sports,"Horse grooming, maintenance, saddling tasks",4.5,MET
+15390,Sports,"Horseback riding, trotting",5.8,MET
+15395,Sports,"Horseback riding, canter or gallop",7.3,MET
+15400,Sports,"Horseback riding, walking",3.8,MET
+15402,Sports,"Horseback riding, jumping",9.0,MET
+15403,Sports,"Horseback riding, reining",6.0,MET
+15406,Sports,"Horseback riding, simulator",2.1,MET
+15408,Sports,"Horse cart, driving, standing or sitting",1.8,MET
+15410,Sports,"Horseshoe pitching, quoits",3.0,MET
+15420,Sports,Jai alai,12.0,MET
+15425,Sports,"Martial Arts, different types, slower pace, novice performers, practice",5.3,MET
+15430,Sports,"Martial Arts, different types, moderate pace (e.g., judo, jujitsu, karate, kick boxing, tae kwon do, tai-bo, Muay Thai boxing)",10.3,MET
+15432,Sports,"Taekwondo, combat simulation",14.3,MET
+15433,Sports,Judo,11.3,MET
+15440,Sports,Juggling,4.0,MET
+15444,Sports,"Kendo, kihon-keiko style, moderate intensity",6.5,MET
+15445,Sports,"Kendo, kirikaeshi style, high intensity",9.6,MET
+15446,Sports,"Kendo, kakari keiko style, very high intensity",11.3,MET
+15450,Sports,Kickball,7.0,MET
+15455,Sports,Kung Fu Gymnastics,5.5,MET
+15457,Sports,Kickboxing,7.3,MET
+15460,Sports,Lacrosse,8.0,MET
+15465,Sports,"Lawn bowling, bocce ball, outdoor",3.3,MET
+15470,Sports,"Motocross, off-road motor sports, all-terrain vehicle, general",4.0,MET
+15475,Sports,"Motorcycle racing, Supormoto racing",5.3,MET
+15477,Sports,Netball,7.0,MET
+15480,Sports,Orienteering,9.0,MET
+15490,Sports,"Paddleball, competitive",10.0,MET
+15500,Sports,"Paddleball, casual, general (Taylor Code 460)",6.0,MET
+15503,Sports,"Paragliding, moderate altitude",1.8,MET
+15506,Sports,Prusik climbing,6.5,MET
+15510,Sports,"Polo, on horseback",8.0,MET
+15520,Sports,"Racquetball, competitive",10.0,MET
+15525,Sports,"Race Walking, 3.1 m/s (6.9 mph)",10.3,MET
+15527,Sports,"Race Walking, 3.7 m/s (8.3 mph)",13.8,MET
+15528,Sports,"Race Walking, racing speed, 4.0 m/s (8.95 mph)",15.5,MET
+15530,Sports,"Racquetball, general (Taylor Code 470)",7.0,MET
+15533,Sports,"Rock or mountain climbing (Taylor Code 060), (formerly code 17120)",8.0,MET
+15534,Sports,"Rock climbing, free boulder",8.8,MET
+15535,Sports,"Rock climbing, ascending rock, high difficulty",7.3,MET
+15536,Sports,"Rock climbing, speed climbing, very difficult",10.5,MET
+15537,Sports,"Rock climbing, ascending or traversing rock, low-to-moderate difficulty",5.8,MET
+15538,Sports,"Rock climbing, treadwall, 4-6 m/min",10.5,MET
+15539,Sports,"Rock climbing, treadwall, 7-10 m/min",10.5,MET
+15540,Sports,"Rock climbing, rappelling,",5.0,MET
+15542,Sports,"Rodeo sports, general, light effort",4.0,MET
+15544,Sports,"Rodeo sports, general, moderate effort",5.5,MET
+15546,Sports,"Rodeo sports, general, vigorous effort",7.0,MET
+15550,Sports,"Rope jumping, fast pace, 120-160 skips/min",12.3,MET
+15551,Sports,"Rope jumping, moderate pace, general, 100 to 120 skips/min, 2 foot skip, plain bounce",11.8,MET
+15552,Sports,"Rope jumping, slow pace, < 100 skips/min, 2 foot skip, rhythm bounce",8.3,MET
+15554,Sports,"Rope jumping, double under or more",10.0,MET
+15560,Sports,"Rugby, union, team, competitive",8.3,MET
+15562,Sports,"Rugby, touch, non-competitive",6.3,MET
+15570,Sports,Shuffleboard,3.0,MET
+15580,Sports,"Skateboarding, general, moderate effort",5.0,MET
+15582,Sports,"Skateboarding, competitive, vigorous effort",6.0,MET
+15590,Sports,"Skating, roller (Taylor Code 360)",7.0,MET
+15591,Sports,"Roller blading, in-line skating, 14.4 km/h (9.0 mph), recreational pace",7.5,MET
+15592,Sports,"Roller blading, in-line skating, 17.7 km/h (11.0 mph), moderate pace, exercise training",9.8,MET
+15593,Sports,"Roller blading, in-line skating, 21.0 to 21.7 km/h (13.0 to 13.6 mph), fast pace, exercise training",12.3,MET
+15594,Sports,"Rollerblading, in-line skating, 24.0 km/h (15.0 mph), maximal effort",15.5,MET
+15595,Sports,"Skateboard, longboard, 13.3 km/h, slow speed",6.8,MET
+15596,Sports,"Skateboard, longboard, 16.2 km/h, typical speed",8.3,MET
+15597,Sports,"Skateboard, longboard, 18.4 km/h, fast speed",10.5,MET
+15600,Sports,"Skydiving, base-jumping, bungee jumping",3.5,MET
+15605,Sports,"Soccer, competitive",9.5,MET
+15610,Sports,"Soccer, casual, general (Taylor Code 540)",7.0,MET
+15615,Sports,Walking football/soccer,3.5,MET
+15620,Sports,"Softball or baseball, fast or slow pitch, general, moderate effort (Taylor Code 440)",5.0,MET
+15625,Sports,"Softball, practice",4.0,MET
+15630,Sports,"Softball, officiating",4.0,MET
+15640,Sports,"Softball, pitching",6.0,MET
+15645,Sports,"Sports spectator, very excited, emotional, physically moving",3.3,MET
+15650,Sports,Squash (Taylor Code 530),12.0,MET
+15652,Sports,"Squash, general",7.3,MET
+15660,Sports,"Table tennis, ping pong (Taylor Code 410)",4.0,MET
+15670,Sports,"Tai chi, qi gong, general",3.3,MET
+15672,Sports,"Tai chi, qi gong, sitting, light effort",1.5,MET
+15674,Sports,"Tai chi chuan, Yang style",6.0,MET
+15675,Sports,"Tennis, general, moderate effort",6.8,MET
+15676,Sports,"Tennis, general, competitive",8.0,MET
+15680,Sports,"Tennis, doubles (Taylor Code 430)",6.0,MET
+15685,Sports,"Tennis, doubles",4.5,MET
+15690,Sports,"Tennis, singles (Taylor Code 420)",8.0,MET
+15695,Sports,"Tennis, hitting balls, non-game play, moderate effort",5.0,MET
+15700,Sports,"Trampoline, recreational",6.3,MET
+15702,Sports,"Trampoline, competitive",10.3,MET
+15710,Sports,Volleyball (Taylor Code 400),4.0,MET
+15711,Sports,"Volleyball, competitive, in gymnasium",6.0,MET
+15720,Sports,"Volleyball, non-competitive, 6 – 9 member team, general",3.0,MET
+15725,Sports,"Volleyball, beach, in sand",8.0,MET
+15730,Sports,"Wrestling, competitive (one match = 5 minutes)",6.0,MET
+15731,Sports,"Wallyball, general",7.0,MET
+15732,Sports,"Track and field (e.g., shot, discus, hammer throw)",4.0,MET
+15733,Sports,"Track and field (e.g., high jump, long jump, triple jump, javelin, pole vault)",6.0,MET
+15734,Sports,"Track and field (e.g., steeplechase, hurdles)",10.0,MET
+16002,Transportation,"Bicycling for transportation, moderate effort",6.8,MET
+16004,Transportation,"Bicycling for transportation, high effort",9.3,MET
+16005,Transportation,E-bike (electrically assisted) for transportation,6.8,MET
+16010,Transportation,Automobile or light truck (not a semi) driving,2.0,MET
+16015,Transportation,Riding in a car or truck,1.3,MET
+16016,Transportation,Riding in a bus or train,1.3,MET
+16020,Transportation,Flying airplane or helicoptor,1.8,MET
+16030,Transportation,"Motor scooter, motorcycle",2.8,MET
+16035,Transportation,Pulling rickshaw,6.3,MET
+16040,Transportation,Pushing plane in and out of hangar,6.0,MET
+16050,Transportation,"Truck, semi, tractor, ≥1 ton, or bus, driving",2.5,MET
+16060,Transportation,"Walking for transportation, 2.8-3.2 mph, level, moderate pace, firm surface",3.5,MET
+17010,Walking,Backpacking (Taylor Code 050),7.0,MET
+17011,Walking,"Walking with a day pack, level ground, assumed in the city",3.5,MET
+17012,Walking,"Backpacking, hiking with a daypack, organized walking with daypack",7.8,MET
+17016,Walking,"Carrying 5 to 14 lb (2.3 to 6.4 kg) load (e.g. suitcase, boxes, groceries), level ground, moderate pace",4.0,MET
+17018,Walking,"Carrying 15 – 155 lb (6.8 – 70.4 kg) load (e.g. suitcase, boxes, furniture), level ground or downstairs, slow pace",4.5,MET
+17019,Walking,"Carrying 50 to 150 pound load (e.g., equine or bovine feed, fence pipes, furniture), level ground, moderate pace",6.5,MET
+17021,Walking,"Carrying ~10 lb child, slow walking",2.3,MET
+17025,Walking,"Carrying load upstairs, general",8.3,MET
+17026,Walking,"Carrying load, 1 to 15 lb load, upstairs",5.5,MET
+17027,Walking,"Carrying load, 16 to 24 lb load, upstairs",6.0,MET
+17028,Walking,"Carrying load, 25 to 49 lb load, upstairs",8.0,MET
+17029,Walking,"Carrying load, 50 to 74 lb load, upstairs",10.0,MET
+17030,Walking,"Carrying load, >74 lb load, upstairs",12.0,MET
+17031,Walking,"Loading and/or unloading a car, implied walking",3.8,MET
+17032,Walking,"Climbing hills, no load, 5 to 20% grade, very slow pace",5.0,MET
+17033,Walking,"Climbing hills, 15-50 lb load, 1 to 2% grade, slow pace",3.8,MET
+17034,Walking,"Climbing hills, no load, 1 to 5% grade, moderate-to-brisk pace",5.3,MET
+17035,Walking,"Climbing hills, no load, 6 to 10% grade, moderate-to-brisk pace",7.0,MET
+17036,Walking,"Climbing hills, no load, 11 to 20% grade, slow-to-moderate pace",8.8,MET
+17037,Walking,"Climbing hills, no load, 4.0 to 5.0 mph, 3 to 5% grade, very fast pace",10.0,MET
+17038,Walking,"Climbing hills, no load, steep grade (30%), slow pace (less than 1.2 mph)",8.5,MET
+17039,Walking,"Climbing hills, no load, very steep grade (30-40%), 1.2 to 1.8 mph",15.5,MET
+17040,Walking,"Climbing hills, no load, steep grade (10-40%), 1.8 to 5.0 mph",16.3,MET
+17045,Walking,"Climbing hills, 10 to 20 lb load, 5 to 10% grade, moderate",6.5,MET
+17050,Walking,"Climbing hills, 21 to 40 lb load, 3 to 10% grade, moderate-to-brisk pace",7.5,MET
+17060,Walking,"Climbing hills, 20+ pound load, 5 to 20% grade, moderate to brisk pace",10.0,MET
+17070,Walking,Descending stairs,3.5,MET
+17076,Walking,"Hauling water, head hauling, walking on flat surface",4.5,MET
+17080,Walking,"Hiking, cross country (Taylor Code 040)",6.0,MET
+17081,Walking,"Hiking slowly or ambling through fields and hillsides, no load",3.8,MET
+17082,Walking,"Hiking or walking at a normal pace through fields and hillsides, no load",5.3,MET
+17085,Walking,"Bird watching, walking and stopping",2.5,MET
+17088,Walking,"Marching, moderate speed, military, no pack",4.5,MET
+17090,Walking,"Marching rapidly, military, no pack",8.0,MET
+17100,Walking,"Pushing or pulling stroller with child or walking with children, 2.5 to 3.1 mph",3.8,MET
+17105,Walking,"Pushing a wheelchair, non-occupational",3.8,MET
+17110,Walking,Race walking,6.5,MET
+17130,Walking,"Stair climbing, using or climbing up ladder (Taylor Code 030)",8.0,MET
+17131,Walking,"Stair climbing, general",6.8,MET
+17133,Walking,"Stair climbing, slow pace",4.5,MET
+17134,Walking,"Stair climbing, fast pace, one step at a time",9.3,MET
+17136,Walking,"Stair climbing, two steps at a time",7.5,MET
+17138,Walking,"Stair climbing, ascending and descending stairs",7.5,MET
+17140,Walking,"Using crutches, level ground, general",4.5,MET
+17142,Walking,"Using crutches, fast pace",7.0,MET
+17145,Walking,Using medical knee scooter,4.3,MET
+17150,Walking,"Walking, household",2.3,MET
+17151,Walking,"Walking, less than 2.0 mph, level, strolling, very slow",2.3,MET
+17152,Walking,"Walking, 2.0 to 2.4 mph, level, slow pace, firm surface",2.8,MET
+17160,Walking,Walking for pleasure (Taylor Code 010),3.5,MET
+17161,Walking,"Walking from house to car or bus, from car or bus to go places, from car or bus to and from the worksite",2.5,MET
+17162,Walking,Walking to neighbor’s house or family’s house for social reasons,2.5,MET
+17165,Walking,Walking the dog,3.0,MET
+17170,Walking,"Walking, 2.5 mph, firm, level surface",3.0,MET
+17180,Walking,"Walking, 2.5 mph, downhill",3.3,MET
+17190,Walking,"Walking, 2.8 to 3.4 mph, level, moderate pace, firm surface",3.8,MET
+17200,Walking,"Walking, 3.5 to 3.9 mph, level, brisk, firm surface, walking for exercise",4.8,MET
+17220,Walking,"Walking, 4.0 to 4.4 mph (6.4 to 7.1 km/h), level, firm surface, very brisk pace",5.5,MET
+17230,Walking,"Walking, 4.5 to 4.9 mph, level, firm surface, very, very brisk",7.0,MET
+17231,Walking,"Walking, 5.0 to 5.5 mph (8.8 to 8.9 km/h), level, firm surface",8.5,MET
+17250,Walking,"Walking, for pleasure, work break",3.5,MET
+17255,Walking,"Walking, self-selected speed, indoor track or outdoors, firm surface",4.0,MET
+17260,Walking,"Walking, grass track",4.8,MET
+17262,Walking,"Walking, normal pace, plowed field or sand",4.5,MET
+17270,Walking,"Walking, to work or class (Taylor Code 015)",4.0,MET
+17280,Walking,"Walking, to and from an outhouse",2.5,MET
+17302,Walking,"Walking, for exercise, 2.5 to 3.5 mph (4.0 to 5.6 km/h), with ski poles, Nordic walking, level, moderate pace",4.3,MET
+17304,Walking,"Walking, for exercise, 3.6 to 4.4 mph (5.8 to 7.1 km/h), with ski poles, Nordic walking, level, moderate pace",5.3,MET
+17305,Walking,"Walking, for exercise, 4.5 to 5.0 mph, with ski poles, Nordic walking, level, fast pace",8.5,MET
+17310,Walking,"Walking, for exercise, with ski poles, Nordic walking, uphill, moderate pace",8.8,MET
+17313,Walking,"Walking, for exercise, with ski poles, Nordic walking, level ground, carrying 20 to 30 lb load (9.0 to 15.0 kg)",10.8,MET
+17315,Walking,"Walking, for exercise, with ski poles, Nordic walking, uphill, carrying 20 to 30 lb load (9.0 to 15.0 kg)",12.3,MET
+17320,Walking,"Walking, backward, 3.5 mph, level",6.0,MET
+17325,Walking,"Walking, backward, 3.5 mph, uphill, 5% grade",7.8,MET
+17330,Walking,"Walking, Teabag walk, Monty Python Ministry of Silly Walks",8.0,MET
+17332,Walking,"Walking, Putey walk, Monty Python Ministry of Silly Walks",3.5,MET
+17340,Walking,"Walking, treadmill, less than 1.0 mph, 0% grade",2.1,MET
+17343,Walking,"Walking, treadmill, 1.0 mph, 0% grade",2.3,MET
+17346,Walking,"Walking, treadmill, 1.2 to 1.9 mph, 0% grade (1.9 to 3.1 km/h)",2.8,MET
+17349,Walking,"Walking, treadmill, 2.0 to 2.4 mph (3.2 to 3.9 km/h), 0% grade",3.0,MET
+17352,Walking,"Walking, treadmill, 2.5 to 2.9 mph (4.0 to 4.7 km/h), 0% grade",3.5,MET
+17355,Walking,"Walking, treadmill, 3.0 to 3.4 mph (4.8 to 5.5 km/h), 0% grade",3.8,MET
+17358,Walking,"Walking, treadmill, 3.5 to 3.9 mph (5.6 to 6.3 km/h), 0% grade",4.8,MET
+17361,Walking,"Walking, treadmill, 4.0 to 4.4 mph (6.4 to 7.1 km/h), 0% grade",5.8,MET
+17364,Walking,"Walking, treadmill, 4.5 to 4.9 mph (7.2 to 7.9 km/h), 0% grade",6.8,MET
+17367,Walking,"Walking, treadmill, 5.0 to 5.5 mph (8.0 to 8.9 km/h), 0% grade",8.3,MET
+17382,Walking,"Walking, treadmill, downhill (-3% to -12% grade), 2.8 to 3.1 mph",3.3,MET
+17412,Walking,"Walking, treadmill, downhill (-5% to -25% grade), 2.8 mph, with Nordic Poles",3.3,MET
+17434,Walking,"Walking, treadmill, 2.5 mph, 0% grade, 5 to 20 degrees C, 40 lb (18.2 kg) load",4.8,MET
+17438,Walking,"Walking, treadmill, 2.5 mph, 0% grade, -10 to 0 degrees C, 40 lb (18.2 kg) load",5.8,MET
+17455,Walking,"Walking, Curved treadmill, 3.0 to 5.0 mph, brisk pace",8.3,MET
+17475,Walking,"Walking treadmill, backwards, 2.5 mph, +10% grade",7.8,MET
+17492,Walking,"Walking, with a walker or step-to gait on treadmill, 0.7 mph (1.1 km/h), 0% grade",1.5,MET
+18010,Water Activities,"Boating, power, driving",2.5,MET
+18012,Water Activities,"Boating, power, passenger, light",1.3,MET
+18020,Water Activities,"Canoeing, on camping trip (Taylor Code 270)",4.0,MET
+18025,Water Activities,"Canoeing, harvesting wild rice, knocking rice off the stalks",3.3,MET
+18030,Water Activities,"Canoeing, portaging",7.0,MET
+18040,Water Activities,"Canoeing, rowing, 2.0-3.9 mph, light effort",2.8,MET
+18050,Water Activities,"Canoeing, rowing, 4.0-5.9 mph, moderate effort",5.8,MET
+18060,Water Activities,"Canoeing, rowing, kayaking, competition, > 6 mph, vigorous effort",12.5,MET
+18070,Water Activities,"Canoeing, rowing, for pleasure, general (Taylor Code 250)",3.5,MET
+18080,Water Activities,"Canoeing or rowing, in competition, crew or sculling (Taylor Code 260)",12.0,MET
+18090,Water Activities,"Diving, springboard or platform",3.0,MET
+18100,Water Activities,"Kayaking, moderate effort",5.0,MET
+18104,Water Activities,"kayaking, competition",13.5,MET
+18106,Water Activities,"kayaking, slalom, flat water",9.0,MET
+18110,Water Activities,Paddle boat,4.0,MET
+18112,Water Activities,"Rowing, simulated crew in a water tank, single oar, 33 strokes/min,",15.5,MET
+18114,Water Activities,"Rowing, single scull, ergometer, ergometer on slides, racing speed (32+ strokes/min, >10 mph)",15.5,MET
+18120,Water Activities,"Sailing, boat and board sailing, windsurfing, ice sailing, general (Taylor Code 235)",3.0,MET
+18130,Water Activities,"Sailing, in competition, general",4.5,MET
+18132,Water Activities,"Sailing, in competition, high effort",9.3,MET
+18140,Water Activities,"Sailing, Sunfish/Laser/Hobby Cat, Keel boats, ocean sailing, yachting, leisure",3.3,MET
+18142,Water Activities,"Sailing, dingy",2.0,MET
+18150,Water Activities,"Skiing, water or wake boarding (Taylor Code 220)",6.0,MET
+18160,Water Activities,"Jet skiing, driving, in water",7.0,MET
+18180,Water Activities,"Skindiving, fast",15.8,MET
+18190,Water Activities,"Skindiving, moderate",11.8,MET
+18200,Water Activities,"Skindiving, scuba diving, general (Taylor Code 310)",7.0,MET
+18202,Water Activities,"Scuba diving, general, light effort",5.3,MET
+18204,Water Activities,"Scuba diving, general, moderate effort",5.8,MET
+18206,Water Activities,"Scuba diving, professional diver",5.5,MET
+18208,Water Activities,"Scuba diving, recreational diver",6.8,MET
+18210,Water Activities,Snorkeling (Taylor Code 320),5.0,MET
+18220,Water Activities,"Surfing, body or board, general",3.0,MET
+18221,Water Activities,"Surfboard, paddling",6.8,MET
+18222,Water Activities,"Surfing, body or board, competitive",5.0,MET
+18224,Water Activities,"Stand up paddle boarding, general",6.5,MET
+18225,Water Activities,"Stand up Paddleboard, standing, 10-19 strokes/min",2.8,MET
+18226,Water Activities,"Stand up Paddleboard, standing, 20-29 strokes/min",3.8,MET
+18227,Water Activities,"Stand up Paddleboard, standing, 30-39 strokes/min",5.0,MET
+18228,Water Activities,"Stand up Paddleboard, standing, 40-49 strokes/min",9.8,MET
+18229,Water Activities,"Stand up Paddleboard, standing, 50-69 strokes/min",11.0,MET
+18230,Water Activities,"Swimming laps, freestyle, fast, vigorous effort",9.8,MET
+18240,Water Activities,"Swimming laps, freestyle, slow, recreational",5.8,MET
+18250,Water Activities,"Swimming, backstroke, training or competition",9.5,MET
+18255,Water Activities,"Swimming, backstroke, recreational",4.8,MET
+18260,Water Activities,"Swimming, breaststroke, general, training or competition",10.3,MET
+18265,Water Activities,"Swimming breaststroke, recreational",5.3,MET
+18270,Water Activities,"Swimming, butterfly, general",13.8,MET
+18280,Water Activities,"Swimming, crawl, fast speed, ~75 yards/minute, vigorous effort",10.5,MET
+18285,Water Activities,"Swimming, open water, 5k",10.5,MET
+18290,Water Activities,"Swimming, crawl, medium speed, ~50 yards/minute, vigorous effort",8.00,MET
+18292,Water Activities,"Swimming, crawl, slow speed, 30-45 yards/minute, moderate effort",5.8,MET
+18294,Water Activities,"Swimming, crawl, elite swimmers, competition, >90 yards/minute",14.5,MET
+18300,Water Activities,"Swimming, lake, ocean, river (Taylor Codes 280, 295)",6.0,MET
+18310,Water Activities,"Swimming, leisurely, not lap swimming, general",6.0,MET
+18320,Water Activities,"Swimming, sidestroke, general",7.0,MET
+18330,Water Activities,"Swimming, synchronized",8.0,MET
+18340,Water Activities,"Swimming, treading water, fast, vigorous effort",9.8,MET
+18350,Water Activities,"Swimming, treading water, moderate effort, general",3.5,MET
+18352,Water Activities,"Tubing, floating on a river, general",2.3,MET
+18355,Water Activities,"Water aerobics, water calisthenics, general",5.5,MET
+18356,Water Activities,"Water aerobics, resistance exercises",3.8,MET
+18358,Water Activities,"Water aerobics, high intensity",7.5,MET
+18360,Water Activities,Water polo,10.0,MET
+18365,Water Activities,Water volleyball,3.0,MET
+18366,Water Activities,"Water jogging, vigorous effort",9.8,MET
+18367,Water Activities,"Water walking, light effort, slow pace",2.5,MET
+18368,Water Activities,"Water walking, moderate effort, moderate pace",4.8,MET
+18369,Water Activities,"Water walking, vigorous effort, brisk pace",6.8,MET
+18370,Water Activities,"Whitewater rafting, kayaking, or canoeing",5.0,MET
+18374,Water Activities,"Water running, 30 steps/min, slow",6.5,MET
+18375,Water Activities,"Water running, 40 steps/min, moderate",7.5,MET
+18376,Water Activities,"Water running, 50 steps/min, fast",8.5,MET
+18377,Water Activities,"Water running, 60 steps/min, very fast",9.8,MET
+18380,Water Activities,"Windsurfing, not pumping for speed",5.0,MET
+18385,Water Activities,"Windsurfing or kitesurfing, crossing trial",11.0,MET
+18390,Water Activities,"Windsurfing, competition, pumping for speed",14.0,MET
+18404,Water Activities,"Aquatic cycling, 25 W, 40-50 RPM",2.8,MET
+18408,Water Activities,"Aquatic cycling, 25 W, 60-70 RPM",4.8,MET
+18412,Water Activities,"Aquatic cycling, 50 W, 40-50 RPM",3.8,MET
+18416,Water Activities,"Aquatic cycling, 50 W, 60-70 RPM",6.0,MET
+18420,Water Activities,"Aquatic cycling, 75 W, 40-50 RPM",5.0,MET
+18424,Water Activities,"Aquatic cycling, 75 W, 60-70 RPM",6.3,MET
+18428,Water Activities,"Aquatic cycling, 100 W, 40-50 RPM",6.3,MET
+18432,Water Activities,"Aquatic cycling, 100 W, 60-70 RPM",7.5,MET
+18436,Water Activities,"Aquatic cycling, 80-89 RPM",8.5,MET
+18440,Water Activities,"Aquatic cycling, 90+ RPM",10.3,MET
+19005,Winter Activities,"Dog sledding, mushing",7.5,MET
+19006,Winter Activities,"Dog sledding, passenger",2.5,MET
+19010,Winter Activities,"Moving icehouse, set up/drill holes",6.0,MET
+19011,Winter Activities,Ice fishing,2.0,MET
+19018,Winter Activities,"Skating, ice dancing",14.0,MET
+19020,Winter Activities,"Skating, ice, 9 mph or less",5.5,MET
+19030,Winter Activities,"Skating, ice, general (Taylor Code 360)",7.0,MET
+19040,Winter Activities,"Skating, ice, rapidly, more than 9 mph but not competitive",9.0,MET
+19045,Winter Activities,"Skating Treadmill, 6 – 6.9 mph, 2% grade",9.0,MET
+19046,Winter Activities,"Skating Treadmill, 7 – 7.9 mph, 2% grade",10.0,MET
+19047,Winter Activities,"Skating Treadmill, 8 – 8.9 mph, 2% grade",10.5,MET
+19048,Winter Activities,"Skating Treadmill, 9 – 9.9 mph, 2% grade",11.0,MET
+19050,Winter Activities,"Skating, speed, competitive",13.8,MET
+19060,Winter Activities,"Ski jumping, climb up carrying skis",7.0,MET
+19075,Winter Activities,"Skiing, general",7.0,MET
+19080,Winter Activities,"Skiing, cross country, 2.5 mph, slow or light effort, ski walking",6.8,MET
+19090,Winter Activities,"Skiing, cross country, 4.0-4.9 mph, moderate speed and effort, general",8.5,MET
+19100,Winter Activities,"Skiing, cross country, 5.0-7.9 mph, brisk speed, vigorous effort",11.3,MET
+19110,Winter Activities,"Skiing, cross country, elite skier, >8.0-11.9 mph, racing",14.0,MET
+19112,Winter Activities,"Skiing, cross country, 12-16 mph, elite skier, racing",16.0,MET
+19115,Winter Activities,"Skiing, cross-country skiing high-intensity training",9.5,MET
+19130,Winter Activities,"Skiing, cross country, hard snow, uphill, maximum, snow mountaineering",15.5,MET
+19135,Winter Activities,"Skiing, cross-country, skating",13.3,MET
+19140,Winter Activities,"Skiing, cross-country, biathlon, skating technique",13.5,MET
+19142,Winter Activities,"Biathlon training, 5 degree incline, 8 km/h (5 mph), with/without rifle",12.8,MET
+19144,Winter Activities,"Biathlon training, 5 degree incline, 10.7 km/h (6.6 mph), with/without rifle",15.8,MET
+19146,Winter Activities,"Skiing, slalom",9.3,MET
+19150,Winter Activities,"Skiing, downhill, alpine or snowboarding, light effort, active time only",4.3,MET
+19160,Winter Activities,"Skiing, downhill, alpine or snowboarding, moderate effort, general, active time only",6.3,MET
+19170,Winter Activities,"Skiing, downhill, alpine or snowboarding, vigorous effort, active time only",8.0,MET
+19174,Winter Activities,"Skiing, Alpine skiing high-intensity training",7.3,MET
+19180,Winter Activities,"Sledding, tobogganing, bobsledding, luge (Taylor Code 370)",7.0,MET
+19190,Winter Activities,"Snow shoeing, moderate effort",5.3,MET
+19192,Winter Activities,"Snow shoeing, vigorous effort",10.0,MET
+19200,Winter Activities,"Snowmobiling, driving, moderate pace, flat land",3.8,MET
+19201,Winter Activities,"snowboarding, recreational, moderate pace, mountain",7.5,MET
+19202,Winter Activities,"Snowmobiling, passenger, light",2.0,MET
+19252,Winter Activities,"Snow shoveling, by hand, moderate effort",5.3,MET
+19254,Winter Activities,"Snow shoveling, by hand, vigorous effort",7.5,MET
+19260,Winter Activities,"Snow blower, walking and pushing",2.5,MET
+19300,Winter Activities,"Skiing, roller, elite racers",12.5,MET
+19305,Winter Activities,"Rollerskiing, 10 – 12.9 km/h, no incline",5.5,MET
+19310,Winter Activities,"Rollerskiing, 13 – 16.9 km/h, no incline",6.8,MET
+19315,Winter Activities,"Rollerskiing, 17 – 19.9 km/h, no incline",8.3,MET
+19320,Winter Activities,"Rollerskiing, 20 – 23.9 km/h, no incline",10.5,MET
+19325,Winter Activities,"Rollerskiing, 24 – 27.9 km/h, no incline",15.0,MET
+19330,Winter Activities,"Rollerskiing, 10-15 km/h, 2-5 degree incline",12.5,MET
+19335,Winter Activities,"Rollerskiing, 16-22 km/h, 2-5 degree incline",14.3,MET
+19340,Winter Activities,"Rollerskiing, 6-9 km/h, 6-10 degree incline",12.3,MET
+19345,Winter Activities,"Rollerskiing, >10 km/h, 6-10 degree incline",16.0,MET
+19400,Winter Activities,"Mountaineering, downhill climbing, walking down with rope",9.0,MET
+19405,Winter Activities,"Mountaineering, downhill climbing/cross-country skiing",10.3,MET
+20000,Religious Activities,"Sitting in church, in service, attending a ceremony, sitting quietly",1.0,MET
+20001,Religious Activities,"Sitting, playing an instrument at church",2.0,MET
+20005,Religious Activities,"Sitting in church, talking or singing, attending a ceremony, sitting, active participation",1.8,MET
+20010,Religious Activities,"Sitting, reading religious materials at home",1.5,MET
+20015,Religious Activities,"Standing quietly in church, attending a ceremony",1.3,MET
+20020,Religious Activities,"Standing, singing in church, attending a ceremony, standing, active participation",2.0,MET
+20025,Religious Activities,"Kneeling in church or at home, praying",1.3,MET
+20030,Religious Activities,"Standing, talking in church",1.3,MET
+20035,Religious Activities,Walking in church,2.0,MET
+20036,Religious Activities,"Walking, less than 2.0 mph, very slow",2.0,MET
+20037,Religious Activities,"Walking, 2.8 to 3.4 mph, moderate speed, not carrying anything",3.8,MET
+20038,Religious Activities,"Walking, 3.5 to 3.9 mph, brisk speed, not carrying anything",4.8,MET
+20039,Religious Activities,"Walk/stand combination for religious purposes, usher",2.0,MET
+20040,Religious Activities,"Praise with dance or run, spiritual dancing in church",5.0,MET
+20045,Religious Activities,Serving food at church,2.3,MET
+20046,Religious Activities,Preparing food at church,2.0,MET
+20047,Religious Activities,"Washing dishes, cleaning kitchen at church",3.3,MET
+20050,Religious Activities,Eating at church,1.5,MET
+20055,Religious Activities,"Eating/talking at church or standing eating, American Indian Feast days",2.0,MET
+20060,Religious Activities,Cleaning church,3.3,MET
+20061,Religious Activities,General yard work at church,4.0,MET
+20065,Religious Activities,"Standing , moderate effort (e.g., lifting heavy objects, assembling at fast rate)",3.8,MET
+20095,Religious Activities,"Standing, moderate-to-heavy effort, manual labor, lifting ≥ 50 lbs, heavy maintenance",4.5,MET
+20100,Religious Activities,"Typing, electric, manual, or computer",1.3,MET
+21000,Volunteer Activities,"sitting, meeting, general, and/or with talking involved",1.3,MET
+21005,Volunteer Activities,"Sitting, light office work, in general",1.5,MET
+21010,Volunteer Activities,"Sitting, moderate work",2.5,MET
+21015,Volunteer Activities,"Standing, light work (filing, talking, assembling)",1.8,MET
+21016,Volunteer Activities,"Sitting, child care, only active periods",2.0,MET
+21017,Volunteer Activities,"Standing, child care, only active periods",3.5,MET
+21018,Volunteer Activities,"Walk/run play with children, moderate, only active periods",3.5,MET
+21019,Volunteer Activities,"Walk/run play with children, vigorous, only active periods",5.8,MET
+21020,Volunteer Activities,"Standing, light/moderate work (e.g., pack boxes, assemble/repair, set up chairs/furniture)",3.3,MET
+21025,Volunteer Activities,"Standing, moderate (e.g., lifting 50 lbs., assembling at fast rate)",3.5,MET
+21030,Volunteer Activities,"Standing, moderate/heavy work",4.5,MET
+21035,Volunteer Activities,"Typing, electric, manual, or computer",1.3,MET
+21040,Volunteer Activities,"Walking, less than 2.0 mph, very slow",2.3,MET
+21045,Volunteer Activities,"Walking, 2.8 to 3.4 mph, moderate speed, not carrying anything",3.8,MET
+21050,Volunteer Activities,"Walking, 3.5 to 3.9 mph, brisk speed, not carrying anything",4.8,MET
+21055,Volunteer Activities,"Walking, 2.5 mph slowly and carrying objects less than 25 pounds",3.5,MET
+21060,Volunteer Activities,"Walking, 3.0 mph moderately and carrying objects less than 25 pounds, pushing something",4.5,MET
+21065,Volunteer Activities,"Walking, 3.5 mph, briskly and carrying objects less than 25 pounds",4.5,MET
+21070,Volunteer Activities,"Walk/stand combination, for volunteer purposes",3.0,MET
+22040,Video Games,"Seated, video game, handheld controller (inactive)",1.3,MET
+22120,Video Games,"Video game, handheld controller (light effort)",1.5,MET
+22160,Video Games,"Video game, light effort (Wii Fit, yoga, bowling, etc.)",2.3,MET
+22200,Video Games,"Active video game, motion sensing game/using upper body (light to moderate effort)",3.0,MET
+22240,Video Games,"Active video game, motion sensing game/using total body (moderate effort)",4.0,MET
+22280,Video Games,"Active video game, motion sensing game/using total body (moderate-to-vigorous effort)",5.0,MET
+22320,Video Games,"Active video game, motion sensing game/using total body, exergames, workouts, dancing (vigorous effort)",7.5,MET
+22360,Video Games,"Conditioning/exercise virtual reality fitness, vigorous intensity",9.8,MET

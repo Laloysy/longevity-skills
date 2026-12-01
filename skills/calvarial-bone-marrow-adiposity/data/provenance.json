@@ -1,0 +1,67 @@
+{
+  "commit": "d33e4009afb47dedba73de94fb34d55b4fdb770c",
+  "release": "v1.2",
+  "license": "MIT",
+  "source_url": "https://github.com/comgen/boneMarrowLocalisationT1wMRI/tree/d33e4009afb47dedba73de94fb34d55b4fdb770c/000_simulateAndTrainNN/NNmodels/2021-02-11",
+  "weights_sha256": "a35588e86f7e2beaec4b814433ccb744da18f3fe68b3e3a3839afc1ae658666f",
+  "source_sha256": {
+    "saved_model.pb": "39421e11feca7694238effb081a185236978b61132cf30d52f47c71b47a223c7",
+    "variables/variables.data-00000-of-00001": "3d18668a1b88873a8a358ef6d51dbd5eb6152a6d3634f14a8c5aceada8bea692",
+    "variables/variables.index": "ee2dc1bd62af50c33954f2b54679280a43fe240feb8bfd4d913cff90647480ed"
+  },
+  "tensors": {
+    "kernel_0": {
+      "shape": [
+        150,
+        300
+      ],
+      "dtype": "float32"
+    },
+    "bias_0": {
+      "shape": [
+        300
+      ],
+      "dtype": "float32"
+    },
+    "kernel_1": {
+      "shape": [
+        300,
+        100
+      ],
+      "dtype": "float32"
+    },
+    "bias_1": {
+      "shape": [
+        100
+      ],
+      "dtype": "float32"
+    },
+    "kernel_2": {
+      "shape": [
+        100,
+        100
+      ],
+      "dtype": "float32"
+    },
+    "bias_2": {
+      "shape": [
+        100
+      ],
+      "dtype": "float32"
+    },
+    "kernel_3": {
+      "shape": [
+        100,
+        6
+      ],
+      "dtype": "float32"
+    },
+    "bias_3": {
+      "shape": [
+        6
+      ],
+      "dtype": "float32"
+    }
+  },
+  "transformation": "Exact float32 checkpoint tensor copy to NPZ; no fitting or retraining."
+}

@@ -43,6 +43,8 @@
     "g": { "dim": "mass", "factor": 0.001 },
     "kg": { "dim": "mass", "factor": 1 },
     "ml/kg/min": { "dim": "vo2_rel", "factor": 1 },
+    "ml/min/1.73m^2": { "dim": "gfr", "factor": 1 },
+    "ml/min/1.73m2": { "dim": "gfr", "factor": 1 },
     "met": { "dim": "vo2_rel", "factor": 3.5 },
     "lb": { "dim": "mass", "factor": 0.45359237 },
 

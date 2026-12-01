@@ -230,6 +230,13 @@
         "pattern": "^[a-z_]+$"
       },
       "description": "One to three topic ids from schema/taxonomy.json, the main one first. Assigned by an agent, not by keywords."
+    },
+    "access": {
+      "enum": [
+        "fulltext",
+        "abstract"
+      ],
+      "description": "What the quote was copied from: the full text (default when absent) or, when no legal route opens it, the PubMed abstract."
     }
   }
 }
