@@ -878,6 +878,9 @@ def card(a):
                                     "pairs": val["pairs"], "summary": summary},
         },
     }
+    es = a.work / "end_sites_check.json"   # written by tools/reference/check_dnam_end_sites.py
+    if es.is_file():
+        meta["model_card"]["end_sites_check"] = {k: v for k, v in json.loads(es.read_text()).items() if k != "seconds"}
     a.out_meta.write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps(meta["evidence"]), meta["fusion"])
 

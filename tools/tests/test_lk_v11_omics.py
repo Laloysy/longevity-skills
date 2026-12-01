@@ -106,3 +106,15 @@ def test_nothing_computed_brief_says_answer_anyway():
     out = assess.assess(LIB, {"panel_text": "Methylation profile: " + vals})
     assert out["status"] == "nothing_computed"
     assert "answer it anyway" in out["brief"]
+
+
+def test_end_sites_form_cites_the_complete_array_check_and_points_to_the_rest_of_the_question():
+    meta = dnam_age.load_meta(LIB)
+    chk = meta["model_card"].get("end_sites_check") or {}
+    assert chk.get("passes") is False and set(chk["series"]) >= {"GSE40279"}
+    msg = dnam_age.external_check(meta, extremes=True)
+    assert "完整芯片" in msg and "2 岁" in msg and "不出数" in msg
+    vals = " | ".join(f"cg{10000000 + i} Beta: {0.01 if i % 2 else 0.98}" for i in range(60))
+    brief = assess.assess(LIB, {"panel_text": "Methylation profile: " + vals})["brief"]
+    assert "rest of the question" in brief and "tightness of the ends" in brief
+    assert "Always give one best answer" in brief      # never invites an abstention

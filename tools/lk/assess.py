@@ -1042,16 +1042,26 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
         else:
             lines.append(f"{who}: age posterior not computed ({inp.get('cpgs_read', 0)} CpGs read, "
                          f"{inp.get('cpgs_matched', 0)} in the reference): {m.get('message_zh')}")
+        if inp.get("input_form") == "extremes_only":
+            lines.append(f"  - {who} lists only the sample's most and least methylated sites; checked on complete public arrays, "
+                         "this form carries almost no age information, and how close the two ends sit to 0 and 1 reflects the "
+                         "array and its processing, not age. Do not read an age from these sites or from the tightness of the "
+                         "ends. Base the answer on the rest of the question (tissue, the donor's description and the study "
+                         "population it implies) and on what is typical for such donors: for a number, the age most typical "
+                         "of such a donor; for age bands, the most likely band. Say that the confidence is low.")
     for o in result.get("omics") or []:
         lines.extend(_omics_lines(o, needs))
     notes = list(result.get("notes") or [])
     if not lines and not needs and not notes:
         return None
     computed = result.get("status") == "ok"
+    ends_only = bool(result.get("methylation")) and all((m.get("input") or {}).get("input_form") == "extremes_only"
+                                                        for m in result["methylation"]) and not result.get("people")
     head = ("longevity plugin: already computed from the measurements in this prompt (only the results listed below)."
             if computed else "longevity plugin: the prompt has measurements, but no method gave a result for them (why is below). "
                              "That is about the tools, not the question: answer it anyway with your best estimate from your own "
-                             "knowledge of these measurements, in the format the question asks for.")
+                             + ("knowledge and the rest of the question" if ends_only else "knowledge of these measurements")
+                             + ", in the format the question asks for.")
     out = [head] + lines
     if notes:
         out += ["Notes:"] + [f"  - {n}" for n in notes]
