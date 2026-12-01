@@ -106,7 +106,11 @@ def test_contrast_command_and_mcp_take_group_definitions(tmp_path, capsys):
     assert "case_where" in tool["inputSchema"]["properties"] and "required" not in tool["inputSchema"]
 
 
-# ------------------------------------------------------------------ prompt hint
+# ------------------------------------------------------------------ geo-fetch transfers
+
+class _Resp(io.BytesIO):
+    pass
+
 
 def test_dropped_transfers_are_retried_and_leave_no_partial_table(tmp_path, monkeypatch):
     import gzip
