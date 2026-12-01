@@ -166,4 +166,6 @@ def test_gtex_one_model_and_partial_inputs_through_the_censored_mapping():
     # a narrow interval gives the value itself
     assert abs(transcriptome.censored({g: (0.3, 0.3001)}, sub)[g] - 0.30005) < 1e-3
     val = transcriptome.validation(LIB)["tissues"]["whole_blood"]
-    assert {"full", "ranked_top400", "bins5", "full_half_of_genes_missing"} <= set(val)
+    assert {"full", "ranked_top400", "bins5", "kept50", "kept10", "binned_counted"} <= set(val)
+    assert {"W", "D", "c", "calibration", "full_explained"} <= set(sub) and len(sub["W"]) == len(sub["genes"])
+    assert {"genes", "a", "b", "s", "tau", "prior"} <= set(m["nb"])

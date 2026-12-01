@@ -65,9 +65,12 @@ def test_binned_expression_is_not_routed_to_olink():
 
 
 def test_no_tissue_needed_when_no_tissue_model_would_run():
-    text = _binned_expression()   # ~660 genes of ~18,000: too few model genes in every tissue
+    text = _binned_expression()   # ~660 genes of ~18,000: since v1.2 the factor model reads such a share in some tissue
     r = transcriptome.estimate(LIB, transcriptome.parse_profile(LIB, text), None)
-    assert r["status"] == "abstain" and r["reason"] == "no_tissue_model_applies"
+    assert r["status"] in ("tissue_needed", "abstain")
+    tiny = {"kind": "values", "values": {g: 1.0 + i for i, g in enumerate(transcriptome.models(LIB)["models"]["lung"]["universe"][:60])}}
+    r0 = transcriptome.estimate(LIB, tiny, None)  # 60 genes: too few model genes whatever the tissue
+    assert r0["status"] == "abstain" and r0["reason"] == "no_tissue_model_applies"
     r2 = transcriptome.estimate(LIB, transcriptome.parse_profile(LIB, text), "lung")
     assert r2["status"] != "input_problem"   # ordered bins are read once a tissue is given
 

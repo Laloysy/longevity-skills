@@ -56,7 +56,9 @@ def test_ranked_list_and_bins_are_read_from_text():
     assert prof["kind"] == "ranked" and len([g for g in prof["ranked"] if g]) >= 300
     got = transcriptome.estimate(LIB, prof, TISSUE, bands="20-40,40-60,60+")
     skill = transcriptome.validation(LIB)["tissues"][TISSUE][got["validation_entry"]]["pairwise_accuracy"]
-    assert got["validation_entry"].startswith("ranked_top") and got["input"]["feature"].startswith("partial rank")
+    # model genes in their typical order are mid-expressed genes, not the head of a sample's order: an ordered subset,
+    # read through the partial-rank curve and checked as a partial gene set (v1.2)
+    assert got["validation_entry"].startswith(("ranked_top", "kept")) and got["input"]["feature"]
     if skill < transcriptome.NO_SKILL:  # this tissue's CV shows no skill for a ranked list: method-level abstention
         assert got["status"] == "abstain" and got["reason"] == "no_skill_for_this_input" and "outputs" not in got
     else:
@@ -94,7 +96,9 @@ def test_transcript_direction_vote_with_and_without_a_tissue_table():
     b = {k: (1.0 if ref[k][0] > 0 else 5.0) for k in strong}
     text = "Sample A:\n" + "\n".join(f"{k}: {v}" for k, v in a.items()) + "\nSample B:\n" + "\n".join(f"{k}: {v}" for k, v in b.items())
     out = compare.compare_from_payload(LIB, {"panel_text": text, "tissue": "whole blood"})
-    assert out["status"] == "ok" and out["outputs"]["looks_older"] == "A" and out["tissue_specific_table"] is True
+    # the blood table's vote was checked below the no-skill bar on GTEx (v1.2): the share is kept, no side is named
+    assert out["status"] == "ok" and out["outputs"]["looks_older"] == "no_lean" and out["tissue_specific_table"] is True
+    assert out["outputs"]["vote_lean_withheld"] == "A" and out["vote_check"]["pairwise_accuracy"] < transcriptome.NO_SKILL
     lung = compare.compare_from_payload(LIB, {"profile_a": a, "profile_b": b, "modality": "transcriptomics", "tissue": "lung"})
     assert lung["reference_table"] == "any" and lung["outputs"]["low_confidence"] is True
 

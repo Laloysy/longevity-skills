@@ -197,7 +197,7 @@
    "path": "data/reference/gtex_tx_age_models.json.gz",
    "kind": "reference",
    "tier": "library_reference",
-   "what_zh": "按组织的转录组年龄段模型（组织内表达秩特征；每个组织一个完整表达谱模型，部分输入经通用部分秩方法映射）",
+   "what_zh": "按组织的转录组年龄段模型（组织内表达秩特征；每个组织一个完整表达谱模型：因子高斯条件回归可从任意基因子集推年龄，排序头部名单用逐基因年龄似然；部分输入先变为每基因的百分位区间）",
    "source": "GTEx v10 public gene TPM by tissue and public subject phenotypes (10-year age bands); every sample of the LongevityBench GTEx test donors removed before fitting",
    "licence": "GTEx open-access data (dbGaP-free portion; GTEx Portal terms: free use with citation)",
    "derived_by": "tools/reference/fit_gtex_age.py",
@@ -207,7 +207,7 @@
     "assess"
    ],
    "provenance": "same_source_different_individuals",
-   "sha256": "6237926df6bed9886b7032f896d7c2a4fe3addd64f79e9bef9ca51bc809147aa"
+   "sha256": "421bceb4aeb7cc4861220ed47cab0a41b0cb7b3380da83dd375a2f4d8b1fad3c"
   },
   {
    "id": "gtex-tx-age-validation",
@@ -221,7 +221,7 @@
    "used_by": [
     "expression-age"
    ],
-   "sha256": "3e13f9d9069c70ecdf4d18150c76261923ebcc9687a088d62923640b80737170"
+   "sha256": "c0d2cb8798eafd9703cddeadc47d5ecd0428bc2d48f1aa3c5d57a38ab78db471"
   },
   {
    "id": "gene-aliases",

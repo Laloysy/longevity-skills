@@ -62,6 +62,11 @@ VOTE_CHECK = {
     "methylation": "checked on an external series (GSE246337, pairs, random CpGs): vote right 65-69%, fused with the age "
                    "posteriors 71-86% (more CpGs, higher)",
 }
+# The expression vote's GTEx check per direction table and input form (docs/omics-v1.md 2.3: mean of the tissues checked
+# with that table; whole profiles / top-400 lists). Below the no-skill bar (transcriptome.NO_SKILL) the vote names no
+# side: its share is shown with "close to a coin flip", so it cannot pull a host towards a side it would not pick itself.
+TX_VOTE_SKILL = {"blood": (0.518, 0.423), "skin": (0.583, 0.544), "adipose": (0.592, 0.603), "muscle": (0.598, 0.542),
+                 "kidney": (0.605, 0.565), "brain": (0.492, 0.553), "lcl": (0.557, 0.527), "any": (0.528, 0.525)}
 _CACHE: Dict[Tuple[str, str], Dict[str, Tuple[float, float, float]]] = {}
 _PROTEIN_SIG_P = 2.305e-6  # the paper's Bonferroni threshold over principal components
 _HAS_AB = re.compile(r"[:=：]\s*-?\.?\d[^\n]{0,40}?[,;，；]\s*[^\s:：,;()]{1,24}\s*[:=：]\s*-?\.?\d")
@@ -426,6 +431,19 @@ def compare_transcriptomes(lib: Library, pa: Dict[str, Any], pb: Dict[str, Any],
     pairs = {k: (la.get(k, 0.0), lb.get(k, 0.0)) for k in keys}
     out = compare_age(lib, pairs, "transcriptomics", tissue)
     out["input"] = {"A": pa.get("kind"), "B": pb.get("kind"), "genes_compared": len(pairs)}
+    from .transcriptome import NO_SKILL
+    table = out.get("reference_table") or tx_table_for(lib, tissue)[0]
+    checks = TX_VOTE_SKILL.get(table, TX_VOTE_SKILL["any"])
+    check = checks[1] if "ranked" in (pa.get("kind"), pb.get("kind")) else checks[0]
+    out["vote_check"] = {"pairwise_accuracy": check, "table": table, "no_skill_bar": NO_SKILL}
+    if out.get("status") == "ok" and check < NO_SKILL and isinstance(out.get("outputs"), dict):
+        o = dict(out["outputs"])
+        o["vote_lean_withheld"] = o.get("looks_older")
+        o["looks_older"] = "no_lean"
+        o["confidence"] = "none"
+        out["outputs"] = o
+        out["vote_check"]["withheld_zh"] = (f"年龄方向投票在 GTEx 上对这种输入（表 {table}）判对 {check:.0%}，低于门槛 {NO_SKILL:.0%}"
+                                            "（随机 50%）：接近抛硬币，不给倾向。")
     if tissue:
         model = transcriptome.compare_two(lib, pa, pb, tissue, bands)
         out["gtex_model"] = {k: model.get(k) for k in ("status", "p_a_older", "looks_older", "confidence", "pairwise_check", "provenance")

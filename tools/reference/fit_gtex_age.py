@@ -5,20 +5,19 @@ and the public subject phenotypes (10-year age band, sex). Every sample of the d
 (LongevityBench GTEx test donors, `gtex_donors`) is dropped before anything is computed; the list is read from
 outside the repository and never copied into it.
 
-One model per tissue, on the complete expression profile only:
+One model per tissue, on the complete expression profile:
   f_g = percentile of log1p TPM of gene g among the tissue's expressed genes (median TPM >= 0.5)
-Partial inputs (only some genes, expression bins, an ordered gene list) are not given models of their own: at inference
-they are mapped onto this model by the general partial-rank method of tools/lk/transcriptome.py (`rank_matched`: the
-order of the given genes, mapped to the percentile scale by a monotone curve fitted on the model genes present; genes
-not given enter at their training mean). The cross-validation below scores the full model on such inputs built from the
-held-out samples (an ordered list of the 100 / 400 / 1000 most expressed genes, 5 or 10 equal-count expression bins,
-half of the genes at random), through the same functions the engine uses.
-The model is a ridge regression of the age-band midpoint on the K genes most correlated with age in the training
-data; its output is mapped to an age distribution by an interval-censored normal calibration
-(true age ~ N(a + b * yhat, s^2), observed as its 10-year band), fitted on out-of-fold predictions.
-Validation: 5-fold cross-validation grouped by donor; the calibration inside each fold is fitted on inner
-out-of-fold predictions of the training part only. Earlier versions also fitted separate top-N list and binned models;
-they were removed from the product (docs/omics-v1.md has the before/after comparison).
+  full  the K genes most correlated with age; a joint Gaussian of their standardised features (covariance W W' + D,
+        R_FACTORS factors) and age, so that age can be predicted from ANY subset of the genes, each known exactly or
+        only within an interval (tools/lk/transcriptome.fg_read); interval-censored normal calibration on out-of-fold
+        predictions of complete profiles
+  nb    per-gene linear age likelihoods for K_NB genes with a temperature tau, read when absence from a head-of-order
+        list carries information (tools/lk/transcriptome.nb_read)
+No models per input shape. Validation: 5-fold cross-validation grouped by donor; inside each fold the model, the
+calibration and tau use the training part only (inner 4-fold). Each held-out sample is rebuilt in every checked input
+form (complete; 50/20/10% of the expressed genes with values; 5/10 complete bins; 20 bins with stated sizes listing
+200 genes each plus the 400 most expressed with values; the 100/400/1000 most expressed genes in order) through the
+engine's own interval functions and scored (docs/omics-v1.md, v1.2 section).
 
 usage: python3 tools/reference/fit_gtex_age.py [--tissues whole_blood,muscle_skeletal] [--jobs 6]
 writes data/reference/gtex_tx_age_models.json.gz and data/reference/gtex_tx_age_validation.json
@@ -46,7 +45,7 @@ from hgnc_map import HGNC_Map  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.lk.transcriptome import partial_features  # noqa: E402  (the engine's own partial-input mapping)
+from tools.lk.transcriptome import counted_intervals, partial_intervals, value_intervals  # noqa: E402  (the engine's own input mapping)
 OMICS = Path(os.environ.get("LONGEVITY_OMICS", os.path.expanduser("~/longevity-bench-eval/omics")))
 GTEX = OMICS / "gtex"
 EXCLUDE = Path(os.path.expanduser("~/longevity-bench-eval/splits/longevitybench_test_individuals.json"))
@@ -115,32 +114,15 @@ def percentiles(mat):
     return ((r - 0.5) / mat.shape[0]).astype(np.float32)
 
 
-def ridge_fit(X, y, alphas=(0.3, 1, 3, 10, 30, 100, 300, 1000, 3000, 10000, 30000)):
-    """standardised ridge, alpha by generalised cross-validation. returns w (raw scale), mean, c0, alpha."""
-    mu = X.mean(0)
-    sd = X.std(0)
-    sd[sd < 1e-6] = 1.0
-    Z = ((X - mu) / sd).astype(np.float64)
-    yc = y - y.mean()
-    n, p = Z.shape
-    primal = n > p
-    ev, U = np.linalg.eigh(Z.T @ Z if primal else Z @ Z.T)
-    ev = np.clip(ev, 0, None)
-    Uy = U.T @ (Z.T @ yc) if primal else U.T @ yc
-    best = None
-    for a in alphas:
-        h = ev / (ev + a)
-        if primal:
-            beta = U @ (Uy / (ev + a))
-            fit = Z @ beta
-        else:
-            fit = U @ (h * Uy)
-        gcv = np.mean((yc - fit) ** 2) / (1 - h.sum() / n) ** 2
-        if best is None or gcv < best[0]:
-            best = (gcv, a)
-    a = best[1]
-    beta = U @ (Uy / (ev + a)) if primal else Z.T @ (U @ (Uy / (ev + a)))
-    return beta / sd, mu, float(y.mean()), a
+R_FACTORS = 60    # factors of the gene covariance (fixed beforehand on one development tissue, muscle_skeletal)
+LAMBDA = 1.0      # ridge added to the diagonal of the standardised gene covariance (same)
+K_NB = 3000       # genes of the per-gene likelihood reader (head-of-order lists)
+TAUS = [0.3, 0.2, 0.1, 0.05, 0.03, 0.02, 0.01, 0.005, 0.002, 0.001]
+KEPT = [50, 20, 10]   # partial-input checks: this percent of the expressed genes given with values, no scale
+BINNED = (20, 400, 200)  # partial-input check: 20 equal-count bins over detected genes with stated sizes, 200 listed each,
+                         # the 400 most expressed with values, the number not detected
+AGES = np.arange(20.5, 80, 1.0)
+BAND_OF_AGE = np.clip(((AGES - 20) // 10).astype(int), 0, 5)
 
 
 def select(X, y, k):
@@ -151,14 +133,121 @@ def select(X, y, k):
     return np.argsort(-np.abs(r))[:k]
 
 
-def fit_model(X, y, k):
+def fg_fit(X, y, k=K_FULL, r=R_FACTORS, lam=LAMBDA):
+    """Joint Gaussian of standardised features and age: feature covariance W W' + D (probabilistic PCA, r factors),
+    covariances with age c. The engine (transcriptome.fg_read) predicts age from any subset of the genes."""
     idx = select(X, y, k)
-    w, mu, c0, a = ridge_fit(X[:, idx], y)
-    return {"idx": idx, "w": w, "mu": mu, "sd": X[:, idx].std(0), "c0": c0, "alpha": a}
+    Xs = X[:, idx]
+    mu = Xs.mean(0)
+    sd = Xs.std(0)
+    sd[sd < 1e-6] = 1e-6
+    Z = (Xs - mu) / sd
+    n = len(y)
+    ym = float(y.mean())
+    yc = y - ym
+    _, S, Vt = np.linalg.svd(Z, full_matrices=False)
+    ev = S ** 2 / n
+    noise = float(ev[r:].mean()) if len(ev) > r else 0.0
+    W = Vt[:r].T * np.sqrt(np.clip(ev[:r] - noise, 0, None))
+    D = np.clip(1.0 - (W ** 2).sum(1), 0.05, None)
+    c = Z.T @ yc / n
+    m = {"idx": idx, "mu": mu, "sd": sd, "W": W, "D": D, "c": c, "ym": ym, "vy": float(yc.var()), "lam": lam}
+    beta = _fg_beta(m, np.ones(len(idx), bool), np.zeros(len(idx)))
+    m["full_explained"] = float(c @ beta)
+    m["w"] = beta / sd  # weights on the raw percentiles when every model gene is given exactly
+    return m
 
 
-def predict(m, X):
-    return m["c0"] + (X[:, m["idx"]] - m["mu"]) @ m["w"]
+def _fg_beta(m, ok, e):
+    W = m["W"][ok]
+    Di = 1.0 / (m["D"][ok] + e[ok] + m["lam"])
+    A = np.eye(W.shape[1]) + (W.T * Di) @ W
+    t = Di * m["c"][ok]
+    return t - Di * (W @ np.linalg.solve(A, W.T @ t))
+
+
+def fg_full(m, X):
+    """predictions for complete profiles (every model gene exact)."""
+    return m["ym"] + (X[:, m["idx"]] - m["mu"]) @ m["w"]
+
+
+def tn_moments(lo, hi, mu, s):
+    """numpy mirror of transcriptome._tn."""
+    exact = (hi - lo) < 1e-9
+    hi2 = np.where(exact, lo + 1e-9, hi)
+    a, b = (lo - mu) / s, (hi2 - mu) / s
+    zr = norm.cdf(b) - norm.cdf(a)
+    z = np.clip(zr, 1e-12, None)
+    pa, pb = norm.pdf(a), norm.pdf(b)
+    m = mu + s * (pa - pb) / z
+    v = s * s * (1 + (a * pa - b * pb) / z - ((pa - pb) / z) ** 2)
+    far = zr < 1e-10
+    m = np.where(far, np.where(a > 0, lo, hi2), np.clip(m, lo, hi2))
+    v = np.where(far, 0.0, np.clip(v, 0, (hi2 - lo) ** 2 / 4))
+    return np.where(exact, lo, m), np.where(exact, 0.0, v)
+
+
+def fg_partial(m, iv, genes):
+    """(yhat, q) for one sample given as {gene: (lo, hi)} (numpy mirror of transcriptome.fg_read)."""
+    lo = np.full(len(genes), np.nan)
+    hi = lo.copy()
+    for t, g in enumerate(genes):
+        v = iv.get(g)
+        if v is not None:
+            lo[t], hi[t] = v
+    ok = ~np.isnan(lo)
+    if not ok.any():
+        return m["ym"], 0.0
+    x, v = tn_moments(lo[ok], hi[ok], m["mu"][ok], m["sd"][ok])
+    e = np.zeros(len(genes))
+    e[ok] = v / m["sd"][ok] ** 2
+    z = (x - m["mu"][ok]) / m["sd"][ok]
+    beta = _fg_beta(m, ok, e)
+    return m["ym"] + float(beta @ z), min(1.0, max(0.0, float(m["c"][ok] @ beta) / m["full_explained"]))
+
+
+def fg_latent(cal, vy, yhat, q):
+    return cal["a"] + cal["b"] * yhat, math.sqrt(cal["s"] ** 2 + (1 - q) * max(vy - cal["s"] ** 2, 0.0))
+
+
+def nb_fit(X, y, k=K_NB):
+    idx = select(X, y, k)
+    A = np.vstack([np.ones_like(y), y]).T
+    coef, _, _, _ = np.linalg.lstsq(A, X[:, idx], rcond=None)
+    s = (X[:, idx] - A @ coef).std(0) + 1e-4
+    return {"idx": idx, "a": coef[0], "b": coef[1], "s": s}
+
+
+def nb_loglik(m, genes, iv, absent):
+    """summed per-gene log-likelihood over AGES (numpy mirror of transcriptome.nb_read before tempering)."""
+    lo = np.full(len(genes), np.nan)
+    hi = lo.copy()
+    for t, g in enumerate(genes):
+        v = iv.get(g, absent)
+        if v is not None:
+            lo[t], hi[t] = v
+    ok = ~np.isnan(lo)
+    mu = m["a"][ok][None, :] + m["b"][ok][None, :] * AGES[:, None]
+    s = m["s"][ok][None, :]
+    l, h = lo[ok][None, :], hi[ok][None, :]
+    exact = (h - l) < 1e-9
+    up = np.where(h >= 1.0, 1.0, norm.cdf((h - mu) / s))
+    dn = np.where(l <= 0.0, 0.0, norm.cdf((l - mu) / s))
+    p = np.where(exact, norm.logpdf((l - mu) / s) - np.log(s), np.log(np.clip(up - dn, 1e-300, None)))
+    return p.sum(1)
+
+
+def nb_post(ll, tau, prior):
+    lp = tau * ll + np.log(np.clip(prior[BAND_OF_AGE], 1e-9, None))
+    lp -= lp.max()
+    p = np.exp(lp)
+    return p / p.sum()
+
+
+def grid_probs(post):
+    P = np.array([post[BAND_OF_AGE == b].sum() for b in range(6)])
+    mean = float((post * AGES).sum())
+    return P, mean
 
 
 def calibrate(yhat, y):
@@ -181,11 +270,15 @@ def calibrate(yhat, y):
     return {"a": float(a), "b": float(b), "s": float(math.exp(ls))}
 
 
-def band_probs(cal, yhat):
-    m = cal["a"] + cal["b"] * yhat
-    edges = [-np.inf, 30, 40, 50, 60, 70, np.inf]
-    cdf = np.stack([norm.cdf((e - m) / cal["s"]) for e in edges], 1)
-    return np.diff(cdf, axis=1), np.clip(m, 20, 79.9)
+def normal_band_probs(m, s):
+    """band probabilities of N(m, s^2) truncated to 20-80 (as transcriptome._band_probs)."""
+    m = min(95.0, max(5.0, m))
+    edges = [20, 30, 40, 50, 60, 70, 80]
+    cdf = np.array([norm.cdf((e - m) / s) for e in edges])
+    P = np.diff(cdf) / max(cdf[-1] - cdf[0], 1e-9)
+    a, b = (20 - m) / s, (80 - m) / s
+    mean = m + s * (norm.pdf(a) - norm.pdf(b)) / max(cdf[-1] - cdf[0], 1e-9)
+    return P, float(mean)
 
 
 def folds(donors, k, seed):
@@ -196,61 +289,132 @@ def folds(donors, k, seed):
     return np.array([f[d] for d in donors])
 
 
-def oof(X, y, donors, k, kfeat, seed=0):
+def fg_calibration(X, y, donors, k, seed):
+    """calibration of the factor-Gaussian model on k-fold out-of-fold predictions of complete profiles."""
     fo = folds(donors, k, seed)
     pred = np.zeros(len(y))
     for i in range(k):
+        m = fg_fit(X[fo != i], y[fo != i])
+        pred[fo == i] = fg_full(m, X[fo == i])
+    return calibrate(pred, y)
+
+
+def head_list(tpm_all, genes_all, n):
+    order = np.argsort(-tpm_all, kind="stable")[:n]
+    return {str(genes_all[j]): float(n - k) for k, j in enumerate(order)}
+
+
+def nb_tau(X, y, donors, T, genes_all, U, uset, k, seed, fg_sub_fn):
+    """temperature of the per-gene likelihood: the TAUS value with the lowest out-of-fold band log loss on head-of-order
+    lists (the LISTS sizes) of held-out training donors."""
+    fo = folds(donors, k, seed)
+    band = np.array([int((v - 25) // 10) for v in y])
+    lls, prs, ys = [], [], []
+    for i in range(k):
         tr, te = fo != i, fo == i
-        m = fit_model(X[tr], y[tr], kfeat)
-        pred[te] = predict(m, X[te])
-    return pred
+        nb = nb_fit(X[tr], y[tr])
+        sub = fg_sub_fn(X[tr], y[tr])
+        genes = [str(U[j]) for j in nb["idx"]]
+        prior = np.bincount(band[tr], minlength=6) / tr.sum()
+        for s_ in np.where(te)[0]:
+            for n in LISTS:
+                iv, absent = partial_intervals(head_list(T[:, s_], genes_all, n), sub, complete=False, universe=uset)
+                if absent is None:
+                    continue
+                lls.append(nb_loglik(nb, genes, iv, absent))
+                prs.append(prior)
+                ys.append(band[s_])
+    best = None
+    for tau in TAUS:
+        loss = -np.mean([np.log(max(grid_probs(nb_post(l, tau, p))[0][b], 1e-9)) for l, p, b in zip(lls, prs, ys)])
+        if best is None or loss < best[0]:
+            best = (loss, tau)
+    return best[1]
 
 
-def evaluate(X, y, donors, kfeat, seed=1, T=None, genes_all=None, U=None):
-    """outer 5-fold by donor; calibration from inner 4-fold OOF of the training part. With T (genes x samples TPM of
-    every mapped gene) also scores the same fold models on partial inputs built from the held-out samples and mapped
-    onto the model by the engine's partial-rank function: {'full': ..., 'ranked_top400': ..., 'bins5': ...}."""
+def sim_binned(tpm_all, rng, nb=BINNED[0], top=BINNED[1], listed=BINNED[2]):
+    """a binned summary of one sample: the `top` most expressed with values, `nb` equal-count bins over the other
+    detected genes with their sizes and `listed` genes of each named, and the number of genes not detected."""
+    det = np.where(tpm_all > 0)[0]
+    order = det[np.argsort(-tpm_all[det], kind="stable")]
+    groups = [{"count": int(min(top, len(order))), "genes": list(order[:top]), "values": {j: float(tpm_all[j]) for j in order[:top]}}]
+    rest = order[top:]
+    edges = np.linspace(0, len(rest), nb + 1).astype(int)
+    for i in range(nb):
+        g = rest[edges[i]:edges[i + 1]]
+        if len(g):
+            pick = rng.choice(len(g), min(listed, len(g)), replace=False)
+            groups.append({"count": int(len(g)), "genes": list(g[pick]), "values": None})
+    groups.append({"count": int((tpm_all <= 0).sum()), "genes": [], "values": None})
+    return groups
+
+
+def sub_for_engine(m, U):
+    return {"genes": [str(U[j]) for j in m["idx"]], "mean": [float(v) for v in m["mu"]], "sd": [float(v) for v in m["sd"]]}
+
+
+def evaluate(X, y, donors, T, genes_all, U, seed=1):
+    """outer 5-fold by donor. Inside each fold, on the training part only: the factor-Gaussian model and its
+    calibration (inner 4-fold), the per-gene likelihood reader and its temperature (inner 4-fold). Each held-out
+    sample is then scored in every input form, the intervals built by the engine's own functions."""
     fo = folds(donors, 5, seed)
-    forms = ["full"] + ([f"ranked_top{n}" for n in LISTS] + [f"bins{nb}" for nb in BINS] if T is not None else [])
+    uset = set(str(u) for u in U)
+    forms = (["full"] + [f"kept{p}" for p in KEPT] + [f"bins{nb}" for nb in BINS] + ["binned_counted"]
+             + [f"ranked_top{n}" for n in LISTS])
     P = {f: np.zeros((len(y), 6)) for f in forms}
     M = {f: np.zeros(len(y)) for f in forms}
+    band = np.array([int((v - 25) // 10) for v in y])
+    rng = np.random.RandomState(seed + 5)
+    taus = []
     for i in range(5):
         tr, te = fo != i, fo == i
         dtr = [d for d, t in zip(donors, tr) if t]
-        inner = oof(X[tr], y[tr], dtr, 4, kfeat, seed + 10 + i)
-        cal = calibrate(inner, y[tr])
-        m = fit_model(X[tr], y[tr], kfeat)
-        p, mean = band_probs(cal, predict(m, X[te]))
-        P["full"][te], M["full"][te] = p, mean
-        if T is None:
-            continue
-        sub = {"genes": [str(U[j]) for j in m["idx"]], "mean": [float(v) for v in m["mu"]], "sd": [float(v) for v in m["sd"]]}
-        col = {g: k for k, g in enumerate(sub["genes"])}
-        rows = np.where(te)[0]
-        for form in forms[1:]:
-            Xp = np.broadcast_to(m["mu"], (len(rows), len(col))).astype(np.float64).copy()
-            for r, s_ in enumerate(rows):
-                feats = partial_input(form, T[:, s_], X[s_], genes_all, U, sub)
-                for g, v in feats.items():
-                    Xp[r, col[g]] = v
-            p, mean = band_probs(cal, m["c0"] + (Xp - m["mu"]) @ m["w"])
-            P[form][te], M[form][te] = p, mean
-    return {f: metrics(P[f], M[f], y, donors) for f in forms}
+        cal = fg_calibration(X[tr], y[tr], dtr, 4, seed + 10 + i)
+        m = fg_fit(X[tr], y[tr])
+        sub = sub_for_engine(m, U)
+        mod = {"universe": [str(u) for u in U], "ref_cdf_log1p_tpm": [0.0, 1.0], "full": sub}
+        tau = nb_tau(X[tr], y[tr], dtr, T[:, tr], genes_all, U, uset, 4, seed + 20 + i,
+                     lambda Xa, ya: sub_for_engine(fg_fit(Xa, ya), U))
+        taus.append(tau)
+        nb = nb_fit(X[tr], y[tr])
+        nb_genes = [str(U[j]) for j in nb["idx"]]
+        prior = np.bincount(band[tr], minlength=6) / tr.sum()
+        vy = m["vy"]
+        for s_ in np.where(te)[0]:
+            x = X[s_]
+            for f in forms:
+                absent = None
+                if f == "full":
+                    iv = {sub["genes"][t]: (float(x[j]), float(x[j])) for t, j in enumerate(m["idx"])}
+                elif f.startswith("kept"):
+                    keep = rng.rand(len(U)) < int(f[4:]) / 100
+                    upos_vals = np.log1p(T[UIDX, s_])
+                    vals = {str(U[j]): float(upos_vals[j]) for j in np.where(keep)[0]}
+                    iv, _how, _c = value_intervals(vals, mod, None)
+                elif f.startswith("bins"):
+                    nbins = int(f[4:])
+                    level = np.floor(x * nbins).astype(int)
+                    iv, _ = partial_intervals({str(g): float(v) for g, v in zip(U, level)}, sub, complete=True)
+                elif f == "binned_counted":
+                    groups = sim_binned(T[:, s_], rng)
+                    named = [{"count": g["count"], "genes": [str(genes_all[j]) for j in g["genes"]],
+                              "values": {str(genes_all[j]): v for j, v in g["values"].items()} if g["values"] else None} for g in groups]
+                    iv = counted_intervals(named, uset) or {}
+                else:
+                    n = int(f[len("ranked_top"):])
+                    iv, absent = partial_intervals(head_list(T[:, s_], genes_all, n), sub, complete=False, universe=uset)
+                if absent is not None:  # a head of the order: the per-gene likelihood reader
+                    p_, mean = grid_probs(nb_post(nb_loglik(nb, nb_genes, iv, absent), tau, prior))
+                else:
+                    yhat, q = fg_partial(m, iv, sub["genes"])
+                    p_, mean = normal_band_probs(*fg_latent(cal, vy, yhat, q))
+                P[f][s_], M[f][s_] = p_, mean
+    out = {f: metrics(P[f], M[f], y, donors) for f in forms}
+    out["nb_tau_by_fold"] = taus
+    return out
 
 
-def partial_input(form, tpm_all, pct_universe, genes_all, U, sub):
-    """Model-gene features of one held-out sample given only in a partial form, built the way the engine builds them
-    (tools/lk/transcriptome.estimate): an ordered list of the N most expressed genes -> rank_matched on the list order;
-    equal-count bins over the tissue's expressed genes (covering all of them) -> percentile of the bin level among the
-    given genes, ties sharing their average rank."""
-    if form.startswith("ranked_top"):
-        n = int(form[len("ranked_top"):])
-        order = np.argsort(-tpm_all, kind="stable")[:n]
-        levels = {str(genes_all[j]): float(n - k) for k, j in enumerate(order)}
-        return partial_features(levels, sub, complete=False, universe=set(str(u) for u in U))
-    nb = int(form[len("bins"):])
-    level = np.floor(pct_universe * nb).astype(int)  # 0 = lowest bin
-    return partial_features({str(g): float(v) for g, v in zip(U, level)}, sub, complete=True)
+UIDX = None  # row index of each expressed gene in the all-genes matrix (set in build)
 
 
 def metrics(P, M, y, donors, rng_seed=7):
@@ -262,6 +426,7 @@ def metrics(P, M, y, donors, rng_seed=7):
            "mae_years_vs_band_midpoint": round(float(np.abs(M - y).mean()), 2),
            "spearman": round(float(spearmanr(M, y)[0]), 3),
            "mean_prob_true_band": round(float(P[np.arange(len(y)), band].mean()), 3),
+           "band_log_loss": round(float(-np.log(np.clip(P[np.arange(len(y)), band], 1e-9, None)).mean()), 3),
            "majority_band_rate": round(float(np.bincount(band, minlength=6).max() / len(y)), 3)}
     rng = np.random.RandomState(rng_seed)
     n = len(y)
@@ -283,6 +448,7 @@ def reference_cdf(L):
 
 
 def build(name, keys, hgnc, ages, drop, do_eval=True):
+    global UIDX
     t0 = time.time()
     tpm, donors, y, n_dropped = load(keys, hgnc, ages, drop)
     if tpm.shape[1] < MIN_SAMPLES:
@@ -290,41 +456,32 @@ def build(name, keys, hgnc, ages, drop, do_eval=True):
     genes_all = np.array(tpm.index)
     T = tpm.values  # genes x samples
     expressed = np.median(T, axis=1) >= 0.5
+    UIDX = np.where(expressed)[0]
     U = genes_all[expressed]
     L = np.log1p(T[expressed])
-    F = percentiles(L).T  # samples x |U|
+    X = percentiles(L).T  # samples x |U|
+    band = np.array([int((v - 25) // 10) for v in y])
     val = {"samples_used": int(len(y)), "donors_used": int(len(set(donors))), "samples_of_excluded_donors_dropped": n_dropped,
            "expressed_genes": int(len(U)), "band_counts": {b: int((y == v).sum()) for b, v in MID.items()}}
     model = {"tissue": name, "gtex_files": keys, "universe": [str(g) for g in U], "ref_cdf_log1p_tpm": reference_cdf(L)}
     if do_eval:
-        val.update(evaluate(F, y, donors, K_FULL, T=T, genes_all=genes_all, U=U))
-        val["full_half_of_genes_missing"] = evaluate_masked(F, y, donors, K_FULL, 0.5)
-    m = fit_model(F, y, K_FULL)
-    cal = calibrate(oof(F, y, donors, 5, K_FULL, 3), y)
+        val.update(evaluate(X, y, donors, T, genes_all, U))
+    m = fg_fit(X, y)
+    cal = fg_calibration(X, y, donors, 5, 3)
+    uset = set(str(u) for u in U)
+    tau = nb_tau(X, y, donors, T, genes_all, U, uset, 5, 4, lambda Xa, ya: sub_for_engine(fg_fit(Xa, ya), U))
+    nb = nb_fit(X, y)
+    r5 = lambda v: float(f"{v:.5g}")  # noqa: E731
+    r4 = lambda v: float(f"{v:.4g}")  # noqa: E731
     model["full"] = {"genes": [str(U[i]) for i in m["idx"]], "mean": [round(float(v), 5) for v in m["mu"]],
-                     "sd": [round(float(v), 5) for v in m["sd"]], "w": [float(f"{v:.5g}") for v in m["w"]], "c0": round(m["c0"], 4), "ridge_alpha": m["alpha"], "calibration": cal}
+                     "sd": [r5(v) for v in m["sd"]], "w": [r5(v) for v in m["w"]], "c0": round(m["ym"], 4),
+                     "W": [[r4(v) for v in row] for row in m["W"]], "D": [r4(v) for v in m["D"]], "c": [r5(v) for v in m["c"]],
+                     "lam": m["lam"], "full_explained": r5(m["full_explained"]), "age_var": round(m["vy"], 3), "calibration": cal}
+    model["nb"] = {"genes": [str(U[i]) for i in nb["idx"]], "a": [r5(v) for v in nb["a"]], "b": [r5(v) for v in nb["b"]],
+                   "s": [r5(v) for v in nb["s"]], "tau": tau, "prior": [round(float(v), 4) for v in np.bincount(band, minlength=6) / len(band)]}
     val["seconds"] = round(time.time() - t0, 1)
-    print(f"{name}: n={len(y)} {json.dumps({k: v.get('pairwise_accuracy') for k, v in val.items() if isinstance(v, dict) and 'pairwise_accuracy' in v})} {val['seconds']}s", file=sys.stderr, flush=True)
+    print(f"{name}: n={len(y)} tau={tau} {json.dumps({k: v.get('pairwise_accuracy') for k, v in val.items() if isinstance(v, dict) and 'pairwise_accuracy' in v})} {val['seconds']}s", file=sys.stderr, flush=True)
     return name, model, val
-
-
-def evaluate_masked(X, y, donors, kfeat, keep_frac, seed=1):
-    """the full model on held-out samples where only a random keep_frac of the genes was given (the rest = training mean)."""
-    fo = folds(donors, 5, seed)
-    rng = np.random.RandomState(seed + 99)
-    P = np.zeros((len(y), 6))
-    M = np.zeros(len(y))
-    for i in range(5):
-        tr, te = fo != i, fo == i
-        dtr = [d for d, t in zip(donors, tr) if t]
-        cal = calibrate(oof(X[tr], y[tr], dtr, 4, kfeat, seed + 10 + i), y[tr])
-        m = fit_model(X[tr], y[tr], kfeat)
-        Xt = X[te][:, m["idx"]].copy()
-        mask = rng.rand(*Xt.shape) > keep_frac
-        Xt[mask] = np.broadcast_to(m["mu"], Xt.shape)[mask]
-        p, mean = band_probs(cal, m["c0"] + (Xt - m["mu"]) @ m["w"])
-        P[te], M[te] = p, mean
-    return metrics(P, M, y, donors)
 
 
 def slug_files():
@@ -360,12 +517,16 @@ def main():
             vals[name] = val
             if model:
                 models[name] = model
-    meta = {"schema": "longevity-gtex-tx-age/1", "trained_on": "GTEx v10 gene TPM (public), subject phenotypes AGE (10-year bands)",
+    meta = {"schema": "longevity-gtex-tx-age/2", "trained_on": "GTEx v10 gene TPM (public), subject phenotypes AGE (10-year bands)",
             "excluded": "all samples of a held-out donor list (146 donors; the list is read from outside the repository)",
             "features": {"full": "within-sample percentile of log1p TPM among the tissue's expressed genes",
-                         "partial_inputs": "no separate models: partial gene sets, ordered gene lists and expression bins are mapped "
-                                           "onto the full model by the engine's partial-rank method (tools/lk/transcriptome.rank_matched)"},
-            "k_full": K_FULL, "partial_input_checks": {"ranked_lists": LISTS, "bins": BINS}, "bands": list(MID),
+                         "partial_inputs": "no models per input shape: every input becomes a percentile interval per given gene "
+                                           "(exact value, rank interval, group span); the factor-Gaussian model predicts age from "
+                                           "any subset of its genes, and a head-of-order list (absence informative) is read by the "
+                                           "tempered per-gene likelihood"},
+            "k_full": K_FULL, "factors": R_FACTORS, "lambda": LAMBDA, "k_nb": K_NB,
+            "partial_input_checks": {"ranked_lists": LISTS, "bins": BINS, "kept_percent": KEPT, "binned_counted": list(BINNED)},
+            "bands": list(MID),
             "tier": "library_reference", "provenance": "same_source_different_individuals"}
     OUT.mkdir(parents=True, exist_ok=True)
     out_models = OUT / "gtex_tx_age_models.json.gz"
