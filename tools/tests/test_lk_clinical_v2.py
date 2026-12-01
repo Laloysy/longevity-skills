@@ -241,13 +241,19 @@ def test_brief_survival_gives_both_readings_and_says_which_is_which():
     assert "0.4 balanced accuracy" in b   # the weak-signal check is stated, not hidden
 
 
-def test_brief_lab_age_single_person_gives_cumulative_line_and_unseen_items():
+def test_brief_lab_age_single_person_gives_bins_check_and_unseen_items():
     text = ("Female. Albumin 4.8 g/dL; Creatinine 0.8 mg/dL; Glucose 86 mg/dL; RDW 12.2 %; HbA1c 5.0 %; MCV 87 fL; "
             "Cystatin C 0.7 mg/L; Zzfoo marker 3.1 nmol/L")
     out = assess.assess(LIB, {"panel_text": text})
     b = out["brief"]
-    assert "P(under 25)" in b and "P(a to b) = P(under b) - P(under a)" in b
+    # one reading for any band: the model's own 5-year bins (no default bands with their own "most likely" that
+    # disagreed with the bands a question asks, no cumulative line, no median band)
+    assert "20-24 " in b and "add its bins" in b and "most likely band" not in b and "P(under" not in b
     assert "median in" not in b and "densest per year" not in b
+    assert "the band with the highest probability was right" in b and "one band at random" in b
+    assert "do not pick a band by where the mean falls" in b
+    la0 = out["people"][0]["lab_age_v2"]["outputs"]
+    assert abs(sum(la0["bin_probability"].values()) - 1.0) < 0.01
     assert "given but not in this model: Cystatin C" in b
     assert "not used by any method here" in b and "weigh them yourself" in b
     la = out["people"][0]["lab_age_v2"]
@@ -265,3 +271,21 @@ def test_brief_two_people_names_the_likelier_older_one():
     swapped = PAIR_NO_AGE.replace("Participant A:", "Participant X:").replace("Participant B:", "Participant A:").replace("Participant X:", "Participant B:")
     sb = assess.assess(LIB, {"panel_text": swapped})["brief"]
     assert "more likely older: A (P(A older than B) =" in sb
+
+
+def test_lab_age_requested_bands_give_one_reading_and_the_band_check():
+    rows = [{"item": "Albumin", "value": 45, "unit": "g/L"}, {"item": "Creatinine", "value": 80, "unit": "umol/L"},
+            {"item": "Glucose", "value": 5.2, "unit": "mmol/L"}, {"item": "RDW", "value": 12.5, "unit": "%"}]
+    r = cv.lab_age(LIB, rows, "female", "20-40, 40-60, 60+")
+    o = r["outputs"]
+    assert o["bands_requested"] is True and set(o["band_probability"]) == {"20-40", "40-60", "60+"}
+    assert "median_band" not in o and "densest_band_per_year" not in o
+    bc = r["accuracy"]["band_check"]
+    assert bc["15-year"]["accuracy"] < 0.6 and "expect lower" in bc["basis"]   # 4 values: below the checked 21
+    d = cv.lab_age(LIB, rows, "female")["outputs"]
+    assert d["bands_requested"] is False
+
+
+def test_if_dies_within_brief_states_the_last_band_over_call():
+    chk = cv.IF_DIES_CHECK
+    assert chk["highest_is_last_band_share"] > chk["true_last_band_share"]

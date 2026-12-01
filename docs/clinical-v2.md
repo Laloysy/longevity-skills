@@ -94,7 +94,7 @@
 
 - `longevity assess 文本 [--people 分人.json] [--bands …] [--age [A:]62] [--sex [A:]male] [--condition [A:]词] [--no-conditions] [--no-conditions-for A] [--medication [A:]词] [--no-medications] [--no-medications-for A] [--rx-count [A:]N] [--smoking [A:]…] [--self-rated-health [A:]…] [--activity-limited [A:]yes|no] [--education [A:]…] [--profile 档案.json]`
   - 年龄未知：`lab_age_v2`；年龄已知：`survival_v2`；文本里恰好两个人：`pair_v2`（P(A 比 B 老)，或 P(A 活得更久)、P(A 去世时更年长)）。
-  - `--bands`：想看的区间。年龄未知时是年龄段（如 `18-30,30-45,45+`，默认按十岁一段）；年龄已知时是“从现在到去世的年数”（默认常用的 5 年间隔 `0-5,5-10,10-15,15+`）。相邻区间共用的端点归较高一段；在连续的年数上 `<5` 表示 [0, 5)；区间重叠报错；区间合起来不足全部概率时输出里写明覆盖了多少。`most_likely_band` 是概率最高的一段；按每岁概率密度挑出的一段另放在 `densest_band_per_year`，开口段（如 `70+`、`<30`）计算密度时用的宽度写在 `open_band_width`；同时给 `median_band`。
+  - `--bands`：想看的区间。年龄未知时是年龄段（如 `18-30,30-45,45+`，默认按十岁一段）；年龄已知时是“从现在到去世的年数”（默认常用的 5 年间隔 `0-5,5-10,10-15,15+`）。相邻区间共用的端点归较高一段；在连续的年数上 `<5` 表示 [0, 5)；区间重叠报错；区间合起来不足全部概率时输出里写明覆盖了多少。`most_likely_band` 是概率最高的一段；按每岁概率密度挑出的一段另放在 `densest_band_per_year`，开口段（如 `70+`、`<30`）计算密度时用的宽度写在 `open_band_width`；同时给 `median_band`（化验年龄 v2 例外：只给各段概率与 `most_likely_band`，并给模型自身 5 年小段的 `bin_probability`、`bands_requested`；留出集上“最高一段猜对”的比例在 `accuracy.band_check`，由 `tools/reference/check_lab_age_v2_bands.py` 生成）。
   - `--people`：宿主已经按人分好的文本，JSON `[{"label": "A", "text": "…"}, …]`（MCP 字段 `people`）；文本里人员标记不清时用它。
   - 档案 JSON：单人 `{"age":…, "sex":…, "background": {"conditions": […], "medications": […], "rx_count": 3, "smoking": "former", "self_rated_health": "fair", "activity_limited": "no", "education": "high_school", "conditions_unknown": […]}}`，多人 `{"person_facts": {"A": {…}, "B": {…}}}`。MCP 的 `assess` 工具接受同样的 `background` 和 `person_facts`。
 - `longevity estimate-age`：顶层保留 v1 输出，新增 `v2`；两人时新增 `pair_v2`。

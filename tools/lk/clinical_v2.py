@@ -350,8 +350,33 @@ def band_probabilities(ages: List[int], dist: List[float], bands: Any) -> Dict[s
     return {k: round(v, 4) for k, v in out.items()}
 
 
+def bin_probabilities(dist80: List[float], edges: List[int]) -> Dict[str, float]:
+    """The model's own 5-year bins (18-19, 20-24, ..., 75-79, 80+) from the 18..80(+) per-year distribution."""
+    out = {}
+    for k, lo in enumerate(edges):
+        hi = edges[k + 1] if k + 1 < len(edges) else None
+        lab = f"{lo}+" if hi is None else f"{lo}-{hi - 1}"
+        out[lab] = round(sum(dist80[lo - 18:(hi - 18) if hi else None]), 4)
+    return out
+
+
 def default_age_bands() -> List[Tuple[str, int, int]]:
     return [(f"{a}-{b}" if b < 80 else f"{a}+", a, b if b < 80 else 200) for a, b in reference.BANDS]
+
+
+# Highest band right? Checked on held-out NHANES 2017-2018 (tools/reference/check_lab_age_v2_bands.py -> lab_age_v2_bands.json;
+# band sets fixed before it ran). Includes that cycle's analyser change, which reads people older than 2003-2016 did.
+BAND_CHECK = {
+    "held_out": "NHANES 2017-2018 (J), n=5227",
+    "all": {"10-year": {"accuracy": 0.485, "balanced_accuracy": 0.47, "chance": 0.167},
+            "15-year": {"accuracy": 0.555, "balanced_accuracy": 0.561, "chance": 0.2},
+            "20-year": {"accuracy": 0.713, "balanced_accuracy": 0.704, "chance": 0.333},
+            "mean_error_by_true_age": {"18-29": 12.0, "30-44": 7.8, "45-59": 2.6, "60-74": -1.7, "75+": -4.2}},
+    "21": {"10-year": {"accuracy": 0.397, "balanced_accuracy": 0.384, "chance": 0.167},
+           "15-year": {"accuracy": 0.457, "balanced_accuracy": 0.459, "chance": 0.2},
+           "20-year": {"accuracy": 0.625, "balanced_accuracy": 0.615, "chance": 0.333},
+           "mean_error_by_true_age": {"18-29": 17.7, "30-44": 9.7, "45-59": 1.2, "60-74": -6.2, "75+": -11.1}},
+}
 
 
 def lab_accuracy(meta: Dict[str, Any], n_used: int) -> Dict[str, Any]:
@@ -370,7 +395,10 @@ def lab_accuracy(meta: Dict[str, Any], n_used: int) -> Dict[str, Any]:
     return {"held_out": meta["training"]["held_out"], "mae_years": c["mae"], "coverage_90": c["coverage_90"],
             "basis": basis, "n_values_used": n_used,
             "mae_by_items_kept": {k: x["mae"] for k, x in kept.items()},
-            "mae_if_guessing_the_mean": v["guess_training_mean"]["mae"]}
+            "mae_if_guessing_the_mean": v["guess_training_mean"]["mae"],
+            "band_check": {"basis": "all items" if n_used >= n_all else "21 items kept at random"
+                           + ("" if n_used >= 21 else f" (you gave {n_used}: expect lower)"),
+                           "held_out": BAND_CHECK["held_out"], **BAND_CHECK["all" if n_used >= n_all else "21"]}}
 
 
 norm_sex = aliases.norm_sex  # the one sex reader shared with assess, the command line and run
@@ -397,7 +425,8 @@ def lab_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], bands:
     if len(values) < 3:
         return {**head, "status": "abstained", "reason_zh": f"能用的化验/体测只有 {len(values)} 项，至少要 3 项才估计。",
                 "problems": problems, "not_modelled": not_modelled}
-    custom = reference.parse_bands(bands) or default_age_bands()
+    requested = reference.parse_bands(bands)
+    custom = requested or default_age_bands()
     ages80, dist80 = age_distribution(meta, values, sex)
     ages, dist = extend_tail(lib, dist80, sex)
     cdf, acc = [], 0.0
@@ -410,7 +439,12 @@ def lab_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], bands:
     missing = [f for f in meta["features"][:-1] if f not in values]
     return {**head, "status": "ok",
             "outputs": {"age_estimate": round(est, 1), "median_age": pick(0.5), "interval_90": [pick(0.05), pick(0.95)],
-                        "band_probability": bp, **reference.band_summary(ages, dist, custom, bp), "n_values_used": len(values),
+                        "band_probability": bp, "bands_requested": bool(requested),
+                        "band_probability_is": "the model's probability of each band (calibrated on its training years; see "
+                                               "accuracy.band_check for how often the highest band was right on held-out people)",
+                        **{k: v for k, v in reference.band_summary(ages, dist, custom, bp).items()
+                           if k not in ("median_band", "densest_band_per_year")},   # one reading per band question: the probabilities
+                        "bin_probability": bin_probabilities(dist80, meta["bins"]), "n_values_used": len(values),
                         "p_80_and_over": round(dist80[-1], 4),
                         "above_80": "training ages were top-coded at 80, so the probability of 80 and over is spread over "
                                     "80-110 by the population age distribution above 80 (US, this library's survival baseline)",
@@ -633,7 +667,10 @@ IF_DIES_HORIZON = 20.0   # the longest horizon the model reports (5/10/15/20 y);
 # writes death_bands_2001_2002.json next to it): the highest band of this conditional reading, bands 0-5/5-10/10-15/15+,
 # was right for 0.40 balanced accuracy (chance 0.25), the unconditional reading for 0.39.
 IF_DIES_CHECK = {"cohort": "NHANES 2001-2002 decedents (n=1,391, evaluation only)", "bands": "0-5, 5-10, 10-15, 15+",
-                 "balanced_accuracy_of_highest_band": 0.40, "chance": 0.25}
+                 "balanced_accuracy_of_highest_band": 0.40, "chance": 0.25,
+                 # tools/reference/death_bands_2001_2002.json, "if_dies_within, with history": the highest band was the open last
+                 # band for 48% of decedents, whose true share was 17% (follow-up there ended by 18.5 years, before the horizon)
+                 "highest_is_last_band_share": 0.476, "true_last_band_share": 0.17, "follow_up_max_years": 18.5}
 
 
 def if_dies_within(c: List[float], bands: List[Tuple[str, float, float]], horizon: float = IF_DIES_HORIZON) -> Dict[str, Any]:
