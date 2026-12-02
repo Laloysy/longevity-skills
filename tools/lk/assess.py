@@ -680,11 +680,20 @@ def _methylation_single(lib: Library, label: Optional[str], text: str, payload: 
 
 
 def _survival_pair_check(sa: Dict[str, Any], sb: Dict[str, Any]) -> Dict[str, Any]:
-    """The held-out check that matches this comparison: with history when both people's background was given."""
+    """The held-out check that matches this comparison: with history when both people's background was given, and the
+    record for pairs whose ages differ as much as these two (both known to have died / one may still be alive)."""
     both = all(((x.get("outputs") or {}).get("n_background_known") or 0) > 0 for x in (sa, sb))
     setting = "with history" if both else "without history"
     ck = clinical_v2.SURVIVAL_PAIR_CHECK
-    return {"held_out": ck["held_out"], "setting": setting, "age_sex_only_concordance": ck["age_sex_only_concordance"], **ck[setting]}
+    out = {"held_out": ck["held_out"], "setting": setting, "age_sex_only_concordance": ck["age_sex_only_concordance"], **ck[setting]}
+    ages = [x.get("_age") for x in (sa, sb)]
+    if all(isinstance(a, (int, float)) for a in ages):
+        gap = abs(ages[0] - ages[1])
+        st = clinical_v2.age_gap_stratum(gap)
+        g = clinical_v2.SURVIVAL_PAIR_CHECK_BY_GAP
+        out["by_age_gap"] = {"age_gap_years": round(gap, 1), "stratum": st, "held_out": g["held_out"],
+                             "both died": g["both died"][st], "order known": g["order known"][st]}
+    return out
 
 
 def _pair_v2(lib: Library, v2_raw: List[Dict[str, Any]], out_people: List[Dict[str, Any]], bands: Any) -> Optional[Dict[str, Any]]:
@@ -1154,6 +1163,23 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
     return "\n".join(out)
 
 
+def _zero_point_text(ro: Dict[str, Any]) -> str:
+    """Values centred per protein: 0 is the average person of the cohort they were centred in, whose age one profile does
+    not show. Say so, with the interval that assumes a known zero point and how to move the estimate."""
+    zp = ro.get("zero_point") or {}
+    if not zp or zp.get("known"):
+        return ""
+    a, b = zp["assumed_range"]
+    k0, k1 = zp["interval_90_if_zero_point_known"]
+    rel = zp["years_vs_zero_point"]
+    return (f"Zero point unknown: the values sit near 0 per protein, i.e. centred within some cohort (or UK Biobank NPX), so 0 "
+            f"stands for that cohort's average person and the estimate is only as right as the assumption that the cohort's mean "
+            f"age is {zp['assumed_mean_age']:g} (UK Biobank). The 90% interval above allows that mean anywhere in {a}-{b} y "
+            f"(SD {zp['sd_years_in_interval']} y; with a known zero point it would be {k0}-{k1}). If the question or what you "
+            f"know about the cohort or samples gives their mean age M, the estimate is about M {rel:+g} y; otherwise keep "
+            f"{ro['age_estimate']}.")
+
+
 def _likelier(probs: Dict[str, float]) -> Tuple[Optional[str], float]:
     """(label with the higher probability, its probability); (None, p) when the two are within 0.01 of a half."""
     lab = max(probs, key=probs.get)
@@ -1161,9 +1187,31 @@ def _likelier(probs: Dict[str, float]) -> Tuple[Optional[str], float]:
 
 
 def _survival_check_text(ck: Optional[Dict[str, Any]], p: Any) -> str:
-    """The held-out record of this comparison at this P, so that the host can weigh it against what the model did not see."""
+    """The held-out record of this comparison at this P, so that the host can weigh it against what the model did not see.
+
+    For two people whose ages are known it is the record of pairs about as far apart in age, split by whether both are
+    known to have died (then "survived longer after the examination" means "died later", and the model is much weaker
+    than on random pairs) or one may still be alive. Which applies is for the host to read from the question."""
+    if not isinstance(p, (int, float)):
+        return ""
+    gp = (ck or {}).get("by_age_gap")
+    if gp:
+        d, o = gp["both died"], gp["order known"]
+        bd, rd = _bucket(float(p), d["right_by_P"])
+        bo, ro = _bucket(float(p), o["right_by_P"])
+        span = {"0-5": "5 y or less", "5-10": "5-10 y", "10+": "more than 10 y"}[gp["stratum"]]
+        return (f". Held-out record (NHANES 2005-2006, held out of fitting; pairs whose ages differ by {span}, as here, "
+                f"{gp['age_gap_years']:g} y; checked with history answers"
+                + ("; this pair has none, which on random pairs changed agreement by under 0.01" if ck.get("setting") == "without history" else "")
+                + f"): if both are known to have died, so that the "
+                f"question is who died first, the person it favoured died later in {round(d['concordance'] * 100)}% of pairs "
+                f"(2001-2002: {round(d['concordance_2001'] * 100)}%; age and sex alone {round(d['age_sex_only'] * 100)}%, "
+                f"the younger one {round(d['younger_lives_longer'] * 100)}%), at P {bd}, as here, in {round(rd * 100)}%; "
+                f"if one may still be alive, it was right in {round(o['concordance'] * 100)}% (age and sex alone "
+                f"{round(o['age_sex_only'] * 100)}%), at P {bo} in {round(ro * 100)}%. This P is not calibrated for "
+                "people who both died: read the record, not P, as the chance it is right")
     rb = (ck or {}).get("right_by_P") or {}
-    if not rb or not isinstance(p, (int, float)):
+    if not rb:
         return ""
     band, right = _bucket(float(p), rb)
     return (f". Held-out check ({ck['held_out']}; {ck['setting']}): the person it favoured outlived the other in "
@@ -1302,8 +1350,8 @@ def _omics_lines(o: Dict[str, Any], needs: Optional[List[str]] = None) -> List[s
                 f"[published OrganAge conventional model, Goeminne 2025 Cell Metab{'; rescaled for missing proteins by this library' if corrected else ''}; "
                 f"non-commercial licence, research use only]: "
                 f"age estimate {ro['age_estimate']} (90% {ro['interval_90'][0]}-{ro['interval_90'][1]}; as published {ro['published_prediction']}; "
-                f"{ro['years_vs_ukb_mean_age']:+} y vs the UK Biobank mean age, the only part that counts if the batch was centred; "
-                f"{proteome.CHECK_SHORT})"]
+                f"{ro['years_vs_ukb_mean_age']:+} y vs the UK Biobank mean age; {proteome.CHECK_SHORT}). "
+                + _zero_point_text(ro)]
     if o.get("status") != "ok" and (o.get("message_zh") or o.get("message") or o.get("reason_zh")):
         what = {"omics": "omics values", "omics_pair": "two omics profiles"}.get(kind or "", str(kind or "omics").replace("_", " "))
         who = "Two profiles" if str(kind).endswith("_pair") else who

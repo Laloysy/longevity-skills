@@ -90,7 +90,7 @@ def test_pair_gives_its_held_out_record_at_this_p():
     out = assess.assess(LIB, {"panel_text": _pair(60, HEALTHY, 62, SICK)})
     ck = out["pair_v2"]["check"]
     assert ck["setting"] == "without history" and 0.8 < ck["concordance"] < 1
-    assert "Held-out check" in out["brief"] and "age and sex alone" in out["brief"]
+    assert "Held-out record" in out["brief"] and "age and sex alone" in out["brief"]
     from tools.lk import clinical_v2
     rb = clinical_v2.SURVIVAL_PAIR_CHECK["with history"]["right_by_P"]
     assert list(rb) == ["0.5-0.6", "0.6-0.7", "0.7-0.8", "0.8-0.9", "0.9-1.0"]
@@ -103,3 +103,21 @@ def test_answer_rule_asks_for_the_answer_first_and_the_same_answer_last():
     b = assess.assess(LIB, {"panel_text": _pair(60, HEALTHY, 62, SICK)})["brief"]
     assert b.rstrip().endswith(assess.ANSWER_RULE)
     assert "begin with the answer" in assess.ANSWER_RULE and "Copy the last line from your first line" in assess.ANSWER_RULE
+
+
+def test_pair_record_matches_the_age_gap_and_says_when_both_died():
+    # random adult pairs are mostly decades apart (about 0.9 right); two people of similar age who both died are a much
+    # harder question (about 0.64), so the record shown is the one for pairs about as far apart, both settings named
+    from tools.lk import clinical_v2
+    out = assess.assess(LIB, {"panel_text": _pair(60, HEALTHY, 62, SICK)})
+    gp = out["pair_v2"]["check"]["by_age_gap"]
+    assert gp["stratum"] == "0-5" and gp["age_gap_years"] == 2
+    assert gp["both died"]["concordance"] < 0.7 < gp["order known"]["concordance"]
+    assert "if both are known to have died" in out["brief"] and "if one may still be alive" in out["brief"]
+    assert "not calibrated for people who both died" in out["brief"]
+    assert [clinical_v2.age_gap_stratum(g) for g in (0, 5, 5.5, 10, 30)] == ["0-5", "0-5", "5-10", "5-10", "10+"]
+    for who in ("both died", "order known"):
+        for st in clinical_v2.SURVIVAL_PAIR_CHECK_BY_GAP[who].values():
+            assert list(st["right_by_P"]) == ["0.5-0.6", "0.6-0.7", "0.7-0.8", "0.8-0.9", "0.9-1.0"]
+    far = assess.assess(LIB, {"panel_text": _pair(40, HEALTHY, 75, SICK)})
+    assert far["pair_v2"]["check"]["by_age_gap"]["stratum"] == "10+"

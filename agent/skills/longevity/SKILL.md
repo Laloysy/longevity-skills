@@ -1,15 +1,15 @@
 ---
 name: longevity
 description: >-
-  Longevity and ageing engine (`longevity`) and coach; use it rather than memory or ad hoc code. Cohort or study
-  data - per-sample ageing-clock values with sample annotations, asking
-  if cases differ from controls: `longevity contrast` picks the test for the design (paired or repeated samples, age
-  adjustment) and says how firm the call is. A person's measurements (blood tests, body measurements, methylation
-  cg betas, plasma protein NPX, gene expression of a named tissue) and how old they look, age band, which of two is
-  older, survival: run `longevity assess` first, not judging by eye. Whether an intervention (fasting, caloric
-  restriction, rapamycin, a supplement) suits a person (`longevity advise`); what human studies show
-  (`longevity evidence`); whether a gene rises or falls with age (`longevity gene-age`); whether a change or clock
-  retest is beyond normal variation; coaching one member over time.
+  Longevity engine (`longevity`) and coach; use it, not memory or ad hoc code. A person's
+  measurements (blood tests, body measurements, methylation cg betas, plasma protein NPX, gene expression of a named
+  tissue) and how old they look, age band, which of two is older, survival: run `longevity assess` first, not judging
+  by eye. Whether an intervention (fasting, caloric restriction, exercise, rapamycin, a supplement) suits a described
+  person (`longevity advise`); what human studies show (`longevity evidence`); whether a change or clock retest is
+  beyond within-person variation. Cohort or study data - per-sample ageing-clock values with sample annotations,
+  asking if cases differ from controls: `longevity contrast` picks the test for the design (paired or repeated
+  samples, age adjustment). Whether a gene rises or falls with age (`longevity
+  gene-age`); coaching one member over time.
   像多少岁、哪个年龄段、两人谁更老、能活多久、生物年龄、甲基化年龄、蛋白组年龄、死亡风险、适不适合我、断食、补剂有没有用、
   基因随年龄升降、变化是不是真的、复测、公开数据集两组比较、长寿教练、抗衰、打卡、血压、血糖、用药、剂量。
 ---

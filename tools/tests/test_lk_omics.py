@@ -140,6 +140,25 @@ def test_protein_age_moves_with_age_slopes_and_coverage_is_reported():
     assert proteome.protein_age(LIB, {"ELN": 0.3})["status"] == "input_problem"
 
 
+def test_centred_profile_says_its_zero_point_is_unknown_and_widens_the_interval():
+    # values near 0 per protein were centred within some cohort: 0 is that cohort's average person, whose age one profile
+    # cannot show; the estimate keeps the UK Biobank anchor, the interval carries the unknown mean, the host is told how
+    # to move it (M + years_vs_zero_point) when it knows the cohort
+    got = proteome.protein_age(LIB, _npx(4, shift=+10))
+    ro = got["outputs"]
+    zp = ro["zero_point"]
+    assert zp["known"] is False and zp["assumed_mean_age"] == round(proteome._data(LIB)["intercept"], 1)
+    assert zp["years_vs_zero_point"] == ro["years_vs_ukb_mean_age"]
+    k0, k1 = zp["interval_90_if_zero_point_known"]
+    lo, hi = ro["interval_90"]
+    assert lo < k0 < ro["age_estimate"] < k1 < hi
+    assert (hi - lo) > (k1 - k0) * 1.4
+    from tools.lk import assess
+    text = assess._zero_point_text(ro)
+    assert "Zero point unknown" in text and "M +" in text and "45-70" in text
+    assert "otherwise keep" in text  # an answer is still given when the cohort is unknown
+
+
 def test_two_profiles_from_one_batch_offsets_cancel():
     a = _npx(6, shift=+10, offset=2.5)
     b = _npx(6, shift=-10, offset=2.5)  # same noise: the difference is the age shift
