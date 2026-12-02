@@ -10,8 +10,8 @@ description: >-
   restriction, rapamycin, a supplement) suits a person (`longevity advise`); what human studies show
   (`longevity evidence`); whether a gene rises or falls with age (`longevity gene-age`); whether a change or clock
   retest is beyond normal variation; coaching one member over time.
-  像多少岁、哪个年龄段、两人谁更老、能活多久、生物年龄、甲基化年龄、蛋白组年龄、死亡风险、干预适不适合我、断食、补剂有没有用、
-  基因随年龄升降、变化是不是真的、复测、队列两组比较、长寿教练、抗衰、复盘、血压、血糖、用药、剂量。
+  像多少岁、哪个年龄段、两人谁更老、能活多久、生物年龄、甲基化年龄、蛋白组年龄、死亡风险、适不适合我、断食、补剂有没有用、
+  基因随年龄升降、变化是不是真的、复测、公开数据集两组比较、长寿教练、抗衰、打卡、血压、血糖、用药、剂量。
 ---
 
 # longevity
