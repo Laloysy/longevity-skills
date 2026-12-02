@@ -7,11 +7,10 @@ description: >-
   a named tissue) and how old they look, which age band, which of two is older, survival - run `longevity assess`
   before answering, not judging values by eye; whether an intervention (fasting, caloric restriction, exercise,
   rapamycin, a supplement) suits a described person (`longevity advise`); what human studies show for an intervention
-  (`longevity evidence`); whether a gene's expression rises or falls with age in a human tissue (`longevity gene-age`);
-  whether a change or a clock retest is beyond normal variation; an ageing-clock readout
+  (`longevity evidence`); whether a change or a clock retest is beyond normal variation; an ageing-clock readout
   compared between two groups of a study or public dataset (`longevity contrast`); coaching one member over time.
   像多少岁、哪个年龄段、两人谁更老、能活多久、生物年龄、甲基化年龄、蛋白组年龄、死亡风险、某项干预适不适合我、断食、补剂有没有用、
-  某个基因随年龄升高还是降低、变化是不是真的、复测、公开数据集两组比较、长寿教练、抗衰、打卡、复盘、血压、血糖、用药、剂量。
+  基因随年龄升降、变化是不是真的、复测、公开数据集两组比较、长寿教练、抗衰、打卡、复盘、血压、血糖、用药、剂量。
 ---
 
 # longevity
@@ -28,11 +27,10 @@ description: >-
 | 三次及以上带日期的结果，或衰老时钟复测 | `longevity trend --marker 空腹血糖 --series 2024-09-03:5.0 2025-09-02:5.3 2026-09-01:5.6` |
 | 一项研究或公开数据集里两组样本的衰老时钟读数比较（研究），包括手里已有每个样本的读数和样本注释的情况 | 先运行 `annotations <注释文件>` 看字段，写好 spec 后运行 `longevity contrast --input spec.json`；还没有数据时先用 `geo-fetch` 取数（见下文第 4 条） |
 | 某个药物、补剂、饮食，论文怎么说 | `longevity evidence NMN` |
-| 某个基因的表达（或血清、血浆里某个蛋白的水平）在人的某个组织里随年龄升高还是降低 | `longevity gene-age 基因符号 --tissue "组织原话"`（如 `--tissue "CD8 T cells"`、`"frontal cortex"`；血清、血浆蛋白加 `--measure protein`）；基因名没写明、只描述了功能或相互作用时，先判断最可能的一到两个基因，各查一次 |
 
 没有 `longevity` 命令时，把命令开头换成 `uvx --from git+https://github.com/zwbao/longevity-skills longevity`，或在仓库检出里换成 `python3 longevity`。上下文里已有 "longevity plugin: already computed" 一段时，里面已经算出的数字直接用，不再重算；摘要里写着还需要调用的部分（"还需要调用 X（参数 Y）"），在给最终答案之前照做（传 `panel_ref`，消息里写明的病史、用药、吸烟作为 background 传给工具，不自己凭印象加减）；只有消息里没有这些事实或调用失败时才跳过。上下文里没有这一段、或写着 "nothing could be computed" 时，照上表自己运行一次；数据类型读错了（例如把某个组织的基因表达当成血浆蛋白）就带上正确的参数（`--tissue`、`--modality`）再调。
 
-下表没有一行对得上的问题（例如只问某个基因的突变或某种干预对动物寿命的作用，消息里没有个人的测量值），不运行命令去找，直接用你自己的知识作答，标明是 AI 判断。`gene-age` 的结果按它给出的 `check`（同一 |z| 下与留出的独立人类研究方向一致的比例）加权：一致比例明显高于你自己的把握时以它为准，|z| 小（一致比例接近 0.5–0.7）时结合你对这个基因的了解再定。
+下表没有一行对得上的问题（例如只问某个基因的突变或某种干预对动物寿命的作用，消息里没有个人的测量值），不运行命令去找，直接用你自己的知识作答，标明是 AI 判断。某个基因的表达（或血清、血浆里某个蛋白的水平）在人的某个组织里随年龄升高还是降低，是例外：运行 `longevity gene-age 基因符号 --tissue "组织原话"`（血清、血浆蛋白加 `--measure protein`；基因名没写明、只描述了功能或相互作用时，先判断最可能的一到两个基因，各查一次），结果按它给出的 `check`（同一 |z| 下与留出的独立人类研究方向一致的比例）加权：一致比例明显高于你自己的把握时以它为准，|z| 小（一致比例接近 0.5–0.7）时结合你对这个基因的了解再定。
 
 **最终答案永远给一个预测值：方法可以不出数，宿主必须结合证据给最可能值并说明把握大小。** 数字来自工具；工具不出数时照实说原因，再结合全部证据（算出的读数、年龄、病史、用药、生物学常识）给出最可能的选项或数值，标明这是 AI 判断。把握大小分高、中、低，用通俗说法（"把握较大""把握一般""把握很小"）；接近一半时说"倾向 X，把握很小"。不用"分不清""说不准"代替答案，也不只说"请咨询医生"了事。
 

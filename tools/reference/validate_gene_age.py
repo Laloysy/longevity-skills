@@ -75,14 +75,14 @@ def main():
             stats[mode] = {"agreement": round(agree / n, 3) if n else None, "n": n}
         per_study[src] = {"tissue_words": words, "targets": len(genes), **stats}
         print(src, per_study[src], flush=True)
-    # plasma proteins: the UK Biobank-PPP sign against proteins China Kadoorie Biobank found changing (|z| >= 3), by the
-    # merged |z| the engine reports (the two cohorts are independent; the merged z contains the CKB part, so this is an
-    # upper bound for the merged answer and a fair one for the UKB part)
+    # plasma proteins: the UK Biobank-PPP sign against proteins China Kadoorie Biobank found changing (|z| >= 3), by the UKB
+    # |z| (two independent cohorts; the engine reports the merged z, whose agreement is at least this at the same |z|)
     with gzip.open(ROOT / gene_age.PROTEIN_FILE, "rt", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             try:
                 ckb = float(r["ckb_sd_per_year"]) / float(r["ckb_se"])
-                ukb, z = float(r["ukb_sd_per_year"]), float(r["z"])
+                ukb = float(r["ukb_sd_per_year"])
+                z = ukb / float(r["ukb_se"])   # bin by the independent cohort's own |z| (the merged z holds the CKB part)
             except (TypeError, ValueError, ZeroDivisionError):
                 continue
             if abs(ckb) < TARGET_Z or ukb == 0:

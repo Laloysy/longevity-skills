@@ -7,7 +7,7 @@
  ],
  "summary": {
   "matched_tissue_agreement": 0.853,
-  "matched_tissue_pairs": 26492,
+  "matched_tissue_pairs": 26493,
   "across_tissue_fallback_agreement": 0.834,
   "fallback_pairs": 26536,
   "what": "direction agreement with a left-out human study's significant genes; 0.5 is chance"
@@ -17,10 +17,18 @@
    {
     "abs_z": [
      0.0,
+     1.0
+    ],
+    "agreement": 0.581,
+    "n": 4394
+   },
+   {
+    "abs_z": [
+     1.0,
      2.0
     ],
-    "agreement": 0.661,
-    "n": 8408
+    "agreement": 0.748,
+    "n": 4014
    },
    {
     "abs_z": [
@@ -28,7 +36,7 @@
      4.0
     ],
     "agreement": 0.878,
-    "n": 7660
+    "n": 7661
    },
    {
     "abs_z": [
@@ -36,7 +44,7 @@
      8.0
     ],
     "agreement": 0.914,
-    "n": 8578
+    "n": 8579
    },
    {
     "abs_z": [
@@ -51,78 +59,144 @@
    {
     "abs_z": [
      0.0,
+     1.0
+    ],
+    "agreement": 0.477,
+    "n": 44
+   },
+   {
+    "abs_z": [
+     1.0,
      2.0
     ],
-    "agreement": 0.216,
-    "n": 88
+    "agreement": 0.65,
+    "n": 60
    },
    {
     "abs_z": [
      2.0,
      4.0
     ],
-    "agreement": 0.735,
-    "n": 83
+    "agreement": 0.641,
+    "n": 103
    },
    {
     "abs_z": [
      4.0,
      8.0
     ],
-    "agreement": 0.866,
-    "n": 127
+    "agreement": 0.807,
+    "n": 114
    },
    {
     "abs_z": [
      8.0,
      null
     ],
-    "agreement": 0.996,
-    "n": 1213
+    "agreement": 0.992,
+    "n": 1190
    }
   ],
   "tissue_gtex_and_studies": [
    {
     "abs_z": [
      0.0,
+     1.0
+    ],
+    "agreement": 0.626,
+    "n": 1816
+   },
+   {
+    "abs_z": [
+     1.0,
      2.0
     ],
-    "agreement": 0.692,
-    "n": 4866
+    "agreement": 0.831,
+    "n": 1999
    },
    {
     "abs_z": [
      2.0,
      4.0
     ],
-    "agreement": 0.904,
-    "n": 5113
+    "agreement": 0.952,
+    "n": 4240
    },
    {
     "abs_z": [
      4.0,
      8.0
     ],
-    "agreement": 0.964,
-    "n": 5549
+    "agreement": 0.996,
+    "n": 4684
    },
    {
     "abs_z": [
      8.0,
      null
     ],
-    "agreement": 0.977,
-    "n": 2119
+    "agreement": 0.999,
+    "n": 1760
+   }
+  ],
+  "tissue_gtex_and_studies_blood_cell_type": [
+   {
+    "abs_z": [
+     0.0,
+     1.0
+    ],
+    "agreement": 0.525,
+    "n": 560
+   },
+   {
+    "abs_z": [
+     1.0,
+     2.0
+    ],
+    "agreement": 0.583,
+    "n": 528
+   },
+   {
+    "abs_z": [
+     2.0,
+     4.0
+    ],
+    "agreement": 0.672,
+    "n": 877
+   },
+   {
+    "abs_z": [
+     4.0,
+     8.0
+    ],
+    "agreement": 0.788,
+    "n": 838
+   },
+   {
+    "abs_z": [
+     8.0,
+     null
+    ],
+    "agreement": 0.861,
+    "n": 345
    }
   ],
   "tissue_gtex_only": [
    {
     "abs_z": [
      0.0,
+     1.0
+    ],
+    "agreement": 0.609,
+    "n": 1344
+   },
+   {
+    "abs_z": [
+     1.0,
      2.0
     ],
-    "agreement": 0.669,
-    "n": 2317
+    "agreement": 0.752,
+    "n": 970
    },
    {
     "abs_z": [
@@ -130,7 +204,7 @@
      4.0
     ],
     "agreement": 0.885,
-    "n": 964
+    "n": 962
    },
    {
     "abs_z": [
@@ -149,38 +223,114 @@
     "n": 4
    }
   ],
-  "tissue_studies_only": [
+  "tissue_gtex_only_blood_cell_type": [
    {
     "abs_z": [
      0.0,
+     1.0
+    ],
+    "agreement": 0.0,
+    "n": 1
+   },
+   {
+    "abs_z": [
+     1.0,
      2.0
     ],
-    "agreement": 0.727,
-    "n": 772
+    "agreement": 1.0,
+    "n": 2
    },
    {
     "abs_z": [
      2.0,
      4.0
     ],
-    "agreement": 0.941,
-    "n": 1031
+    "agreement": 1.0,
+    "n": 2
+   }
+  ],
+  "tissue_studies_only": [
+   {
+    "abs_z": [
+     0.0,
+     1.0
+    ],
+    "agreement": 0.643,
+    "n": 305
+   },
+   {
+    "abs_z": [
+     1.0,
+     2.0
+    ],
+    "agreement": 0.829,
+    "n": 387
+   },
+   {
+    "abs_z": [
+     2.0,
+     4.0
+    ],
+    "agreement": 0.958,
+    "n": 961
    },
    {
     "abs_z": [
      4.0,
      8.0
     ],
-    "agreement": 0.981,
-    "n": 1619
+    "agreement": 0.988,
+    "n": 1546
    },
    {
     "abs_z": [
      8.0,
      null
     ],
-    "agreement": 0.989,
-    "n": 882
+    "agreement": 0.998,
+    "n": 831
+   }
+  ],
+  "tissue_studies_only_blood_cell_type": [
+   {
+    "abs_z": [
+     0.0,
+     1.0
+    ],
+    "agreement": 0.561,
+    "n": 41
+   },
+   {
+    "abs_z": [
+     1.0,
+     2.0
+    ],
+    "agreement": 0.462,
+    "n": 39
+   },
+   {
+    "abs_z": [
+     2.0,
+     4.0
+    ],
+    "agreement": 0.708,
+    "n": 72
+   },
+   {
+    "abs_z": [
+     4.0,
+     8.0
+    ],
+    "agreement": 0.822,
+    "n": 73
+   },
+   {
+    "abs_z": [
+     8.0,
+     null
+    ],
+    "agreement": 0.833,
+    "n": 48
    }
   ]
  },
@@ -226,7 +376,7 @@
    "targets": 4402,
    "tissue": {
     "agreement": 0.931,
-    "n": 4389
+    "n": 4390
    },
    "fallback": {
     "agreement": 0.908,

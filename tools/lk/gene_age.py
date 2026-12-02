@@ -37,7 +37,8 @@ STUDY_FILE = "data/reference/tx_age_effects_nongtex.csv.gz"
 PROTEIN_FILE = "data/reference/olink_age_effects_merged.csv.gz"
 VALIDATION_FILE = "data/reference/gene_age_validation.json"
 STUDY_DATASET = "tx-age-effects-nongtex"
-Z_BINS = [(0.0, 2.0), (2.0, 4.0), (4.0, 8.0), (8.0, float("inf"))]   # |z| bins of the reported checks (fixed beforehand)
+MIN_CHECK_PAIRS = 30   # a |z| bin checked on fewer pairs is not reported (too few to say anything)
+Z_BINS = [(0.0, 1.0), (1.0, 2.0), (2.0, 4.0), (4.0, 8.0), (8.0, float("inf"))]   # |z| bins of the reported checks (fixed beforehand)
 
 # Tissue words -> (GTEx tissues, study tissues). The first entry whose pattern matches the folded tissue text wins, so
 # specific names come before general ones. GTEx has no sorted cell types: blood cell types read whole blood, and the
@@ -107,6 +108,9 @@ def map_tissue(tissue: Optional[str], gtex_tissues: Iterable[str]) -> Tuple[List
     direct = [k for k in keys if _fold(k) == f or _fold(k).replace("-", " ") == f.replace("-", " ")]
     if direct:
         k = direct[0]
+        for pat, gt, st in TISSUE_MAP:   # the entry whose words match the key itself (whole_blood -> blood, not T cells)
+            if k in gt and re.search(pat, _fold(k)):
+                return [k], st, pat
         for pat, gt, st in TISSUE_MAP:
             if k in gt:
                 return [k], st, pat
@@ -177,7 +181,7 @@ def _check_for(lib: Library, kind: str, z: float) -> Optional[Dict[str, Any]]:
     for row in tab:
         lo, hi = row["abs_z"]
         if lo <= abs(z) < (hi if hi is not None else float("inf")):
-            return row
+            return row if row["n"] >= MIN_CHECK_PAIRS else None
     return None
 
 
@@ -192,6 +196,7 @@ def lookup(lib: Library, genes: List[str], tissue: Optional[str] = None, measure
     header = _gtex_header(lib)
     protein = (measure or "").lower().startswith("prot") or (not measure and bool(re.search(PROTEIN_TISSUES, _fold(tissue))))
     gt, st, pat = map_tissue(tissue, header) if tissue else ([], [], None)
+    proxy = gt == ["whole_blood"] and bool(st) and st[0] != "blood"
     held = list(lib.held_out_rows(STUDY_DATASET)) + list(exclude_sources or [])
     syms = sorted(set(resolved.values()))
     g_rows = _rows_for(lib, GTEX_FILE, syms)
@@ -223,6 +228,8 @@ def lookup(lib: Library, genes: List[str], tissue: Optional[str] = None, measure
             parts = [v for v in (zg, zs) if v is not None]
             if parts:
                 kind = "tissue_gtex_and_studies" if len(parts) == 2 else ("tissue_gtex_only" if zg is not None else "tissue_studies_only")
+                if proxy:  # a blood cell type read through whole blood: checked separately (cell-type studies left out)
+                    kind += "_blood_cell_type"
                 z = sum(parts) / math.sqrt(len(parts))
         if z is None:  # fallback: across tissues
             zg_all = statistics.median(gz.values()) if gz else None
@@ -251,9 +258,14 @@ def lookup(lib: Library, genes: List[str], tissue: Optional[str] = None, measure
             "tier": "library_reference",
             "tissue_asked": tissue, "measure": "protein" if protein else "mRNA",
             "tissue_used": {"protein": "plasma"} if protein else ({"gtex": gt, "studies": st} if (gt or st) else None),
-            "tissue_note_zh": None if (protein or gt or st or not tissue) else f"“{tissue}”没有对应的组织表，用跨组织的合并结果（把握较低）。",
+            "tissue_note_zh": (None if (protein or gt or st or not tissue) else f"“{tissue}”没有对应的组织表，用跨组织的合并结果（把握较低）。")
+                              or (f"“{tissue}”是一种细胞，GTEx 没有分选细胞，用全血代替；全血的变化部分来自细胞组成随年龄的改变，"
+                                  "与单一细胞类型里的方向可能不同。" if not protein and proxy else None),
             "genes": results,
             "overall_check": doc.get("summary"),
+            "how_to_read_zh": "check 是同类结果在同一 |z| 范围内与留出的独立人类研究方向一致的比例（0.5 为瞎猜）；"
+                              "比例在 0.7 以下时这个方向只比瞎猜略好，应与你对这个基因的了解一起权衡，不必照搬；比例在 0.9 以上时以它为准。"
+                              "这些比例是对大样本研究测得的，单个小样本研究与它不一致的机会更大。",
             "caveats_zh": ["方向来自成人横断面数据（GTEx 约 20–79 岁，各研究的年龄范围不同）；单个小样本研究的结果可能与之相反。",
                            "GTEx 年龄只有 10 岁一档的分组，z 表示方向和把握，不是变化幅度。",
                            "只有人类数据；其他物种的方向可能不同。"],
