@@ -76,7 +76,7 @@ def test_mitochondrial_short_names_in_context():
     assert ctx.norm("COX1") == "MT-CO1" and ctx.norm("COX2") == "MT-CO2" and ctx.norm("ND1") == "MT-ND1"
     assert ctx.norm("ACTB") == "ACTB"
     assert g.in_context("COX2, PTGES, ACTB").norm("COX2") is None   # no mitochondrial context: left unread
-    text = "Top genes: " + ", ".join(["COX1", "ND4", "ATP6", "COX2", "CYTB"] + _m()["universe"][:40])
+    text = "Top genes: " + ", ".join(["COX1", "ND4", "ATP6", "COX2", "CYTB"] + _m()["universe"][:60])
     prof = transcriptome.parse_profile(LIB, text)
     assert prof["kind"] == "ranked" and prof["ranked"][:4] == ["MT-CO1", "MT-ND4", "MT-ATP6", "MT-CO2"]
 
