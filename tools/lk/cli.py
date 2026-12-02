@@ -7,7 +7,7 @@ import json
 import sys
 from typing import Any, Dict, List, Optional
 
-from . import advise, assess, clinical_v2, cohort, compare, evidence, geo, methods, noise, panel, proteome, reference, series, store, transcriptome
+from . import advise, assess, gene_age, clinical_v2, cohort, compare, evidence, geo, methods, noise, panel, proteome, reference, series, store, transcriptome
 from .library import Library, LKError, open_library
 from .run import parse_measurement
 from .run import run as run_method
@@ -40,6 +40,7 @@ longevity: methods, evidence and within-person variation from the longevity-skil
   longevity compare-age --panel-file two.txt           which of two protein/methylation/expression profiles looks older
   longevity expression-age --tissue whole_blood x.txt  age band of an RNA-seq profile (GTEx-trained reference model)
   longevity protein-age olink.txt                      age from an Olink profile (published OrganAge model, scale gate)
+  longevity gene-age CDKN2A --tissue muscle            does a gene's expression rise or fall with age in a human tissue
   longevity contrast --input spec.json                 case vs control for a clock readout in a public dataset (research)
   longevity annotations GSE_series_matrix_header.txt   sample annotations of a GEO series, to pick age and individual fields
   longevity geo-fetch GSE25395 --out dir               fetch a GEO series' annotations and the CpG rows the clocks need (research)
@@ -396,6 +397,15 @@ def main(argv: Optional[List[str]] = None) -> int:
             if not payload.get("panel_text") and not payload.get("measurements") and not payload.get("panel_ref"):
                 raise LKError("give --panel-file, --panel-ref or -m ITEM=VALUE UNIT", "usage", 2)
             out = reference.estimate_from_payload(lib, payload)
+        elif cmd == "gene-age":
+            p = Parser(prog="longevity gene-age",
+                       description="Does a gene's expression rise or fall with age in a human tissue: GTEx v10 age association "
+                                   "and non-GTEx human studies (plasma proteins: UK Biobank-PPP and CKB), with a leave-one-study-out check.")
+            p.add_argument("genes", nargs="+", help="gene symbols (HGNC; aliases accepted)")
+            p.add_argument("--tissue", help="tissue or cell type in words (e.g. 'skeletal muscle', 'CD8 T cells', 'frontal cortex') or a GTEx key")
+            p.add_argument("--measure", choices=["mrna", "protein"], help="default mRNA; protein for serum/plasma protein levels")
+            a = p.parse_args(rest)
+            out = gene_age.lookup(lib, a.genes, a.tissue, a.measure)
         elif cmd == "compare-age":
             p = Parser(prog="longevity compare-age",
                        description="Which of two proteomic or methylation profiles looks older (age-direction vote; no age estimate).")

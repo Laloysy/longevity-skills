@@ -13,7 +13,7 @@ import sys
 import traceback
 from typing import Any, Callable, Dict, List, Optional
 
-from . import advise, assess, clinical_v2, cohort, geo, series, compare, evidence, methods, noise, panel, proteome, reference, transcriptome
+from . import advise, assess, clinical_v2, gene_age, cohort, geo, series, compare, evidence, methods, noise, panel, proteome, reference, transcriptome
 from .library import Library, LKError
 from .run import run as run_method
 
@@ -197,6 +197,15 @@ TOOLS: List[Dict[str, Any]] = [
          "people": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "text": {"type": "string"}}},
                     "description": "the two profiles as [{label, text}, {label, text}] when the text's labels are unclear"},
          "bands": {"type": "string"}}}},
+    {"name": "gene_age",
+     "description": "Does a gene's expression rise or fall with age in a human tissue? GTEx v10 age association per tissue "
+                    "(sex and death-circumstance adjusted) combined with human expression studies that did not use GTEx; serum or "
+                    "plasma proteins from UK Biobank-PPP and China Kadoorie Biobank Olink age effects. Returns direction, z, the "
+                    "evidence rows and how often that direction agreed with a left-out human study at that |z|.",
+     "inputSchema": {"type": "object", "properties": {
+         "genes": {"type": "array", "items": {"type": "string"}, "description": "gene symbols"},
+         "tissue": {"type": "string", "description": "tissue or cell type in words, or a GTEx key"},
+         "measure": {"type": "string", "enum": ["mrna", "protein"]}}, "required": ["genes"]}},
     {"name": "expression_age",
      "description": "Age band of one bulk RNA-seq profile (or P(A older) for two) from this library's GTEx-trained model "
                     "(GTEx v10 public TPM, every sample of a held-out donor list excluded; same source, different "
@@ -465,6 +474,8 @@ def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     if name == "compare_age":
         return _prior_not_used(compare.compare_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "profile_a", "profile_b",
                                                                                           "modality", "tissue", "people", "bands")}), args)
+    if name == "gene_age":
+        return gene_age.from_payload(lib, {k: args.get(k) for k in ("genes", "tissue", "measure")})
     if name == "expression_age":
         return _prior_not_used(transcriptome.from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "expression", "profile_a",
                                                                                          "profile_b", "tissue", "bands", "value_scale", "people")}), args)
