@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 207,
+  "reference_covered": 208,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -4914,7 +4914,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 11,
+          "papers": 12,
           "skills": [
             "alcohol-burden-of-proof",
             "calvarial-bone-marrow-adiposity",
@@ -4922,6 +4922,7 @@
             "fib4-hiv-hcv",
             "fruit-vegetable-risk-lookup",
             "hotspot-somatic-sweep",
+            "kfre-four-variable",
             "nonoccupational-activity-risk",
             "nut-intake-risk-lookup",
             "omniage-mitotic-clonal-hematopoiesis",
@@ -4930,7 +4931,7 @@
           ],
           "latest": "2026-12-02",
           "reference": 7,
-          "covered": 1,
+          "covered": 2,
           "missing": [
             {
               "id": "organ-aging-method-amh-time-to-menopause",
@@ -4954,18 +4955,6 @@
               "by": [],
               "doi": [
                 "10.1080/14992020400050004"
-              ]
-            },
-            {
-              "id": "organ-aging-method-kidney-failure-risk-equation",
-              "item": "Kidney Failure Risk Equation (KFRE): multinational validation",
-              "item_zh": "肾衰竭风险方程（KFRE）多国验证",
-              "priority": "P2",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2015.18202"
               ]
             },
             {
