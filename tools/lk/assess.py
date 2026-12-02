@@ -665,6 +665,14 @@ def _methylation_single(lib: Library, label: Optional[str], text: str, payload: 
     return [{"label": label, **m} for m in methylation_summary(out)]
 
 
+def _survival_pair_check(sa: Dict[str, Any], sb: Dict[str, Any]) -> Dict[str, Any]:
+    """The held-out check that matches this comparison: with history when both people's background was given."""
+    both = all(((x.get("outputs") or {}).get("n_background_known") or 0) > 0 for x in (sa, sb))
+    setting = "with history" if both else "without history"
+    ck = clinical_v2.SURVIVAL_PAIR_CHECK
+    return {"held_out": ck["held_out"], "setting": setting, "age_sex_only_concordance": ck["age_sex_only_concordance"], **ck[setting]}
+
+
 def _pair_v2(lib: Library, v2_raw: List[Dict[str, Any]], out_people: List[Dict[str, Any]], bands: Any) -> Optional[Dict[str, Any]]:
     """Two people: from both survival curves when both ages are known, otherwise from what the labs look like. Every
     probability is keyed by the people's real labels."""
@@ -675,7 +683,8 @@ def _pair_v2(lib: Library, v2_raw: List[Dict[str, Any]], out_people: List[Dict[s
         p_long, p_old = cs["p_A_survives_longer_from_now"], cs["p_A_dies_at_older_age"]
         return {"method": "survival-v2 pairwise", "tier": "library_reference", "status": "ok", "people": [la, lb],
                 "p_survives_longer_from_now_by_label": {la: p_long, lb: round(1 - p_long, 3)},
-                "p_dies_at_older_age_by_label": {la: p_old, lb: round(1 - p_old, 3)}, "how": cs["how"]}
+                "p_dies_at_older_age_by_label": {la: p_old, lb: round(1 - p_old, 3)}, "how": cs["how"],
+                "check": _survival_pair_check(a["surv"], b["surv"])}
     labs = []
     for x in (a, b):  # a person whose age is known still has a lab age distribution for the comparison
         lab = x["lab"] if ok(x["lab"]) else (_lab_age_v2(lib, x["person"], x["rows"], bands) if x["rows"] else None)
@@ -1128,6 +1137,17 @@ def _likelier(probs: Dict[str, float]) -> Tuple[Optional[str], float]:
     return (None if _near_half(probs[lab]) else lab), probs[lab]
 
 
+def _survival_check_text(ck: Optional[Dict[str, Any]], p: Any) -> str:
+    """The held-out record of this comparison at this P, so that the host can weigh it against what the model did not see."""
+    rb = (ck or {}).get("right_by_P") or {}
+    if not rb or not isinstance(p, (int, float)):
+        return ""
+    band, right = _bucket(float(p), rb)
+    return (f". Held-out check ({ck['held_out']}; {ck['setting']}): the person it favoured outlived the other in "
+            f"{round(ck['concordance'] * 100)}% of pairs (age and sex alone: {round(ck['age_sex_only_concordance'] * 100)}%); "
+            f"at P {band}, as here, in {round(right * 100)}%")
+
+
 def _survival_pair_lines(pv: Dict[str, Any], people: List[Dict[str, Any]]) -> List[str]:
     """Two-person survival in words that name the person, one line per question it answers.
 
@@ -1141,7 +1161,8 @@ def _survival_pair_lines(pv: Dict[str, Any], people: List[Dict[str, Any]]) -> Li
     out = ["Two people compared [survival v2, from both survival curves; probabilities keyed by the labels as written]:"]
     out.append("  - survival time from now (who lives longer after this examination, who is the less likely to die first): "
                + (f"{w_now} more likely, P({w_now} survives longer than {lb if w_now == la else la}) = {p_now}"
-                  if w_now else f"almost even, leaning to either with very low confidence (P({la} survives longer) = {now[la]})"))
+                  if w_now else f"almost even, leaning to either with very low confidence (P({la} survives longer) = {now[la]})")
+               + _survival_check_text(pv.get("check"), now[la]))
     out.append("  - age at death (who reaches the older age; the person who is older now starts ahead): "
                + (f"{w_old} more likely, P({w_old} dies at an older age than {lb if w_old == la else la}) = {p_old}"
                   if w_old else f"almost even (P({la} dies at an older age) = {old[la]})"))

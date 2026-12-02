@@ -1021,6 +1021,17 @@ def _pop_mean_lp(model: Dict[str, Any], sex: str, age: float) -> float:
     return sum(qs) / len(qs)
 
 
+# Two people, held out (tools/reference/check_survival_pairs.py writes survival_v2_pairs.json): NHANES 2005-2006 (D), not
+# used in fitting; 4,000 random adult pairs whose order is known (Harrell); P bins fixed before the run, as for the lab
+# age pairs. How often the person the engine favours (P(survives longer from now)) really outlived the other.
+SURVIVAL_PAIR_CHECK = {"held_out": "NHANES 2005-2006 (held out of fitting), 4,000 random adult pairs whose order is known",
+                       "age_sex_only_concordance": 0.87,
+                       "with history": {"concordance": 0.899, "right_by_P": {"0.5-0.6": 0.495, "0.6-0.7": 0.634, "0.7-0.8": 0.694,
+                                                                             "0.8-0.9": 0.829, "0.9-1.0": 0.976}},
+                       "without history": {"concordance": 0.894, "right_by_P": {"0.5-0.6": 0.529, "0.6-0.7": 0.624, "0.7-0.8": 0.739,
+                                                                                "0.8-0.9": 0.819, "0.9-1.0": 0.973}}}
+
+
 def p_outlives(ca: List[float], cb: List[float], shift: float = 0.0) -> float:
     """P(T_A > T_B + shift) with S_A, S_B on the same STEP grid (shift in years, may be negative); ties count half."""
     def sb(t: float) -> float:
