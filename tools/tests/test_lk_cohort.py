@@ -165,6 +165,9 @@ def test_individuals_inferred_from_structure_but_never_from_running_numbers():
     # an array barcode shared by the samples run on one chip is not an individual
     text, ids = _matrix([f"s{i} 20422125010{i // 3}_R0{i % 3 + 1}C01" for i in range(9)])
     assert geo.subjects_from(geo.parse_series_matrix_header(text))["field"] is None
+    # calendar years in the titles group samples by collection year, not by person
+    text, ids = _matrix([f"blood {2010 + i // 2} s{i}" for i in range(8)])
+    assert geo.subjects_from(geo.parse_series_matrix_header(text))["field"] is None
     # a family or twin field, and a weight that happens to repeat, are never taken as individuals
     text, ids = _matrix([f"s{i}" for i in range(6)], {"family id": ["F101", "F101", "F202", "F202", "F303", "F303"],
                                                       "weight": ["71", "71", "80", "80", "66", "66"]})

@@ -187,8 +187,10 @@ def _tokens(title: str) -> List[str]:
 
 
 def _barcode_like(values: List[str]) -> bool:
-    """Array barcodes (10 or more digits, e.g. a methylation chip id) group the samples run on one chip, not one person."""
-    return any(len(re.sub(r"\D", "", v)) >= 10 for v in values)
+    """Array barcodes (10 or more digits, e.g. a methylation chip id) group the samples run on one chip, and calendar
+    years group samples by when they were taken; neither names a person."""
+    return any(len(re.sub(r"\D", "", v)) >= 10 for v in values) or \
+        all(v.isdigit() and len(v) == 4 and 1900 <= int(v) <= 2100 for v in values)
 
 
 def _counter_like(values: List[str]) -> bool:
