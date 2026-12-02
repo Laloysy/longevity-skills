@@ -118,7 +118,7 @@ def main(argv=None):
             "## 本次输入", "", "指标 | 换算后数值 | 单位", "--- | ---: | ---"]
     for spec in skillkit.input_specs(manifest):
         rows.append(f"{spec['label_zh']} | {values[spec['key']]:g} | {spec['unit']}")
-    rows += ["", "请确认这些数值来自同一次采血。研究使用术前、未接受术前系统治疗患者的完整血检；治疗期或其他人群的用途尚未由该研究验证。"]
+    rows += ["", "请确认这些数值来自同一次采血。八项权重是在美国一般人群 NHANES III 中以死亡为终点、删除 CRP 后重新拟合的；论文未报告这一重拟合版在一般人群中的预测表现。该研究把它用于美国纪念斯隆-凯特琳癌症中心 3,067 名接受原发肿瘤切除的结肠癌、肾癌、肺腺癌和三阴性乳腺癌患者（术前未接受系统治疗）的术前血检；治疗期或其他人群的用途尚未由该研究验证。"]
     if targets:
         rows += ["", "## 你提供的目标情景", "",
                  f"同时代入目标后的模型读数：{scenarios['targets']['phenoage']:.2f} 岁；变化 {scenarios['targets']['phenoage_delta']:+.2f} 岁。",
