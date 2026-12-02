@@ -94,13 +94,13 @@ def test_fg_read_equals_full_weights_when_every_gene_is_exact():
     assert s_half > s_full  # the spread widens with the information lost
 
 
-def test_head_list_uses_the_likelihood_reader_and_absent_genes_count():
+def test_head_list_uses_the_list_reader_and_absent_genes_count():
     vals = _sample(+1)
     top = sorted(vals, key=lambda g: -vals[g])[:400]
     r = transcriptome.estimate(LIB, {"kind": "ranked", "ranked": top}, TISSUE)
     assert r["validation_entry"] == "ranked_top400"
-    if r["status"] == "ok":
-        assert r["reader"].startswith("per-gene likelihood") and abs(sum(r["outputs"]["band_probability"].values()) - 1) < 0.02
+    if r["status"] == "ok":  # v1.3: a ranked head is read by the linear reader fitted on top-N lists
+        assert r["reader"] == "linear reader of top-400 lists" and abs(sum(r["outputs"]["band_probability"].values()) - 1) < 0.02
     else:
         assert r["reason"] == "no_skill_for_this_input"
     nb = _m()["nb"]

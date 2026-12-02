@@ -446,7 +446,7 @@ def compare_transcriptomes(lib: Library, pa: Dict[str, Any], pb: Dict[str, Any],
                                             "（随机 50%）：接近抛硬币，不给倾向。")
     if tissue:
         model = transcriptome.compare_two(lib, pa, pb, tissue, bands)
-        out["gtex_model"] = {k: model.get(k) for k in ("status", "p_a_older", "looks_older", "confidence", "pairwise_check", "provenance")
+        out["gtex_model"] = {k: model.get(k) for k in ("status", "p_a_older", "looks_older", "confidence", "pairwise_check", "reader", "provenance")
                              if model.get(k) is not None}
         if model.get("status") == "ok":
             out["gtex_model"]["A"] = {k: model["A"].get(k) for k in ("outputs", "model_used", "input")}
