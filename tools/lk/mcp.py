@@ -256,7 +256,8 @@ TOOLS: List[Dict[str, Any]] = [
                     "used: age (raw clock output), acceleration_residual (clock regressed on chronological age), "
                     "acceleration_difference (clock minus age) or rate. The test follows the design: paired when the same "
                     "individuals are in both groups, age-adjusted regression for a raw clock output with known ages, Welch "
-                    "otherwise. Ages and individuals come from ages/subjects, or from annotations_file with age_field and "
+                    "otherwise. When the study says both groups are the same individuals (before/after, matched tissues) "
+                    "and no annotation names them, pass design 'paired': the individuals are read from the sample titles. Ages and individuals come from ages/subjects, or from annotations_file with age_field and "
                     "subject_field (call list_annotations first and choose the fields yourself; unchosen fields are guessed "
                     "and flagged). Without sample lists, define a group by annotation values: annotations_file with "
                     "case_where / control_where {field: value or [values]} and optionally exclude_where (list_annotations "
@@ -273,7 +274,10 @@ TOOLS: List[Dict[str, Any]] = [
          "subjects": {"type": "object", "additionalProperties": {"type": "string"}},
          "annotations_file": {"type": "string"}, "age_field": {"type": "string"}, "subject_field": {"type": "string"},
          "design": {"type": "string", "enum": ["auto", "welch", "age_adjusted", "paired"]},
-         "residual_pool": {"description": "sample ids the residual regression is fitted on, or 'all_samples'; default the two groups"},
+         "residual_pool": {"description": "where the clock-on-age line of acceleration_residual is fitted, as the study "
+                                          "defines it: 'groups' (default, the two groups compared), 'control' (the control "
+                                          "group only), 'all_samples' (every sample of the series with an age) or a list of "
+                                          "sample ids"},
          "alpha": {"type": "number"}, "threshold_text": {"type": "string", "description": "the paper's criterion, e.g. 'P < 0.05'"}}}},
     {"name": "list_annotations",
      "description": "Sample annotations of a GEO series (from a series-matrix header or an EBI sdrf file): every field with "

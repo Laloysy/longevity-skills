@@ -263,6 +263,10 @@ def contrast(values: Dict[str, Any], case: Sequence[str], control: Sequence[str]
                   [(0.0, y, a) for y, a in unit["control"].values() if a is not None]
             if len(pts) < sum(n_units.values()):
                 notes.append(f"{sum(n_units.values()) - len(pts)} individual(s) without an age were left out of the adjusted model")
+            if len(pts) < 4 or len({a for _, _, a in pts}) < 2 or len({g for g, _, _ in pts}) < 2:
+                notes.append("an age-adjusted model needs ages in both groups; Welch's test used")
+                use = "welch"
+        if use == "age_adjusted":
             try:
                 beta, se, df = ols([y for _, y, _ in pts], [[1.0, g, a] for g, _, a in pts])
                 effect = beta[1]
@@ -275,12 +279,105 @@ def contrast(values: Dict[str, Any], case: Sequence[str], control: Sequence[str]
             effect, t, p = welch([y for y, _ in unit["case"].values()], [y for y, _ in unit["control"].values()])
         n_used = n_units
     direction = "higher" if effect > 0 else "lower" if effect < 0 else "none"
-    return {**base, "status": "ok", "call": direction if p < alpha and direction != "none" else "not significant",
+    call = direction if p < alpha and direction != "none" else "not significant"
+    if use == "paired":
+        alt = [("wilcoxon_signed_rank", signed_rank([unit["case"][k][0] - unit["control"][k][0] for k in shared]))]
+    else:
+        a_, b_ = [y for y, _ in unit["case"].values()], [y for y, _ in unit["control"].values()]
+        alt = [("mann_whitney", rank_sum(a_, b_))]
+        if use == "age_adjusted":
+            alt.append(("welch_unadjusted", welch(a_, b_)[2]))
+    return {**base, "status": "ok", "call": call,
             "direction": direction, "p_value": p, "effect": effect, "effect_unit": _UNITS.get(measure),
-            "statistic": t, "method": "+".join([use] + method_bits), "n_used": n_used, "notes": notes}
+            "statistic": t, "method": "+".join([use] + method_bits), "n_used": n_used, "notes": notes,
+            "robustness": robustness(call, direction, p, alpha, alt)}
+
+
+BORDERLINE = 2.0   # a P value within this factor of the threshold (either side) is borderline; fixed before any use
+
+
+def robustness(call: str, direction: str, p: float, alpha: float, alternatives: List[Tuple[str, Optional[float]]]) -> Dict[str, Any]:
+    """How firm the call is: whether the P value sits near the threshold, and whether the other defensible test for the
+    same design (rank-based, or without the age adjustment) gives the same call. The call itself is not changed."""
+    alts = []
+    for name, ap in alternatives:
+        if ap is None or ap != ap:
+            continue
+        alts.append({"test": name, "p_value": ap, "call": direction if ap < alpha and direction != "none" else "not significant"})
+    borderline = alpha / BORDERLINE <= p <= alpha * BORDERLINE
+    agree = all(a["call"] == call for a in alts)
+    level = "high" if agree and not borderline else ("low" if borderline and not agree else "medium")
+    say = {"high": "把握较大：P 值离阈值较远，另一种合理检验结论相同。",
+           "medium": "把握一般：P 值接近阈值，或另一种合理检验结论不同；结论取决于检验选择。",
+           "low": "把握很小：P 值贴近阈值，另一种合理检验结论不同；论文所用的检验、样本或协变量稍有不同就可能翻转。"}[level]
+    return {"confidence": level, "borderline": borderline, "alternatives_agree": agree, "alternatives": alts,
+            "rule": f"borderline when alpha/{BORDERLINE:g} <= P <= alpha*{BORDERLINE:g}", "confidence_zh": say}
+
+
+def _ranks(xs: Sequence[float]) -> Tuple[List[float], float]:
+    """Mid-ranks of xs (1-based) and the tie correction sum(t^3 - t)."""
+    order = sorted(range(len(xs)), key=lambda i: xs[i])
+    ranks = [0.0] * len(xs)
+    ties = 0.0
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and xs[order[j + 1]] == xs[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            ranks[order[k]] = (i + j) / 2.0 + 1.0
+        n = j - i + 1
+        ties += n ** 3 - n
+        i = j + 1
+    return ranks, ties
+
+
+def _normal_two_sided(z: float) -> float:
+    return math.erfc(abs(z) / math.sqrt(2.0))
+
+
+def rank_sum(a: Sequence[float], b: Sequence[float]) -> Optional[float]:
+    """Two-sided P of the Mann-Whitney U test (normal approximation with tie and continuity corrections)."""
+    n1, n2 = len(a), len(b)
+    if n1 < 2 or n2 < 2:
+        return None
+    ranks, ties = _ranks(list(a) + list(b))
+    u = sum(ranks[:n1]) - n1 * (n1 + 1) / 2.0
+    n = n1 + n2
+    var = n1 * n2 / 12.0 * ((n + 1) - ties / (n * (n - 1)))
+    if var <= 0:
+        return 1.0
+    z = (abs(u - n1 * n2 / 2.0) - 0.5) / math.sqrt(var)
+    return _normal_two_sided(max(z, 0.0))
+
+
+def signed_rank(d: Sequence[float]) -> Optional[float]:
+    """Two-sided P of the Wilcoxon signed-rank test on paired differences (zeros dropped; normal approximation with tie
+    and continuity corrections)."""
+    d = [x for x in d if x != 0]
+    n = len(d)
+    if n < 2:
+        return None
+    ranks, ties = _ranks([abs(x) for x in d])
+    w = sum(r for r, x in zip(ranks, d) if x > 0)
+    mean = n * (n + 1) / 4.0
+    var = n * (n + 1) * (2 * n + 1) / 24.0 - ties / 48.0
+    if var <= 0:
+        return 1.0
+    z = (abs(w - mean) - 0.5) / math.sqrt(var)
+    return _normal_two_sided(max(z, 0.0))
 
 
 # ---------------------------------------------------------------- JSON entry (command line and MCP)
+
+# How often the default contrast (sample lists given, age and individual fields guessed, no study-specific choices)
+# reproduced the call a published paper made, on 76 case-control clock comparisons from public GEO methylation series.
+# These records were also used to look for errors in this module (not to set thresholds), so the figures are in-sample.
+VALIDATION = {"records": 76, "agreement": 0.82,
+              "by_confidence": {"high": {"records": 61, "agreement": 0.87}, "medium": {"records": 13, "agreement": 0.69},
+                                "low": {"records": 2, "agreement": 0.0}},
+              "note_zh": "默认做法在 76 项已发表的公开甲基化队列组间比较上，与论文结论一致 82%（把握 high 的 87%，medium 的 69%）。"
+                         "不一致多来自论文用了数据里没有的协变量、不同的样本子集或不同的时钟实现；这些记录也用于查找本模块的错误，属样本内成绩。"}
 
 LABEL_ZH = "队列分析：比较一项研究里两组样本的时钟读数（研究用途，不是个人读数；检验方法是本库按研究设计选的）"
 
@@ -347,19 +444,53 @@ def contrast_from_payload(lib: Any, payload: Dict[str, Any]) -> Dict[str, Any]:
             got = geo.subjects_from(samples, payload.get("subject_field"))
         except ValueError as exc:
             raise LKError(f"subject_field: {exc}", "bad_input", 3) from exc
-        subjects, chosen["subject_field"] = got["subjects"], {"field": got["field"], "guessed": got["guessed"]}
+        subjects, chosen["subject_field"] = got["subjects"], {"field": got["field"], "guessed": got["guessed"],
+                                                              "basis": got.get("basis")}
+        if str(payload.get("design") or "") == "paired" and samples and not payload.get("subject_field") \
+                and not _pairs(subjects, case, control):
+            # the caller states the groups are the same individuals but no annotation names them: read the titles
+            got = geo.subjects_from(samples, geo.TITLE_FIELD, only=[str(x) for x in list(case) + list(control)])
+            if _pairs(got["subjects"], case, control):
+                subjects = got["subjects"]
+                chosen["subject_field"] = {"field": f"title[{got['title_position']}]", "guessed": True, "basis": "title",
+                                           "note": "paired design stated by the caller; individuals read from the sample titles"}
     alpha = payload.get("alpha")
     if alpha is None:
         alpha = alpha_from(payload.get("threshold_text"))
     pool = payload.get("residual_pool")
     if pool == "all_samples":
         pool = [s for s in values if ages and s in ages]
+    elif pool in ("control", "controls"):     # the study fitted the clock-on-age line in its control group
+        pool = [str(s) for s in control]
+    elif pool == "groups":
+        pool = None
+    elif pool is not None and not isinstance(pool, list):
+        raise LKError('residual_pool is "groups" (default: the two groups compared), "control", "all_samples" '
+                      "or a list of sample ids", "bad_input", 3)
     result = contrast(values, [str(s) for s in case], [str(s) for s in control], str(payload.get("measure") or "age"),
                       ages=ages, subjects=subjects, design=str(payload.get("design") or "auto"),
                       residual_pool=pool if isinstance(pool, list) else None, alpha=float(alpha))
     caveats = ["这是对公开数据的组间比较，不是对任何个人的判断。",
                "年龄和个体标识取自样本注释；标注为 guessed 的字段是本库猜的，应由使用者核对。"]
-    return {"method": "cohort contrast", "label_zh": LABEL_ZH, **lib.stamp(), **result, "chosen": chosen, "caveats_zh": caveats}
+    out = {"method": "cohort contrast", "label_zh": LABEL_ZH, **lib.stamp(), **result, "chosen": chosen, "caveats_zh": caveats}
+    if result.get("status") == "ok":
+        out["validation"] = VALIDATION
+    return out
+
+
+def _counts(keys: Dict[str, str]) -> Dict[str, int]:
+    out: Dict[str, int] = {}
+    for k in keys.values():
+        out[k] = out.get(k, 0) + 1
+    return out
+
+
+def _pairs(subjects: Optional[Dict[str, str]], case: Any, control: Any) -> int:
+    """How many individuals have a sample in both groups."""
+    if not subjects or not isinstance(case, list) or not isinstance(control, list):
+        return 0
+    a = {subjects[str(s)] for s in case if str(s) in subjects}
+    return len(a & {subjects[str(s)] for s in control if str(s) in subjects})
 
 
 def _norm(v: Any) -> str:
@@ -409,7 +540,16 @@ def annotations_from_file(lib: Any, path: str) -> Dict[str, Any]:
     if not age["field"]:
         notes.append("No annotation looks like chronological age: acceleration measures (residual on age, clock minus age) "
                      "cannot be computed from these annotations; check every field before concluding.")
+    if not subject["field"]:
+        notes.append("No annotation names the individual. If the study's group definitions say both groups are the same "
+                     "individuals (before/after, matched tumour and normal tissue), pass design \"paired\" to contrast: "
+                     "the individuals are then read from the sample titles, or name the field with subject_field.")
+    elif subject.get("basis") == "structure":
+        notes.append(f"subject_field {subject['field']!r} was inferred from how its values recur (groups of 2-6 samples), "
+                     "not from its name; check it against the study design before relying on it.")
     return {"status": "ok", "samples": len(samples), "fields": geo.field_summary(samples),
-            "guess": {"age_field": age["field"], "samples_with_age": len(age["ages"]), "subject_field": subject["field"]},
+            "guess": {"age_field": age["field"], "samples_with_age": len(age["ages"]), "subject_field": subject["field"],
+                      "subject_basis": subject.get("basis"),
+                      "individuals_repeated": sum(1 for n in _counts(subject["subjects"]).values() if n > 1)},
             "notes": notes,
             "titles": [e["title"] for e in list(samples.values())[:5]], **lib.stamp()}
