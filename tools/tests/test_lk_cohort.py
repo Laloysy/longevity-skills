@@ -133,6 +133,85 @@ def test_command_line_and_mcp_entry(tmp_path, capsys):
     header.write_text(HEADER)
     assert main(["--library", str(ROOT), "annotations", str(header)]) == 0
     listed = json.loads(capsys.readouterr().out)
-    assert listed["guess"] == {"age_field": "age", "samples_with_age": 3, "subject_field": "subject"}
+    assert listed["guess"] == {"age_field": "age", "samples_with_age": 3, "subject_field": "subject", "subject_basis": "name",
+                               "individuals_repeated": 1}
     from tools.lk import mcp
     assert {"contrast_groups", "list_annotations"} <= {t["name"] for t in mcp.TOOLS}
+
+
+def _matrix(titles, fields=None):
+    """A series-matrix header for the given sample titles and {field: [values]}."""
+    ids = [f"GSM{900 + i}" for i in range(len(titles))]
+    lines = ["!Sample_title\t" + "\t".join(f'"{t}"' for t in titles), "!Sample_geo_accession\t" + "\t".join(f'"{s}"' for s in ids)]
+    for name, vals in (fields or {}).items():
+        lines.append("!Sample_characteristics_ch1\t" + "\t".join(f'"{name}: {v}"' for v in vals))
+    lines.append("!series_matrix_table_begin")
+    return "\n".join(lines), ids
+
+
+def test_individuals_inferred_from_structure_but_never_from_running_numbers():
+    # an identifier-like field whose values recur in pairs names the individual
+    text, ids = _matrix([f"x{i}" for i in range(8)], {"sampleid": ["40711", "40711", "52230", "52230", "61842", "61842", "70093", "70093"],
+                                                      "time": ["pre", "post"] * 4})
+    who = geo.subjects_from(geo.parse_series_matrix_header(text))
+    assert who["field"] == "sampleid" and who["basis"] == "structure" and who["subjects"][ids[1]] == "40711"
+    # a code in the titles shared by a tumour and a normal sample of one patient
+    text, ids = _matrix(["40711_07 tumour", "40711_07 normal", "52230_11 tumour", "52230_11 normal", "61842_10 tumour", "61842_10 normal"])
+    who = geo.subjects_from(geo.parse_series_matrix_header(text))
+    assert who["field"] == "title[0]" and who["subjects"][ids[0]] == who["subjects"][ids[1]] != who["subjects"][ids[2]]
+    # independent groups numbered 1..n each: the running number is not an individual
+    text, ids = _matrix([f"case_{i}" for i in range(1, 6)] + [f"control_{i}" for i in range(1, 6)])
+    assert geo.subjects_from(geo.parse_series_matrix_header(text))["field"] is None
+    # an array barcode shared by the samples run on one chip is not an individual
+    text, ids = _matrix([f"s{i} 20422125010{i // 3}_R0{i % 3 + 1}C01" for i in range(9)])
+    assert geo.subjects_from(geo.parse_series_matrix_header(text))["field"] is None
+    # a family or twin field, and a weight that happens to repeat, are never taken as individuals
+    text, ids = _matrix([f"s{i}" for i in range(6)], {"family id": ["F101", "F101", "F202", "F202", "F303", "F303"],
+                                                      "weight": ["71", "71", "80", "80", "66", "66"]})
+    assert geo.subjects_from(geo.parse_series_matrix_header(text))["field"] is None
+
+
+def test_paired_design_reads_individuals_from_titles_when_asked(tmp_path):
+    titles = [f"patient on therapy_{i}A" for i in range(1, 7)] + [f"patient after therapy_{i}B" for i in range(1, 7)]
+    text, ids = _matrix(titles)
+    before = [50.0, 61.0, 44.0, 70.0, 58.0, 65.0]
+    after = [b - 1.0 - 0.1 * i for i, b in enumerate(before)]   # every individual a little lower afterwards
+    values = dict(zip(ids, before + after))
+    (tmp_path / "a.txt").write_text(text)
+    spec = {"values": values, "case": ids[6:], "control": ids[:6], "measure": "age", "annotations_file": str(tmp_path / "a.txt")}
+    class Lib:
+        @staticmethod
+        def stamp():
+            return {}
+    unpaired = cohort.contrast_from_payload(Lib, spec)
+    assert unpaired["method"] == "welch" and unpaired["call"] == "not significant", "running numbers are not taken unasked"
+    paired = cohort.contrast_from_payload(Lib, {**spec, "design": "paired"})
+    assert paired["method"] == "paired" and paired["call"] == "lower" and paired["n_used"] == {"pairs": 6}
+    assert paired["chosen"]["subject_field"]["basis"] == "title"
+    assert paired["robustness"]["alternatives"][0]["test"] == "wilcoxon_signed_rank" and paired["validation"]["records"] > 0
+
+
+def test_residual_pool_control_and_age_adjusted_without_ages():
+    values, case, control, ages = study()
+    on_groups = cohort.contrast(values, case, control, "acceleration_residual", ages=ages)
+    on_controls = cohort.contrast(values, case, control, "acceleration_residual", ages=ages, residual_pool=control)
+    assert on_groups["status"] == on_controls["status"] == "ok" and on_groups["effect"] != on_controls["effect"]
+    class Lib:
+        @staticmethod
+        def stamp():
+            return {}
+    via_payload = cohort.contrast_from_payload(Lib, {"values": values, "case": case, "control": control, "ages": ages,
+                                                     "measure": "acceleration_residual", "residual_pool": "control"})
+    assert close(via_payload["effect"], on_controls["effect"])
+    no_ages = cohort.contrast(values, case, control, "age", design="age_adjusted")
+    assert no_ages["status"] == "ok" and no_ages["method"] == "welch" and any("needs ages" in n for n in no_ages["notes"])
+
+
+def test_robustness_reports_borderline_calls_and_rank_tests():
+    # reference values: scipy.stats.mannwhitneyu(method="asymptotic") and wilcoxon(method="approx", correction=True)
+    assert close(cohort.rank_sum(A, B), 0.012419330651552268, rel=1e-6)
+    assert close(cohort.signed_rank([1.2, -0.4, 2.1, 0.8, 1.9, 0.3]), 0.09349248368983565, rel=1e-6)
+    r = cohort.robustness("higher", "higher", 0.04, 0.05, [("mann_whitney", 0.09)])
+    assert r["borderline"] and not r["alternatives_agree"] and r["confidence"] == "low"
+    r = cohort.robustness("higher", "higher", 0.001, 0.05, [("mann_whitney", 0.004)])
+    assert r["confidence"] == "high" and r["alternatives_agree"]

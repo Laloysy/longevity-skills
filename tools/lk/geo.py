@@ -172,19 +172,106 @@ def ages_from(samples: Samples, field: Optional[str] = None) -> Dict[str, Any]:
 _SUBJECT = re.compile(r"^(?:subject|individual|patient|donor|participant|person)(?:[ _-]?(?:id|no|number|code|identifier))?$", re.I)
 
 
-def subjects_from(samples: Samples, field: Optional[str] = None) -> Dict[str, Any]:
-    """{field, subjects: {sample: individual}, guessed}. Guessed only from an annotation that names the individual
-    and repeats across samples; twin or family identifiers are never taken as the same individual."""
+TITLE_FIELD = "title"            # a caller's subject_field "title": the individual is read from the sample titles
+_NOT_INDIVIDUAL = re.compile(r"twin|family|famil|pair|sibling|batch|chip|slide|array|plate|sentrix|well|row|column|"
+                             r"position|barcode|lane|run|replicate|rep\b|time|visit|day|week|month|year|age|sex|gender|"
+                             r"weight|height|bmi|tissue|cell|status|state|group|treat|condition|type", re.I)
+_IDENTIFIER_NAME = re.compile(r"(?:^|[ _-])(?:id|code|no|number|identifier)$|id$", re.I)
+GROUP_SIZE = (2, 6)              # samples of one individual: a pair up to a short series of repeated measures
+COVERAGE = 0.8                   # share of samples that must fall in such a group for a key to name individuals
+
+
+def _tokens(title: str) -> List[str]:
+    """A title split at non-alphanumerics and at letter/digit boundaries ('ID29081.Draw_1A' -> ID 29081 Draw 1 A)."""
+    return [t for part in re.split(r"[^A-Za-z0-9]+", title) for t in re.findall(r"[A-Za-z]+|\d+", part)]
+
+
+def _barcode_like(values: List[str]) -> bool:
+    """Array barcodes (10 or more digits, e.g. a methylation chip id) group the samples run on one chip, not one person."""
+    return any(len(re.sub(r"\D", "", v)) >= 10 for v in values)
+
+
+def _counter_like(values: List[str]) -> bool:
+    """Small running numbers (1, 2, 3 ... per group) that independent groups reuse; they do not name an individual."""
+    ints = [int(v) for v in values if v.isdigit()]
+    return len(ints) == len(values) and bool(ints) and max(ints) <= 2 * len(set(ints)) + 2
+
+
+def _clusters(keys: Dict[str, str]) -> Optional[Tuple[float, int]]:
+    """(coverage, individuals) when `keys` group samples like individuals do: almost every sample shares its key with
+    1-5 others and no key is held by more; None otherwise."""
+    if not keys:
+        return None
+    count: Dict[str, int] = {}
+    for k in keys.values():
+        count[k] = count.get(k, 0) + 1
+    if max(count.values()) > GROUP_SIZE[1]:
+        return None
+    covered = sum(n for n in count.values() if n >= GROUP_SIZE[0])
+    share = covered / len(keys)
+    return (share, sum(1 for n in count.values() if n >= GROUP_SIZE[0])) if share >= COVERAGE else None
+
+
+def title_keys(samples: Samples, allow_counters: bool = False, only: Optional[List[str]] = None) -> Dict[str, Any]:
+    """{position, subjects}: the token position of the sample titles that groups samples like individuals (titles with
+    the same number of tokens, the position whose values recur in groups of 2-6 samples, most individuals wins).
+    Running numbers are taken only with allow_counters (the caller knows the groups are the same individuals); `only`
+    restricts the reading to the samples being compared (other samples of the series may be titled differently)."""
+    keep = set(only) if only else None
+    toks = {s: _tokens(e.get("title") or "") for s, e in samples.items() if keep is None or s in keep}
+    lengths = [len(t) for t in toks.values() if t]
+    if not lengths:
+        return {"position": None, "subjects": {}}
+    common = max(set(lengths), key=lengths.count)
+    best: Tuple[Tuple[float, int], Optional[int], Dict[str, str]] = ((0.0, 0), None, {})
+    for pos in range(common):
+        keys = {s: t[pos] for s, t in toks.items() if len(t) == common}
+        vals = list(keys.values())
+        if not any(c.isdigit() for v in vals for c in v):
+            continue                                   # words (tumor, normal, baseline) are not identifiers
+        if _barcode_like(vals) or (not allow_counters and (_counter_like(vals) or all(len(v) < 3 for v in vals))):
+            continue
+        got = _clusters(keys)
+        if got and got[1] > best[0][1]:
+            best = (got, pos, keys)
+    return {"position": best[1], "subjects": best[2]}
+
+
+def subjects_from(samples: Samples, field: Optional[str] = None, only: Optional[List[str]] = None) -> Dict[str, Any]:
+    """{field, subjects: {sample: individual}, guessed, basis}. Guessed from an annotation that names the individual and
+    repeats across samples; failing that, from the structure of the annotations: an identifier-like field, or a
+    position in the sample titles, whose values recur in small groups (2-6 samples) for almost every sample, as the
+    samples of one individual do (`basis: "structure"`; running numbers 1, 2, 3 are never taken this way). Twin or
+    family identifiers are never taken as the same individual. field="title" reads the individual from the titles,
+    running numbers included (the caller has established that the groups hold the same individuals)."""
     guessed = field is None
+    basis = "name"
+    if field is not None and str(field).strip().lower() == TITLE_FIELD:
+        got = title_keys(samples, allow_counters=True, only=only)
+        return {"field": TITLE_FIELD, "subjects": got["subjects"], "guessed": False, "basis": "title",
+                "title_position": got["position"]}
     if field is None:
-        for row in field_summary(samples):
+        rows = field_summary(samples)
+        for row in rows:
             if _SUBJECT.match(row["field"]) and 1 < row["distinct"] < row["samples"]:
                 field = row["field"]
                 break
+        if field is None:   # structure: identifier-like annotation fields first, then the titles
+            for row in rows:
+                name = row["field"]
+                if not _IDENTIFIER_NAME.search(name) or _NOT_INDIVIDUAL.search(name) or row["samples"] < COVERAGE * len(samples):
+                    continue
+                keys = {s: e["fields"][name] for s, e in samples.items() if e["fields"].get(name)}
+                if not _counter_like(list(keys.values())) and not _barcode_like(list(keys.values())) and _clusters(keys):
+                    return {"field": name, "subjects": keys, "guessed": True, "basis": "structure"}
+            got = title_keys(samples)
+            if got["subjects"]:
+                return {"field": f"{TITLE_FIELD}[{got['position']}]", "subjects": got["subjects"], "guessed": True,
+                        "basis": "structure"}
     else:
         field = resolve_field(samples, field)
     subjects = {s: e["fields"][field.lower()] for s, e in samples.items() if field and e["fields"].get(field.lower())} if field else {}
-    return {"field": field, "subjects": subjects, "guessed": guessed}
+    return {"field": field, "subjects": subjects, "guessed": guessed, "basis": basis}
 
 
 # ---------------------------------------------------------------- fetching a series (network)

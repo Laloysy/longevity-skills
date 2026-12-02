@@ -2,15 +2,18 @@
 name: longevity
 description: >-
   Longevity and ageing: the `longevity` engine (published methods, sourced evidence, within-person variation,
-  clock comparisons in studies) and a coach. Use it rather than memory or your own ad hoc code: a person's
-  measurements (blood tests, body measurements, DNA methylation cg beta values, plasma protein NPX, gene expression of
-  a named tissue) and how old they look, which age band, which of two is older, survival - run `longevity assess`
-  before answering, not judging values by eye; whether an intervention (fasting, caloric restriction, exercise,
-  rapamycin, a supplement) suits a described person (`longevity advise`); what human studies show for an intervention
-  (`longevity evidence`); whether a change or a clock retest is beyond normal variation; an ageing-clock readout
-  compared between two groups of a study or public dataset (`longevity contrast`); coaching one member over time.
+  cohort statistics) and a coach. Use it rather than memory or your own ad hoc code. Two kinds of input: (1) cohort or
+  study data - per-sample ageing-clock values (e.g. DNA methylation clocks of a GEO series) with sample annotations,
+  and a question whether a case group differs from a control group: run `longevity contrast` (it picks the test for
+  the design - paired or repeated samples of one individual, age adjustment, residual on age - and says how firm the
+  call is) instead of writing your own t test; (2) a person's measurements (blood tests, body measurements, DNA
+  methylation cg beta values, plasma protein NPX, gene expression of a named tissue) and how old they look, which age
+  band, which of two is older, survival - run `longevity assess` before answering, not judging values by eye. Also:
+  whether an intervention (fasting, caloric restriction, exercise, rapamycin, a supplement) suits a described person
+  (`longevity advise`); what human studies show for an intervention (`longevity evidence`); whether a change or a
+  clock retest is beyond normal variation; coaching one member over time.
   像多少岁、哪个年龄段、两人谁更老、能活多久、生物年龄、甲基化年龄、蛋白组年龄、死亡风险、某项干预适不适合我、断食、补剂有没有用、
-  变化是不是真的、复测、公开数据集两组比较、长寿教练、抗衰、打卡、复盘、血压、血糖、用药、剂量。
+  变化是不是真的、复测、队列数据两组比较（病例与对照、处理前后）、长寿教练、抗衰、打卡、复盘、血压、血糖、用药、剂量。
 ---
 
 # longevity
@@ -25,7 +28,7 @@ description: >-
 | 某项干预适不适合这个人 | `longevity advise 热量限制 --age 52 --sex male --fact bmi=27.5 --condition gout --no-medications` |
 | 一项指标前后两次的变化是不是真的 | `longevity change --marker 收缩压 --before 138 141 135 --after 131 129 128 --gap-days 30` |
 | 三次及以上带日期的结果，或衰老时钟复测 | `longevity trend --marker 空腹血糖 --series 2024-09-03:5.0 2025-09-02:5.3 2026-09-01:5.6` |
-| 一项研究或公开数据集里两组样本的衰老时钟读数比较（研究），包括手里已有每个样本的读数和样本注释的情况 | 先运行 `annotations <注释文件>` 看字段，写好 spec 后运行 `longevity contrast --input spec.json`；还没有数据时先用 `geo-fetch` 取数（见下文第 4 条） |
+| 队列或研究数据：每个样本的衰老时钟读数（如一个 GEO 系列的甲基化时钟值）加样本注释，问病例组与对照组（或处理前后）有没有显著差异、方向如何 | 先运行 `longevity annotations <注释文件>` 看字段，按研究对分组和读数的定义写好 spec，运行 `longevity contrast --input spec.json`，不自己写检验代码；还没有数据时先用 `geo-fetch` 取数（见下文第 4 条） |
 | 某个药物、补剂、饮食，论文怎么说 | `longevity evidence NMN` |
 
 没有 `longevity` 命令时，把命令开头换成 `uvx --from git+https://github.com/zwbao/longevity-skills longevity`，或在仓库检出里换成 `python3 longevity`。上下文里已有 "longevity plugin: already computed" 一段时，里面已经算出的数字直接用，不再重算；摘要里写着还需要调用的部分（"还需要调用 X（参数 Y）"），在给最终答案之前照做（传 `panel_ref`，消息里写明的病史、用药、吸烟作为 background 传给工具，不自己凭印象加减）；只有消息里没有这些事实或调用失败时才跳过。上下文里没有这一段、或写着 "nothing could be computed" 时，照上表自己运行一次；数据类型读错了（例如把某个组织的基因表达当成血浆蛋白）就带上正确的参数（`--tissue`、`--modality`）再调。
@@ -57,11 +60,13 @@ description: >-
    - 一个方法的全部细节或缺项：`longevity describe <方法>`、`longevity run <方法> …`。
 2. **干预**：从用户的话里读出疾病和用药，按 `longevity advise --help` 的固定取值传 `--condition`、`--medication`；确实没有就传 `--no-conditions`、`--no-medications`。数值用 `--fact 键=值`。结果的 `missing_facts` 是还该问的信息。要填哪些事实见 `docs/intervention-checklist.md`，规则表在 `data/interventions.json`。
 3. **变化**：两次用 `change`，三次及以上用 `trend`；`plan` 算单人实验能不能看出效果，`predict` 算对他有用的概率（统计模型估计）。
-4. **队列分析（研究用途）**：组间检验用 `contrast` 算，不自己写检验代码——它按研究设计选检验（同一批人前后测用配对、一人多份样本先按人取均值、原始时钟读数按年龄校正、加速度先对年龄取残差），并在结果里写明方法。
+4. **队列分析（研究用途）**：组间检验用 `contrast` 算，不自己写检验代码——它按研究设计选检验（同一批人前后测或同一人的配对组织用配对检验、一人多份样本先按人取均值、原始时钟读数按年龄校正、加速度先对年龄取残差），并在结果里写明方法和把握（`robustness`）。
    - 数据：已有每个样本的时钟读数（如 values.csv）就直接用；没有时 `geo-fetch` 取注释和 CpG 值（只访问 NCBI GEO 和 EBI 镜像，传输中断会自动重试），再 `series-clocks --betas … --out values.csv` 算时钟。
-   - 字段：`annotations <注释文件>` 列出每个字段、分类字段每个取值的样本数，并猜实足年龄和个体字段。由你核对后在 spec 里写 `age_field`、`subject_field`；没有年龄字段时加速度类读数算不出来，照实说。
+   - 字段：`annotations <注释文件>` 列出每个字段、分类字段每个取值的样本数，并猜实足年龄和个体字段（`subject_basis: structure` 表示个体字段是按取值重复的结构推出来的，不是按字段名）。由你核对后在 spec 里写 `age_field`、`subject_field`；没有年龄字段时加速度类读数算不出来，照实说。
+   - 设计按研究对两组的文字定义定，不按哪个检验的 P 值更好看定：定义写明两组是同一批人（处理前后、同一病人的病变与正常组织、配对）时传 `"design": "paired"`（没有注释字段写明个体时，工具从样本标题读出个体并在 `chosen.subject_field` 里写明）；读数是“对年龄回归的残差”且研究写明回归拟合在哪些样本上（例如只在对照组、或整个数据集）时传 `residual_pool`（`"control"`、`"all_samples"` 或样本编号列表），没写就用默认（两组样本）；研究给了显著性阈值就传 `threshold_text`。
    - 分组：有样本编号列表就传 `case`、`control`；没有列表时按研究对组的定义，用注释取值写 `case_where`、`control_where`（`{"字段": "取值"或["取值", …]}`），研究剔除的样本写 `exclude_where`。
    - spec 例：`{"values_file": "values.csv", "value_column": "Hannum", "annotations_file": "annotations.txt", "measure": "acceleration_residual", "case_where": {"disease state": "patient"}, "control_where": {"disease state": "control"}, "age_field": "age", "threshold_text": "P < 0.05"}`。`measure` 取 `age`（原始读数）、`acceleration_residual`、`acceleration_difference`、`rate`、`other`。
+   - 作答：以 `call` 为结论；`robustness.confidence` 是把握（`high`：P 值离阈值远且另一种合理检验结论相同；`medium`、`low`：贴近阈值或检验之间不一致），`validation` 是这个默认做法与已发表结论的一致率。把握不高时照实说明，仍给出 `call`；只有研究定义与工具所用设计不符时才改 spec 重算，不为凑结论换检验。
    - 结果不是 `ok` 时照实说原因（缺年龄、组太小、分组没匹配到样本），按上面的规则仍给出最可能的结论并标明是判断。
 
 ## 规则
