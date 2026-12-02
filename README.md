@@ -381,6 +381,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 ## 心血管与代谢风险
 
+- `skills/prevent-cvd-risk/` — 用血压、血脂、血糖状态、肾功能、BMI 和吸烟情况估计十年和三十年心血管病、动脉粥样硬化性心血管病和心力衰竭风险。
 - `skills/score2-cvd-risk/` — 用血压、血脂和吸烟状态估计欧洲成人十年心血管风险。
 
 ## 心血管与血脂

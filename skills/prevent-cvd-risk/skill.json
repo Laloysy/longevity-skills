@@ -1,0 +1,456 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "prevent-cvd-risk",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "cohort",
+  "domains": [
+    "心血管与代谢风险"
+  ],
+  "topic": [
+    "cardiovascular"
+  ],
+  "blurb_zh": "用血压、血脂、血糖状态、肾功能、BMI 和吸烟情况估计十年和三十年心血管病、动脉粥样硬化性心血管病和心力衰竭风险。",
+  "intents": [
+    "lab_meaning",
+    "frailty_mortality"
+  ],
+  "triage": {
+    "reason_zh": "补充表 S12 印出男女各结局的简化方程全部系数和带中间值的计算示例，可用个人测量复现。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.1161/circulationaha.123.067626",
+    "title": "Development and Validation of the American Heart Association's PREVENT Equations",
+    "title_zh": "美国心脏协会 PREVENT 心血管风险方程的建立与验证",
+    "journal": "Circulation",
+    "year": 2024,
+    "authors": "Khan 等",
+    "article_url": "https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.123.067626",
+    "supplements": [
+      {
+        "label": "PMC 作者稿补充表（Supplemental Tables，含 Table S12A–J）",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/10910659/bin/NIHMS1953934-supplement-Supplemental_Tables.xlsx"
+      },
+      {
+        "label": "PMC 作者稿补充附录与图",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/10910659/bin/NIHMS1953934-supplement-Supplemental_Appendices_and_Figure.docx"
+      }
+    ],
+    "summary_zh": "这项研究用美国三百多万名没有心血管病的成年人的队列数据，建立并验证了按性别分别估计全部心血管病、动脉粥样硬化性心血管病和心力衰竭风险的方程，方程不使用种族，并考虑了非心血管死亡的竞争风险。个人报告只用论文补充表印出的简化方程算十年和三十年三种结局的风险，可选加入尿白蛋白/肌酐比，不判断诊断或治疗获益。",
+    "summary_status": "draft",
+    "card_notes": [
+      "系数取自 PMC 作者稿补充表 Table S12A、S12F（基础方程）和 S12B、S12G（加 UACR），与 R 包 preventr 0.12.2 内置系数逐个相同。",
+      "加 HbA1c、加社会剥夺指数（SDI）和全部附加项的方程未实现：HbA1c 系数在 2026-10-14 有勘误，本技能未取得勘误后的补充表；SDI 是按美国邮编给出的地区指数。"
+    ]
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "marker",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true,
+    "targets_flag": "--targets",
+    "levers_json": true
+  },
+  "population": {
+    "age_years": [
+      30,
+      79
+    ],
+    "note_zh": "推导和验证人群为 30–79 岁、没有已知心血管病的美国成年人；补充表 S12 印出的允许范围为年龄 30–79 岁。"
+  },
+  "inputs_status": "verified",
+  "inputs": [
+    {
+      "key": "tc_mmol_l",
+      "label_zh": "总胆固醇",
+      "aliases": [
+        "TC",
+        "TCHO",
+        "CHOL",
+        "total cholesterol",
+        "血清总胆固醇",
+        "总胆固醇(TC)"
+      ],
+      "loinc": [
+        "2093-3",
+        "14647-2"
+      ],
+      "unit": "mmol/L",
+      "accept": {
+        "mg/dL": 0.02586,
+        "mg/L": 0.002586
+      },
+      "molar_mass": 386.65,
+      "range": [
+        3.3618,
+        8.2752
+      ],
+      "unit_required": true,
+      "required": true,
+      "from": "measurements",
+      "note_zh": "范围是补充表 S12 印出的允许范围 130–320 mg/dL，按表注 mg/dL × 0.02586 换成 mmol/L；超出时不外推。"
+    },
+    {
+      "key": "hdl_mmol_l",
+      "label_zh": "高密度脂蛋白胆固醇",
+      "aliases": [
+        "HDL-C",
+        "HDL",
+        "HDL cholesterol",
+        "HDLC",
+        "高密度脂蛋白胆固醇(HDL-C)",
+        "高密度脂蛋白胆固醇测定"
+      ],
+      "loinc": [
+        "2085-9",
+        "14646-4"
+      ],
+      "unit": "mmol/L",
+      "accept": {
+        "mg/dL": 0.02586,
+        "mg/L": 0.002586
+      },
+      "molar_mass": 386.65,
+      "range": [
+        0.5172,
+        2.5861
+      ],
+      "unit_required": true,
+      "required": true,
+      "from": "measurements",
+      "note_zh": "范围是补充表 S12 印出的允许范围 20–100 mg/dL 乘 0.02586（上限 2.586 加 0.0001 以容纳浮点舍入）；超出时不外推。"
+    },
+    {
+      "key": "sbp_mmhg",
+      "label_zh": "收缩压",
+      "aliases": [
+        "SBP",
+        "systolic blood pressure",
+        "收缩期血压",
+        "高压"
+      ],
+      "loinc": [
+        "8480-6"
+      ],
+      "unit": "mmHg",
+      "accept": {
+        "kPa": 7.500617
+      },
+      "range": [
+        90,
+        200
+      ],
+      "unit_required": true,
+      "required": true,
+      "from": "measurements",
+      "note_zh": "范围是补充表 S12 印出的允许范围 90–200 mmHg。"
+    },
+    {
+      "key": "bmi_kg_m2",
+      "label_zh": "体重指数",
+      "aliases": [
+        "BMI",
+        "body mass index",
+        "体质指数",
+        "体重指数(BMI)"
+      ],
+      "loinc": [
+        "39156-5"
+      ],
+      "unit": "kg/m2",
+      "range": [
+        18.5,
+        40
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "补充表 S12 允许范围为 18.5 到小于 40 kg/m²；BMI 只进入心力衰竭方程。"
+    },
+    {
+      "key": "egfr_ml_min_1_73m2",
+      "label_zh": "估算肾小球滤过率",
+      "aliases": [
+        "eGFR",
+        "estimated GFR",
+        "eGFR-CKD-EPI",
+        "肾小球滤过率",
+        "估算肾小球滤过率(eGFR)"
+      ],
+      "unit": "",
+      "range": [
+        15,
+        150
+      ],
+      "required": true,
+      "from": "measurements",
+      "output_of": [
+        "egfr_cr"
+      ],
+      "note_zh": "单位 mL/min/1.73m²（单位列可留空或写 mL/min/1.73m²，其他单位不接受）。填已测得的 eGFR；补充表注明用不含种族的 CKD-EPI 肌酐方程。本技能不从肌酐计算 eGFR。范围是补充表 S12 印出的 15–150。"
+    },
+    {
+      "key": "uacr_mg_g",
+      "label_zh": "尿白蛋白/肌酐比",
+      "aliases": [
+        "UACR",
+        "ACR",
+        "uACR",
+        "urine albumin-to-creatinine ratio",
+        "albumin/creatinine ratio",
+        "尿白蛋白肌酐比",
+        "尿微量白蛋白/肌酐",
+        "尿微量白蛋白肌酐比",
+        "尿微量白蛋白/肌酐比值",
+        "尿白蛋白/肌酐比值"
+      ],
+      "loinc": [
+        "9318-7",
+        "14959-1",
+        "32294-1"
+      ],
+      "unit": "mg/g",
+      "accept": {
+        "mg/mmol": 8.84
+      },
+      "range": [
+        0.1,
+        25000
+      ],
+      "unit_required": true,
+      "required": false,
+      "from": "measurements",
+      "note_zh": "可选。填了就改用加 UACR 的方程（补充表 S12B、S12G）。mg/g 和 mg/mmol 差 8.84 倍，请写明单位；尿微量白蛋白浓度（mg/L）不是这个比值。范围是补充表印出的 0.1–25000 mg/g。"
+    },
+    {
+      "key": "smoker",
+      "label_zh": "当前吸烟",
+      "aliases": [
+        "current smoking",
+        "smoking",
+        "吸烟",
+        "吸烟状态"
+      ],
+      "unit": "1",
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "只能为 1（当前吸烟）或 0（否）；未知不能填 0。"
+    },
+    {
+      "key": "diabetes",
+      "label_zh": "糖尿病",
+      "aliases": [
+        "diabetes mellitus",
+        "DM",
+        "糖尿病史"
+      ],
+      "unit": "1",
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "只能为 1（有）或 0（没有）；未知不能填 0。"
+    },
+    {
+      "key": "bp_treated",
+      "label_zh": "正在服用降压药",
+      "aliases": [
+        "antihypertensive medication",
+        "BP treatment",
+        "anti-hypertension medication use",
+        "降压治疗",
+        "降压药"
+      ],
+      "unit": "1",
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "只能为 1（是）或 0（否）；未知不能填 0。"
+    },
+    {
+      "key": "statin",
+      "label_zh": "正在服用他汀",
+      "aliases": [
+        "statin use",
+        "他汀",
+        "他汀类药物"
+      ],
+      "unit": "1",
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "只能为 1（是）或 0（否）；未知不能填 0。"
+    },
+    {
+      "key": "age",
+      "label_zh": "实足年龄",
+      "aliases": [
+        "年龄",
+        "age"
+      ],
+      "unit": "a",
+      "range": [
+        30,
+        79
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--age"
+    },
+    {
+      "key": "sex",
+      "label_zh": "模型性别",
+      "required": true,
+      "from": "profile",
+      "flag": "--sex",
+      "note_zh": "male 或 female，选择论文相应的性别方程。"
+    },
+    {
+      "key": "prior_cvd",
+      "label_zh": "已有心血管病",
+      "required": true,
+      "from": "argument",
+      "flag": "--prior-cvd",
+      "note_zh": "yes 或 no；yes 时不计算（方程只用于没有已知心血管病的人）。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "risk_10y_total_cvd_pct",
+      "label_zh": "十年全部心血管病风险（模型估计）",
+      "unit": "%"
+    },
+    {
+      "key": "risk_10y_ascvd_pct",
+      "label_zh": "十年动脉粥样硬化性心血管病风险（模型估计）",
+      "unit": "%"
+    },
+    {
+      "key": "risk_10y_heart_failure_pct",
+      "label_zh": "十年心力衰竭风险（模型估计）",
+      "unit": "%"
+    },
+    {
+      "key": "risk_30y_total_cvd_pct",
+      "label_zh": "三十年全部心血管病风险（模型估计）",
+      "unit": "%"
+    },
+    {
+      "key": "risk_30y_ascvd_pct",
+      "label_zh": "三十年动脉粥样硬化性心血管病风险（模型估计）",
+      "unit": "%"
+    },
+    {
+      "key": "risk_30y_heart_failure_pct",
+      "label_zh": "三十年心力衰竭风险（模型估计）",
+      "unit": "%"
+    },
+    {
+      "key": "model",
+      "label_zh": "所用方程",
+      "unit": "",
+      "note_zh": "base（基础方程）或 uacr（基础方程加尿白蛋白/肌酐比）。"
+    }
+  ],
+  "related_not_same": [
+    "pooled-cohort-ascvd-risk",
+    "score2-cvd-risk",
+    "china-par-ascvd-risk",
+    "framingham-general-cvd-risk"
+  ],
+  "validation": {
+    "status": "reproduced",
+    "examples": [
+      {
+        "locator": "Supplemental Tables, Table S12.A (10-year, base model; 50 岁, TC 200, HDL 45 mg/dl, SBP 160, 糖尿病, 不吸烟, BMI 35, eGFR 90, 服降压药, 不服他汀), Risk row, Total CVD / ASCVD / Heart Failure, Women | Men",
+        "quote": "Risk | 14.68% | 16.32% | 9.20% | 10.19% | 8.06% | 10.59%",
+        "values": [
+          14.68,
+          16.32,
+          9.2,
+          10.19,
+          8.06,
+          10.59
+        ],
+        "tolerance": "表格显示两位小数百分比，测试要求绝对误差不超过 0.005 个百分点；同一单元格的完整数值另按 1e-9 核对。",
+        "test": "tests/test_manifest.py::test_printed_s12_examples"
+      },
+      {
+        "locator": "Supplemental Tables, Table S12.F (30-year, base model; same inputs), Risk row, Total CVD / ASCVD / Heart Failure, Women | Men",
+        "quote": "Risk | 52.99% | 51.44% | 35.43% | 34.86% | 38.96% | 42.36%",
+        "values": [
+          52.99,
+          51.44,
+          35.43,
+          34.86,
+          38.96,
+          42.36
+        ],
+        "tolerance": "绝对误差不超过 0.005 个百分点（显示两位小数）。",
+        "test": "tests/test_manifest.py::test_printed_s12_examples"
+      },
+      {
+        "locator": "Supplemental Tables, Table S12.B (10-year, PREVENT enhanced for UACR; same inputs plus UACR 40 mg/g), Risk row, Total CVD / ASCVD / Heart Failure, Women | Men",
+        "quote": "Risk | 15.99% | 17.18% | 9.94% | 10.97% | 8.93% | 10.99%",
+        "values": [
+          15.99,
+          17.18,
+          9.94,
+          10.97,
+          8.93,
+          10.99
+        ],
+        "tolerance": "绝对误差不超过 0.005 个百分点（显示两位小数）。",
+        "test": "tests/test_manifest.py::test_printed_s12_examples"
+      },
+      {
+        "locator": "Supplemental Tables, Table S12.G (30-year, PREVENT enhanced for UACR; same inputs plus UACR 40 mg/g), Risk row, Total CVD / ASCVD / Heart Failure, Women | Men",
+        "quote": "Risk | 54.16% | 51.38% | 36.32% | 35.49% | 40.66% | 42.00%",
+        "values": [
+          54.16,
+          51.38,
+          36.32,
+          35.49,
+          40.66,
+          42.0
+        ],
+        "tolerance": "绝对误差不超过 0.005 个百分点（显示两位小数）。",
+        "test": "tests/test_manifest.py::test_printed_s12_examples"
+      },
+      {
+        "locator": "Supplemental Appendices, Appendix 4, Table S25 (10-year total CVD, 50 岁女性，TC 200、HDL 45 mg/dL，服降压药时 SBP 160，糖尿病，不吸烟，eGFR 90)",
+        "quote": "Sum | -1.75961 | Risk = exp(-1.75961) / (1 + exp(-1.75961)) = 0.146839 = 14.7%",
+        "values": [
+          -1.75961,
+          0.146839,
+          14.7
+        ],
+        "tolerance": "对数几率 5e-6、风险 5e-7（表中印五到六位小数），百分比按一位小数比较。",
+        "test": "tests/test_manifest.py::test_printed_appendix4_table_s25"
+      }
+    ],
+    "gap_zh": "已复现补充表 S12A、S12B、S12F、S12G 印出的示例和附录 4 表 S25 的逐项计算；另与 preventr 0.12.2 在 32 个合成人上逐项核对（tests/test_validation.py）。只实现论文的简化回归方程（补充表 S12），不是论文用于推导的完整竞争风险模型；加 HbA1c、加 SDI 和全部附加项的方程以及冠心病、卒中两个分结局未实现。"
+  }
+}
