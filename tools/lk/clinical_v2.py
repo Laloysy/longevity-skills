@@ -1115,6 +1115,35 @@ SURVIVAL_PAIR_CHECK = {"held_out": "NHANES 2005-2006 (held out of fitting), 4,00
                        "without history": {"concordance": 0.896, "right_by_P": {"0.5-0.6": 0.492, "0.6-0.7": 0.621, "0.7-0.8": 0.742, "0.8-0.9": 0.836, "0.9-1.0": 0.973}}}
 
 
+# Two people of known order split by what is known about them (tools/reference/check_survival_decedent_pairs.py writes
+# survival_v2_decedent_pairs.json; settings, age-gap strata and P bins fixed before it ran, nothing fitted). The random
+# pairs above are mostly decades apart, so their 0.9 says little about two people of similar age. "both died": both died
+# during follow-up, so "who survived longer after the examination" = "who died first"; "order known": Harrell's rule,
+# one may still be alive. With history; NHANES 2005-2006 (held out of fitting), concordance_2001 = the same on NHANES
+# 2001-2002 (evaluation only). A reading conditioned on both dying within 20 y was checked too and was no better
+# (2005-2006: -0.003, 95% CI -0.010..0.004 at gap 0-5), so the engine's P is kept and only its record is shown.
+SURVIVAL_PAIR_CHECK_BY_GAP = {
+    "held_out": "NHANES 2005-2006 (held out of fitting), 4,000 pairs per setting; 2001-2002 (evaluation only) alongside",
+    "both died": {
+        "0-5": {"concordance": 0.642, "concordance_2001": 0.65, "age_sex_only": 0.537, "younger_lives_longer": 0.535,
+                "right_by_P": {"0.5-0.6": 0.535, "0.6-0.7": 0.564, "0.7-0.8": 0.68, "0.8-0.9": 0.738, "0.9-1.0": 0.827}},
+        "5-10": {"concordance": 0.651, "concordance_2001": 0.652, "age_sex_only": 0.561, "younger_lives_longer": 0.561,
+                 "right_by_P": {"0.5-0.6": 0.518, "0.6-0.7": 0.621, "0.7-0.8": 0.635, "0.8-0.9": 0.708, "0.9-1.0": 0.805}},
+        "10+": {"concordance": 0.639, "concordance_2001": 0.639, "age_sex_only": 0.6, "younger_lives_longer": 0.6,
+                "right_by_P": {"0.5-0.6": 0.506, "0.6-0.7": 0.527, "0.7-0.8": 0.585, "0.8-0.9": 0.656, "0.9-1.0": 0.71}}},
+    "order known": {
+        "0-5": {"concordance": 0.737, "concordance_2001": 0.707, "age_sex_only": 0.565, "younger_lives_longer": 0.561,
+                "right_by_P": {"0.5-0.6": 0.548, "0.6-0.7": 0.669, "0.7-0.8": 0.754, "0.8-0.9": 0.846, "0.9-1.0": 0.957}},
+        "5-10": {"concordance": 0.758, "concordance_2001": 0.746, "age_sex_only": 0.654, "younger_lives_longer": 0.654,
+                 "right_by_P": {"0.5-0.6": 0.554, "0.6-0.7": 0.622, "0.7-0.8": 0.733, "0.8-0.9": 0.841, "0.9-1.0": 0.946}},
+        "10+": {"concordance": 0.94, "concordance_2001": 0.916, "age_sex_only": 0.926, "younger_lives_longer": 0.926,
+                "right_by_P": {"0.5-0.6": 0.585, "0.6-0.7": 0.67, "0.7-0.8": 0.753, "0.8-0.9": 0.856, "0.9-1.0": 0.977}}}}
+
+
+def age_gap_stratum(gap: float) -> str:
+    return "0-5" if gap <= 5 else ("5-10" if gap <= 10 else "10+")
+
+
 def p_outlives(ca: List[float], cb: List[float], shift: float = 0.0) -> float:
     """P(T_A > T_B + shift) with S_A, S_B on the same STEP grid (shift in years, may be negative); ties count half."""
     def sb(t: float) -> float:

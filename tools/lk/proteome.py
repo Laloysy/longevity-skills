@@ -42,6 +42,15 @@ _NUM = r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?"
 SIGMA_EXTERNAL = 4.2  # years: residual SD of a UKB-trained proteomic clock in an external cohort (ProtAge in CKB, R2 0.82, age SD ~10)
 OFFSET_SDS = 3.0      # |median NPX| beyond 3 x the median UKB per-protein NPX SD (about 1.6) is not on the UK Biobank scale
 MIN_PROTEINS = 20
+# Zero point. A profile the gate reads as npx_centred or standardised sits near 0 for every protein: the values were
+# centred per protein (or are UK Biobank NPX, centred by construction). 0 then stands for the average person of the
+# cohort the centring was done in, so the model's intercept (57.1, the UK Biobank mean age) is right only for UK Biobank;
+# for another cohort the estimate is off by (that cohort's mean age - 57.1), which one profile cannot reveal. Fixed a
+# priori (2026-12-02, not from any benchmark score): the centring cohort's mean age is taken as unknown within 45-70 y
+# (adult study and clinic cohorts; UK Biobank lies inside), a uniform spread with SD 25 / sqrt(12) = 7.2 y, added to the
+# interval and band probabilities. The point estimate keeps 57.1; the host is told how to move it when it knows the cohort.
+ZERO_POINT_SD = 25.0 / math.sqrt(12.0)
+ZERO_POINT_RANGE = (45, 70)
 # the library's check of the single-profile age (docs/omics-v1.md 3.5), shown with every estimate so a host can weigh it
 CHECK_SHORT = ("checked on a public Olink cohort (MGH COVID-19 emergency patients, Explore 1536, per-protein centred): mean error "
                "6.8 y against age-group midpoints, estimates pulled toward the middle (the youngest read older, the oldest younger)")
@@ -353,19 +362,23 @@ def protein_age(lib: Library, values: Dict[str, float], scale: Optional[str] = N
         sc2 = _score(lib, values, g["alternative_scale"])
         parts.append((d["intercept"] + (sc2["pred"] - d["intercept"]) / ratio, sigma))
     from .transcriptome import _phi, continuous_bands
+    scale_parts = list(parts)
 
-    def cdf(x: float) -> float:
-        return sum(_phi((x - m) / sd) for m, sd in parts) / len(parts)
+    def cdf(x: float, ps: Optional[List[Tuple[float, float]]] = None) -> float:
+        ps = parts if ps is None else ps
+        return sum(_phi((x - m) / sd) for m, sd in ps) / len(ps)
 
-    def quantile(q: float) -> float:
-        a, b = min(m for m, _ in parts) - 6 * sigma, max(m for m, _ in parts) + 6 * sigma
+    def quantile(q: float, ps: List[Tuple[float, float]]) -> float:
+        sg = max(sd for _, sd in ps)
+        a, b = min(m for m, _ in ps) - 6 * sg, max(m for m, _ in ps) + 6 * sg
         for _ in range(60):
             mid = (a + b) / 2
-            a, b = (mid, b) if cdf(mid) < q else (a, mid)
+            a, b = (mid, b) if cdf(mid, ps) < q else (a, mid)
         return (a + b) / 2
 
     corrected = sum(m for m, _ in parts) / len(parts)
-    lo, hi = (quantile(0.05), quantile(0.95)) if len(parts) > 1 else (corrected - 1.645 * sigma, corrected + 1.645 * sigma)
+    # the range checks below are about the scale (a multiplied profile), so they use the interval without the zero point
+    lo, hi = (quantile(0.05, parts), quantile(0.95, parts)) if len(parts) > 1 else (corrected - 1.645 * sigma, corrected + 1.645 * sigma)
     if not (AGE_RANGE[0] <= corrected <= AGE_RANGE[1]) or not all(AGE_RANGE[0] <= m <= AGE_RANGE[1] for m, _ in parts):
         return {**head, "status": "abstain", "proteins_read": len(values), "reason": "reading_out_of_range",
                 "readings": [round(m, 1) for m, _ in parts],
@@ -376,11 +389,25 @@ def protein_age(lib: Library, values: Dict[str, float], scale: Optional[str] = N
                 "readings": [round(m, 1) for m, _ in parts],
                 "reason_zh": f"按这份数据算出的 90% 区间（{lo:.0f}–{hi:.0f} 岁）超出 0–110 岁：读数已在可信范围的边缘，"
                              "数值可能整体放大或缩小过；不给年龄，也不给截断后的区间。"}
+    # the zero point is unknown (see ZERO_POINT_SD): interval and band probabilities include it
+    sig_all = math.sqrt(sigma ** 2 + ZERO_POINT_SD ** 2)
+    parts = [(m, sig_all) for m, _ in scale_parts]
+    lo, hi = (quantile(0.05, parts), quantile(0.95, parts)) if len(parts) > 1 else (corrected - 1.645 * sig_all, corrected + 1.645 * sig_all)
+    lo, hi = max(lo, AGE_RANGE[0]), min(hi, AGE_RANGE[1])
     custom = reference.parse_bands(bands or "<30,30-39,40-49,50-59,60-69,70+")
     probs = {lab: round(cdf(up) - cdf(low), 3) for lab, low, up in continuous_bands(custom)}
+    rel = round(corrected - d["intercept"], 1)
     outputs = {"published_prediction": round(sc["pred"], 1), "age_estimate": round(corrected, 1), "interval_90": [round(lo, 1), round(hi, 1)],
                "band_probability": probs, "most_likely_band": max(probs, key=probs.get),
-               "years_vs_ukb_mean_age": round(corrected - d["intercept"], 1)}
+               "years_vs_ukb_mean_age": rel,
+               "zero_point": {"known": False, "assumed_mean_age": round(d["intercept"], 1), "years_vs_zero_point": rel,
+                              "assumed_range": list(ZERO_POINT_RANGE), "sd_years_in_interval": round(ZERO_POINT_SD, 1),
+                              "interval_90_if_zero_point_known": [round(corrected - 1.645 * sigma, 1), round(corrected + 1.645 * sigma, 1)]
+                              if len(scale_parts) == 1 else [round(quantile(0.05, scale_parts), 1), round(quantile(0.95, scale_parts), 1)],
+                              "how_zh": f"数值按蛋白在 0 附近：数据已按蛋白中心化（或就是英国生物银行 NPX），0 代表中心化所在队列的平均人。"
+                                        f"单份数据看不出那个队列的平均年龄；这里按英国生物银行的 {d['intercept']:.1f} 岁计算，"
+                                        f"区间已计入 {ZERO_POINT_RANGE[0]}–{ZERO_POINT_RANGE[1]} 岁的不确定（标准差 {ZERO_POINT_SD:.1f} 岁）。"
+                                        f"若题面或常识给出该队列（或这批样本）的平均年龄 M，年龄约为 M {rel:+g} 岁。"}}
     o = d["organismal"]
     xs = {k: values[k] * (d["sd"].get(k, 1.0) if g["scale"] == "standardised" else 1.0) for k in values if k in o["coef"]}
     o_pred = o["intercept"] + sum(o["coef"][k] * v for k, v in xs.items())
@@ -396,7 +423,8 @@ def protein_age(lib: Library, values: Dict[str, float], scale: Optional[str] = N
                                        "note_zh": "OrganAge 全身（organismal）模型：只用非器官特异的蛋白，供对照。"}
     caveats = ["published_prediction 是原模型（缺失蛋白按 0 即英国生物银行均值）；age_estimate 按覆盖到的蛋白的年龄敏感度把偏离放大回完整模型的斜率（本库的校正）。",
                "英国生物银行之外的队列里同类模型的误差约 4 岁（ProtAge 在中国慢性病前瞻性研究 R² 0.82）；区间已按缺失蛋白加宽，蛋白之间的相关按独立近似，可能偏窄。",
-               "如果这批数据是按蛋白中心化或标准化过的，绝对数以英国生物银行平均年龄 57.1 岁为锚，只有 years_vs_ukb_mean_age（相对同批中心的偏离）有意义。"]
+               f"零点未知：数据按蛋白中心化时，绝对数以英国生物银行平均年龄 {d['intercept']:.1f} 岁为锚，只有 years_vs_ukb_mean_age（相对中心化所在队列平均人的偏离）是这份数据给出的；"
+               f"区间已按那个队列平均年龄在 {ZERO_POINT_RANGE[0]}–{ZERO_POINT_RANGE[1]} 岁之间不确定加宽。知道队列平均年龄 M 时，年龄约为 M {rel:+g} 岁。"]
     if len(parts) > 1:
         caveats.append(f"量纲形状不清楚：按 NPX 读和按标准化读分别得到 {min(m for m, _ in parts):.1f} 与 {max(m for m, _ in parts):.1f} 岁，"
                        "结果是两者的等权混合，把握较低；知道数据来历时请传 protein_scale。")
