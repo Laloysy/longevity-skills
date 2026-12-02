@@ -83,3 +83,23 @@ def test_lymphocyte_percent_below_five_is_kept_only_when_the_unit_is_written():
     bare = assess.assess(LIB, {"panel_text": "64-year-old man. " + base.format("Lymphocytes 2.1")})
     r = next(x for x in bare["people"][0]["published"] if x["method"] == "accelerated-biological-aging-risk")
     assert r["status"] == "input_problem"  # a bare 2.1 may be an absolute count; it is not taken as a percentage
+
+
+def test_pair_gives_its_held_out_record_at_this_p():
+    # the host can weigh the comparison only if it sees how often the favoured person really lived longer at this P
+    out = assess.assess(LIB, {"panel_text": _pair(60, HEALTHY, 62, SICK)})
+    ck = out["pair_v2"]["check"]
+    assert ck["setting"] == "without history" and 0.8 < ck["concordance"] < 1
+    assert "Held-out check" in out["brief"] and "age and sex alone" in out["brief"]
+    from tools.lk import clinical_v2
+    rb = clinical_v2.SURVIVAL_PAIR_CHECK["with history"]["right_by_P"]
+    assert list(rb) == ["0.5-0.6", "0.6-0.7", "0.7-0.8", "0.8-0.9", "0.9-1.0"]
+    assert assess._survival_check_text({**clinical_v2.SURVIVAL_PAIR_CHECK["with history"], "held_out": "x", "setting": "with history",
+                                        "age_sex_only_concordance": 0.87}, 0.55).endswith("at P 0.5-0.6, as here, in 50%")
+
+
+def test_answer_rule_asks_for_the_answer_first_and_the_same_answer_last():
+    # hosts wrote the other person's letter after a long explanation; the brief asks for it up front and copied at the end
+    b = assess.assess(LIB, {"panel_text": _pair(60, HEALTHY, 62, SICK)})["brief"]
+    assert b.rstrip().endswith(assess.ANSWER_RULE)
+    assert "begin with the answer" in assess.ANSWER_RULE and "Copy the last line from your first line" in assess.ANSWER_RULE
