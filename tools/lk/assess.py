@@ -941,6 +941,15 @@ def methylation_summary(out: Dict[str, Any]) -> List[Dict[str, Any]]:
     return [{k: it.get(k) for k in keep if it.get(k) is not None} for it in items]
 
 
+# How the host states its answer. Hosts were seen concluding one person or option in the first sentence and writing the
+# other one's letter alone on the last line, after a long explanation that ended on the other person's values. Writing
+# the answer once at the top, with what it stands for, and copying it to the last line keeps the two the same.
+ANSWER_RULE = ("Always give one best answer. In your final reply (after any tool calls), begin with the answer in the format the "
+               "question sets (for example one option letter or a number) followed by what it stands for (which person, "
+               "option or value), then give your reasoning, and end with that same answer, exactly in the question's format, "
+               "alone on the last line. Copy the last line from your first line; do not decide it anew after the reasoning.")
+
+
 def brief(result: Dict[str, Any]) -> Optional[str]:
     """A short plain-text digest for a model's context, or None when there is nothing to say.
 
@@ -1109,8 +1118,7 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
         out.append("Nothing above is a reading. If the data type or a value was read wrongly (for example gene expression of "
                    "a named tissue read as plasma protein), call assess again with the right options (tissue, modality, "
                    "protein_scale, name_map); otherwise answer from your own knowledge, as an AI judgement.")
-    out.append("Always give one best answer. When the question sets an answer format (for example one option letter or a "
-               "number), put exactly that on the last line, matching the conclusion above it.")
+    out.append(ANSWER_RULE)
     return "\n".join(out)
 
 
