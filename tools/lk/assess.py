@@ -1195,6 +1195,7 @@ def _omics_lines(o: Dict[str, Any], needs: Optional[List[str]] = None) -> List[s
                 + ", ".join(f"{b} {round(p * 100)}%" for b, p in ro["band_probability"].items())
                 + f" (most likely {ro.get('most_likely_band')}; these probabilities already carry the input's lost detail)"
                 + (f"; {inp.get('feature')}" if inp.get("feature") else "")
+                + (f"; read on the GTEx {'read-count' if inp.get('scale') == 'counts' else 'TPM'} scale ({inp.get('scale_reason')})" if inp.get("scale") else "")
                 + (f"; {ro['bands_note_zh']}" if ro.get("bands_note_zh") else "")
                 + (f"; {inp['repeated_genes_zh']}" if inp.get("repeated_genes_zh") else "")]
     if kind == "transcriptome_pair":
@@ -1224,7 +1225,8 @@ def _omics_lines(o: Dict[str, Any], needs: Optional[List[str]] = None) -> List[s
             by = gm.get("p_older_by_label") or {}
             line += (f"; GTEx-trained model leans to {gm.get('looks_older_label') or gm.get('looks_older')} looking older: "
                      + (", ".join(f"P({k} older) {v}" for k, v in by.items()) if by else f"P(A older) {gm.get('p_a_older')}")
-                     + f"{conf} (CV pairwise accuracy {gm.get('pairwise_check')})")
+                     + f"{conf} (read by {gm.get('reader')}; donor-grouped CV pairwise accuracy for this input form "
+                       f"{gm.get('pairwise_check')}, chance 0.5)")
         elif gm.get("status"):
             line += f"; GTEx-trained model not computed ({gm.get('status')}{': ' + gm['message_zh'] if gm.get('message_zh') else ''})"
         sig = o.get("signals") or {}

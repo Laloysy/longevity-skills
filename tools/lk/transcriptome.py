@@ -119,6 +119,26 @@ class Genes:
             return self.symbols[u]
         return self.aliases.get(u)
 
+    def in_context(self, tokens: Any) -> "Genes":
+        """The same normaliser, plus the mitochondrial short names that are ambiguous on their own (COX1, COX2, ND1, ...)
+        when the profile already spells at least two other mitochondrial genes the short way (ND4, ATP6, CYTB, ...)."""
+        toks = re.findall(r"[A-Za-z][A-Za-z0-9]*", tokens) if isinstance(tokens, str) else [str(t) for t in tokens]
+        short = {t.upper() for t in toks if not t.upper().startswith("MT") and str(self.norm(t) or "").startswith("MT-")}
+        if len(short) < 2:
+            return self
+        ctx = _MtGenes.__new__(_MtGenes)
+        ctx.symbols, ctx.aliases = self.symbols, self.aliases
+        return ctx
+
+
+MT_SHORT_AMBIGUOUS = {"COX1": "MT-CO1", "COX2": "MT-CO2", "CO1": "MT-CO1", "ND1": "MT-ND1", "RNR1": "MT-RNR1", "RNR2": "MT-RNR2"}
+
+
+class _MtGenes(Genes):
+    def norm(self, token: str) -> Optional[str]:
+        got = Genes.norm(self, token)
+        return got if got else MT_SHORT_AMBIGUOUS.get(token.strip().upper())
+
 
 def genes(lib: Library) -> Genes:
     key = f"{lib.root}:genes"
@@ -218,7 +238,7 @@ def _group_levels(bins: List[Tuple[str, List[str], Optional[int], Optional[Dict[
 
 def parse_profile(lib: Library, text: str) -> Dict[str, Any]:
     """One profile from text: {'kind': 'values'|'bins'|'ranked'|None, ...}."""
-    g = genes(lib)
+    g = genes(lib).in_context(text)
     # bins: "<label>: GENE, GENE, GENE ..." lines with at least 3 genes and no number after each gene, or a group of
     # "GENE (value)" items. A label may state the group's size ("1046 genes ..."), a list may end in "(+846 more)", and a
     # line "N genes: not detected" gives the number of genes below every group.
@@ -314,6 +334,12 @@ def split_two(text: str, people: Any = None) -> Optional[Tuple[str, str]]:
 def profile_from_payload(lib: Library, p: Any) -> Dict[str, Any]:
     """Structured profile from a caller: {gene: value} | {"values": {...}} | {"ranked": [...]} | {"bins": [[...], ...]}."""
     g = genes(lib)
+    if isinstance(p, dict):
+        inner = p.get("ranked") or p.get("bins") or p.get("values") or p
+        flat = [x for b in inner for x in b] if isinstance(inner, list) and inner and isinstance(inner[0], list) else inner
+        g = g.in_context([str(x) for x in flat])
+    elif isinstance(p, list):
+        g = g.in_context([str(x) for x in p])
     if isinstance(p, dict) and ("ranked" in p or "bins" in p or "values" in p):
         if "ranked" in p:
             return {"kind": "ranked", "ranked": [g.norm(str(x)) or "" for x in p["ranked"]]}
@@ -670,7 +696,8 @@ def fg_latent(sub: Dict[str, Any], read: Dict[str, float]) -> Tuple[float, float
 NB_AGES = [20.5 + i for i in range(60)]  # 1-year grid over the GTEx range 20-79
 
 
-def nb_read(nb: Dict[str, Any], iv: Dict[str, Tuple[float, float]], absent: Optional[Tuple[float, float]]) -> List[float]:
+def nb_read(nb: Dict[str, Any], iv: Dict[str, Tuple[float, float]], absent: Optional[Tuple[float, float]],
+            flat: bool = False) -> List[float]:
     """Posterior over NB_AGES from per-gene age likelihoods: each gene's percentile is N(a + b * age, s^2) in the
     training data; a gene known to lie in [lo, hi] contributes P(lo <= x <= hi | age), so a gene NOT in a head-of-order
     list (`absent` interval) contributes too. The genes are not independent, so the summed log-likelihood is tempered by
@@ -691,12 +718,103 @@ def nb_read(nb: Dict[str, Any], iv: Dict[str, Tuple[float, float]], absent: Opti
                 p = (_phi((hi - mu) / s) if hi < 1.0 else 1.0) - (_phi((lo - mu) / s) if lo > 0.0 else 0.0)
                 ll[j] += math.log(max(p, 1e-300))
     tau = nb["tau"]
-    prior = nb["prior"]  # 6 bands of 10 years
+    prior = [1.0 / 6] * 6 if flat else nb["prior"]  # 6 bands of 10 years; flat: every band equally likely beforehand
     lp = [tau * v + math.log(max(prior[min(5, int((age - 20) // 10))], 1e-9)) for v, age in zip(ll, NB_AGES)]
     top = max(lp)
     p = [math.exp(v - top) for v in lp]
     z = sum(p)
     return [v / z for v in p]
+
+
+def list_read(lists: Dict[str, Any], ranked: List[str]) -> Optional[Tuple[int, float, int]]:
+    """Linear reader of a head-of-order list (the N most expressed genes, highest first): fitted per list size N on GTEx
+    top-N lists by ridge regression of age on each vocabulary gene's presence and log rank score log(N / (rank - 0.5)).
+    A list of n genes is read by the largest fitted N <= n, on its first N entries (a top-n list contains the top-N list).
+    Unrecognised entries ('') keep their places. Returns (N, score, vocabulary genes listed) or None (list too short)."""
+    n = len(ranked)
+    usable = [int(k) for k in lists if int(k) <= n]
+    if not usable:
+        return None
+    N = max(usable)
+    lm = lists[str(N)]
+    idx = lm.get("_idx")
+    if idx is None:
+        idx = lm["_idx"] = {g: j for j, g in enumerate(lm["genes"])}
+    y = float(lm["c0"])
+    hit = 0
+    for k, g in enumerate(ranked[:N]):
+        j = idx.get(g) if g else None
+        if j is None:
+            continue
+        y += lm["wi"][j] + lm["wl"][j] * math.log(N / (k + 0.5))
+        hit += 1
+    return N, y, hit
+
+
+TPM_CEILING_LOG1P = math.log1p(1e6)  # TPM sums to a million: a log1p value above this cannot be TPM
+_COUNT_SCALES = {"counts", "count", "read_counts", "reads", "log1p_counts", "raw_counts"}
+
+
+def _list_llr(m: Dict[str, Any], ranked: List[str]) -> Optional[float]:
+    """log P(list | read-count heads) - log P(list | TPM heads) of a top-N list: each vocabulary gene's share of GTEx
+    samples having it in the top N, under each scale (presence and absence both count; naive Bayes)."""
+    if not (m.get("lists") and (m.get("counts") or {}).get("lists")):
+        return None
+    n = len(ranked)
+    usable = [int(k) for k in m["lists"] if int(k) <= n and str(k) in m["counts"]["lists"]]
+    if not usable:
+        return None
+    N = str(max(usable))
+    ft = dict(zip(m["lists"][N]["genes"], m["lists"][N].get("freq") or []))
+    fc = dict(zip(m["counts"]["lists"][N]["genes"], m["counts"]["lists"][N].get("freq") or []))
+    if not ft or not fc:
+        return None
+    listed = {g for g in ranked[:int(N)] if g}
+    llr = 0.0
+    for g in set(ft) | set(fc):
+        a = min(0.998, max(0.002, fc.get(g, 0.002)))
+        b = min(0.998, max(0.002, ft.get(g, 0.002)))
+        llr += math.log(a / b) if g in listed else math.log((1 - a) / (1 - b))
+    return llr
+
+
+def detect_scale(m: Dict[str, Any], profile: Dict[str, Any], value_scale: Optional[str]) -> Tuple[str, str, Optional[float]]:
+    """Which GTEx scale the input's order follows: 'tpm' or 'counts' (read counts rank long genes higher, so the two give
+    different orders). A stated scale is used as given; otherwise the values decide (a log1p value above log1p(10^6),
+    or raw values above 10^6, cannot be TPM; whole numbers throughout are counts); a list without values is compared
+    with both scales' GTEx top-N lists. Returns (scale, reason, list log-likelihood ratio)."""
+    if value_scale:
+        vs = str(value_scale).strip().lower()
+        return ("counts" if vs in _COUNT_SCALES else "tpm"), f"scale given: {value_scale}", None
+    vals = list((profile.get("values") or {}).values()) + list((profile.get("bin_values") or {}).values())
+    for lab in profile.get("bin_labels") or []:
+        vals += [float(x) for x in re.findall(r"\d+\.\d+", str(lab))]
+    if vals:
+        top = max(vals)
+        if TPM_CEILING_LOG1P < top < 40:
+            return "counts", f"values up to {top:.2f} on a log scale exceed log1p(10^6) = {TPM_CEILING_LOG1P:.2f}, the most TPM can reach: read counts", None
+        if top > 1e6:
+            return "counts", f"values up to {top:.0f} exceed 10^6, the most TPM can reach: read counts", None
+        pos = [x for x in vals if x > 0]
+        if len(pos) >= 50 and top >= 100 and sum(1 for x in pos if abs(x - round(x)) < 1e-9) >= 0.95 * len(pos):
+            return "counts", "the values are whole numbers: read counts", None
+        return "tpm", "values within the TPM range", None
+    if profile.get("kind") == "ranked":
+        llr = _list_llr(m, profile.get("ranked") or [])
+        if llr is not None:
+            return ("counts" if llr > 0 else "tpm"), ("the list matches GTEx top lists by read count better than by TPM" if llr > 0 else
+                                                       "the list matches GTEx top lists by TPM better than by read count"), llr
+    return "tpm", "no values to tell the scale: TPM assumed", None
+
+
+def flat_latent(m: float, s: float, prior: Dict[str, float]) -> Tuple[float, float]:
+    """A normal reading N(m, s^2) with the GTEx donors' age mix (normal, prior['mean'], prior['var']) divided out, so that
+    every age in the range counts as equally likely beforehand. The GTEx mix (deceased donors, most aged 50-69) is not
+    a person's prior, and keeping it pulls every reading to the middle bands. The width is capped at twice the age sd."""
+    vy = prior["var"]
+    prec = max(1.0 / (s * s) - 1.0 / vy, 1.0 / (4.0 * vy))
+    v = 1.0 / prec
+    return v * (m / (s * s) - prior["mean"] / vy), math.sqrt(v)
 
 
 def _grid_summary(post: List[float], bands: Optional[List[Tuple[str, int, int]]]) -> Dict[str, Any]:
@@ -838,10 +956,20 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
         return {**head, "status": "abstain", "reason_zh": f"没有组织「{tissue}」的模型。", "tissues": keys}
     m = meta["models"][key]
     v = (validation(lib).get("tissues") or {}).get(key, {})
+    scale, scale_why, scale_llr = detect_scale(m, profile, value_scale)
+    if scale == "counts" and m.get("counts"):  # the same models fitted on GTEx read counts (the per-gene likelihood stays TPM's)
+        m = {**m, **m["counts"]}
+        v = {**v, **(v.get("counts") or {})}
+    elif scale == "counts":
+        scale_why += "; this library has no read-count model for the tissue, read as TPM"
+        scale = "tpm"
+    if value_scale and str(value_scale).strip().lower() in _COUNT_SCALES:
+        value_scale = None  # counts: only the order within the sample is used for values
     kind = profile.get("kind")
     sub = m["full"]
     uni = set(m["universe"])
     absent: Optional[Tuple[float, float]] = None
+    listed: Optional[Tuple[int, float, int]] = None  # (N, score, genes) from the top-N list reader
     used: Dict[str, Any]
     if kind == "bins_unordered":
         return {**head, "status": "input_problem", "tissue": key,
@@ -933,6 +1061,14 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
                     "feature": ("head of the sample's order: each listed gene at its rank among the tissue's expressed genes, every "
                                 "gene not listed below the list; read by the per-gene age likelihood" if absent else
                                 "partial rank: list order, mapped to the percentile scale by a monotone curve fitted on the model genes present")}
+            if absent is not None and m.get("lists"):
+                listed = list_read(m["lists"], ranked)
+            if listed:
+                val_key = f"ranked_top{listed[0]}"
+                used["feature"] = (f"head of the sample's order: the first {listed[0]} entries read by the linear reader fitted on "
+                                   f"GTEx top-{listed[0]} lists (each gene's presence and log rank; a gene not listed counts as "
+                                   "below the list)")
+                used["list_reader_genes_listed"] = listed[2]
         if dup_r:
             used["repeated_genes"] = sorted(set(dup_r))[:20]
             used["repeated_genes_zh"] = (f"名单里有 {len(set(dup_r))} 个基因重复出现（如 {'、'.join(sorted(set(dup_r))[:5])}），"
@@ -955,13 +1091,26 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
     cv = v.get(val_key) or {}
     skill = cv.get("pairwise_accuracy")
     custom = reference.parse_bands(bands)
-    if absent is not None:  # head of the order: the per-gene likelihood reader
+    prior = m.get("age_prior")
+    flat_probs: Optional[Dict[str, float]] = None
+    if listed:  # top-N list: the linear list reader, calibrated like the full model (normal reading)
+        c = m["lists"][str(listed[0])]["calibration"]
+        lat_m, lat_s = c["a"] + c["b"] * listed[1], c["s"]
+        cal = {"a": lat_m, "b": 0.0, "s": lat_s}
+        probs, mean_age, _ = _band_probs(cal, 0.0, custom)
+        interval = [_quantile(cal, 0.0, 0.05), _quantile(cal, 0.0, 0.95)]
+        reader = f"linear reader of top-{listed[0]} lists"
+        if prior:
+            fm, fs = flat_latent(lat_m, lat_s, prior)
+            flat_probs = _band_probs({"a": fm, "b": 0.0, "s": fs}, 0.0, custom)[0]
+    elif absent is not None:  # head of the order given as bins: the per-gene likelihood reader
         post = nb_read(m["nb"], iv, absent)
         gs = _grid_summary(post, custom)
         probs, mean_age, lat_m, lat_s, interval = gs["probs"], gs["mean"], gs["mean"], gs["sd"], gs["interval_90"]
         reader = "per-gene likelihood (head-of-order list)"
         nb_present = sum(1 for g in m["nb"]["genes"] if g in iv)
         used["likelihood_genes_listed"] = f"{nb_present}/{len(m['nb']['genes'])}"
+        flat_probs = _grid_summary(nb_read(m["nb"], iv, absent, flat=True), custom)["probs"]
     else:
         rd = fg_read(sub, iv)
         if rd is None:
@@ -982,6 +1131,9 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
         probs, mean_age, _ = _band_probs(cal, 0.0, custom)
         interval = [_quantile(cal, 0.0, 0.05), _quantile(cal, 0.0, 0.95)]
         reader = "factor-Gaussian conditional regression"
+        if prior:
+            fm, fs = flat_latent(lat_m, lat_s, prior)
+            flat_probs = _band_probs({"a": fm, "b": 0.0, "s": fs}, 0.0, custom)[0]
         used["information_kept"] = round(rd["q"], 3)
     if val_key != "full" and skill is not None and skill < NO_SKILL:
         return {**head, "status": "abstain", "tissue": key, "reason": "no_skill_for_this_input",
@@ -991,11 +1143,19 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
                               f"{skill:.2f}（随机为 0.5，门槛 {NO_SKILL}）：它与年龄几乎无关，不给年龄。"
                               "给出完整表达谱（基因+数值）可以用完整模型。")}
     order = [lab for lab, _lo, _hi in continuous_bands(custom)]
-    out = {**head, "status": "ok", "tissue": key, "input": {**used, "model_genes_present": f"{present}/{len(sub['genes'])}"},
+    # Shown: the reading with the GTEx donors' age mix as the prior. The flat-prior version (the mix divided out) scored
+    # better per band on GTEx cross-validation, but it inverts the model's shrinkage (up to 5x) and so also inflates any
+    # extra spread of readings on real uploads, which are wider than in cross-validation (docs/omics-v1.md, v1.3); it is
+    # kept as a secondary field only.
+    shown = probs
+    out = {**head, "status": "ok", "tissue": key, "input": {**used, "model_genes_present": f"{present}/{len(sub['genes'])}",
+                                                             "scale": scale, "scale_reason": scale_why},
            "model_used": "full", "reader": reader, "validation_entry": val_key,
-           "outputs": {"band_probability": probs, "band_order": order,
-                       "most_likely_band": max(probs, key=probs.get) if any(probs.values()) else None,
-                       "age_estimate": round(mean_age, 1), "interval_90": interval},
+           "outputs": {"band_probability": shown, "band_order": order,
+                       "band_prior": "GTEx donors' age mix",
+                       "most_likely_band": max(shown, key=shown.get) if any(shown.values()) else None,
+                       "age_estimate": round(mean_age, 1), "interval_90": interval,
+                       "age_estimate_prior": "GTEx donors' age mix (most donors 50-69)"},
            "latent": {"mean": round(min(95.0, max(5.0, lat_m)), 2), "sd": round(lat_s, 2)},
            "model_card": {"trained_on": meta.get("trained_on"), "gtex_files": m.get("gtex_files"),
                           "training_samples": v.get("samples_used"), "training_donors": v.get("donors_used"),
@@ -1005,15 +1165,17 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
                                         "sample rebuilt in this input form and read by the same functions",
                           "cv_" + val_key: {k: cv.get(k) for k in ("band_accuracy", "majority_band_rate", "within_one_band",
                                                                    "mae_years_vs_band_midpoint", "spearman", "pairwise_accuracy",
-                                                                   "band_log_loss") if k in cv},
+                                                                   "band_log_loss", "flat_prior") if k in cv},
                           "tier": "library_reference", "provenance": meta.get("provenance")},
            "caveats_zh": ["GTEx 是死后捐献者的组织，年龄只有 10 岁一档；20 岁以下、80 岁以上不在训练范围内。",
                           "同源不同人：模型训练用的是 GTEx 公开数据；一份留出供体名单的全部样本在训练前已剔除。",
                           "输出是“这份表达谱像哪个年龄段的人”，不是生物年龄；各档概率已按这种输入的信息量放宽，"
                           "答题时用概率最大的一档，并按模型卡里的交叉验证成绩掂量。"]}
-    note = bands_note(custom, probs)
+    if flat_probs:
+        out["outputs"]["band_probability_flat_prior"] = flat_probs
+    note = bands_note(custom, shown)
     if note:
-        out["outputs"]["bands_total_probability"] = round(sum(probs.values()), 3)
+        out["outputs"]["bands_total_probability"] = round(sum(shown.values()), 3)
         out["outputs"]["bands_note_zh"] = note
         out["caveats_zh"].append(note)
     if used.get("repeated_genes_zh"):
@@ -1059,6 +1221,13 @@ def bands_note(custom: Optional[List[Tuple[str, int, int]]], probs: Dict[str, fl
 
 def compare_two(lib: Library, a: Dict[str, Any], b: Dict[str, Any], tissue: Optional[str], bands: Any = None,
                 value_scale: Optional[str] = None) -> Dict[str, Any]:
+    if not value_scale and a.get("kind") == "ranked" and b.get("kind") == "ranked":  # one scale for both lists
+        key, _ = resolve_tissue(lib, tissue)
+        if key:
+            m = models(lib)["models"][key]
+            la, lb = _list_llr(m, a.get("ranked") or []), _list_llr(m, b.get("ranked") or [])
+            if la is not None and lb is not None:
+                value_scale = "counts" if la + lb > 0 else "tpm"
     ea, eb = estimate(lib, a, tissue, bands, value_scale), estimate(lib, b, tissue, bands, value_scale)
     out: Dict[str, Any] = {"method": "gtex-tx-age-reference (two profiles)", "tier": "library_reference",
                            "provenance": models(lib).get("provenance"), "A": ea, "B": eb}
@@ -1076,6 +1245,7 @@ def compare_two(lib: Library, a: Dict[str, Any], b: Dict[str, Any], tissue: Opti
         checks = [(e["model_card"].get("cv_" + e["validation_entry"]) or {}).get("pairwise_accuracy") for e in (ea, eb)]
         checks = [c for c in checks if c is not None]
         out["pairwise_check"] = min(checks) if checks else None
+        out["reader"] = ea.get("reader") if ea.get("reader") == eb.get("reader") else f"{ea.get('reader')} / {eb.get('reader')}"
     else:
         out["status"] = ea.get("status") if ea.get("status") != "ok" else eb.get("status")
     return out
