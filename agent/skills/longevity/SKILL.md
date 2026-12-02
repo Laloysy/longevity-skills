@@ -1,19 +1,16 @@
 ---
 name: longevity
 description: >-
-  Longevity and ageing: the `longevity` engine (published methods, sourced evidence, within-person variation,
-  cohort statistics) and a coach. Use it rather than memory or your own ad hoc code. Two kinds of input: (1) cohort or
-  study data - per-sample ageing-clock values (e.g. DNA methylation clocks of a GEO series) with sample annotations,
-  and a question whether a case group differs from a control group: run `longevity contrast` (it picks the test for
-  the design - paired or repeated samples of one individual, age adjustment, residual on age - and says how firm the
-  call is) instead of writing your own t test; (2) a person's measurements (blood tests, body measurements, DNA
-  methylation cg beta values, plasma protein NPX, gene expression of a named tissue) and how old they look, which age
-  band, which of two is older, survival - run `longevity assess` before answering, not judging values by eye. Also:
-  whether an intervention (fasting, caloric restriction, exercise, rapamycin, a supplement) suits a described person
-  (`longevity advise`); what human studies show for an intervention (`longevity evidence`); whether a change or a
-  clock retest is beyond normal variation; coaching one member over time.
-  像多少岁、哪个年龄段、两人谁更老、能活多久、生物年龄、甲基化年龄、蛋白组年龄、死亡风险、某项干预适不适合我、断食、补剂有没有用、
-  变化是不是真的、复测、队列数据两组比较（病例与对照、处理前后）、长寿教练、抗衰、打卡、复盘、血压、血糖、用药、剂量。
+  Longevity and ageing engine (`longevity`) and coach; use it rather than memory or ad hoc code. Cohort or study
+  data - per-sample ageing-clock values (e.g. methylation clocks of a GEO series) with sample annotations, asking
+  if cases differ from controls: `longevity contrast` picks the test for the design (paired or repeated samples, age
+  adjustment, residual on age) and says how firm the call is. A person's measurements (blood tests, body measurements,
+  methylation cg betas, plasma protein NPX, gene expression of a named tissue) and how old they look, age band, which
+  of two is older, survival: run `longevity assess` first, not judging by eye. Whether an intervention (fasting,
+  caloric restriction, exercise, rapamycin, a supplement) suits a person (`longevity advise`); what human studies show
+  (`longevity evidence`); whether a change or clock retest is beyond normal variation; coaching one member over time.
+  像多少岁、哪个年龄段、两人谁更老、能活多久、生物年龄、甲基化年龄、死亡风险、某项干预适不适合我、断食、补剂有没有用、
+  变化是不是真的、复测、公开数据集或队列两组比较、长寿教练、抗衰、打卡、复盘、血压、血糖、用药、剂量。
 ---
 
 # longevity
@@ -28,7 +25,7 @@ description: >-
 | 某项干预适不适合这个人 | `longevity advise 热量限制 --age 52 --sex male --fact bmi=27.5 --condition gout --no-medications` |
 | 一项指标前后两次的变化是不是真的 | `longevity change --marker 收缩压 --before 138 141 135 --after 131 129 128 --gap-days 30` |
 | 三次及以上带日期的结果，或衰老时钟复测 | `longevity trend --marker 空腹血糖 --series 2024-09-03:5.0 2025-09-02:5.3 2026-09-01:5.6` |
-| 队列或研究数据：每个样本的衰老时钟读数（如一个 GEO 系列的甲基化时钟值）加样本注释，问病例组与对照组（或处理前后）有没有显著差异、方向如何 | 先运行 `longevity annotations <注释文件>` 看字段，按研究对分组和读数的定义写好 spec，运行 `longevity contrast --input spec.json`，不自己写检验代码；还没有数据时先用 `geo-fetch` 取数（见下文第 4 条） |
+| 队列或研究数据：每个样本的衰老时钟读数（如一个 GEO 系列的甲基化时钟值）加样本注释，问病例组与对照组（或处理前后）有没有显著差异、方向如何 | 先运行 `annotations <注释文件>` 看字段，按研究对分组和读数的定义写好 spec，运行 `longevity contrast --input spec.json`，不自己写检验代码；还没有数据时先用 `geo-fetch` 取数（见下文第 4 条） |
 | 某个药物、补剂、饮食，论文怎么说 | `longevity evidence NMN` |
 
 没有 `longevity` 命令时，把命令开头换成 `uvx --from git+https://github.com/zwbao/longevity-skills longevity`，或在仓库检出里换成 `python3 longevity`。上下文里已有 "longevity plugin: already computed" 一段时，里面已经算出的数字直接用，不再重算；摘要里写着还需要调用的部分（"还需要调用 X（参数 Y）"），在给最终答案之前照做（传 `panel_ref`，消息里写明的病史、用药、吸烟作为 background 传给工具，不自己凭印象加减）；只有消息里没有这些事实或调用失败时才跳过。上下文里没有这一段、或写着 "nothing could be computed" 时，照上表自己运行一次；数据类型读错了（例如把某个组织的基因表达当成血浆蛋白）就带上正确的参数（`--tissue`、`--modality`）再调。
