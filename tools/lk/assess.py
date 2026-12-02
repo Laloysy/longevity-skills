@@ -1193,10 +1193,15 @@ def _omics_lines(o: Dict[str, Any], needs: Optional[List[str]] = None) -> List[s
                 f"{cv.get('mae_years_vs_band_midpoint')} y, pairwise {cv.get('pairwise_accuracy')}]: "
                 f"age estimate {ro['age_estimate']} (90% {ro['interval_90'][0]}-{ro['interval_90'][1]}); band probabilities "
                 + ", ".join(f"{b} {round(p * 100)}%" for b, p in ro["band_probability"].items())
-                + f" (most likely {ro.get('most_likely_band')}; these probabilities already carry the input's lost detail)"
+                + f" (most likely {ro.get('most_likely_band')}; these probabilities already carry the input's lost detail"
+                + (f" and the {ro['band_prior']}" if ro.get("band_prior") else "") + ")"
+                + (f"; in that CV the true band was the model's most likely band {_pct(cv['true_band_rank_shares'][0])}, its 2nd "
+                   f"{_pct(cv['true_band_rank_shares'][1])}, its 3rd or lower {_pct(sum(cv['true_band_rank_shares'][2:]))} of the time"
+                   if cv.get("true_band_rank_shares") else "")
                 + (f"; {inp.get('feature')}" if inp.get("feature") else "")
                 + (f"; read on the GTEx {'read-count' if inp.get('scale') == 'counts' else 'TPM'} scale ({inp.get('scale_reason')})" if inp.get("scale") else "")
                 + (f"; {ro['bands_note_zh']}" if ro.get("bands_note_zh") else "")
+                + (f"; {inp['misfit_zh']}" if inp.get("misfit_zh") else "")
                 + (f"; {inp['repeated_genes_zh']}" if inp.get("repeated_genes_zh") else "")]
     if kind == "transcriptome_pair":
         line = (f"Two expression profiles [age-direction vote over non-GTEx published age effects, table '{o.get('reference_table')}'"

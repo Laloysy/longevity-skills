@@ -31,6 +31,7 @@ from .library import Library, LKError
 
 MODEL_FILE = "data/reference/gtex_tx_age_models.json.gz"
 VALID_FILE = "data/reference/gtex_tx_age_validation.json"
+MIX_FILE = "data/reference/gtex_tx_band_mix_check.json"   # cross-validation of band probabilities with the real band mix
 ALIAS_FILE = "data/reference/gene_aliases.json.gz"
 GTEX_BANDS = [("20-29", 20, 30), ("30-39", 30, 40), ("40-49", 40, 50), ("50-59", 50, 60), ("60-69", 60, 70), ("70-79", 70, 80)]
 _CACHE: Dict[str, Any] = {}
@@ -627,7 +628,7 @@ def _solve(A: List[List[float]], rhs: List[List[float]]) -> List[List[float]]:
     return [[M[i][n + j] / M[i][i] if abs(M[i][i]) > 1e-12 else 0.0 for i in range(n)] for j in range(k)]
 
 
-def fg_read(sub: Dict[str, Any], iv: Dict[str, Tuple[float, float]]) -> Optional[Dict[str, float]]:
+def fg_read(sub: Dict[str, Any], iv: Dict[str, Tuple[float, float]], extra: float = 0.0) -> Optional[Dict[str, float]]:
     """The full model on any subset of its genes, each known exactly or only to lie in a percentile interval.
 
     The model is the age regression on the K model genes, written as a joint Gaussian of the standardised gene
@@ -646,7 +647,7 @@ def fg_read(sub: Dict[str, Any], iv: Dict[str, Tuple[float, float]]) -> Optional
             continue
         x, e = _tn(got[0], got[1], mean[i], sd[i])
         s = sd[i] if sd[i] > 1e-9 else 1e-9
-        di = 1.0 / (D[i] + e / (s * s) + lam)
+        di = 1.0 / (D[i] + e / (s * s) + lam + extra)
         rows.append((W[i], di))
         cols_c.append(c[i])
         cols_z.append((x - mean[i]) / s)
@@ -680,6 +681,21 @@ def fg_read(sub: Dict[str, Any], iv: Dict[str, Tuple[float, float]]) -> Optional
     # coarse genes); far above it the genes given do not co-vary like this tissue's GTEx samples
     return {"yhat": sub["c0"] + bz, "q": min(1.0, max(0.0, bc / full)), "genes_used": len(rows),
             "misfit": mz / len(rows)}
+
+
+def deflate_extra(sub: Dict[str, Any], iv: Dict[str, Tuple[float, float]], target: float) -> float:
+    """Smallest extra noise variance (standardised units, added to every given gene) bringing fg_read's misfit down to
+    `target` (bisection; the misfit falls as the noise grows). Mirrors tools/reference/check_gtex_band_mix.deflate."""
+    lo, hi = 0.0, 1.0
+    while (fg_read(sub, iv, hi) or {}).get("misfit", 0.0) > target and hi < 1e4:
+        hi *= 4
+    for _ in range(25):
+        mid = (lo + hi) / 2
+        if (fg_read(sub, iv, mid) or {}).get("misfit", 0.0) > target:
+            lo = mid
+        else:
+            hi = mid
+    return hi
 
 
 def fg_latent(sub: Dict[str, Any], read: Dict[str, float]) -> Tuple[float, float]:
@@ -753,6 +769,24 @@ def list_read(lists: Dict[str, Any], ranked: List[str]) -> Optional[Tuple[int, f
 
 TPM_CEILING_LOG1P = math.log1p(1e6)  # TPM sums to a million: a log1p value above this cannot be TPM
 _COUNT_SCALES = {"counts", "count", "read_counts", "reads", "log1p_counts", "raw_counts"}
+# TPM values of one sample sum to exactly 10^6; values printed with two decimals on a log scale are off by at most about
+# 0.5% each, so a sum more than 2% above 10^6 cannot be TPM on the stated scale (the margin covers rounding only)
+TPM_SUM_MAX = 1.02e6
+_TPM_INVERSE = {"tpm": lambda x: x, "log1p_tpm": math.expm1, "log2_tpm1": lambda x: 2.0 ** x - 1.0,
+                "log2_tpm": lambda x: 2.0 ** x - 1.0, "log_tpm": math.expm1, "ln_tpm": math.expm1, "log10_tpm1": lambda x: 10.0 ** x - 1.0}
+
+
+def _tpm_total(values: List[float], scale: str) -> Optional[float]:
+    """Sum of the given values turned back into TPM on the stated scale (None for a scale this check does not know or
+    values a log scale cannot hold)."""
+    inv = _TPM_INVERSE.get(scale)
+    if inv is None or not values:
+        return None
+    try:
+        cap = float("inf") if scale == "tpm" else 300.0  # a log value this large is not an expression value
+        return float(sum(inv(float(x)) for x in values if x is not None and 0 < float(x) < cap))
+    except (OverflowError, ValueError):
+        return None
 
 
 def _list_llr(m: Dict[str, Any], ranked: List[str]) -> Optional[float]:
@@ -783,10 +817,19 @@ def detect_scale(m: Dict[str, Any], profile: Dict[str, Any], value_scale: Option
     different orders). A stated scale is used as given; otherwise the values decide (a log1p value above log1p(10^6),
     or raw values above 10^6, cannot be TPM; whole numbers throughout are counts); a list without values is compared
     with both scales' GTEx top-N lists. Returns (scale, reason, list log-likelihood ratio)."""
+    given = list((profile.get("values") or {}).values()) + list((profile.get("bin_values") or {}).values())
     if value_scale:
         vs = str(value_scale).strip().lower()
-        return ("counts" if vs in _COUNT_SCALES else "tpm"), f"scale given: {value_scale}", None
-    vals = list((profile.get("values") or {}).values()) + list((profile.get("bin_values") or {}).values())
+        if vs in _COUNT_SCALES:
+            return "counts", f"scale given: {value_scale}", None
+        total = _tpm_total(given, vs)
+        if total is not None and total > TPM_SUM_MAX:
+            # a stated label cannot outweigh arithmetic: TPM sums to a million within a sample
+            return "counts", (f"scale given as {value_scale}, but read that way the listed values alone add up to "
+                              f"{total:,.0f}, more than the 1,000,000 every TPM sample sums to: they are not TPM, read "
+                              "counts"), None
+        return "tpm", f"scale given: {value_scale}", None
+    vals = list(given)
     for lab in profile.get("bin_labels") or []:
         vals += [float(x) for x in re.findall(r"\d+\.\d+", str(lab))]
     if vals:
@@ -905,6 +948,36 @@ def _band_probs(cal: Dict[str, float], yhat: float, bands: Optional[List[Tuple[s
     return probs, mean, s
 
 
+def mix_weights(band_counts: Optional[Dict[str, Any]], prior: Optional[Dict[str, float]]) -> Optional[List[float]]:
+    """Per GTEx decade: the donors' real band mix (add-one smoothed) over the share a normal with the donors' mean and
+    variance gives it. A normal reading of age carries that normal as its prior; multiplying by these weights swaps it
+    for the real mix (Bayes' rule; the reading's own information is unchanged). Checked by donor-grouped
+    cross-validation before adoption (tools/reference/check_gtex_band_mix.py, docs/omics-v1.md v1.4)."""
+    if not band_counts or not prior or not prior.get("var"):
+        return None
+    cnt = [float(band_counts.get(lab, 0) or 0) for lab, _lo, _hi in GTEX_BANDS]
+    n = sum(cnt)
+    if n <= 0:
+        return None
+    s = math.sqrt(prior["var"])
+    edges = [20, 30, 40, 50, 60, 70, 80]
+    c = [_phi((e - prior["mean"]) / s) for e in edges]
+    z = max(c[-1] - c[0], 1e-9)
+    out = []
+    for i in range(6):
+        normal = max((c[i + 1] - c[i]) / z, 1e-6)
+        out.append(((cnt[i] + 1.0) / (n + 6.0)) / normal)
+    return out
+
+
+def mixed_grid(m: float, s: float, w: List[float]) -> List[float]:
+    """1-year grid posterior over 20-79 of a normal reading N(m, s^2) with its normal prior swapped for the real band mix."""
+    m = min(95.0, max(5.0, m))
+    post = [math.exp(-0.5 * ((a - m) / s) ** 2) * w[min(5, int((a - 20) // 10))] for a in NB_AGES]
+    tot = sum(post) or 1.0
+    return [p / tot for p in post]
+
+
 def _quantile(cal: Dict[str, float], yhat: float, q: float) -> float:
     m, s = min(95.0, max(5.0, cal["a"] + cal["b"] * yhat)), cal["s"]
     lo, hi = 20.0, 80.0
@@ -963,7 +1036,7 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
     elif scale == "counts":
         scale_why += "; this library has no read-count model for the tissue, read as TPM"
         scale = "tpm"
-    if value_scale and str(value_scale).strip().lower() in _COUNT_SCALES:
+    if scale == "counts" or (value_scale and str(value_scale).strip().lower() in _COUNT_SCALES):
         value_scale = None  # counts: only the order within the sample is used for values
     kind = profile.get("kind")
     sub = m["full"]
@@ -1127,6 +1200,19 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
                                     f"{MISFIT_MAX:g}）" if unlike else f"模型读数（{lat_m:.0f}）远在训练范围（约 20–80 岁）之外")
                                    + "：这份输入不像 GTEx 的同组织样本（组织、平台或数据格式可能不对），不给年龄，也不给按边界截断的数。"
                                    "请核对组织、平台和数据格式。")}
+        ref = (((_load(lib, MIX_FILE).get("tissues") or {}).get(key) or {}).get(scale) or {}).get(val_key) or {}
+        if ref.get("misfit_p95") and rd["misfit"] > ref["misfit_p95"]:
+            # the genes do not co-vary like this tissue's GTEx samples in this input form: extra noise the model does not
+            # know about (another pipeline or gene models). Add the smallest per-gene noise that brings the misfit to the
+            # GTEx median, so the reading shrinks and widens instead of being trusted as a GTEx sample's
+            extra = deflate_extra(sub, iv, ref["misfit_median"])
+            used["misfit"] = {"input": round(rd["misfit"], 3), "gtex_median": ref["misfit_median"], "gtex_p95": ref["misfit_p95"],
+                              "extra_noise_variance": round(extra, 3)}
+            used["misfit_zh"] = (f"这份谱的基因间关系与 GTEx 同组织样本差得多（失配度 {rd['misfit']:.2f}，GTEx 同类输入中位数 "
+                                 f"{ref['misfit_median']:.2f}、95% 分位 {ref['misfit_p95']:.2f}），按每个基因多一份噪声读数，"
+                                 "读数向平均收缩、区间变宽。")
+            rd = fg_read(sub, iv, extra)
+            lat_m, lat_s = fg_latent(sub, rd)
         cal = {"a": lat_m, "b": 0.0, "s": lat_s}
         probs, mean_age, _ = _band_probs(cal, 0.0, custom)
         interval = [_quantile(cal, 0.0, 0.05), _quantile(cal, 0.0, 0.95)]
@@ -1135,6 +1221,15 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
             fm, fs = flat_latent(lat_m, lat_s, prior)
             flat_probs = _band_probs({"a": fm, "b": 0.0, "s": fs}, 0.0, custom)[0]
         used["information_kept"] = round(rd["q"], 3)
+    band_prior = "GTEx donors' age mix"
+    mix_cv: Dict[str, Any] = {}
+    w = mix_weights(v.get("band_counts"), prior) if (listed or absent is None) else None
+    if w:  # a normal reading: swap the normal approximation of the donors' age mix for the real band mix
+        gs = _grid_summary(mixed_grid(lat_m, lat_s, w), custom)
+        probs, mean_age, interval = gs["probs"], gs["mean"], gs["interval_90"]
+        band_prior = "GTEx donors' real band mix"
+        chk = ((_load(lib, MIX_FILE).get("tissues") or {}).get(key) or {}).get(scale) or {}
+        mix_cv = (chk.get(val_key) or {}).get("real_mix") or {}
     if val_key != "full" and skill is not None and skill < NO_SKILL:
         return {**head, "status": "abstain", "tissue": key, "reason": "no_skill_for_this_input",
                 "input": {**used, "model_genes_present": f"{present}/{len(sub['genes'])}"}, "validation_entry": val_key,
@@ -1152,10 +1247,10 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
                                                              "scale": scale, "scale_reason": scale_why},
            "model_used": "full", "reader": reader, "validation_entry": val_key,
            "outputs": {"band_probability": shown, "band_order": order,
-                       "band_prior": "GTEx donors' age mix",
+                       "band_prior": band_prior,
                        "most_likely_band": max(shown, key=shown.get) if any(shown.values()) else None,
                        "age_estimate": round(mean_age, 1), "interval_90": interval,
-                       "age_estimate_prior": "GTEx donors' age mix (most donors 50-69)"},
+                       "age_estimate_prior": band_prior + " (most donors 50-69)"},
            "latent": {"mean": round(min(95.0, max(5.0, lat_m)), 2), "sd": round(lat_s, 2)},
            "model_card": {"trained_on": meta.get("trained_on"), "gtex_files": m.get("gtex_files"),
                           "training_samples": v.get("samples_used"), "training_donors": v.get("donors_used"),
@@ -1165,7 +1260,13 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
                                         "sample rebuilt in this input form and read by the same functions",
                           "cv_" + val_key: {k: cv.get(k) for k in ("band_accuracy", "majority_band_rate", "within_one_band",
                                                                    "mae_years_vs_band_midpoint", "spearman", "pairwise_accuracy",
-                                                                   "band_log_loss", "flat_prior") if k in cv},
+                                                                   "band_log_loss", "flat_prior") if k in cv}
+                                              | {k: mix_cv[k] for k in ("band_accuracy", "majority_band_rate", "within_one_band",
+                                                                         "band_log_loss", "true_band_rank_shares") if k in mix_cv}
+                                              | ({"band_figures": "measured with the real band mix (as shown)"} if mix_cv else
+                                                 {"band_figures": "measured with the normal approximation of the age mix; with "
+                                                                  "the real mix, complete and binned profiles gained 0.03-0.06 "
+                                                                  "median band accuracy"} if w else {}),
                           "tier": "library_reference", "provenance": meta.get("provenance")},
            "caveats_zh": ["GTEx 是死后捐献者的组织，年龄只有 10 岁一档；20 岁以下、80 岁以上不在训练范围内。",
                           "同源不同人：模型训练用的是 GTEx 公开数据；一份留出供体名单的全部样本在训练前已剔除。",
@@ -1180,6 +1281,8 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
         out["caveats_zh"].append(note)
     if used.get("repeated_genes_zh"):
         out["caveats_zh"].append(used["repeated_genes_zh"])
+    if used.get("misfit_zh"):
+        out["caveats_zh"].append(used["misfit_zh"])
     return out
 
 
