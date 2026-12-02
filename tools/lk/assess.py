@@ -811,6 +811,8 @@ def _brief_v2(p: Dict[str, Any], needs: List[str], single: bool = True) -> List[
                             f"before the {cd['horizon_years']:g}-y horizon here), so it over-calls the last band; what the labs "
                             "add is the gap from the same-age, same-sex share in brackets"
                             if chk.get("highest_is_last_band_share") is not None else "")
+                         + (f"; age and sex alone (the same-age, same-sex shares) gave {chk['age_sex_only_balanced_accuracy']}"
+                            if chk.get("age_sex_only_balanced_accuracy") is not None else "")
                          + ". Weigh it with the history and medicines the model did not see.")
         if (o.get("bands_total_probability") or 1) < 0.995:
             lines.append(f"    the bands cover {_pct(o['bands_total_probability'])} of the survival distribution; the rest lies outside them")
@@ -1004,6 +1006,10 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
                      f"{', P(A older) ' + str(p_a) if p_a is not None else ''}, "
                      f"{ro.get('features_used')} features used{', few strongly age-related features' if ro.get('low_confidence') else ''})"
                      + (f"; {compare.VOTE_CHECK[pair.get('modality')]}" if pair.get("modality") in compare.VOTE_CHECK else "") + ".")
+        mc = (compare.methylation_pair_check(ro.get("features_given"), ro.get("confidence"))
+              if pair.get("modality") == "methylation" and not _near_half(p_a if p_a is not None else share) else None)
+        if mc:
+            lines.append(f"  - {mc}")
         post = pair.get("age_posterior") or {}
         if post.get("status") == "ok":
             lines.append(f"  - age posteriors [library reference model on public blood series]: A {post['A']['age_estimate']} "
@@ -1060,12 +1066,14 @@ def brief(result: Dict[str, Any]) -> Optional[str]:
             lines.append(f"{who}: age posterior not computed ({inp.get('cpgs_read', 0)} CpGs read, "
                          f"{inp.get('cpgs_matched', 0)} in the reference): {m.get('message_zh')}")
         if inp.get("input_form") == "extremes_only":
-            lines.append(f"  - {who} lists only the sample's most and least methylated sites; checked on complete public arrays, "
-                         "this form carries almost no age information, and how close the two ends sit to 0 and 1 reflects the "
-                         "array and its processing, not age. Do not read an age from these sites or from the tightness of the "
-                         "ends. Base the answer on the rest of the question (tissue, the donor's description and the study "
-                         "population it implies) and on what is typical for such donors: for a number, the age most typical "
-                         "of such a donor; for age bands, the most likely band. Say that the confidence is low.")
+            lines.append(f"  - {who} lists only the sample's most and least methylated sites. This library's own model, fitted "
+                         "on exactly this form within complete public arrays, did barely better than always guessing the median "
+                         "age (numbers above), so the library gives no age for it; and how close the two ends sit to 0 and 1 "
+                         "mostly reflects the array and its processing, so do not read age from the tightness of the ends. That "
+                         "check covers this library's model only, not what you know about particular sites: use your own "
+                         "reading of the sites, the tissue and the donor's description together, as your own judgment (a guess "
+                         "of the typical donor's age is not a measurement either), give the most likely band or number, and "
+                         "say that the confidence is low.")
     for o in result.get("omics") or []:
         lines.extend(_omics_lines(o, needs))
     notes = list(result.get("notes") or [])

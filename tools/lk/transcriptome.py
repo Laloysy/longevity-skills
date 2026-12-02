@@ -299,7 +299,7 @@ def parse_profile(lib: Library, text: str) -> Dict[str, Any]:
         best = run
     while best and not best[-1]:
         best.pop()
-    if sum(1 for x in best if x) >= 20:
+    if sum(1 for x in best if x) >= 50:  # as for values: a shorter run is a list of named genes (partners, a pathway), not a profile
         return {"kind": "ranked", "ranked": best}
     return {"kind": None, "values": vals}
 

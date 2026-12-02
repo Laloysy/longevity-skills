@@ -62,6 +62,26 @@ VOTE_CHECK = {
     "methylation": "checked on an external series (GSE246337, pairs, random CpGs): vote right 65-69%, fused with the age "
                    "posteriors 71-86% (more CpGs, higher)",
 }
+# The methylation pair readout end to end (scale judging, gates, vote, posteriors, fusion) by its confidence label, on
+# the external GSE246337 with two people's betas side by side for k random CpGs (tools/reference/check_dnam_pair_scale.py
+# -> dnam_pair_scale_check.json; evaluation only): share right per label (chance 0.5) and over all answered pairs.
+METHYLATION_PAIR_CHECK = {20: {"low": 0.463, "medium": 0.624, "high": 0.755, "all": 0.627},
+                          55: {"low": 0.519, "medium": 0.642, "high": 0.831, "all": 0.666}}
+
+
+def methylation_pair_check(features_given: Any, label: Any) -> Optional[str]:
+    """One sentence: how often a methylation pair call with this confidence label was right at the nearest input size."""
+    if label not in ("low", "medium", "high") or not isinstance(features_given, (int, float)):
+        return None
+    k = min(METHYLATION_PAIR_CHECK, key=lambda x: abs(x - float(features_given)))
+    row = METHYLATION_PAIR_CHECK[k]
+    text = (f"end-to-end check at this input size (GSE246337, two people's betas side by side, {k} random CpGs): calls "
+            f"labelled {label} were right {round(row[label] * 100)}% of the time (all calls {round(row['all'] * 100)}%, chance 50%)")
+    if row[label] <= 0.55:
+        text += "; close to a coin flip, so do not let it override your own reading of the sites"
+    return text
+
+
 # The expression vote's GTEx check per direction table and input form (docs/omics-v1.md 2.3: mean of the tissues checked
 # with that table; whole profiles / top-400 lists). Below the no-skill bar (transcriptome.NO_SKILL) the vote names no
 # side: its share is shown with "close to a coin flip", so it cannot pull a host towards a side it would not pick itself.
@@ -278,14 +298,40 @@ def _methylation_on_m(lib: Library, pairs: Dict[str, Tuple[float, float]], scale
     else:
         whole = raw
     gates = [dnam_age.gate(lib, whole[i], scales[i]) for i in (0, 1)]
-    info: Dict[str, Any] = {"A": {"judged": gates[0]["scale"], "reason_zh": gates[0]["scale_reason_zh"]},
-                            "B": {"judged": gates[1]["scale"], "reason_zh": gates[1]["scale_reason_zh"]},
+    shared, shared_why, shared_name = None, "", None
+    if (not any(scales) and all(g["status"] != "failed" for g in gates)
+            and not (gates[0]["status"] == gates[1]["status"] == "ok" and gates[0]["scale"] == gates[1]["scale"])):
+        shared, shared_why = _shared_scale(lib, whole)
+        if shared not in (None, "ambiguous"):
+            on_shared = [dnam_age.gate(lib, whole[i], shared) for i in (0, 1)]
+            if any(g["status"] == "failed" for g in on_shared):
+                # on the one scale the pair can be on, a sample does not fit the age reference: no age posterior, but
+                # the direction vote (which passed the gates before) still compares the two on that one scale
+                shared_why += f"；按 {shared} 读时有一份与血液参考对不上，不给年龄后验，只比较方向"
+                shared_name, shared = shared, "ambiguous"
+            else:
+                gates = on_shared
+    info: Dict[str, Any] = {"A": {"judged": gates[0]["scale"], "reason_zh": shared_why or gates[0]["scale_reason_zh"]},
+                            "B": {"judged": gates[1]["scale"], "reason_zh": shared_why or gates[1]["scale_reason_zh"]},
                             "gate": {"A": gates[0]["status"], "B": gates[1]["status"]}}
     info["_posteriors"] = [g.get("posterior") for g in gates]
+    if shared not in (None, "ambiguous"):
+        info["_scales"] = [shared, shared]
     failed = [(side, g) for side, g in zip("AB", gates) if g["status"] == "failed"]
     if failed:
         info["failed_zh"] = "；".join(f"{side}：{g['message_zh']}" for side, g in failed)
         return None, info
+    if shared == "ambiguous":
+        # the two allow the same readings and even together cannot tell which: compare them on one reading (the
+        # direction of each CpG's difference is the same on any one monotone scale); no age posterior, which needs the scale
+        name = shared_name if shared_name else sorted(dnam_age._readings(whole[0]))[0]
+        ma, mb = (dnam_age._convert({k: v[i] for k, v in pairs.items() if k.startswith("cg")}, name) for i in (0, 1))
+        info["assumed_same_scale"] = True
+        info["assumed_scale"] = name
+        info["A"]["judged"] = info["B"]["judged"] = name
+        info["_posteriors"] = [None, None]
+        info["_no_posterior"] = True
+        return {k: (ma[k], mb[k]) for k in ma if k in mb}, info
     if all(g["status"] == "ok" for g in gates):
         ma, mb = gates[0]["m"], gates[1]["m"]
         return {k: (ma[k], mb[k]) for k in ma if k in mb}, info
@@ -314,6 +360,32 @@ def _methylation_on_m(lib: Library, pairs: Dict[str, Tuple[float, float]], scale
     return None, info
 
 
+def _shared_scale(lib: Library, whole: List[Dict[str, float]]) -> Tuple[Optional[str], str]:
+    """One scale for two samples given side by side whose numbers allow exactly the same readings (for example both
+    all within 0-1: beta or M): (scale, reason), ("ambiguous", reason) or (None, "") when the ranges differ (each is
+    then read on its own, e.g. one in percent and one in beta). Two columns of one table are one assay's numbers; read
+    one sample as beta and the other as M and every comparison between them is between scales, not ages. Judged on
+    both samples' CpGs together (the sum of each sample's misfit to the blood reference under a reading), by the
+    single-sample rule: the better reading must fit clearly better (dnam_age.judge_scale's 0.6 ratio)."""
+    from . import dnam_age
+    ra, rb = dnam_age._readings(whole[0]), dnam_age._readings(whole[1])
+    if not ra or set(ra) != set(rb):
+        return None, ""
+    if len(ra) == 1:
+        name = next(iter(ra))
+        return name, f"两份数值范围相同，只能读作 {name}"
+    dnam_age._CACHE_KNOTS[0] = dnam_age.load_meta(lib)["knots"]
+    params = dnam_age.load_params(lib, set(whole[0]) | set(whole[1]))
+    fit = {name: dnam_age._misfit(ra[name], params) + dnam_age._misfit(rb[name], params) for name in ra}
+    ranked = sorted(fit.items(), key=lambda kv: kv[1])
+    best, second = ranked[0], ranked[1]
+    if best[1] < 0.6 * second[1]:
+        return best[0], (f"两份数值范围相同（{'/'.join(sorted(ra))}），同一张表的两列按同一量纲读；两份合起来按哪种读法更贴合血液参考判断为 "
+                         f"{best[0]}（偏离合计 {best[1]:.2f} 对 {second[1]:.2f}）")
+    return "ambiguous", (f"两份数值范围相同（{'/'.join(sorted(ra))}），合起来也判断不了量纲（偏离合计 {best[1]:.2f} 对 {second[1]:.2f}）："
+                         "按同一量纲只比较方向，不给年龄后验")
+
+
 def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: Optional[str] = None,
                 tissue: Optional[str] = None, scales: Optional[List[Optional[str]]] = None,
                 full: Optional[List[Dict[str, float]]] = None) -> Dict[str, Any]:
@@ -328,6 +400,8 @@ def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: O
     if modality == "methylation":  # vote on the M scale: each sample converted from its own scale first
         pairs, scale_info = _methylation_on_m(lib, pairs, scales, full)
         posteriors = scale_info.pop("_posteriors", None)
+        no_posterior = scale_info.pop("_no_posterior", False)
+        scales = scale_info.pop("_scales", None) or scales
         if pairs is None:
             return {"method": "age-direction vote (methylation)", "status": "abstained", "scale": scale_info, **lib.stamp(),
                     "message_zh": "两份甲基化数据至少有一份过不了单份估计的同一套检查（量纲、超出量纲的数值、数值几乎相同、"
@@ -359,7 +433,10 @@ def compare_age(lib: Library, pairs: Dict[str, Tuple[float, float]], modality: O
     total = older_a + older_b
     share_a = older_a / total if total else 0.5
     top = sorted(used, key=lambda x: -abs(ref[x[0]][0]))[:8]
-    age_post = _age_posterior(lib, raw_pairs, share_a, scales, posteriors) if modality == "methylation" else None
+    age_post = None
+    if modality == "methylation":
+        age_post = ({"status": "not_computed", "message_zh": (scale_info or {}).get("A", {}).get("reason_zh") or "量纲不明，不给年龄后验"}
+                    if no_posterior else _age_posterior(lib, raw_pairs, share_a, scales, posteriors))
     p_a = None
     if age_post and age_post.get("status") == "ok":
         p_a = age_post.get("p_A_older_fused", age_post.get("p_A_older_posterior"))

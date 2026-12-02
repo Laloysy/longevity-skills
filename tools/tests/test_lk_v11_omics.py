@@ -119,5 +119,15 @@ def test_end_sites_form_cites_the_complete_array_check_and_points_to_the_rest_of
     assert "完整芯片" in msg and "2 岁" in msg and "不出数" in msg
     vals = " | ".join(f"cg{10000000 + i} Beta: {0.01 if i % 2 else 0.98}" for i in range(60))
     brief = assess.assess(LIB, {"panel_text": "Methylation profile: " + vals})["brief"]
-    assert "rest of the question" in brief and "tightness of the ends" in brief
+    assert "donor's description" in brief and "tightness of the ends" in brief
+    assert "Do not read an age from these sites" not in brief   # the null check is of the library's model, not a ban on the host's own reading
     assert "Always give one best answer" in brief      # never invites an abstention
+
+
+def test_a_short_list_of_named_genes_is_not_an_expression_profile():
+    """2026-12-02: a question about one gene that lists ~26 partner genes was read as a ranked expression profile and
+    the hook asked for a tissue. A ranked profile needs 50 or more genes, as a values profile does."""
+    partners = ("TP53, BRCA1, BRCA2, ATM, ATR, CHEK1, CHEK2, MDM2, CDKN1A, RB1, E2F1, MYC, MAX, EGFR, ERBB2, KRAS, BRAF, "
+                "PIK3CA, PTEN, AKT1, MTOR, RPTOR, TSC1, TSC2, STK11, PRKAA1")
+    text = f"A gene is described. Known interaction partners: {partners}. Does its expression rise or fall with age?"
+    assert not transcriptome.looks_like_expression(LIB, text)

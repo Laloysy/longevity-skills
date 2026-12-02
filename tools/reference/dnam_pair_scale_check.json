@@ -1,0 +1,124 @@
+{
+ "series": "GSE246337",
+ "people": 500,
+ "library": "/Users/baozhiwei/longevity-skills-wt/v13-weigh",
+ "pairs_per_k": 600,
+ "by_k": {
+  "20": {
+   "answered": 0.755,
+   "right_when_answered": 0.627,
+   "right_all_pairs": 0.473,
+   "by_confidence": {
+    "low": {
+     "share": 0.202,
+     "right": 0.463
+    },
+    "medium": {
+     "share": 0.288,
+     "right": 0.624
+    },
+    "high": {
+     "share": 0.265,
+     "right": 0.755
+    }
+   },
+   "with_posterior": {
+    "share": 0.59,
+    "right": 0.63
+   },
+   "vote_only": {
+    "share": 0.165,
+    "right": 0.616
+   },
+   "posterior_on_different_scales": 0,
+   "p_bins_calibration": {
+    "0-0.1": {
+     "n": 16,
+     "share_A_older": 0.188
+    },
+    "0.1-0.25": {
+     "n": 40,
+     "share_A_older": 0.225
+    },
+    "0.25-0.4": {
+     "n": 64,
+     "share_A_older": 0.359
+    },
+    "0.4-0.6": {
+     "n": 95,
+     "share_A_older": 0.358
+    },
+    "0.6-0.75": {
+     "n": 74,
+     "share_A_older": 0.595
+    },
+    "0.75-0.9": {
+     "n": 47,
+     "share_A_older": 0.66
+    },
+    "0.9-1": {
+     "n": 18,
+     "share_A_older": 0.944
+    }
+   }
+  },
+  "55": {
+   "answered": 0.963,
+   "right_when_answered": 0.666,
+   "right_all_pairs": 0.642,
+   "by_confidence": {
+    "low": {
+     "share": 0.267,
+     "right": 0.519
+    },
+    "medium": {
+     "share": 0.4,
+     "right": 0.642
+    },
+    "high": {
+     "share": 0.297,
+     "right": 0.831
+    }
+   },
+   "with_posterior": {
+    "share": 0.958,
+    "right": 0.668
+   },
+   "vote_only": {
+    "share": 0.005,
+    "right": 0.333
+   },
+   "posterior_on_different_scales": 0,
+   "p_bins_calibration": {
+    "0-0.1": {
+     "n": 13,
+     "share_A_older": 0.077
+    },
+    "0.1-0.25": {
+     "n": 71,
+     "share_A_older": 0.197
+    },
+    "0.25-0.4": {
+     "n": 97,
+     "share_A_older": 0.33
+    },
+    "0.4-0.6": {
+     "n": 160,
+     "share_A_older": 0.456
+    },
+    "0.6-0.75": {
+     "n": 142,
+     "share_A_older": 0.627
+    },
+    "0.75-0.9": {
+     "n": 72,
+     "share_A_older": 0.833
+    },
+    "0.9-1": {
+     "n": 20,
+     "share_A_older": 0.9
+    }
+   }
+  }
+ }
+}

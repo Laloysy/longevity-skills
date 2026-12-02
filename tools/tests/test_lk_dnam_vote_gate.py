@@ -39,3 +39,42 @@ def test_mixed_known_and_unknown_scale_pair_is_compared():
     statuses = sorted((info.get("gate") or {}).values())
     if statuses == ["ok", "scale_unknown"]:
         assert info.get("assumed_same_scale") is True
+
+
+def _model_cpgs(n):
+    import gzip
+    meta = D.load_meta(LIB)
+    out = []
+    with gzip.open(LIB.root / meta["parameters"]["file"], "rt") as fh:
+        next(fh)
+        for line in fh:
+            out.append(line.split(",", 1)[0])
+            if len(out) >= n:
+                break
+    return out
+
+
+def test_two_columns_with_the_same_range_are_read_on_one_scale():
+    """2026-12-02: two samples side by side, both all within 0-1, were each judged on their own few model CpGs; one could
+    be read as beta and the other as M, so the vote and the age posteriors compared scales, not ages. Same readings
+    allowed -> one scale (or no posterior when even both together cannot tell)."""
+    model = _model_cpgs(400)
+    for seed in range(12):
+        r = random.Random(seed)
+        keys = r.sample(model, 10) + [f"cg{91000000 + i:08d}" for i in range(40)]
+        pairs = {k: (round(r.uniform(0.03, 0.97), 3), round(r.uniform(0.03, 0.97), 3)) for k in keys}
+        got = C.compare_age(LIB, pairs, "methylation")
+        if got.get("status") != "ok":
+            continue
+        post = got.get("age_posterior") or {}
+        if post.get("status") == "ok":
+            assert post["scales"][0] == post["scales"][1], (seed, post["scales"])
+        sc = got.get("scale") or {}
+        if (sc.get("gate") or {}).get("A") == (sc.get("gate") or {}).get("B") == "ok" and not sc.get("assumed_same_scale"):
+            assert sc["A"]["judged"] == sc["B"]["judged"], (seed, sc)
+
+
+def test_shared_scale_is_none_when_ranges_differ():
+    a = {f"cg{92000000 + i:08d}": float(10 + i % 80) for i in range(40)}       # percent
+    b = {f"cg{92000000 + i:08d}": round(0.1 + (i % 80) / 100, 3) for i in range(40)}  # beta
+    assert C._shared_scale(LIB, [a, b]) == (None, "")
