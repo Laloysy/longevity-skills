@@ -173,7 +173,8 @@
    "licence": "CC BY (Zahn 2006: CC0); values derived and rounded to 5 significant digits",
    "derived_by": "tools/reference/build_tx_direction.py (HGNC symbols via tools/reference/hgnc_map.py)",
    "used_by": [
-    "compare-age"
+    "compare-age",
+    "gene-age"
    ],
    "sha256": "e85d07f8e9ffde6ccd2c589dd82ea4bd7d6c1ee72f521f2a02bb66be04f5c954"
   },
@@ -224,6 +225,49 @@
    "sha256": "f699af823e41ec3d9bc7163780b9eac3745734c85955e3d98939ce8ca16bd2cd"
   },
   {
+   "id": "gtex-tx-age-assoc",
+   "path": "data/reference/gtex_tx_age_assoc.csv.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "GTEx 各组织逐基因的年龄关联（log1p TPM 按样本中位数中心化后对年龄回归，校正性别与 Hardy 死亡情形分级；年龄斜率的 z），供“某基因随年龄升还是降”查询",
+   "source": "GTEx v10 public gene TPM by tissue and public subject phenotypes (10-year age bands, sex, DTHHRDY); every sample of a held-out donor list removed",
+   "licence": "GTEx open-access data (dbGaP-free portion; GTEx Portal terms: free use with citation)",
+   "derived_by": "tools/reference/build_gtex_age_assoc.py",
+   "used_by": [
+    "gene-age"
+   ],
+   "provenance": "same_source_different_individuals",
+   "sha256": "1e1c42b3670fe37161b16c7c6c09823e352ae340ed42e56d64f612fcf005936a"
+  },
+  {
+   "id": "gtex-tx-age-assoc-card",
+   "path": "data/reference/gtex_tx_age_assoc.json",
+   "kind": "validation",
+   "tier": "library_reference",
+   "what_zh": "上表每个组织的供体数、样本数、基因数和模型说明",
+   "source": "tools/reference/build_gtex_age_assoc.py",
+   "licence": "derived",
+   "derived_by": "tools/reference/build_gtex_age_assoc.py",
+   "used_by": [
+    "gene-age"
+   ],
+   "sha256": "1bccd51b6ba49004669fda0e67c27e13100a62b50d74f5a9d4208b8a1e8af396"
+  },
+  {
+   "id": "gene-age-validation",
+   "path": "data/reference/gene_age_validation.json",
+   "kind": "validation",
+   "tier": "library_reference",
+   "what_zh": "基因年龄方向查询的留一研究检验：每个非 GTEx 研究显著的基因（|z|≥3），用去掉该研究后的查询结果比方向，按依据和 |z| 分档的一致比例；血浆蛋白为 UKB 与 CKB 的方向一致比例",
+   "source": "tools/reference/validate_gene_age.py on gtex_tx_age_assoc.csv.gz, tx_age_effects_nongtex.csv.gz, olink_age_effects_merged.csv.gz",
+   "licence": "derived",
+   "derived_by": "tools/reference/validate_gene_age.py",
+   "used_by": [
+    "gene-age"
+   ],
+   "sha256": "15e92676e4e04cd40787fee052cd0b6ecf2a5affbd1cad676a31a89939f03a7b"
+  },
+  {
    "id": "gene-aliases",
    "path": "data/reference/gene_aliases.json.gz",
    "kind": "reference",
@@ -248,9 +292,10 @@
    "licence": "CC BY 4.0 (the three papers); NPX SDs from the organAging repository (academic / non-commercial)",
    "derived_by": "tools/reference/build_olink_refs.py",
    "used_by": [
+    "assess",
     "compare-age",
-    "protein-age",
-    "assess"
+    "gene-age",
+    "protein-age"
    ],
    "sha256": "7338759577c27803ae8f48b9251d14cc99313cc696ceb4b3c262cfe6e0a6e001"
   },

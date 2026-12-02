@@ -15,6 +15,8 @@ uses them as this library's own method.
 | `tx_age_effects_nongtex.csv.gz` | `compare-age` (transcriptomics) | Per gene x tissue x study age effects from ten non-GTEx studies (Peters 2015, Glass 2013, Li 2026, Xu 2024, Su 2015, Zahn 2006, Tumasian 2021, Rodwell 2004, Reynolds 2015, An 2025); built by `tools/reference/build_tx_direction.py` | CC BY / CC0 |
 | `tx_age_direction_nongtex.csv.gz` | `compare-age` (transcriptomics) | Stouffer merge of the above per gene x tissue; `any` = across tissues | CC BY / CC0 |
 | `gtex_tx_age_models.json.gz`, `gtex_tx_age_validation.json` | `expression-age`, `assess`, `compare-age` | Fitted by `tools/reference/fit_gtex_age.py` on GTEx v10 public TPM; all samples of the LongevityBench GTEx test donors removed (same source, different individuals) | GTEx open access |
+| `gtex_tx_age_assoc.csv.gz`, `gtex_tx_age_assoc.json` | `gene-age` | Built by `tools/reference/build_gtex_age_assoc.py`: per GTEx v10 tissue and gene, z of the age slope of log1p TPM (centred on each sample's median expressed gene) with sex and Hardy scale as covariates; same held-out donors removed as for the age models | GTEx open access |
+| `gene_age_validation.json` | `gene-age` | `tools/reference/validate_gene_age.py`: leave-one-study-out direction agreement of the lookup against each non-GTEx study's genes with abs z >= 3, by basis and abs z; plasma proteins: UKB-PPP sign against CKB-significant proteins | derived |
 | `gene_aliases.json.gz` | transcriptome parsing | HGNC previous/alias symbols and MT- spellings for the genes above | CC0 |
 | `olink_age_effects_merged.csv.gz` | `compare-age` (proteomics), `protein-age` | Inverse-variance merge of CKB (Iona 2025) and UKB-PPP (Sun 2023 ST5; Eldjarn 2023 ST14 where Sun has no row) per-protein age effects; built by `tools/reference/build_olink_refs.py` | CC BY 4.0 |
 | `olink_organage_goeminne2025.json.gz` | `protein-age`, `assess` | Published coefficients: Goeminne et al., Cell Metab 2025, OrganAge conventional and organismal 1st-generation models (fold 1) and UKB NPX SDs (Table S3) | academic / non-commercial |
@@ -38,7 +40,11 @@ source labels; the exclusion list `longevitybench_test_individuals.json` stays o
   (PAD000022; 78 people aged 18-22 or 55-65, per the paper's Methods); these files come from China Kadoorie Biobank and
   UK Biobank, whose individual data are not on PRIDE or GEO.
 - `dnam_age_direction.csv.gz` (Generation Scotland, NSPHS): summary statistics of cohorts that are not on GEO.
-- `tx_age_*_nongtex.csv.gz`: ten non-GTEx expression studies; the benchmark's transcriptomic items are GTEx only.
+- `tx_age_*_nongtex.csv.gz`: ten non-GTEx expression studies; the benchmark's transcriptomic items are GTEx only. Its gene
+  age-direction items come from OpenGenes, which cites Glass 2013 for human expression changes; Su 2015 pools public
+  muscle arrays that may include the muscle studies OpenGenes cites. Both are held out of `gene-age` in evaluation mode
+  (`held_out_rows` in `data/benchmarks.json`). `gtex_tx_age_assoc.csv.gz`: no OpenGenes human record cites GTEx or a
+  GTEx-based paper (checked by DOI, 2026-12-02).
 
 The v2 models do not use NHANES 1999-2000 or 2001-2002 for fitting, tuning or choosing features (the data loader never
 loads 1999-2000 and refuses 2001-2002 to the training scripts, which also check every training SEQN against the

@@ -1,0 +1,640 @@
+{
+ "schema": "longevity-gtex-tx-age-assoc/1",
+ "source": "GTEx v10 gene TPM and subject phenotypes (public, open access)",
+ "model": "log1p(TPM) minus the sample's median over expressed genes ~ age (10-year band midpoint) + sex + Hardy scale (categories); z = t of the age slope",
+ "expressed": "median TPM >= 1 in the tissue",
+ "excluded": "all samples of a held-out donor list (146 donors; the list is read from outside the repository)",
+ "tissues": {
+  "adipose_subcutaneous": {
+   "donors": 601,
+   "samples": 601,
+   "genes": 15039,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "adipose_visceral_omentum": {
+   "donors": 513,
+   "samples": 513,
+   "genes": 14941,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "adrenal_gland": {
+   "donors": 242,
+   "samples": 242,
+   "genes": 14232,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "artery_aorta": {
+   "donors": 387,
+   "samples": 387,
+   "genes": 15005,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "artery_coronary": {
+   "donors": 220,
+   "samples": 220,
+   "genes": 15209,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "artery_tibial": {
+   "donors": 592,
+   "samples": 592,
+   "genes": 14569,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "bladder": {
+   "samples": 54,
+   "skipped": true
+  },
+  "brain_amygdala": {
+   "donors": 149,
+   "samples": 149,
+   "genes": 14203,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "brain_anterior_cingulate_cortex_ba24": {
+   "donors": 195,
+   "samples": 195,
+   "genes": 14520,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "brain_caudate_basal_ganglia": {
+   "donors": 259,
+   "samples": 259,
+   "genes": 14537,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "brain_cerebellar_hemisphere": {
+   "donors": 235,
+   "samples": 235,
+   "genes": 15406,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "brain_cerebellum": {
+   "donors": 219,
+   "samples": 219,
+   "genes": 15782,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "brain_cortex": {
+   "donors": 227,
+   "samples": 227,
+   "genes": 14958,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "brain_frontal_cortex_ba9": {
+   "donors": 227,
+   "samples": 227,
+   "genes": 14970,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "brain_hippocampus": {
+   "donors": 216,
+   "samples": 216,
+   "genes": 14238,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "brain_hypothalamus": {
+   "donors": 221,
+   "samples": 221,
+   "genes": 15045,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "brain_nucleus_accumbens_basal_ganglia": {
+   "donors": 238,
+   "samples": 238,
+   "genes": 14757,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "brain_putamen_basal_ganglia": {
+   "donors": 212,
+   "samples": 212,
+   "genes": 13983,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "brain_spinal_cord_cervical_c-1": {
+   "donors": 178,
+   "samples": 178,
+   "genes": 14794,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "brain_substantia_nigra": {
+   "donors": 150,
+   "samples": 150,
+   "genes": 14275,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "breast_mammary_tissue": {
+   "donors": 439,
+   "samples": 439,
+   "genes": 15501,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "cells_cultured_fibroblasts": {
+   "donors": 562,
+   "samples": 562,
+   "genes": 13569,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "cells_ebv-transformed_lymphocytes": {
+   "donors": 279,
+   "samples": 279,
+   "genes": 13315,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "cervix_ectocervix": {
+   "samples": 16,
+   "skipped": true
+  },
+  "cervix_endocervix": {
+   "samples": 15,
+   "skipped": true
+  },
+  "colon_sigmoid": {
+   "donors": 352,
+   "samples": 352,
+   "genes": 15029,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "colon_transverse": {
+   "donors": 394,
+   "samples": 394,
+   "genes": 15487,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "esophagus_gastroesophageal_junction": {
+   "donors": 351,
+   "samples": 351,
+   "genes": 14845,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "esophagus_mucosa": {
+   "donors": 514,
+   "samples": 514,
+   "genes": 14679,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "esophagus_muscularis": {
+   "donors": 467,
+   "samples": 467,
+   "genes": 14719,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "fallopian_tube": {
+   "samples": 21,
+   "skipped": true
+  },
+  "heart_atrial_appendage": {
+   "donors": 396,
+   "samples": 396,
+   "genes": 13538,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "heart_left_ventricle": {
+   "donors": 379,
+   "samples": 379,
+   "genes": 12167,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "kidney_cortex": {
+   "donors": 93,
+   "samples": 93,
+   "genes": 14186,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "kidney_medulla": {
+   "samples": 10,
+   "skipped": true
+  },
+  "liver": {
+   "donors": 219,
+   "samples": 219,
+   "genes": 12666,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "lung": {
+   "donors": 505,
+   "samples": 505,
+   "genes": 16287,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "minor_salivary_gland": {
+   "donors": 162,
+   "samples": 162,
+   "genes": 15585,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "muscle_skeletal": {
+   "donors": 702,
+   "samples": 702,
+   "genes": 12055,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "nerve_tibial": {
+   "donors": 576,
+   "samples": 576,
+   "genes": 16299,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "ovary": {
+   "donors": 160,
+   "samples": 160,
+   "genes": 15711,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "pancreas": {
+   "donors": 310,
+   "samples": 310,
+   "genes": 12829,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "pituitary": {
+   "donors": 263,
+   "samples": 263,
+   "genes": 16657,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "prostate": {
+   "donors": 239,
+   "samples": 239,
+   "genes": 16377,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "skin_not_sun_exposed_suprapubic": {
+   "donors": 561,
+   "samples": 561,
+   "genes": 15326,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "skin_sun_exposed_lower_leg": {
+   "donors": 645,
+   "samples": 645,
+   "genes": 15443,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "small_intestine_terminal_ileum": {
+   "donors": 177,
+   "samples": 177,
+   "genes": 16056,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "spleen": {
+   "donors": 232,
+   "samples": 232,
+   "genes": 15922,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "stomach": {
+   "donors": 346,
+   "samples": 346,
+   "genes": 14627,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "testis": {
+   "donors": 345,
+   "samples": 345,
+   "genes": 21077,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  "thyroid": {
+   "donors": 586,
+   "samples": 586,
+   "genes": 16354,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "uterus": {
+   "donors": 129,
+   "samples": 129,
+   "genes": 15785,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "vagina": {
+   "donors": 140,
+   "samples": 140,
+   "genes": 15968,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  },
+  "whole_blood": {
+   "donors": 680,
+   "samples": 680,
+   "genes": 11280,
+   "hardy_levels": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "na"
+   ]
+  }
+ }
+}

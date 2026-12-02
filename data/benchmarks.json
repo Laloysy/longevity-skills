@@ -23,6 +23,15 @@
    "held_out_skills": {
     "principal-component-clinical-aging": "LinAge was trained on NHANES 1999-2000, i.e. on the test individuals (and its authors' printed examples are test individuals)"
    },
+   "held_out_rows": {
+    "tx-age-effects-nongtex": {
+     "sources": [
+      "glass2013_*",
+      "su2015"
+     ],
+     "why": "OpenGenes (an answer source) cites Glass 2013 (doi 10.1186/gb-2013-14-7-r75) for human age-related expression changes; Su 2015 is a compendium of public muscle microarray series (ArrayExpress E-MTAB-1788) that may include the muscle studies OpenGenes cites (Welle 2003/2004, Melov 2007). Checked 2026-12-02 against the DOIs of every human age-related-change record of the OpenGenes API (no item text read): none of the other eight studies and no GTEx-based paper is cited there."
+    }
+   },
    "library_overlap": {
     "nhanes-age-reference": "same source, different individuals and cycles: fitted on NHANES 2011-2016 (held out 2017-2018); 1999-2002 not used",
     "olink-age-direction-ckb": "none, different cohort (China Kadoorie Biobank summary statistics)",

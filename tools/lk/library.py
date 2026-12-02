@@ -175,6 +175,14 @@ class Library:
         return list(bench.get("answer_sources") or []) + [s for s in (bench.get("held_out_skills") or {})
                                                           if s not in (bench.get("answer_sources") or [])]
 
+    def held_out_rows(self, dataset: str) -> List[str]:
+        """Source tags of a reference table whose rows are held out for the benchmark being run (`held_out_rows` in
+        data/benchmarks.json: {dataset id: {"sources": [tag or tag prefix ending in *], "why": ...}}). Empty outside
+        evaluation mode."""
+        bench = self._benchmarks().get(self.evaluation or "") or {}
+        entry = (bench.get("held_out_rows") or {}).get(dataset) or {}
+        return [str(s) for s in entry.get("sources") or []]
+
     def held_out_reason(self, name: str) -> Optional[str]:
         """Why a skill is held out because it was fitted on the test individuals, or None."""
         bench = self._benchmarks().get(self.evaluation or "") or {}

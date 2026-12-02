@@ -1,0 +1,345 @@
+{
+ "schema": "longevity-gene-age-validation/1",
+ "design": "leave one study out: targets are genes a human non-GTEx study found changing with age (|z| >= 3); the lookup is rebuilt without that study; agreement = same direction",
+ "held_out_sources": [
+  "glass2013_*",
+  "su2015"
+ ],
+ "summary": {
+  "matched_tissue_agreement": 0.853,
+  "matched_tissue_pairs": 26492,
+  "across_tissue_fallback_agreement": 0.834,
+  "fallback_pairs": 26536,
+  "what": "direction agreement with a left-out human study's significant genes; 0.5 is chance"
+ },
+ "agreement_by_abs_z": {
+  "across_tissues_fallback": [
+   {
+    "abs_z": [
+     0.0,
+     2.0
+    ],
+    "agreement": 0.661,
+    "n": 8408
+   },
+   {
+    "abs_z": [
+     2.0,
+     4.0
+    ],
+    "agreement": 0.878,
+    "n": 7660
+   },
+   {
+    "abs_z": [
+     4.0,
+     8.0
+    ],
+    "agreement": 0.914,
+    "n": 8578
+   },
+   {
+    "abs_z": [
+     8.0,
+     null
+    ],
+    "agreement": 0.885,
+    "n": 2862
+   }
+  ],
+  "plasma_protein": [
+   {
+    "abs_z": [
+     0.0,
+     2.0
+    ],
+    "agreement": 0.216,
+    "n": 88
+   },
+   {
+    "abs_z": [
+     2.0,
+     4.0
+    ],
+    "agreement": 0.735,
+    "n": 83
+   },
+   {
+    "abs_z": [
+     4.0,
+     8.0
+    ],
+    "agreement": 0.866,
+    "n": 127
+   },
+   {
+    "abs_z": [
+     8.0,
+     null
+    ],
+    "agreement": 0.996,
+    "n": 1213
+   }
+  ],
+  "tissue_gtex_and_studies": [
+   {
+    "abs_z": [
+     0.0,
+     2.0
+    ],
+    "agreement": 0.692,
+    "n": 4866
+   },
+   {
+    "abs_z": [
+     2.0,
+     4.0
+    ],
+    "agreement": 0.904,
+    "n": 5113
+   },
+   {
+    "abs_z": [
+     4.0,
+     8.0
+    ],
+    "agreement": 0.964,
+    "n": 5549
+   },
+   {
+    "abs_z": [
+     8.0,
+     null
+    ],
+    "agreement": 0.977,
+    "n": 2119
+   }
+  ],
+  "tissue_gtex_only": [
+   {
+    "abs_z": [
+     0.0,
+     2.0
+    ],
+    "agreement": 0.669,
+    "n": 2317
+   },
+   {
+    "abs_z": [
+     2.0,
+     4.0
+    ],
+    "agreement": 0.885,
+    "n": 964
+   },
+   {
+    "abs_z": [
+     4.0,
+     8.0
+    ],
+    "agreement": 0.979,
+    "n": 284
+   },
+   {
+    "abs_z": [
+     8.0,
+     null
+    ],
+    "agreement": 0.75,
+    "n": 4
+   }
+  ],
+  "tissue_studies_only": [
+   {
+    "abs_z": [
+     0.0,
+     2.0
+    ],
+    "agreement": 0.727,
+    "n": 772
+   },
+   {
+    "abs_z": [
+     2.0,
+     4.0
+    ],
+    "agreement": 0.941,
+    "n": 1031
+   },
+   {
+    "abs_z": [
+     4.0,
+     8.0
+    ],
+    "agreement": 0.981,
+    "n": 1619
+   },
+   {
+    "abs_z": [
+     8.0,
+     null
+    ],
+    "agreement": 0.989,
+    "n": 882
+   }
+  ]
+ },
+ "per_study": {
+  "an2025": {
+   "tissue_words": "whole blood",
+   "targets": 293,
+   "tissue": {
+    "agreement": 0.983,
+    "n": 293
+   },
+   "fallback": {
+    "agreement": 0.976,
+    "n": 293
+   }
+  },
+  "li2026_ilo": {
+   "tissue_words": "whole blood",
+   "targets": 7182,
+   "tissue": {
+    "agreement": 0.905,
+    "n": 6996
+   },
+   "fallback": {
+    "agreement": 0.921,
+    "n": 6991
+   }
+  },
+  "li2026_llfs": {
+   "tissue_words": "whole blood",
+   "targets": 7181,
+   "tissue": {
+    "agreement": 0.883,
+    "n": 7077
+   },
+   "fallback": {
+    "agreement": 0.895,
+    "n": 7079
+   }
+  },
+  "peters2015": {
+   "tissue_words": "whole blood",
+   "targets": 4402,
+   "tissue": {
+    "agreement": 0.931,
+    "n": 4389
+   },
+   "fallback": {
+    "agreement": 0.908,
+    "n": 4387
+   }
+  },
+  "peters2015_cerebellum": {
+   "tissue_words": "cerebellum",
+   "targets": 185,
+   "tissue": {
+    "agreement": 0.859,
+    "n": 184
+   },
+   "fallback": {
+    "agreement": 0.443,
+    "n": 185
+   }
+  },
+  "peters2015_frontal_cortex": {
+   "tissue_words": "frontal cortex",
+   "targets": 289,
+   "tissue": {
+    "agreement": 0.907,
+    "n": 289
+   },
+   "fallback": {
+    "agreement": 0.491,
+    "n": 289
+   }
+  },
+  "peters2015_lcl": {
+   "tissue_words": "lymphoblastoid cells",
+   "targets": 223,
+   "tissue": {
+    "agreement": 0.736,
+    "n": 216
+   },
+   "fallback": {
+    "agreement": 0.43,
+    "n": 223
+   }
+  },
+  "reynolds2015_monocyte": {
+   "tissue_words": "monocytes",
+   "targets": 3211,
+   "tissue": {
+    "agreement": 0.663,
+    "n": 3185
+   },
+   "fallback": {
+    "agreement": 0.666,
+    "n": 3183
+   }
+  },
+  "reynolds2015_tcell": {
+   "tissue_words": "T cells",
+   "targets": 268,
+   "tissue": {
+    "agreement": 0.925,
+    "n": 268
+   },
+   "fallback": {
+    "agreement": 0.948,
+    "n": 268
+   }
+  },
+  "rodwell2004": {
+   "tissue_words": "kidney",
+   "targets": 546,
+   "tissue": {
+    "agreement": 0.764,
+    "n": 518
+   },
+   "fallback": {
+    "agreement": 0.712,
+    "n": 538
+   }
+  },
+  "xu2024_adipose": {
+   "tissue_words": "adipose",
+   "targets": 1458,
+   "tissue": {
+    "agreement": 0.66,
+    "n": 1441
+   },
+   "fallback": {
+    "agreement": 0.726,
+    "n": 1454
+   }
+  },
+  "xu2024_muscle": {
+   "tissue_words": "skeletal muscle",
+   "targets": 1581,
+   "tissue": {
+    "agreement": 0.825,
+    "n": 1560
+   },
+   "fallback": {
+    "agreement": 0.592,
+    "n": 1570
+   }
+  },
+  "zahn2006": {
+   "tissue_words": "skeletal muscle",
+   "targets": 79,
+   "tissue": {
+    "agreement": 0.776,
+    "n": 76
+   },
+   "fallback": {
+    "agreement": 0.5,
+    "n": 76
+   }
+  }
+ }
+}
