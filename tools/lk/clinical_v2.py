@@ -40,9 +40,16 @@ EXTRA_UNITS: Dict[str, Dict[str, float]] = {
     "sbp": {"mmhg": 1, "kpa": 7.50062}, "dbp": {"mmhg": 1, "kpa": 7.50062},
     "pulse": {"/min": 1, "bpm": 1, "beats/min": 1, "次/分": 1, "min-1": 1},
     "crp": {"mg/l": 1, "mg/dl": 10},
+    "vitamin_a": {"umol/l": 1, "ug/dl": 0.0349, "mcg/dl": 0.0349},
+    "vitamin_e": {"umol/l": 1, "ug/dl": 0.02322, "mcg/dl": 0.02322, "mg/dl": 23.22, "mg/l": 2.322, "ug/ml": 2.322},
+    "cadmium": {"nmol/l": 1, "ug/l": 8.897, "mcg/l": 8.897, "ng/ml": 8.897},
 }
 # extra names for features the alias table lacks
-EXTRA_NAMES = {"mean platelet volume": "mpv", "mpv": "mpv", "平均血小板体积": "mpv", "serum iron": "iron", "血清铁": "iron"}
+EXTRA_NAMES = {"mean platelet volume": "mpv", "mpv": "mpv", "平均血小板体积": "mpv", "serum iron": "iron", "血清铁": "iron",
+               "vitamin a": "vitamin_a", "retinol": "vitamin_a", "serum retinol": "vitamin_a", "维生素a": "vitamin_a", "视黄醇": "vitamin_a",
+               "vitamin e": "vitamin_e", "alpha-tocopherol": "vitamin_e", "alpha tocopherol": "vitamin_e", "α-tocopherol": "vitamin_e",
+               "维生素e": "vitamin_e", "cadmium": "cadmium", "blood cadmium": "cadmium", "whole blood cadmium": "cadmium",
+               "镉": "cadmium", "血镉": "cadmium"}
 
 # ---- structured background vocabulary (shared with advise.CONDITIONS / MEDICATIONS) -------------------------------
 CONDITION_TERMS: Dict[str, List[str]] = {
@@ -95,6 +102,10 @@ CONDITION_SYNONYMS: Dict[str, str] = {
     "肝病": "liver_disease", "肝硬化": "liver_disease", "慢性肝病": "liver_disease", "肝炎": "liver_disease", "cirrhosis": "liver_disease",
     "hepatitis": "liver_disease", "chronic liver disease": "liver_disease",
     "高血压": "hypertension", "高血压病": "hypertension", "high blood pressure": "hypertension", "htn": "hypertension",
+    "liver condition": "liver_disease", "fatty liver": "liver_disease", "脂肪肝": "liver_disease",
+    "kidney condition": "chronic_kidney_disease", "weak kidneys": "chronic_kidney_disease", "failing kidneys": "chronic_kidney_disease",
+    "weak or failing kidneys": "chronic_kidney_disease", "kidney failure": "chronic_kidney_disease", "renal insufficiency": "chronic_kidney_disease",
+    "coronary heart disease": "coronary_heart_disease", "heart disease": "coronary_heart_disease",
     # narrower states in the intervention checker's vocabulary that this model counts under a broader term
     "stroke_history": "stroke", "recent_stroke": "stroke", "unstable_angina": "angina",
     "decompensated_heart_failure": "heart_failure", "on_dialysis": "chronic_kidney_disease", "breast_cancer": "cancer_history",
@@ -138,6 +149,15 @@ MEDICATION_STEMS = [("statin", "statin"), ("pril", "ace_inhibitor"), ("sartan", 
                     ("glutide", "glp1_agonist"), ("普利", "ace_inhibitor"), ("沙坦", "arb"), ("洛尔", "beta_blocker"),
                     ("地平", "calcium_channel_blocker"), ("他汀", "statin"), ("格列净", "sglt2_inhibitor"), ("格列汀", "dpp4_inhibitor"),
                     ("鲁肽", "glp1_agonist")]
+# Common conditions that are recognised but not part of this model (they neither count as unknown words nor change any
+# input). Borderline diabetes / prediabetes is coded "no diabetes", as in training (NHANES DIQ010 = 3 counted as no).
+NOT_MODELLED_CONDITIONS = {
+    "arthritis", "osteoarthritis", "rheumatoid arthritis", "asthma", "thyroid problem", "thyroid disease", "hypothyroidism",
+    "hyperthyroidism", "anemia", "anaemia", "anemia requiring treatment", "gout", "osteoporosis", "depression", "anxiety",
+    "obesity", "overweight", "high cholesterol", "hypercholesterolemia", "hyperlipidemia", "dyslipidemia", "migraine",
+    "psoriasis", "cataract", "glaucoma", "allergies", "hay fever", "back pain", "borderline diabetes", "prediabetes",
+    "pre-diabetes", "关节炎", "哮喘", "甲状腺疾病", "甲减", "甲亢", "贫血", "痛风", "骨质疏松", "抑郁", "高血脂", "高脂血症", "血脂异常",
+    "糖尿病前期", "肥胖"}
 NEW_CONDITIONS = tuple(t for ts in CONDITION_TERMS.values() for t in ts)
 NEW_MEDICATIONS = tuple(t for ts in MEDICATION_TERMS.values() for t in ts)
 SMOKING = {"never": (0.0, 0.0), "former": (0.0, 1.0), "current": (1.0, 0.0),
@@ -368,14 +388,8 @@ def default_age_bands() -> List[Tuple[str, int, int]]:
 # band sets fixed before it ran). Includes that cycle's analyser change, which reads people older than 2003-2016 did.
 BAND_CHECK = {
     "held_out": "NHANES 2017-2018 (J), n=5227",
-    "all": {"10-year": {"accuracy": 0.485, "balanced_accuracy": 0.47, "chance": 0.167},
-            "15-year": {"accuracy": 0.555, "balanced_accuracy": 0.561, "chance": 0.2},
-            "20-year": {"accuracy": 0.713, "balanced_accuracy": 0.704, "chance": 0.333},
-            "mean_error_by_true_age": {"18-29": 12.0, "30-44": 7.8, "45-59": 2.6, "60-74": -1.7, "75+": -4.2}},
-    "21": {"10-year": {"accuracy": 0.397, "balanced_accuracy": 0.384, "chance": 0.167},
-           "15-year": {"accuracy": 0.457, "balanced_accuracy": 0.459, "chance": 0.2},
-           "20-year": {"accuracy": 0.625, "balanced_accuracy": 0.615, "chance": 0.333},
-           "mean_error_by_true_age": {"18-29": 17.7, "30-44": 9.7, "45-59": 1.2, "60-74": -6.2, "75+": -11.1}},
+    "all": {"10-year": {"accuracy": 0.494, "balanced_accuracy": 0.478, "chance": 0.167}, "15-year": {"accuracy": 0.557, "balanced_accuracy": 0.563, "chance": 0.2}, "20-year": {"accuracy": 0.718, "balanced_accuracy": 0.709, "chance": 0.333}, "mean_error_by_true_age": {"18-29": 11.1, "30-44": 7.3, "45-59": 2.4, "60-74": -1.9, "75+": -4.1}},
+    "21": {"10-year": {"accuracy": 0.393, "balanced_accuracy": 0.378, "chance": 0.167}, "15-year": {"accuracy": 0.447, "balanced_accuracy": 0.447, "chance": 0.2}, "20-year": {"accuracy": 0.616, "balanced_accuracy": 0.605, "chance": 0.333}, "mean_error_by_true_age": {"18-29": 16.9, "30-44": 9.3, "45-59": 1.2, "60-74": -6.1, "75+": -11.3}},
 }
 
 
@@ -459,9 +473,9 @@ def lab_age(lib: Library, rows: List[Dict[str, Any]], sex: Optional[str], bands:
 
 
 # P(A older) checked on held-out NHANES 2017-2018 same-sex pairs (tools/reference/check_lab_age_v2_pairs.py ->
-# lab_age_v2_pairs.json): calibrated; numbers for 21 items kept at random, concordance 0.857 with all items.
-PAIR_CHECK = {"held_out": "NHANES 2017-2018 same-sex pairs", "concordance_21_items": 0.788, "concordance_all_items": 0.857,
-              "right_by_P_21_items": {"0.5-0.6": 0.59, "0.6-0.7": 0.712, "0.7-0.8": 0.821, "0.8-0.9": 0.909, "0.9-1.0": 0.975}}
+# lab_age_v2_pairs.json): calibrated; numbers for 21 items kept at random, concordance 0.855 with all items (refit 2026-12-02).
+PAIR_CHECK = {"held_out": "NHANES 2017-2018 same-sex pairs", "concordance_21_items": 0.763, "concordance_all_items": 0.855,
+              "right_by_P_21_items": {"0.5-0.6": 0.554, "0.6-0.7": 0.692, "0.7-0.8": 0.777, "0.8-0.9": 0.897, "0.9-1.0": 0.978}}
 
 
 def p_older(dist_a: List[float], dist_b: List[float]) -> float:
@@ -665,18 +679,18 @@ def band_probs(c: List[float], bands: List[Tuple[str, float, float]]) -> Dict[st
 IF_DIES_HORIZON = 20.0   # the longest horizon the model reports (5/10/15/20 y); fixed by that, not by any benchmark
 # Checked once, evaluation only, on NHANES 2001-2002 decedents (follow-up to 18.5 y; tools/reference/check_death_bands_2001.py
 # writes death_bands_2001_2002.json next to it): the highest band of this conditional reading, bands 0-5/5-10/10-15/15+,
-# was right for 0.40 balanced accuracy (chance 0.25), the unconditional reading for 0.39.
+# was right for 0.393 balanced accuracy (chance 0.25), the unconditional reading for 0.393 (rerun 2026-12-02 on the refit model).
 IF_DIES_CHECK = {"cohort": "NHANES 2001-2002 decedents (n=1,391, evaluation only)", "bands": "0-5, 5-10, 10-15, 15+",
-                 "balanced_accuracy_of_highest_band": 0.40, "chance": 0.25,
+                 "balanced_accuracy_of_highest_band": 0.393, "chance": 0.25,
                  # tools/reference/death_bands_2001_2002.json, "if_dies_within, with history": the highest band was the open last
                  # band for 48% of decedents, whose true share was 17% (follow-up there ended by 18.5 years, before the horizon)
-                 "highest_is_last_band_share": 0.476, "true_last_band_share": 0.17, "follow_up_max_years": 18.5,
+                 "highest_is_last_band_share": 0.459, "true_last_band_share": 0.17, "follow_up_max_years": 18.5,
                  # same file, added 2026-12-02 (bins fixed before the run): age and sex alone (the same-age, same-sex
                  # average's highest band), and how often the highest band was right by its lead over the second. The lead
                  # is not shown in the hook: a host told a small lead was no better than age and sex fell back on the
                  # all-outcomes line instead of its own judgment (dev run 2026-12-02); kept here as data
-                 "age_sex_only_balanced_accuracy": 0.356, "age_sex_only_accuracy": 0.30,
-                 "right_by_lead": [(0.0, 0.10, 0.31, 0.684), (0.10, 0.20, 0.375, 0.213), (0.20, 1.01, 0.615, 0.103)]}
+                 "age_sex_only_balanced_accuracy": 0.349, "age_sex_only_accuracy": 0.295,
+                 "right_by_lead": [(0.0, 0.10, 0.309, 0.687), (0.10, 0.20, 0.359, 0.212), (0.20, 1.01, 0.617, 0.101)]}
 
 
 def if_dies_within(c: List[float], bands: List[Tuple[str, float, float]], horizon: float = IF_DIES_HORIZON) -> Dict[str, Any]:
@@ -734,13 +748,43 @@ def _fold_term(text: Any) -> str:
 
 _COND_INDEX = {_fold_term(t): t for t in NEW_CONDITIONS}
 _COND_INDEX.update({_fold_term(k): v for k, v in CONDITION_SYNONYMS.items()})
+_NOT_MODELLED_INDEX = {_fold_term(t) for t in NOT_MODELLED_CONDITIONS}
 _MED_INDEX = {_fold_term(t): t for t in NEW_MEDICATIONS}
 _MED_INDEX.update({_fold_term(k): v for k, v in MEDICATION_SYNONYMS.items()})
 
 
+DRUG_FILE = Path("data") / "reference" / "drug_classes.json.gz"
+
+
+def drug_names(lib: Optional[Library]) -> Dict[str, List[str]]:
+    """Generic medicine name (folded) -> survival-v2 medicine classes, from the NHANES drug file the model was fitted
+    with (an empty list: a recognised medicine with no modelled class). Empty when the library has no such file."""
+    if lib is None or not (lib.root / DRUG_FILE).is_file():
+        return {}
+    key = ("drugs", str(lib.root))
+    if key not in _CACHE:
+        _CACHE[key] = {_fold_term(k): v for k, v in _load(lib, DRUG_FILE)["names"].items()}
+    return _CACHE[key]
+
+
+def drug_classes(text: Any, drugs: Dict[str, List[str]]) -> Optional[set]:
+    """Model medicine terms of a medicine as written ("A; B" or "A/B" for a combined product), by the NHANES drug file
+    (whole name first, then each ingredient); None when no part is in the file."""
+    key = _fold_term(re.sub(r"\s*[(（][^()（）]*[)）]", "", str(text)))
+    if not drugs or not key:
+        return None
+    if key in drugs:
+        return set(drugs[key])
+    parts = [p.strip() for p in re.split(r"\s*[;/+；]\s*|\s+and\s+", key) if p.strip()]
+    found = [drugs.get(p) for p in parts]
+    if len(parts) < 2 or any(f is None for f in found):
+        return None
+    return {t for f in found for t in f}
+
+
 def canonical_term(text: Any, kind: str) -> Optional[str]:
     """A condition or medicine as written -> the listed term, or None when it is not recognised."""
-    key = _fold_term(text)
+    key = _fold_term(re.sub(r"\s*[(（][^()（）]*[)）]", "", str(text)))   # "diabetes (on tablets)": the bracket is a remark
     if not key:
         return None
     index = _COND_INDEX if kind == "condition" else _MED_INDEX
@@ -783,7 +827,7 @@ def _list_state(words: List[str]) -> Tuple[List[str], bool]:
     return [w for w in rest if not aliases.is_none_word(w)], any(aliases.is_none_word(w) for w in rest)
 
 
-def _map_terms(words: List[str], kind: str) -> Tuple[Dict[str, set], List[str], List[str]]:
+def _map_terms(words: List[str], kind: str, drugs: Optional[Dict[str, List[str]]] = None) -> Tuple[Dict[str, set], List[str], List[str]]:
     """Words of a history or medicine list -> ({word: listed terms}, unrecognised words, words recognised but not part
     of this model). "none" / "无" / "没有" mean the list is empty. A word the intervention checker knows (advise's
     vocabulary, e.g. gout) but this model does not use is not an unknown word: it does not make the whole list unknown."""
@@ -799,6 +843,17 @@ def _map_terms(words: List[str], kind: str) -> Tuple[Dict[str, set], List[str], 
         if t is not None:
             mapped[w] = {t}
             continue
+        if kind == "condition" and _fold_term(re.sub(r"\s*[(（][^()（）]*[)）]", "", w)) in _NOT_MODELLED_INDEX:
+            other.append(w)
+            continue
+        if kind == "medication":
+            got = drug_classes(w, drugs or {})
+            if got is not None:
+                if got & listed:
+                    mapped[w] = got & listed
+                else:
+                    other.append(w)
+                continue
         read = advise.read_terms("conditions" if kind == "condition" else "medications", [w])
         terms = set(read["present"]) & listed
         if terms:
@@ -811,7 +866,8 @@ def _map_terms(words: List[str], kind: str) -> Tuple[Dict[str, set], List[str], 
 
 
 def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any],
-                    assumptions: Optional[List[str]] = None) -> Tuple[Dict[str, float], Dict[str, str], List[str], List[Dict[str, str]]]:
+                    assumptions: Optional[List[str]] = None, drugs: Optional[Dict[str, List[str]]] = None
+                    ) -> Tuple[Dict[str, float], Dict[str, str], List[str], List[Dict[str, str]]]:
     """Structured background -> (model values, how each was set, not modelled terms, problems). `assumptions`, when
     given, receives one plain sentence per assumption made about what was not written (others counted as absent, or a
     list treated as unknown)."""
@@ -829,9 +885,11 @@ def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any],
         mapped, unread, known_other = _map_terms(words, "condition")
         if known_other:
             nm += [f"condition {c} (recognised; not part of this model)" for c in known_other]
-        if not unread and not mapped and not said_none:
+        text_list = "conditions" in ((spec.get("_from_text") or []))
+        if not unread and not mapped and not said_none and not (text_list and known_other):
             # an empty list, "N/A", or only conditions this model does not use (gout): nothing says the modelled
-            # conditions are absent, so they stay unknown (imputed), not "no"
+            # conditions are absent, so they stay unknown (imputed), not "no". A person's own history statement read
+            # from the text ("history of arthritis") is the whole list as written, so there the others count as absent
             why = (f"only conditions this model does not use were given ({', '.join(known_other)})" if known_other
                    else "the list was empty or said not known (N/A)")
             how["conditions"] = (f"{why}; the modelled conditions are treated as unknown (imputed from the other inputs), "
@@ -839,12 +897,19 @@ def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any],
             assumptions.append(f"病史：{'只列了本模型不用的病（' + '、'.join(known_other) + '）' if known_other else '为空或写的是“不详/N/A”'}，"
                                "模型里的病按“未知”推算，没有当作“没有”。")
         elif unread:
-            # one unreadable term makes "everything not listed is absent" unsafe: all conditions stay unknown (imputed)
+            # one unreadable term makes "everything not listed is absent" unsafe: the conditions recognised in the list
+            # count as present, every other condition stays unknown (imputed), none is taken as absent
             nm += [f"condition {c} (not recognised)" for c in unread]
-            how["conditions"] = (f"not recognised: {', '.join(unread)}; all conditions treated as unknown (imputed from the "
-                                 f"other inputs), not as absent. Use the listed terms: {', '.join(NEW_CONDITIONS)}")
+            for term, names in CONDITION_TERMS.items():
+                hit = sorted(c for c, ts in mapped.items() if ts & set(names))
+                if hit and term not in unknown_c:
+                    bg[term] = 1.0
+                    how[term] = f"given ({', '.join(hit)})"
+            how["conditions"] = (f"not recognised: {', '.join(unread)}; the conditions recognised count as present, all others "
+                                 f"are treated as unknown (imputed from the other inputs), not as absent. Use the listed terms: "
+                                 f"{', '.join(NEW_CONDITIONS)}")
             problems.append({"key": "conditions", "kind": "term_not_recognised",
-                             "message_zh": f"病史里有不认识的词（{'、'.join(unread)}），全部病史按“未知”处理，没有当作“没有”。"})
+                             "message_zh": f"病史里有不认识的词（{'、'.join(unread)}）：认出的病按“有”计，其余病史按“未知”处理，没有当作“没有”。"})
         else:
             for term, names in CONDITION_TERMS.items():
                 if term in unknown_c or any(n in unknown_c for n in names):
@@ -860,10 +925,11 @@ def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any],
     meds = _as_list(spec.get("medications"))
     if meds is not None:
         words, said_none = _list_state(meds)
-        mapped, unread, known_other = _map_terms(words, "medication")
+        mapped, unread, known_other = _map_terms(words, "medication", drugs)
         if known_other:
             nm += [f"medication {m} (recognised; not part of this model)" for m in known_other]
-        if not unread and not mapped and not said_none:
+        text_list = "medications" in ((spec.get("_from_text") or []))
+        if not unread and not mapped and not said_none and not (text_list and known_other):
             why = (f"only medicines this model does not use were given ({', '.join(known_other)})" if known_other
                    else "the list was empty or said not known (N/A)")
             how["medications"] = (f"{why}; the modelled medicine classes are treated as unknown (imputed), not as not taken. "
@@ -872,10 +938,16 @@ def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any],
                                "模型里的药物类别按“未知”推算，没有当作“没用”。")
         elif unread:
             nm += [f"medication {m} (not recognised)" for m in unread]
-            how["medications"] = (f"not recognised: {', '.join(unread)}; all medicine classes treated as unknown (imputed), "
-                                  f"not as not taken. Use the listed terms: {', '.join(NEW_MEDICATIONS)}")
+            for term, names in MEDICATION_TERMS.items():
+                hit = sorted(m for m, ts in mapped.items() if ts & set(names))
+                if hit:
+                    bg[term] = 1.0
+                    how[term] = f"given ({', '.join(hit)})"
+            how["medications"] = (f"not recognised: {', '.join(unread)}; the medicine classes recognised count as taken, all "
+                                  f"others are treated as unknown (imputed), not as not taken. Use the listed terms: "
+                                  f"{', '.join(NEW_MEDICATIONS)}")
             problems.append({"key": "medications", "kind": "term_not_recognised",
-                             "message_zh": f"用药里有不认识的词（{'、'.join(unread)}），全部用药按“未知”处理，没有当作“没用”。"})
+                             "message_zh": f"用药里有不认识的词（{'、'.join(unread)}）：认出的药物类别按“在用”计，其余按“未知”处理，没有当作“没用”。"})
         else:
             for term, names in MEDICATION_TERMS.items():
                 hit = sorted(m for m, ts in mapped.items() if ts & set(names))
@@ -889,6 +961,10 @@ def background_from(spec: Optional[Dict[str, Any]], model: Dict[str, Any],
             if said_none and not mapped and not known_other and spec.get("rx_count") is None:
                 bg["rx_count"] = 0.0
                 how["rx_count"] = "no prescription medicines given: 0"
+    if (spec.get("rx_count") is not None and "rx_count" in (spec.get("_from_text") or []) and meds is not None
+            and _list_state(meds)[0] and not any(canonical_term(w, "medication") or drug_classes(w, drugs or {}) is not None
+                                                 for w in _list_state(meds)[0])):
+        spec = {**spec, "rx_count": None}   # a count of entries none of which reads as a medicine is not a medicine count
     if spec.get("rx_count") is not None:
         try:
             bg["rx_count"] = max(0.0, float(spec["rx_count"]))
@@ -949,7 +1025,16 @@ def survival(lib: Library, rows: List[Dict[str, Any]], age: Any, sex: Optional[s
                 "reason_zh": f"{len(extreme)} 项数值超出人群或训练范围（{'、'.join(extreme)}），多于可用的 {len(values)} 项："
                              "这样的数值多半提示急症或录入错误，模型没有依据，不给存活概率。请先核对这些数值。"}
     assumptions: List[str] = []
-    bg, how, nm, bproblems = background_from(background, model, assumptions)
+    bg, how, nm, bproblems = background_from(background, model, assumptions, drugs=drug_names(lib))
+    from_text = set((background or {}).get("_from_text") or [])
+    if from_text:
+        src = {"conditions": set(CONDITION_TERMS) | {"conditions"}, "medications": set(MEDICATION_TERMS) | {"medications"},
+               "rx_count": {"rx_count"}, "education": {"education"}, "smoking": {"smoking_current", "smoking_former"},
+               "self_rated_health": {"self_rated_health"}, "activity_limited": {"activity_limited"}}
+        for part in from_text:
+            for k in src.get(part, ()):
+                if k in how:
+                    how[k] += " [read from the text]"
     try:
         sb = parse_survival_bands(bands)
     except LKError:
@@ -1026,10 +1111,8 @@ def _pop_mean_lp(model: Dict[str, Any], sex: str, age: float) -> float:
 # age pairs. How often the person the engine favours (P(survives longer from now)) really outlived the other.
 SURVIVAL_PAIR_CHECK = {"held_out": "NHANES 2005-2006 (held out of fitting), 4,000 random adult pairs whose order is known",
                        "age_sex_only_concordance": 0.87,
-                       "with history": {"concordance": 0.899, "right_by_P": {"0.5-0.6": 0.495, "0.6-0.7": 0.634, "0.7-0.8": 0.694,
-                                                                             "0.8-0.9": 0.829, "0.9-1.0": 0.976}},
-                       "without history": {"concordance": 0.894, "right_by_P": {"0.5-0.6": 0.529, "0.6-0.7": 0.624, "0.7-0.8": 0.739,
-                                                                                "0.8-0.9": 0.819, "0.9-1.0": 0.973}}}
+                       "with history": {"concordance": 0.899, "right_by_P": {"0.5-0.6": 0.48, "0.6-0.7": 0.586, "0.7-0.8": 0.72, "0.8-0.9": 0.837, "0.9-1.0": 0.975}},
+                       "without history": {"concordance": 0.896, "right_by_P": {"0.5-0.6": 0.492, "0.6-0.7": 0.621, "0.7-0.8": 0.742, "0.8-0.9": 0.836, "0.9-1.0": 0.973}}}
 
 
 def p_outlives(ca: List[float], cb: List[float], shift: float = 0.0) -> float:

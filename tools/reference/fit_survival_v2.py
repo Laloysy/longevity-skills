@@ -60,6 +60,7 @@ LABS = {  # feature -> transform
     "hemoglobin": "none", "hematocrit": "none", "mcv": "none", "mch": "none", "mchc": "none", "rdw": "log", "platelets": "log",
     "mpv": "none", "hba1c": "log", "crp": "log", "vitamin_b12": "log", "bmi": "log", "height": "none", "weight": "log",
     "waist": "none", "sbp": "none", "dbp": "none", "pulse": "none",
+    "vitamin_a": "none", "vitamin_e": "log", "cadmium": "log",   # added 2026-12-02 (vitamins 2003-2006, cadmium 2003-2018)
 }
 QUAD = ["bmi", "sbp", "dbp", "pulse", "glucose", "wbc", "platelets", "hemoglobin", "potassium", "sodium", "albumin", "creatinine",
         "total_cholesterol", "alt", "calcium", "bicarbonate", "weight", "waist"]

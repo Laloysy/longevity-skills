@@ -72,7 +72,7 @@ def test_pair_wording_flags_when_time_from_now_and_age_at_death_disagree():
 
 def test_no_background_is_said_plainly():
     b = assess.assess(LIB, {"panel_text": _pair(60, HEALTHY, 62, SICK)})["brief"]
-    assert "does not read them from free text" in b
+    assert "found no history, medicines, schooling or smoking it could read in the text" in b
 
 
 def test_lymphocyte_percent_below_five_is_kept_only_when_the_unit_is_written():
@@ -95,7 +95,7 @@ def test_pair_gives_its_held_out_record_at_this_p():
     rb = clinical_v2.SURVIVAL_PAIR_CHECK["with history"]["right_by_P"]
     assert list(rb) == ["0.5-0.6", "0.6-0.7", "0.7-0.8", "0.8-0.9", "0.9-1.0"]
     assert assess._survival_check_text({**clinical_v2.SURVIVAL_PAIR_CHECK["with history"], "held_out": "x", "setting": "with history",
-                                        "age_sex_only_concordance": 0.87}, 0.55).endswith("at P 0.5-0.6, as here, in 50%")
+                                        "age_sex_only_concordance": 0.87}, 0.55).endswith("at P 0.5-0.6, as here, in 48%")
 
 
 def test_answer_rule_asks_for_the_answer_first_and_the_same_answer_last():

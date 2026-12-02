@@ -33,7 +33,7 @@ def test_published_methods_the_panel_completes_are_run():
     assert pheno["tier"] == "published" and pheno["status"] == "ok" and pheno["paper"]["year"] == 2018
     assert abs(pheno["readouts"]["phenoage"]["value"] - 49.22) < 0.01 and "ckd-epi-2021-egfr" in got
     assert person["reference_estimate"] is None, "age is given, so the reference age estimate is not added"
-    assert "Vitamin E" in person["unmatched"]
+    assert "Vitamin E" not in person["unmatched"], "vitamin E is a survival v2 input since v1.5"
     assert "phenoage 49.22" in out["brief"] and "published method, Aging 2018" in out["brief"]
 
 

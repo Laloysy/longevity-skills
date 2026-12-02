@@ -128,8 +128,9 @@ def test_survival_refuses_without_age_or_sex_and_keeps_unknown_terms():
     r = cv.survival(LIB, OLD, 60, "male", {"conditions": ["zz unheard disease", "stroke"], "medications": ["zz unheard pill"]})
     assert "condition zz unheard disease (not recognised)" in r["not_modelled"]
     assert "medication zz unheard pill (not recognised)" in r["not_modelled"]
-    # one unreadable term: the whole list is unknown (imputed), never "absent"
-    assert "stroke" not in r["background_used"] and "not recognised" in r["background_used"]["conditions"]
+    # one unreadable term: what was recognised counts as present, every other term stays unknown (imputed), never "absent"
+    assert r["background_used"]["stroke"].startswith("given") and "not recognised" in r["background_used"]["conditions"]
+    assert "diabetes" not in r["background_used"] and "rx_statin" not in r["background_used"]
     assert any(p.get("kind") == "term_not_recognised" for p in r["problems"])
     r = cv.survival(LIB, OLD, 60, "male", {"conditions": ["脑卒中", "2型糖尿病"], "medications": ["二甲双胍", "atorvastatin"]})
     assert r["background_used"]["stroke"].startswith("given") and r["background_used"]["diabetes"].startswith("given")
@@ -238,7 +239,7 @@ def test_brief_survival_gives_both_readings_and_says_which_is_which():
     b = assess.assess(LIB, {"panel_text": text})["brief"]
     assert "years until death, all outcomes" in b and "if death comes within 20 y" in b
     assert "how long someone who died survived" in b and "how long someone will live from now" in b
-    assert "0.4 balanced accuracy" in b   # the weak-signal check is stated, not hidden
+    assert "0.393 balanced accuracy" in b   # the weak-signal check is stated, not hidden
 
 
 def test_brief_lab_age_single_person_gives_bins_check_and_unseen_items():
