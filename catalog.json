@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.49.0",
   "counts": {
-    "skills": 258,
+    "skills": 259,
     "tiers": {
-      "A": 94,
+      "A": 95,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -36648,6 +36648,260 @@
         "title_zh": "感染后的旁分泌衰老",
         "journal": "Nature Aging",
         "year": 2022
+      }
+    },
+    {
+      "name": "phenoage-eight-component",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "临床年龄与可穿戴"
+      ],
+      "blurb_zh": "八项常规血检与实足年龄计算不含 CRP 的重拟合表型年龄。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Computes the eight-component PhenoAge refit without CRP from eight routine blood measurements and chronological age, using Simhal et al. medRxiv 2026 Supplementary Table S2. Use for requests about the eight-test PhenoAge method, no-CRP refitted phenotypic age, or interpretation of this blood clock in cancer. Reports a Chinese personal readout and optional user-specified target scenarios, with explicit limits on disease-burden and aging interpretation.",
+      "intents": [
+        "biological_age",
+        "lab_meaning"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--biomarkers",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "albumin_g_l",
+          "label_zh": "白蛋白",
+          "aliases": [
+            "albumin_gl",
+            "albumin",
+            "ALB",
+            "血清白蛋白",
+            "白蛋白(ALB)"
+          ],
+          "unit": "g/L",
+          "accept": {
+            "g/dL": 10
+          },
+          "range": [
+            5,
+            65
+          ],
+          "required": true,
+          "from": "measurements",
+          "unit_required": true
+        },
+        {
+          "key": "creatinine_umol_l",
+          "label_zh": "肌酐",
+          "aliases": [
+            "creatinine_umol",
+            "creatinine",
+            "CREA",
+            "Cr",
+            "Scr",
+            "血肌酐",
+            "肌酐(CREA)"
+          ],
+          "unit": "umol/L",
+          "accept": {
+            "mg/dL": 88.4
+          },
+          "molar_mass": 113.12,
+          "range": [
+            5,
+            2500
+          ],
+          "required": true,
+          "from": "measurements",
+          "unit_required": true
+        },
+        {
+          "key": "glucose_mmol_l",
+          "label_zh": "血糖",
+          "aliases": [
+            "glucose",
+            "GLU",
+            "FPG",
+            "葡萄糖",
+            "空腹血糖",
+            "空腹葡萄糖",
+            "fasting glucose",
+            "空腹血葡萄糖",
+            "FBG"
+          ],
+          "unit": "mmol/L",
+          "accept": {
+            "mg/dL": 0.0555
+          },
+          "molar_mass": 180.16,
+          "range": [
+            0.5,
+            60
+          ],
+          "required": true,
+          "from": "measurements",
+          "unit_required": true
+        },
+        {
+          "key": "lymphocyte_pct",
+          "label_zh": "淋巴细胞百分比",
+          "aliases": [
+            "lymph%",
+            "lymphocyte %",
+            "LYM%",
+            "LY%",
+            "淋巴细胞%",
+            "淋巴细胞比率",
+            "Lymphocyte percentage"
+          ],
+          "unit": "%",
+          "range": [
+            0,
+            100
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "这里要淋巴细胞百分比（%），不是淋巴细胞绝对计数（×10⁹/L）。",
+          "unit_required": true
+        },
+        {
+          "key": "mcv_fl",
+          "label_zh": "平均红细胞体积",
+          "aliases": [
+            "mcv",
+            "MCV(平均红细胞体积)",
+            "30428-7",
+            "Mean corpuscular volume"
+          ],
+          "unit": "fL",
+          "range": [
+            40,
+            160
+          ],
+          "required": true,
+          "from": "measurements"
+        },
+        {
+          "key": "rdw_pct",
+          "label_zh": "红细胞分布宽度",
+          "aliases": [
+            "rdw",
+            "RDW-CV",
+            "红细胞分布宽度-CV",
+            "红细胞体积分布宽度",
+            "红细胞体积分布宽度-CV",
+            "红细胞分布宽度-变异系数",
+            "30385-9",
+            "Red cell distribution width"
+          ],
+          "unit": "%",
+          "range": [
+            5,
+            40
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "化验单上常同时有 RDW-CV（%）和 RDW-SD（fL），这里要 RDW-CV。",
+          "unit_required": true
+        },
+        {
+          "key": "alp_u_l",
+          "label_zh": "碱性磷酸酶",
+          "aliases": [
+            "alp",
+            "AKP",
+            "alkaline phosphatase"
+          ],
+          "unit": "U/L",
+          "accept": {
+            "ukat/L": 60
+          },
+          "range": [
+            5,
+            5000
+          ],
+          "required": true,
+          "from": "measurements"
+        },
+        {
+          "key": "wbc_10e3_ul",
+          "label_zh": "白细胞",
+          "aliases": [
+            "wbc",
+            "白细胞计数",
+            "白细胞数",
+            "leukocytes",
+            "White blood cell count"
+          ],
+          "unit": "10^3/uL",
+          "accept": {
+            "10^9/L": 1
+          },
+          "range": [
+            0.1,
+            200
+          ],
+          "required": true,
+          "from": "measurements"
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "unit": "a",
+          "range": [
+            18,
+            110
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "from": "profile",
+          "flag": "--sex",
+          "required": false,
+          "note_zh": "仅供个人助手传入上下文，不进入八项版公式。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "phenoage",
+          "label_zh": "八项版表型年龄",
+          "unit": "a"
+        },
+        {
+          "key": "phenoage_advance",
+          "label_zh": "八项版表型年龄减实足年龄",
+          "unit": "a"
+        }
+      ],
+      "paper": {
+        "doi": "10.64898/2026.10.15.26365671",
+        "title": "Blood-based PhenoAge may reflect disease burden rather than biological aging in cancer",
+        "title_zh": "癌症患者的血液表型年龄可能反映疾病负担而非生物衰老",
+        "journal": "medRxiv",
+        "year": 2026
       }
     },
     {

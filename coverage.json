@@ -3941,7 +3941,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 13,
+          "papers": 14,
           "skills": [
             "accelerated-biological-aging-risk",
             "blood-epigenetic-intrinsic-capacity",
@@ -3951,6 +3951,7 @@
             "epigenetic-frailty-risk-score",
             "methylation-variability-aging-score",
             "omniage-mitotic-clonal-hematopoiesis",
+            "phenoage-eight-component",
             "principal-component-clinical-aging",
             "pyaging",
             "sasp-senescence-score",
@@ -3958,7 +3959,7 @@
             "time-seq-dna-methylation",
             "wearable-circadian-aging-biomarker"
           ],
-          "latest": "2026-11-25",
+          "latest": "2026-12-02",
           "reference": 22,
           "covered": 10,
           "missing": [
@@ -4913,7 +4914,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 10,
+          "papers": 11,
           "skills": [
             "alcohol-burden-of-proof",
             "calvarial-bone-marrow-adiposity",
@@ -4924,9 +4925,10 @@
             "nonoccupational-activity-risk",
             "nut-intake-risk-lookup",
             "omniage-mitotic-clonal-hematopoiesis",
+            "phenoage-eight-component",
             "share-intrinsic-capacity-domains"
           ],
-          "latest": "2026-11-30",
+          "latest": "2026-12-02",
           "reference": 7,
           "covered": 1,
           "missing": [
