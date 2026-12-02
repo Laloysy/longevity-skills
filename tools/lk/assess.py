@@ -276,6 +276,20 @@ def validate(payload: Any) -> Dict[str, Any]:
     return p
 
 
+def _merged_background(person: Dict[str, Any], facts: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Background the caller gave, filled in per part (history, medicines, number of medicines, schooling, smoking) from
+    what the person's own text states; the caller's parts win. Parts taken from the text are listed in `_from_text`."""
+    given = dict(facts.get("background") or {})
+    text_bg = person.get("background_text") or {}
+    if not text_bg:
+        return given or None
+    taken = [k for k in text_bg if given.get(k) is None and not (k == "rx_count" and given.get("medications") is not None)]
+    merged = {**given, **{k: text_bg[k] for k in taken}}
+    if taken:
+        merged["_from_text"] = taken
+    return merged
+
+
 def _facts_for(payload: Dict[str, Any], label: Optional[str], single: bool) -> Dict[str, Any]:
     """Age, sex and structured background the caller gave for one person (by label, compared without regard to case,
     or for the only person)."""
@@ -562,7 +576,7 @@ def assess(lib: Library, payload: Dict[str, Any], budget_seconds: float = 30.0) 
         elif person.get("age") is None and rows:
             lab_v2 = _lab_age_v2(lib, person, rows, payload.get("bands"))
         elif person.get("age") is not None:
-            surv_v2 = _survival_v2(lib, person, rows, facts.get("background"), payload.get("bands"))
+            surv_v2 = _survival_v2(lib, person, rows, _merged_background(person, facts), payload.get("bands"))
         v2_raw.append({"lab": lab_v2, "surv": surv_v2, "person": person, "rows": rows})
         ref = None
         v2_ok = lab_v2 is not None and lab_v2.get("status") == "ok"
@@ -827,9 +841,18 @@ def _brief_v2(p: Dict[str, Any], needs: List[str], single: bool = True) -> List[
             lines.append(f"    the bands cover {_pct(o['bands_total_probability'])} of the survival distribution; the rest lies outside them")
         used = sv.get("background_used") or {}
         if not used:
-            needs.append(f"{who}: survival v2 did not use any history, medicines or smoking (it does not read them from free "
-                         "text; it took the average for the same age, sex and labs); if the prompt states them, call assess with "
+            needs.append(f"{who}: survival v2 found no history, medicines, schooling or smoking it could read in the text (it "
+                         "took the average for the same age, sex and labs); if the prompt states them, call assess with "
                          "background {conditions, medications, smoking, self_rated_health, activity_limited}")
+        from_text = sorted(k for k, v in used.items() if "[read from the text]" in str(v))
+        if from_text:
+            yes = [k for k in from_text if str(used[k]).startswith("given (") and k != "rx_count"]
+            lines.append("    read from the text and used: " + (", ".join(yes) if yes else "no modelled condition or medicine class")
+                         + ("; number of medicines listed" if "rx_count" in from_text else "")
+                         + "; every other modelled condition and medicine class "
+                         + ("as written (absent when the list names it not)" if any("taken as" in str(used[k]) for k in from_text)
+                            else "unknown (imputed)")
+                         + ". No further call is needed for these.")
         for k in ("conditions", "medications"):
             if k in used:
                 lines.append(f"    {k}: {used[k]}")

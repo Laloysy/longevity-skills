@@ -43,6 +43,7 @@ GROUPS = {   # blocks a real report often lacks as a whole
     "body": ["bmi", "height", "weight", "waist"],
     "bp": ["sbp", "dbp", "pulse"],
     "extra": ["iron", "vitamin_b12", "crp", "hba1c", "uric_acid"],
+    "micronutrients_metals": ["vitamin_a", "vitamin_e", "cadmium"],   # measured in only some cycles (2003-2006; cadmium 2003-2018)
 }
 SEED = 20261130
 

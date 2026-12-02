@@ -23,6 +23,11 @@ Unit harmonisation (all to the units of the 2005+ BIOPRO SI columns, see FEATURE
   * blood pressure: mean of the available readings 1-4 (diastolic 0 treated as missing).
   * age is top-coded at 85 in 2001-2006 and at 80 from 2007; every cycle is top-coded at 80 here.
   * serum glucose and triglycerides are the biochemistry-panel values (not fasting-subsample values).
+  * vitamin A (retinol) and vitamin E (alpha-tocopherol), serum, umol/L: 2003-2004 L45VIT_C and 2005-2006 VITAEC_D only
+    (SI columns; 2003-2004 vitamin E from LBXATC x 0.02322). Missing in every other cycle (the models treat it as not
+    measured). Whole-blood cadmium, nmol/L (LBXBCD ug/L x 8.897): L06BMT_C 2003-2004, PBCD_D..PBCD_J (from 2011 a
+    subsample). Added 2026-12-02 because inputs the engine received named them while no model used them; no
+    threshold or setting was chosen by a benchmark score.
 Cystatin C was measured only in 1999-2002 surplus sera, so it cannot be learned from 2003-2018 and is not a feature.
 Ferritin is measured mainly in women 12-49 (its presence would itself reveal age), so it is not a feature.
 """
@@ -62,6 +67,9 @@ TABLES: Dict[str, Dict[str, Optional[str]]] = {
     "KIQ": {"B": "KIQ_U_B", "C": "KIQ_U_C", "D": "KIQ_U_D", "E": "KIQ_U_E", "F": "KIQ_U_F", "G": "KIQ_U_G", "H": "KIQ_U_H", "I": "KIQ_U_I", "J": "KIQ_U_J"},
     "BPQ": {c: f"BPQ_{c}" for c in YEAR},
     "RXQ": {c: f"RXQ_RX_{c}" for c in YEAR},
+    # added 2026-12-02: serum vitamin A and E (2003-2006 only) and whole-blood cadmium (2003-2018)
+    "VIT": {"C": "L45VIT_C", "D": "VITAEC_D"},
+    "PBCD": {"C": "L06BMT_C", **{c: f"PBCD_{c}" for c in "DEFGHIJ"}},
 }
 MORT = "NHANES_{a}_{b}_MORT_2019_PUBLIC.dat"
 
@@ -171,6 +179,7 @@ FEATURES = {
     "mch": "pg", "mchc": "g/dL", "rdw": "%", "platelets": "10^9/L", "mpv": "fL", "hba1c": "%", "crp": "mg/L",
     "vitamin_b12": "pmol/L", "bmi": "kg/m^2", "height": "cm", "weight": "kg", "waist": "cm", "sbp": "mmHg", "dbp": "mmHg",
     "pulse": "/min",
+    "vitamin_a": "umol/L", "vitamin_e": "umol/L", "cadmium": "nmol/L",
 }
 
 
@@ -238,6 +247,19 @@ def load(cycles: List[str], allow_test: bool = False) -> pd.DataFrame:
             df = df.merge(pd.DataFrame({"SEQN": b12.SEQN, "vitamin_b12": v}), on="SEQN", how="left")
         else:
             df["vitamin_b12"] = np.nan
+        vit = _read(TABLES["VIT"].get(c), ["LBDVIASI", "LBDVIESI", "LBXVIA", "LBXVIE", "LBXATC"])
+        if vit is not None:
+            # SI columns; 2003-2004 names alpha-tocopherol LBXATC (ug/dL; x0.02322 -> umol/L) where LBDVIESI is absent
+            va = vit["LBDVIASI"] if "LBDVIASI" in vit else vit.get("LBXVIA", pd.Series(np.nan, index=vit.index)) * 0.0349
+            ve = vit["LBDVIESI"] if "LBDVIESI" in vit else _first(vit, ["LBXVIE", "LBXATC"]) * 0.02322
+            df = df.merge(pd.DataFrame({"SEQN": vit.SEQN, "vitamin_a": va, "vitamin_e": ve}), on="SEQN", how="left")
+        else:
+            df[["vitamin_a", "vitamin_e"]] = np.nan
+        cd = _read(TABLES["PBCD"].get(c), ["LBXBCD"])
+        if cd is not None:
+            df = df.merge(pd.DataFrame({"SEQN": cd.SEQN, "cadmium": cd["LBXBCD"] * 8.897}), on="SEQN", how="left")   # ug/L -> nmol/L
+        else:
+            df["cadmium"] = np.nan
         bmx = _read(TABLES["BMX"][c], ["BMXBMI", "BMXHT", "BMXWT", "BMXWAIST"])
         df = df.merge(bmx.rename(columns={"BMXBMI": "bmi", "BMXHT": "height", "BMXWT": "weight", "BMXWAIST": "waist"}), on="SEQN", how="left")
         bpx = _read(TABLES["BPX"][c], [f"BPXSY{i}" for i in range(1, 5)] + [f"BPXDI{i}" for i in range(1, 5)] + ["BPXPLS"])

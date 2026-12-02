@@ -30,7 +30,7 @@
     "estimate-age",
     "assess"
    ],
-   "sha256": "1a28c7a683a25824871df3b62acabd705d6ed780a3d71d02b4163006c223eee9"
+   "sha256": "9d8fb6add0e1fa54ec090e4ad01738f44fe7b575b015f68d42e5fc5c84dec252"
   },
   {
    "id": "survival-v2",
@@ -44,7 +44,21 @@
    "used_by": [
     "assess"
    ],
-   "sha256": "b413e69cbe48f6a1a715f33992e3316bf9fa380b664702fc9ba869dff197110c"
+   "sha256": "fb3ddb810f721eb97da3b072cff32cec783e17e7ce9470b655eb194219f16933"
+  },
+  {
+   "id": "drug-classes",
+   "path": "data/reference/drug_classes.json.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "药名→生存模型 v2 的药物类别（与拟合时相同的分类），用于读取文字或背景里写出的药名",
+   "source": "US NHANES prescription-medicine drug file RXQ_DRUG.XPT (Multum categories)",
+   "licence": "US public domain",
+   "derived_by": "tools/reference/build_drug_classes.py (class assignment of tools/reference/nhanes_v2_data.DRUG_CLASSES)",
+   "used_by": [
+    "assess"
+   ],
+   "sha256": "805236aa2efaca020e3f77951208416cb8f7fa99a43e348f9b8017c473aed2c0"
   },
   {
    "id": "olink-age-direction-ckb",
@@ -268,7 +282,7 @@
    "sha256": "adee6b9d6a3634345431bfdc3fa5835a14f8fa0384017ba2c7245a78b314bcdf"
   },
   {
-"id": "gtex-tx-band-mix-check",
+   "id": "gtex-tx-band-mix-check",
    "path": "data/reference/gtex_tx_band_mix_check.json",
    "kind": "validation",
    "tier": "library_reference",

@@ -255,7 +255,9 @@ def test_background_synonyms_and_unknown_terms():
     rows = [{"item": "Albumin", "value": 42, "unit": "g/L"}]
     unknown = cv.survival(LIB, rows, 65, "male", {"conditions": ["diabetes", "zz unheard disease"]})
     nothing = cv.survival(LIB, rows, 65, "male", None)
-    assert unknown["outputs"]["survival_probability"] == nothing["outputs"]["survival_probability"], "unknown, not absent"
+    # the recognised term counts as present; the unreadable one leaves every other condition unknown, not absent
+    assert unknown["background_used"]["diabetes"].startswith("given") and "stroke" not in unknown["background_used"]
+    assert unknown["outputs"]["survival_probability"]["10"] < nothing["outputs"]["survival_probability"]["10"]
     out = assess.assess(LIB, {"panel_text": "Albumin 42 g/L", "age": 65, "sex": "male",
                               "background": {"conditions": ["zz unheard disease"]}})
     assert "not recognised" in out["brief"]

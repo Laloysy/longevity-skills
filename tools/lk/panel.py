@@ -491,7 +491,12 @@ def parse_rows(text: str) -> List[Dict[str, str]]:
 
 
 def parse_person(text: str, label: Optional[str] = None) -> Dict[str, Any]:
-    return {"label": label, "age": _age(text), "sex": _sex(text) or _label_sex(label), "rows": parse_rows(text)}
+    from .background_text import read_background
+    out = {"label": label, "age": _age(text), "sex": _sex(text) or _label_sex(label), "rows": parse_rows(text)}
+    bg = read_background(text)
+    if bg:
+        out["background_text"] = bg   # history, medicines, schooling, smoking as the text states them
+    return out
 
 
 def parse_panel(text: str) -> List[Dict[str, Any]]:
