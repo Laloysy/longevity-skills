@@ -268,6 +268,20 @@
    "sha256": "adee6b9d6a3634345431bfdc3fa5835a14f8fa0384017ba2c7245a78b314bcdf"
   },
   {
+"id": "gtex-tx-band-mix-check",
+   "path": "data/reference/gtex_tx_band_mix_check.json",
+   "kind": "validation",
+   "tier": "library_reference",
+   "what_zh": "表达年龄段概率改用 GTEx 捐献者真实年龄段构成（替代正态近似）的按供体分折交叉验证成绩，以及各组织各输入形式的基因间失配度中位数与 95% 分位（引擎据此对不像 GTEx 样本的输入加噪声读数）",
+   "source": "tools/reference/check_gtex_band_mix.py on the same training data",
+   "licence": "derived",
+   "derived_by": "tools/reference/check_gtex_band_mix.py",
+   "used_by": [
+    "expression-age"
+   ],
+   "sha256": "9b1c131f950210c81c7815beaa941d01d0d1e936282e764db7fd0876dc789504"
+  },
+  {
    "id": "gene-aliases",
    "path": "data/reference/gene_aliases.json.gz",
    "kind": "reference",

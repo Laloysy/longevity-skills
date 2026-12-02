@@ -63,7 +63,7 @@ def test_band_probabilities_keep_the_age_mix_with_the_flat_prior_aside():
     r = transcriptome.estimate(LIB, {"kind": "ranked", "ranked": top}, TISSUE)
     if r["status"] == "ok":
         o = r["outputs"]
-        assert o["band_prior"] == "GTEx donors' age mix"
+        assert o["band_prior"] == "GTEx donors' real band mix"   # v1.4: the real band mix replaces its normal approximation
         assert abs(sum(o["band_probability"].values()) - 1) < 0.02 and abs(sum(o["band_probability_flat_prior"].values()) - 1) < 0.02
         assert o["most_likely_band"] == max(o["band_probability"], key=o["band_probability"].get)
         assert "flat_prior" in r["model_card"]["cv_ranked_top400"]
