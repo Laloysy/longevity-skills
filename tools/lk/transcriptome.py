@@ -477,10 +477,35 @@ def rank_matched(levels: Dict[str, float], sub: Dict[str, Any], bounds: bool = F
 
 
 TOP_SHARE = 0.75  # an ordering whose model genes mostly sit in the top quarter of the tissue's typical order is a top list
+# ...or one whose entries are mostly (more than half) genes that this tissue's GTEx samples carry in their own top-N lists
+# (the list reader's vocabulary: genes in at least 1% of GTEx top-N lists; for top-400 lists 4-9% of a tissue's expressed
+# genes). A real head of an order has nearly all its entries there; a chosen gene set ordered by expression has few. Counted over every
+# listed gene, this does not hinge on the handful of model genes a top list holds (often 10-20)
+HEAD_VOCAB_SHARE = 0.5
+
+
+def list_vocab(lists: Optional[Dict[str, Any]], n: int) -> Optional[set]:
+    """Vocabulary of the largest fitted top-N list reader with N <= n (the same N `list_read` would use), or None."""
+    usable = [int(k) for k in (lists or {}) if int(k) <= n]
+    return set(lists[str(max(usable))]["genes"]) if usable else None
+
+
+def _is_head(levels: Dict[str, float], sub: Dict[str, Any], universe: set, vocab: Optional[set]) -> bool:
+    """An ordering by expression over some genes is the head of the sample's own order (see `partial_features`)."""
+    given = [g for g in levels if g in universe]
+    if not given or len(given) >= 0.5 * len(universe):
+        return False
+    mean = dict(zip(sub["genes"], sub["mean"]))
+    means = sorted(mean[g] for g in given if g in mean)
+    if means and means[len(means) // 2] >= TOP_SHARE:
+        return True
+    if vocab:
+        return sum(1 for g in levels if g in vocab) > HEAD_VOCAB_SHARE * len(levels)
+    return False
 
 
 def partial_features(levels: Dict[str, float], sub: Dict[str, Any], complete: bool,
-                     universe: Optional[set] = None) -> Dict[str, float]:
+                     universe: Optional[set] = None, vocab: Optional[set] = None) -> Dict[str, float]:
     """Model-gene features from an order over some genes (values, bins with ties, a ranked list): the rank interval
     of each gene on the percentile scale, then its expected value inside that interval (`censored`).
 
@@ -491,12 +516,11 @@ def partial_features(levels: Dict[str, float], sub: Dict[str, Any], complete: bo
                   percentile >= TOP_SHARE), it is the head of the sample's own ordering: the k-th listed expressed gene
                   is at percentile 1 - k/|universe| and a gene not listed lies below the list. Mapping such a list
                   through the curve fitted on training means would read genes that only just made the list as average
-                  (they made it because they are high in this sample), which reverses their direction."""
+                  (they made it because they are high in this sample), which reverses their direction.
+    vocab         the top-N list vocabulary (`list_vocab`): a list whose entries are mostly in it is a head as well."""
     if universe and not complete:
-        mean = dict(zip(sub["genes"], sub["mean"]))
         given = [g for g in levels if g in universe]
-        means = sorted(mean[g] for g in given if g in mean)
-        if means and means[len(means) // 2] >= TOP_SHARE and len(given) < 0.5 * len(universe):
+        if _is_head(levels, sub, universe, vocab):
             n_u = len(universe)
             iv = {g: (1.0 - hi_, 1.0 - lo_) for g, (lo_, hi_) in
                   ((g, (lo * len(given) / n_u, hi * len(given) / n_u)) for g, (lo, hi) in
@@ -510,8 +534,8 @@ def partial_features(levels: Dict[str, float], sub: Dict[str, Any], complete: bo
     return censored(iv, sub)
 
 
-def partial_intervals(levels: Dict[str, float], sub: Dict[str, Any], complete: bool,
-                      universe: Optional[set] = None) -> Tuple[Dict[str, Tuple[float, float]], Optional[Tuple[float, float]]]:
+def partial_intervals(levels: Dict[str, float], sub: Dict[str, Any], complete: bool, universe: Optional[set] = None,
+                      vocab: Optional[set] = None) -> Tuple[Dict[str, Tuple[float, float]], Optional[Tuple[float, float]]]:
     """Percentile interval of each given gene from an order over some genes, and the interval of a gene NOT given when
     absence itself is informative (None otherwise).
 
@@ -520,10 +544,8 @@ def partial_intervals(levels: Dict[str, float], sub: Dict[str, Any], complete: b
     top of the tissue's order, see `partial_features`) gives 1 - k/|universe| for the k-th listed expressed gene and
     [0, bottom of the list] for every gene not listed; any other partial order goes through the partial-rank curve."""
     if universe and not complete:
-        mean = dict(zip(sub["genes"], sub["mean"]))
         given = [g for g in levels if g in universe]
-        means = sorted(mean[g] for g in given if g in mean)
-        if means and means[len(means) // 2] >= TOP_SHARE and len(given) < 0.5 * len(universe):
+        if _is_head(levels, sub, universe, vocab):
             n_u = len(universe)
             iv = {g: (1.0 - hi_ * len(given) / n_u, 1.0 - lo_ * len(given) / n_u)
                   for g, (lo_, hi_) in rank_bounds({g: -levels[g] for g in given}).items()}
@@ -1103,7 +1125,7 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
             used["feature"] = ("bins in order (genes of a bin tied) read as within-sample rank intervals of the tissue's expressed "
                                "genes")
         else:
-            iv, absent = partial_intervals(levels, sub, complete=False, universe=uni)
+            iv, absent = partial_intervals(levels, sub, complete=False, universe=uni, vocab=list_vocab(m.get("lists"), len(levels)))
             val_key = _nearest_check(v, "ranked_top", len(levels)) if absent else None
             used["feature"] = ("partial rank: bins in order (genes of a bin tied), mapped to the percentile scale by a monotone "
                                "curve fitted on the model genes present" if absent is None else
@@ -1128,7 +1150,7 @@ def estimate(lib: Library, profile: Dict[str, Any], tissue: Optional[str], bands
             if sum(1 for x in ranked if x) < 20:
                 return {**head, "status": "input_problem", "tissue": key, "message_zh": "有序基因名单里能识别的基因少于 20 个。"}
             levels = {x: float(n - i) for i, x in enumerate(ranked) if x}
-            iv, absent = partial_intervals(levels, sub, complete=False, universe=uni)
+            iv, absent = partial_intervals(levels, sub, complete=False, universe=uni, vocab=list_vocab(m.get("lists"), n))
             val_key = _nearest_check(v, "ranked_top", n) if absent else None
             used = {"kind": "ranked", "list_length": n, "recognised": sum(1 for x in ranked if x),
                     "feature": ("head of the sample's order: each listed gene at its rank among the tissue's expressed genes, every "
