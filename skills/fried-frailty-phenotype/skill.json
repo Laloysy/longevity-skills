@@ -1,0 +1,300 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "fried-frailty-phenotype",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "cohort",
+  "domains": [
+    "衰弱与功能"
+  ],
+  "topic": [
+    "musculoskeletal_frailty"
+  ],
+  "blurb_zh": "按非自主减重、疲惫、握力、步行计时和规范问卷活动量计算Fried五项衰弱表型及三级分层。",
+  "intents": [
+    "frailty_mortality"
+  ],
+  "triage": {
+    "reason_zh": "人体前瞻队列正文和附录给出五项表型切点及分层规则，可用个人测量与已评分的活动问卷计算基线表型；无完整个人算例，验证暂定。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.1093/gerona/56.3.m146",
+    "title": "Frailty in older adults: evidence for a phenotype.",
+    "title_zh": "老年人的衰弱：一种表型的证据",
+    "journal": "The Journals of Gerontology: Series A, Biological Sciences and Medical Sciences",
+    "year": 2001,
+    "authors": "Fried 等",
+    "article_url": "https://academic.oup.com/biomedgerontology/article/56/3/M146/545770",
+    "supplements": [
+      {
+        "label": "文内附录：衰弱定义标准（M156，大学公开全文）",
+        "url": "https://dms.ufpel.edu.br/static/bib/fried_frailty.pdf#page=11"
+      }
+    ],
+    "card_notes": [
+      "采用基线版本；表1和附录的体重问题为超过10磅，正文写至少10磅，按附录执行。",
+      "附录印出活动能量切点，但未展开明尼苏达问卷的能量计算算法；只接收已按规范评分的个人活动能量结果。",
+      "已查阅公开全文和文内附录；可读取的出版社页面未列独立补充文件，出版社完整HTML受访问验证阻挡。全文未指向代码或数据发布仓库。",
+      "验证暂定：测试核对印出的切点及软件边界，未复现完整个人算例。"
+    ],
+    "summary_zh": "这项研究在美国社区老年人中发现，由非自主减重、疲惫、握力、步行速度和活动量组成的衰弱表型与后续不良健康结局有关，并与共病和失能有所区别。个人报告只计算基线各项判定、满足项数及衰弱分层，不估计个人死亡概率或寿命。",
+    "summary_status": "draft"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "marker",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true
+  },
+  "population": {
+    "age_years": [
+      65,
+      101
+    ],
+    "note_zh": "美国CHS社区老年人；原始队列及新增非裔队列合并分析。已排除部分卒中、帕金森病、明显认知损害及指定用药人群，不能直接外推为所有老人的结局风险。"
+  },
+  "inputs_status": "draft",
+  "inputs": [
+    {
+      "key": "unintentional_weight_loss_over10lb",
+      "label_zh": "过去一年非自主体重下降超过10磅",
+      "aliases": [
+        "Unintentional weight loss over 10 lb",
+        "非自主减重超过10磅"
+      ],
+      "unit": "1",
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "附录基线问题：过去一年是否非自主下降超过10磅（不因节食或运动）？是=1，否=0；恰好10磅为否，不知道则缺失。不要输入公斤数或随访体重下降百分比。"
+    },
+    {
+      "key": "effort_response_code",
+      "label_zh": "过去一周做事费力感编码",
+      "aliases": [
+        "Everything I did was an effort",
+        "做什么都费力"
+      ],
+      "unit": "score",
+      "range": [
+        0,
+        3
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "过去一周觉得做什么都费力：0很少或没有（不足1天），1有些时候（1–2天），2中等频度（3–4天），3大部分时间。保留原始回答编码。"
+    },
+    {
+      "key": "get_going_response_code",
+      "label_zh": "过去一周难以行动编码",
+      "aliases": [
+        "I could not get going",
+        "提不起劲开始做事"
+      ],
+      "unit": "score",
+      "range": [
+        0,
+        3
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "过去一周觉得提不起劲开始做事：0很少或没有（不足1天），1有些时候（1–2天），2中等频度（3–4天），3大部分时间。不是CES-D总分。"
+    },
+    {
+      "key": "bmi_kg_m2",
+      "label_zh": "体质指数",
+      "aliases": [
+        "BMI",
+        "Body mass index"
+      ],
+      "unit": "kg/m^2",
+      "range": [
+        10,
+        80
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "当前测量BMI；保留报告值，不自动舍入。男性(24,24.1)、(26,26.1)及女性(23,23.1)、(26,26.1)是附录未覆盖的开区间，输入落入其中时停止并要求核对。范围为软件排错范围。",
+      "unit_required": true
+    },
+    {
+      "key": "height_cm",
+      "label_zh": "站立身高",
+      "aliases": [
+        "Standing height",
+        "身高"
+      ],
+      "unit": "cm",
+      "range": [
+        100,
+        230
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "用于性别内步行时间切点。范围为软件排错范围。",
+      "accept": {
+        "m": 100,
+        "mm": 0.1,
+        "in": 2.54
+      },
+      "unit_required": true
+    },
+    {
+      "key": "dominant_grip_mean_kg",
+      "label_zh": "优势手三次平均握力",
+      "aliases": [
+        "优势手三次平均握力",
+        "Mean dominant hand grip strength",
+        "Grip strength"
+      ],
+      "unit": "kg",
+      "range": [
+        0,
+        120
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "按Methods M148：Jamar手持握力计，优势手三次最大用力测量取均值；不是三次中的最大值，也不是双手最大值。范围为软件排错范围。",
+      "accept": {
+        "g": 0.001,
+        "lb": 0.45359237
+      },
+      "unit_required": true
+    },
+    {
+      "key": "walk_15ft_time_s",
+      "label_zh": "通常步速走15英尺用时",
+      "aliases": [
+        "Time to walk 15 feet",
+        "15英尺步行时间"
+      ],
+      "unit": "s",
+      "range": [
+        0.1,
+        300
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "通常速度走15英尺（4.572米）的计时；不能直接填4米、6米步行时间或m/s。无法完成不是0秒，应保持缺失。范围为软件排错范围。",
+      "accept": {
+        "min": 60
+      },
+      "unit_required": true
+    },
+    {
+      "key": "minnesota_activity_energy_ratio",
+      "label_zh": "明尼苏达活动量相对1千卡每周的比值",
+      "aliases": [
+        "Short Minnesota activity energy ratio",
+        "明尼苏达活动热量数值"
+      ],
+      "unit": "1",
+      "range": [
+        0,
+        30000
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "无量纲输入=已按短版明尼苏达休闲活动问卷规范得到的活动能量/(1 kcal/周)。例如原报告383 kcal/周输入383，unit填1。回顾过去两周的活动；必须有该问卷计算结果，不得填kJ数、手环热量、MET分钟、IPAQ或总能量消耗。本文不印能量算法，本技能不从活动时长计算该值。范围为软件排错范围；不接受百分比。"
+    },
+    {
+      "key": "age",
+      "label_zh": "实足年龄",
+      "aliases": [
+        "Age",
+        "年龄"
+      ],
+      "unit": "a",
+      "range": [
+        18,
+        120
+      ],
+      "required": false,
+      "from": "profile",
+      "flag": "--age",
+      "note_zh": "可选，仅核对研究实际65–101岁范围，不改变分数。"
+    },
+    {
+      "key": "sex",
+      "label_zh": "性别",
+      "aliases": [
+        "Sex",
+        "Gender"
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--sex",
+      "note_zh": "male/男或female/女；选择论文男女切点。缺失或其他值停止，不猜测。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "weight_loss_score",
+      "label_zh": "非自主体重下降项",
+      "unit": "score"
+    },
+    {
+      "key": "exhaustion_score",
+      "label_zh": "疲惫项",
+      "unit": "score"
+    },
+    {
+      "key": "weakness_score",
+      "label_zh": "握力项",
+      "unit": "score"
+    },
+    {
+      "key": "slowness_score",
+      "label_zh": "步行缓慢项",
+      "unit": "score"
+    },
+    {
+      "key": "low_activity_score",
+      "label_zh": "低活动项",
+      "unit": "score"
+    },
+    {
+      "key": "frailty_score",
+      "label_zh": "满足的衰弱表型项数",
+      "unit": "score"
+    },
+    {
+      "key": "frailty_category",
+      "label_zh": "衰弱表型分层",
+      "note_zh": "robust=0项，prefrail=1–2项，frail=3–5项。"
+    },
+    {
+      "key": "grip_cutoff_kg",
+      "label_zh": "本次握力切点（小于等于）",
+      "unit": "kg"
+    },
+    {
+      "key": "walk_cutoff_s",
+      "label_zh": "本次15英尺步行用时切点（大于等于）",
+      "unit": "s"
+    },
+    {
+      "key": "activity_cutoff_kcal_week",
+      "label_zh": "本次活动能量切点（严格小于）",
+      "unit": "kcal/wk"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "gap_zh": "已查阅出版社可读文章页、大学公开完整PDF（M146–M157，末页为空白页眉）、Tables 1–8、Figures 1–4及M156文内Appendix。均未提供完整个人五项输入及对应总分/分层的算例；队列比例、HR和OR不能作为个人计算示例。测试先核对附录印出的分性别握力、步行与活动切点，但这不是完整算例复现。全文未点名独立补充文件或发布代码/数据；出版社完整HTML受访问验证阻挡。"
+  }
+}
