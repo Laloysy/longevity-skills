@@ -1,0 +1,479 @@
+[
+  {
+    "number": 1,
+    "key": "asthma_deficit",
+    "label_zh": "哮喘条目",
+    "name_en": "Asthma",
+    "rule": "J45,J46",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 2,
+    "key": "atrial_fibrillation_deficit",
+    "label_zh": "心房颤动条目",
+    "name_en": "Atrial fibrillation",
+    "rule": "I48",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 3,
+    "key": "cancer_deficit",
+    "label_zh": "癌症条目",
+    "name_en": "Cancer",
+    "rule": "C00-C97",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 4,
+    "key": "cardiac_valve_disease_deficit",
+    "label_zh": "心脏瓣膜病条目",
+    "name_en": "Cardiac valve disease",
+    "rule": "I05-I08,I09.1,I09.8,I34-I39,Z95.2-Z95.4",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 5,
+    "key": "cerebrovascular_disease_deficit",
+    "label_zh": "脑血管病条目",
+    "name_en": "Cerebrovascular disease",
+    "rule": "I60-I66",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 6,
+    "key": "chronic_liver_disease_deficit",
+    "label_zh": "慢性肝病条目",
+    "name_en": "Chronic liver disease",
+    "rule": "K70-K76,Z94.4",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 7,
+    "key": "connective_tissue_diseases_deficit",
+    "label_zh": "结缔组织疾病条目",
+    "name_en": "Connective tissue diseases",
+    "rule": "L10,L12,L40,L41,L93-L95,M30-M36",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 8,
+    "key": "copd_deficit",
+    "label_zh": "慢阻肺、慢性支气管炎或肺气肿条目",
+    "name_en": "COPD, chronic bronchitis, and emphysema",
+    "rule": "J41-J44,J47",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 9,
+    "key": "dementia_deficit",
+    "label_zh": "痴呆条目",
+    "name_en": "Dementia",
+    "rule": "F00-F03,F05.1,G30,G31",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 10,
+    "key": "diabetes_deficit",
+    "label_zh": "糖尿病条目",
+    "name_en": "Diabetes",
+    "rule": "E10-E14",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 11,
+    "key": "gastrointestinal_tract_deficit",
+    "label_zh": "胃肠道疾病（原表第11项）条目",
+    "name_en": "Diseases of the gastrointestinal tract",
+    "rule": "K80-K87,K90.0",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 12,
+    "key": "urinary_tract_deficit",
+    "label_zh": "尿路疾病条目",
+    "name_en": "Diseases of the urinary tract",
+    "rule": "N20-N21,N23,N31-N32,N35-N36,N39.1-N39.9",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 13,
+    "key": "dizziness_deficit",
+    "label_zh": "头晕或眩晕条目",
+    "name_en": "Dizziness or vertigo",
+    "rule": "H81,R42",
+    "source": "diagnosis",
+    "resettable": true
+  },
+  {
+    "number": 14,
+    "key": "dyspnoea_deficit",
+    "label_zh": "呼吸困难条目",
+    "name_en": "Dyspnoea",
+    "rule": "R06.0",
+    "source": "diagnosis",
+    "resettable": true
+  },
+  {
+    "number": 15,
+    "key": "epilepsy_deficit",
+    "label_zh": "癫痫条目",
+    "name_en": "Epilepsy",
+    "rule": "G40,G41",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 16,
+    "key": "gallbladder_pancreas_deficit",
+    "label_zh": "胆囊、胆管及胰腺疾病（原表第16项）条目",
+    "name_en": "Gallbladder, bile duct, and pancreatic diseases",
+    "rule": "K20-K31,K35-K38,K40-K46,K50-K52,K55-K63",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 17,
+    "key": "heart_failure_deficit",
+    "label_zh": "心力衰竭条目",
+    "name_en": "Heart failure",
+    "rule": "I11.0,I13.0,I13.2,I27,I28.0,I42,I43,I50,I51.5,I51.7,Z94.1,Z94.3",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 18,
+    "key": "hypertension_deficit",
+    "label_zh": "高血压条目",
+    "name_en": "Hypertension",
+    "rule": "I10,I15",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 19,
+    "key": "inflammatory_arthropathies_deficit",
+    "label_zh": "炎症性关节病条目",
+    "name_en": "Inflammatory arthropathies",
+    "rule": "M05-M07,M10-M13",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 20,
+    "key": "ischemic_heart_disease_deficit",
+    "label_zh": "缺血性心脏病条目",
+    "name_en": "Ischemic heart disease",
+    "rule": "I20,I21,I22,I24,I25,Z95.1,Z95.5",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 21,
+    "key": "mood_disorders_deficit",
+    "label_zh": "心境障碍条目",
+    "name_en": "Mood disorders",
+    "rule": "F30-F39,F41",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 22,
+    "key": "obesity_deficit",
+    "label_zh": "肥胖条目",
+    "name_en": "Obesity",
+    "rule": "E66",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 23,
+    "key": "orthostatic_hypotension_deficit",
+    "label_zh": "体位性低血压条目",
+    "name_en": "Orthostatic hypotension",
+    "rule": "I95",
+    "source": "diagnosis",
+    "resettable": true
+  },
+  {
+    "number": 24,
+    "key": "osteoarthritis_deficit",
+    "label_zh": "骨关节炎条目",
+    "name_en": "Osteoarthritis",
+    "rule": "M15-M19",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 25,
+    "key": "osteoporosis_deficit",
+    "label_zh": "骨质疏松条目",
+    "name_en": "Osteoporosis",
+    "rule": "M80-M82",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 26,
+    "key": "pain_deficit",
+    "label_zh": "疼痛条目",
+    "name_en": "Pain",
+    "rule": "G43,G44,G50.0,G50.1,G53.0,G54.6,F45.4,H57.1,H92.0,K07.63,K13.6,K14.6,M25.5,M54.2-M54.9,M77.4,M79.1,M79.2,M79.6,M79.7,M94.0,R07,R10,R51,R52",
+    "source": "diagnosis",
+    "resettable": true
+  },
+  {
+    "number": 27,
+    "key": "parkinsonism_deficit",
+    "label_zh": "帕金森病及帕金森综合征条目",
+    "name_en": "Parkinson’s disease and parkinsonism",
+    "rule": "G20-G23",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 28,
+    "key": "peripheral_artery_disease_deficit",
+    "label_zh": "外周动脉疾病条目",
+    "name_en": "Peripheral artery disease",
+    "rule": "I70.2",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 29,
+    "key": "venous_insufficiency_deficit",
+    "label_zh": "外周静脉功能不全条目",
+    "name_en": "Peripheral venous insufficiency",
+    "rule": "I83,I87.2",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 30,
+    "key": "pressure_ulcer_deficit",
+    "label_zh": "压疮条目",
+    "name_en": "Pressure ulcer",
+    "rule": "L89",
+    "source": "diagnosis",
+    "resettable": true
+  },
+  {
+    "number": 31,
+    "key": "renal_disease_deficit",
+    "label_zh": "肾脏疾病条目",
+    "name_en": "Renal disease",
+    "rule": "I12.0,I13.1,I13.2,I13.9,N00-N08,N10-N13,N17-N19,N25-N27,N28.0,N28.1,Z94.0",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 32,
+    "key": "schizophrenia_deficit",
+    "label_zh": "精神分裂症及妄想障碍条目",
+    "name_en": "Schizophrenia and delusional disorders",
+    "rule": "F20,F22,F24,F25,F28",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 33,
+    "key": "sleep_disorders_deficit",
+    "label_zh": "睡眠障碍条目",
+    "name_en": "Sleep disorders",
+    "rule": "F51,G47",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 34,
+    "key": "thyroid_disease_deficit",
+    "label_zh": "甲状腺疾病条目",
+    "name_en": "Thyroid disease",
+    "rule": "E00-E07,E89.0",
+    "source": "diagnosis",
+    "resettable": false
+  },
+  {
+    "number": 35,
+    "key": "mobility_deficit",
+    "label_zh": "行动受限条目",
+    "name_en": "Mobility limitations",
+    "rule": "0 = No problem, 1 = Problem present",
+    "source": "text",
+    "resettable": true
+  },
+  {
+    "number": 36,
+    "key": "vision_deficit",
+    "label_zh": "视力受损条目",
+    "name_en": "Visual impairment",
+    "rule": "0 = No problem, 1 = Problem present",
+    "source": "text",
+    "resettable": true
+  },
+  {
+    "number": 37,
+    "key": "hearing_deficit",
+    "label_zh": "听力受损条目",
+    "name_en": "Hearing impairment",
+    "rule": "0 = No problem, 1 = Problem present",
+    "source": "text",
+    "resettable": true
+  },
+  {
+    "number": 38,
+    "key": "bathing_deficit",
+    "label_zh": "洗澡需要帮助条目",
+    "name_en": "Needing help with bathing",
+    "rule": "0 = No problem, 1 = Problem present",
+    "source": "text",
+    "resettable": true
+  },
+  {
+    "number": 39,
+    "key": "dressing_deficit",
+    "label_zh": "穿衣需要帮助条目",
+    "name_en": "Needing help with dressing",
+    "rule": "0 = No problem, 1 = Problem present",
+    "source": "text",
+    "resettable": true
+  },
+  {
+    "number": 40,
+    "key": "meals_deficit",
+    "label_zh": "进食或备餐需要帮助条目",
+    "name_en": "Needing help with eating and/or preparing meals",
+    "rule": "0 = No problem, 1 = Problem present",
+    "source": "text",
+    "resettable": true
+  },
+  {
+    "number": 41,
+    "key": "incontinence_deficit",
+    "label_zh": "失禁条目",
+    "name_en": "Incontinence",
+    "rule": "0 = No problem, 1 = Problem present",
+    "source": "text",
+    "resettable": true
+  },
+  {
+    "number": 42,
+    "key": "falls_deficit",
+    "label_zh": "跌倒条目",
+    "name_en": "Falls",
+    "rule": "0 = No problem, 1 = Problem present",
+    "source": "text",
+    "resettable": true
+  },
+  {
+    "number": 43,
+    "key": "neurocognitive_deficit",
+    "label_zh": "年龄相关神经认知问题条目",
+    "name_en": "Age-related neurocognitive problems",
+    "rule": "0 = No problem, 1 = Problem present",
+    "source": "text",
+    "resettable": true
+  },
+  {
+    "number": 44,
+    "key": "loneliness_deficit",
+    "label_zh": "孤独条目",
+    "name_en": "Loneliness",
+    "rule": "0 = No problem, 1 = Problem present",
+    "source": "text",
+    "resettable": true
+  },
+  {
+    "number": 45,
+    "key": "hba1c_deficit",
+    "label_zh": "糖化血红蛋白异常条目",
+    "name_en": "HbA1c",
+    "rule": "HbA1c > 42 mmol/mol",
+    "source": "laboratory",
+    "resettable": true
+  },
+  {
+    "number": 46,
+    "key": "haemoglobin_deficit",
+    "label_zh": "血红蛋白偏低条目",
+    "name_en": "Haemoglobin",
+    "rule": "Haemoglobin < 117 g/L (women) or < 134 g/L (men)",
+    "source": "laboratory",
+    "resettable": true
+  },
+  {
+    "number": 47,
+    "key": "potassium_deficit",
+    "label_zh": "血钾异常条目",
+    "name_en": "Potassium",
+    "rule": "Potassium < 3.3 mmol/L or > 4.9 mmol/L",
+    "source": "laboratory",
+    "resettable": true
+  },
+  {
+    "number": 48,
+    "key": "sodium_deficit",
+    "label_zh": "血钠异常条目",
+    "name_en": "Sodium",
+    "rule": "Sodium < 137 mmol/L or > 145 mmol/L",
+    "source": "laboratory",
+    "resettable": true
+  },
+  {
+    "number": 49,
+    "key": "triglycerides_deficit",
+    "label_zh": "甘油三酯偏高条目",
+    "name_en": "Triglycerides",
+    "rule": "Triglycerides > 1.7 mmol/L",
+    "source": "laboratory",
+    "resettable": true
+  },
+  {
+    "number": 50,
+    "key": "ldl_deficit",
+    "label_zh": "低密度脂蛋白胆固醇偏高条目",
+    "name_en": "LDL cholesterol",
+    "rule": "LDL cholesterol > 3.0 mmol/L",
+    "source": "laboratory",
+    "resettable": true
+  },
+  {
+    "number": 51,
+    "key": "crp_deficit",
+    "label_zh": "C反应蛋白偏高条目",
+    "name_en": "C-reactive protein",
+    "rule": "C-reactive protein > 4 mg/L",
+    "source": "laboratory",
+    "resettable": true
+  },
+  {
+    "number": 52,
+    "key": "creatinine_deficit",
+    "label_zh": "肌酐异常条目",
+    "name_en": "Creatinine",
+    "rule": "Creatinine < 50 μmol/L or > 90 μmol/L (women) or < 60 μmol/L or > 100 μmol/L (men)",
+    "source": "laboratory",
+    "resettable": true
+  },
+  {
+    "number": 53,
+    "key": "glucose_deficit",
+    "label_zh": "空腹血糖异常条目",
+    "name_en": "Glucose",
+    "rule": "Fasting plasma glucose < 4.0 mmol/L or > 6.0 mmol/L; non-fasting values excluded",
+    "source": "laboratory",
+    "resettable": true
+  }
+]
