@@ -1,0 +1,343 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "oldest-old-plasma-nfl-reference",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "cohort",
+  "domains": [
+    "脑健康",
+    "血浆蛋白",
+    "超高龄"
+  ],
+  "topic": [
+    "brain_cognition"
+  ],
+  "blurb_zh": "用血浆神经丝轻链检测值定位超高龄队列分档，并查相同或相邻浓度的已发表生存参考。",
+  "intents": [
+    "frailty_mortality",
+    "cognition_dementia"
+  ],
+  "triage": {
+    "reason_zh": "扩展表1印出三个超高龄队列的NfL分档上限，表8印出浓度对应生存参考，可用个人血浆检测值定位；预印本保留草稿。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.64898/2026.10.17.26365798",
+    "title": "PLASMA NEUROFILAMENT LIGHT LINKS MORTALITY TO NEUROAXONAL INJURY BEYOND CLINICAL DECLINE AND ALZHEIMER DISEASE PLASMA BIOMARKERS: A MULTI-COHORT STUDY OF OLDEST OLD INDIVIDUALS.",
+    "title_zh": "超高龄人群血浆神经丝轻链与死亡风险及神经轴突损伤的关联",
+    "journal": "medRxiv : the preprint server for health sciences",
+    "year": 2026,
+    "authors": "Lorenz 等",
+    "article_url": "https://www.medrxiv.org/content/10.64898/2026.10.17.26365798v1",
+    "supplements": [
+      {
+        "label": "Supplementary Material：Extended Data Methods、Tables 1–10、Figures 1–3（PMC Supplement 1）",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/13738850/bin/media-1.docx"
+      }
+    ],
+    "card_notes": [
+      "预印本，未经同行评审；2026年10月19日v1，已通过PMC/Europe PMC核对全文及唯一补充DOCX。",
+      "个人数据和分析R代码仅可向通讯作者申请，未公开发布。这里只实现扩展表1分档与表8印出行查表，未重建生存模型。",
+      "表8固定年龄、性别、日常生活能力为队列均值；不做个人画像调整、浓度插值、外推或NfL干预目标模拟。"
+    ],
+    "summary_zh": "这项超高龄人群队列研究发现，血浆神经丝轻链较高与较高死亡风险相关，且这种关联不能完全由认知和日常生活能力下降解释。个人报告只按血浆检测值定位研究队列分档及已发表的生存参考行，不推算个人寿命或诊断阿尔茨海默病。",
+    "summary_status": "draft"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "item",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true
+  },
+  "population": {
+    "age_years": [
+      92,
+      107
+    ],
+    "note_zh": "荷兰认知健康百岁者及丹麦九旬/百岁人群；非中国校准模型。年龄区间是整项研究范围；丹麦九旬队列采血年龄集中于约93岁。"
+  },
+  "inputs_status": "verified",
+  "inputs": [
+    {
+      "key": "plasma_nfl_pg_ml",
+      "label_zh": "血浆神经丝轻链",
+      "aliases": [
+        "血浆NfL",
+        "血浆神经丝轻链蛋白",
+        "神经丝轻链",
+        "NfL",
+        "plasma NfL",
+        "Neurofilament light chain",
+        "NFL"
+      ],
+      "unit": "pg/mL",
+      "accept": {
+        "ng/L": 1,
+        "ng/mL": 1000
+      },
+      "range": [
+        0.01,
+        100000
+      ],
+      "unit_required": true,
+      "required": true,
+      "from": "measurements",
+      "note_zh": "限已确认的血浆Simoa测量；合理性范围用于抓录入错误，非临床参考区间。队列观察范围以外不输出分档或生存参考。"
+    },
+    {
+      "key": "cohort_code",
+      "label_zh": "参考队列编码",
+      "aliases": [
+        "参考队列",
+        "reference cohort code"
+      ],
+      "unit": "1",
+      "range": [
+        1,
+        3
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "人工选整数：1荷兰认知健康百岁；2丹麦1915 West百岁；3丹麦1905九旬；不是自动认定本人属于该队列。"
+    },
+    {
+      "key": "assay_code",
+      "label_zh": "血浆检测方法编码",
+      "aliases": [
+        "检测方法编码",
+        "plasma assay code"
+      ],
+      "unit": "1",
+      "range": [
+        1,
+        2
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "确认标本为血浆后编码：1 Simoa N4PE（HD-X；队列1）；2 Simoa NF-Light Advantage（HD-1/HD-X；队列2、3）。未知、血清、其他方法不支持。"
+    },
+    {
+      "key": "horizon_years",
+      "label_zh": "参考时间窗",
+      "aliases": [
+        "时间窗",
+        "survival horizon"
+      ],
+      "unit": "a",
+      "range": [
+        1,
+        6
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "百岁队列仅1、2、3年；九旬队列仅2、4、6年。不插值。"
+    },
+    {
+      "key": "age",
+      "label_zh": "采血时年龄",
+      "aliases": [
+        "年龄",
+        "age at blood draw"
+      ],
+      "unit": "a",
+      "range": [
+        92,
+        107
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--age",
+      "note_zh": "岁；仅用于适用范围检查，不调整表8均值画像。百岁者选队列1或2，九旬者选3。"
+    },
+    {
+      "key": "sex",
+      "label_zh": "性别",
+      "aliases": [
+        "性别",
+        "sex"
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--sex",
+      "note_zh": "male或female；仅作上下文，不调整表8的队列均值画像。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "reference_cohort",
+      "label_zh": "选定的参考队列"
+    },
+    {
+      "key": "plasma_nfl_pg_ml",
+      "label_zh": "血浆NfL浓度",
+      "unit": "pg/mL"
+    },
+    {
+      "key": "nfl_tertile",
+      "label_zh": "队列内NfL三分位档",
+      "unit": "1",
+      "note_zh": "1低、2中、3高；超出该队列观察范围为null，不是临床诊断。"
+    },
+    {
+      "key": "lookup_status",
+      "label_zh": "查表状态",
+      "note_zh": "exact_printed_row相同浓度；between_printed_rows相邻两行；outside_observed_range超观察范围。"
+    },
+    {
+      "key": "horizon_years",
+      "label_zh": "所选时间窗",
+      "unit": "a"
+    },
+    {
+      "key": "lower_reference_nfl_pg_ml",
+      "label_zh": "较低浓度参考行NfL",
+      "unit": "pg/mL",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "lower_rmst_years",
+      "label_zh": "较低浓度参考行窗口内平均生存时间",
+      "unit": "a",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "lower_rmst_ci_low_years",
+      "label_zh": "较低浓度参考行RMST置信下限",
+      "unit": "a",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "lower_rmst_ci_high_years",
+      "label_zh": "较低浓度参考行RMST置信上限",
+      "unit": "a",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "lower_delta_months",
+      "label_zh": "较低浓度参考行相对队列中位浓度的RMST差",
+      "unit": "mo",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "lower_survival_pct",
+      "label_zh": "较低浓度参考行存活至窗口末的概率",
+      "unit": "%",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "lower_survival_ci_low_pct",
+      "label_zh": "较低浓度参考行生存概率置信下限",
+      "unit": "%",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "lower_survival_ci_high_pct",
+      "label_zh": "较低浓度参考行生存概率置信上限",
+      "unit": "%",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "upper_reference_nfl_pg_ml",
+      "label_zh": "较高浓度参考行NfL",
+      "unit": "pg/mL",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "upper_rmst_years",
+      "label_zh": "较高浓度参考行窗口内平均生存时间",
+      "unit": "a",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "upper_rmst_ci_low_years",
+      "label_zh": "较高浓度参考行RMST置信下限",
+      "unit": "a",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "upper_rmst_ci_high_years",
+      "label_zh": "较高浓度参考行RMST置信上限",
+      "unit": "a",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "upper_delta_months",
+      "label_zh": "较高浓度参考行相对队列中位浓度的RMST差",
+      "unit": "mo",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "upper_survival_pct",
+      "label_zh": "较高浓度参考行存活至窗口末的概率",
+      "unit": "%",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "upper_survival_ci_low_pct",
+      "label_zh": "较高浓度参考行生存概率置信下限",
+      "unit": "%",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    },
+    {
+      "key": "upper_survival_ci_high_pct",
+      "label_zh": "较高浓度参考行生存概率置信上限",
+      "unit": "%",
+      "note_zh": "照录表8的队列模型值；不是个人预测。精确匹配时两参考行相同，超观察范围为null；两行不构成个人风险上下界。"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "gap_zh": "预印本，未经同行评审；已复现扩展表8印出数值，仍待同行评审及外部个人预测验证。全文和补充方法未列完整生存模型系数，代码与个体数据仅按需申请；仅实施分档和原表查阅，不重建模型。",
+    "examples": [
+      {
+        "locator": "Extended Data Table 8, Dutch centenarians, NfL 100 pg/mL, horizons 1/2/3 years",
+        "quote": "100 | 0.80 (0.76, 0.84) | -0.4 | 63.3 (57.1, 69.6) | 1.29 (1.19, 1.39) | -1.3 | 33.3 (26.8, 39.7) | 1.50 (1.36, 1.65) | -2.3 | 12.6 (7.9, 17.3)",
+        "values": [
+          100,
+          0.8,
+          0.76,
+          0.84,
+          -0.4,
+          63.3,
+          57.1,
+          69.6,
+          1.29,
+          1.19,
+          1.39,
+          -1.3,
+          33.3,
+          26.8,
+          39.7,
+          1.5,
+          1.36,
+          1.65,
+          -2.3,
+          12.6,
+          7.9,
+          17.3
+        ],
+        "tolerance": "精确匹配印出的舍入单元；直接查表，不由舍入RMST相减重算月差。",
+        "test": "tests/test_manifest.py::test_table8_dutch_100_printed_example"
+      }
+    ]
+  },
+  "data_files": [
+    {
+      "path": "data/table8.json",
+      "source_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13738850/supplementaryFiles",
+      "license": "Extracted factual numeric table; source article CC BY-NC-ND 4.0; original DOCX not redistributed",
+      "sha256": "1d8edc7a6ad515f0e2a355509c126f3b9dff68c50ca0a9e24673b79bcac3321a",
+      "redistributable": "yes"
+    }
+  ]
+}
