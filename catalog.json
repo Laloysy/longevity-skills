@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.49.0",
   "counts": {
-    "skills": 260,
+    "skills": 261,
     "tiers": {
-      "A": 96,
+      "A": 97,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -13786,6 +13786,155 @@
         "title_zh": "GAD-7：广泛性焦虑症状简短问卷的验证",
         "journal": "Archives of internal medicine",
         "year": 2006
+      }
+    },
+    {
+      "name": "gait-speed-survival-lookup",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "步速",
+        "身体功能",
+        "生存率"
+      ],
+      "blurb_zh": "用年龄、性别和4米常速步行时间，查历史老年队列的5年、10年生存率与置信区间。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Matches age, sex and usual-paced four-metre walk time to the printed gait-speed groups in Studenski et al., JAMA 2011, and reports five- and ten-year cohort survival percentages and confidence intervals. Use for older adults asking about walking speed, physical function or survival estimates; preserves missing cells and distinguishes group estimates from individual lifespan.",
+      "intents": [
+        "frailty_mortality"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "walk_4m_time_s",
+          "label_zh": "4米常速步行时间",
+          "aliases": [
+            "4米步行时间",
+            "4-m usual walk time",
+            "usual pace 4m walk time",
+            "4米正常步速测试用时"
+          ],
+          "unit": "s",
+          "accept": {
+            "min": 60
+          },
+          "range": [
+            1,
+            400
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "静止站立起步，沿4米直线以平常速度走，计时秒数。仅限这一测量协议；不填快走、跑步、手环全天均速或其他距离用时。1–400秒仅为录入合理范围，非论文切点。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "年龄",
+            "age"
+          ],
+          "unit": "a",
+          "range": [
+            65,
+            120
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "岁；65≤年龄<75、75≤年龄<85、≥85；120仅为录入检查上限，论文未给出最高样本年龄。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "论文性别分组",
+          "aliases": [
+            "性别",
+            "sex"
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "male或female；未知不能推断。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "gait_speed_m_s",
+          "label_zh": "4米常速步速",
+          "unit": "m/s"
+        },
+        {
+          "key": "age_band",
+          "label_zh": "年龄分组"
+        },
+        {
+          "key": "gait_speed_band",
+          "label_zh": "步速分组"
+        },
+        {
+          "key": "survival_5y_pct",
+          "label_zh": "5年组生存率",
+          "unit": "%",
+          "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+        },
+        {
+          "key": "survival_5y_ci_low_pct",
+          "label_zh": "5年组生存率95%置信区间下限",
+          "unit": "%",
+          "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+        },
+        {
+          "key": "survival_5y_ci_high_pct",
+          "label_zh": "5年组生存率95%置信区间上限",
+          "unit": "%",
+          "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+        },
+        {
+          "key": "survival_10y_pct",
+          "label_zh": "10年组生存率",
+          "unit": "%",
+          "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+        },
+        {
+          "key": "survival_10y_ci_low_pct",
+          "label_zh": "10年组生存率95%置信区间下限",
+          "unit": "%",
+          "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+        },
+        {
+          "key": "survival_10y_ci_high_pct",
+          "label_zh": "10年组生存率95%置信区间上限",
+          "unit": "%",
+          "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1001/jama.2010.1923",
+        "title": "Gait speed and survival in older adults.",
+        "title_zh": "老年人的步行速度与生存",
+        "journal": "JAMA",
+        "year": 2011
       }
     },
     {

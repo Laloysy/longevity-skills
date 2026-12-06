@@ -1,0 +1,187 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "gait-speed-survival-lookup",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "cohort",
+  "domains": [
+    "步速",
+    "身体功能",
+    "生存率"
+  ],
+  "topic": [
+    "musculoskeletal_frailty",
+    "physical_activity"
+  ],
+  "blurb_zh": "用年龄、性别和4米常速步行时间，查历史老年队列的5年、10年生存率与置信区间。",
+  "intents": [
+    "frailty_mortality"
+  ],
+  "triage": {
+    "reason_zh": "表2完整印出年龄、性别、步速分组的生存率和置信区间，可用个人常速步行测量匹配，不需重建连续模型。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.1001/jama.2010.1923",
+    "title": "Gait speed and survival in older adults.",
+    "title_zh": "老年人的步行速度与生存",
+    "journal": "JAMA",
+    "year": 2011,
+    "authors": "Studenski 等",
+    "article_url": "https://jamanetwork.com/journals/jama/fullarticle/644554",
+    "supplements": [
+      {
+        "label": "Supplementary Online Content（eTables 1–3、eFigures 1–4，已读公开索引PDF；本技能只查正文表2）",
+        "url": "https://cdn.jamanetwork.com/ama/content_public/journal/jama/8042/jwe05155_01_05_2011.pdf"
+      }
+    ],
+    "card_notes": [
+      "正文和表2已核对PMC全文；补充PDF通过公开搜索索引读取，CDN直接下载需签名。",
+      "Figure 2放大版PDF未取得；不从曲线读值，不实现连续年龄预测或剩余寿命。无本文发布的代码或个体数据仓库链接。"
+    ],
+    "summary_zh": "这项社区老年人的合并队列研究发现，常速步行较快与较好的长期生存情况相关。个人报告只按年龄、性别和步速匹配已发表的分组生存率及置信区间，不推算个人剩余寿命或走快后的延寿获益。",
+    "summary_status": "draft"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "item",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true,
+    "targets_flag": "--targets",
+    "levers_json": true
+  },
+  "inputs_status": "verified",
+  "inputs": [
+    {
+      "key": "walk_4m_time_s",
+      "label_zh": "4米常速步行时间",
+      "aliases": [
+        "4米步行时间",
+        "4-m usual walk time",
+        "usual pace 4m walk time",
+        "4米正常步速测试用时"
+      ],
+      "unit": "s",
+      "accept": {
+        "min": 60
+      },
+      "range": [
+        1,
+        400
+      ],
+      "unit_required": true,
+      "required": true,
+      "from": "measurements",
+      "note_zh": "静止站立起步，沿4米直线以平常速度走，计时秒数。仅限这一测量协议；不填快走、跑步、手环全天均速或其他距离用时。1–400秒仅为录入合理范围，非论文切点。"
+    },
+    {
+      "key": "age",
+      "label_zh": "年龄",
+      "aliases": [
+        "年龄",
+        "age"
+      ],
+      "unit": "a",
+      "range": [
+        65,
+        120
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--age",
+      "note_zh": "岁；65≤年龄<75、75≤年龄<85、≥85；120仅为录入检查上限，论文未给出最高样本年龄。"
+    },
+    {
+      "key": "sex",
+      "label_zh": "论文性别分组",
+      "aliases": [
+        "性别",
+        "sex"
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--sex",
+      "note_zh": "male或female；未知不能推断。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "gait_speed_m_s",
+      "label_zh": "4米常速步速",
+      "unit": "m/s"
+    },
+    {
+      "key": "age_band",
+      "label_zh": "年龄分组"
+    },
+    {
+      "key": "gait_speed_band",
+      "label_zh": "步速分组"
+    },
+    {
+      "key": "survival_5y_pct",
+      "label_zh": "5年组生存率",
+      "unit": "%",
+      "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+    },
+    {
+      "key": "survival_5y_ci_low_pct",
+      "label_zh": "5年组生存率95%置信区间下限",
+      "unit": "%",
+      "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+    },
+    {
+      "key": "survival_5y_ci_high_pct",
+      "label_zh": "5年组生存率95%置信区间上限",
+      "unit": "%",
+      "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+    },
+    {
+      "key": "survival_10y_pct",
+      "label_zh": "10年组生存率",
+      "unit": "%",
+      "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+    },
+    {
+      "key": "survival_10y_ci_low_pct",
+      "label_zh": "10年组生存率95%置信区间下限",
+      "unit": "%",
+      "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+    },
+    {
+      "key": "survival_10y_ci_high_pct",
+      "label_zh": "10年组生存率95%置信区间上限",
+      "unit": "%",
+      "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+    }
+  ],
+  "validation": {
+    "status": "reproduced",
+    "examples": [
+      {
+        "locator": "Table 2, ≥0.8 to <1.0 m/s, Men, Age 75–84, 5-Year and 10-Year Survival (95% CI), %",
+        "quote": "≥0.8 to <1.0 | Men | Age 75–84 | 75 (69–79) | 43 (36–50)",
+        "values": [
+          75,
+          69,
+          79,
+          43,
+          36,
+          50
+        ],
+        "tolerance": "直接查印出的整数百分数及置信区间，精确相等；不拟合、不插值。",
+        "test": "tests/test_manifest.py::test_table_2_printed_example"
+      }
+    ]
+  }
+}
