@@ -1,0 +1,260 @@
+{
+  "schema": "longevity-skill/1",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "cohort",
+  "domains": [
+    "临床年龄与可穿戴"
+  ],
+  "topic": [
+    "cardiovascular"
+  ],
+  "name": "score2-op-risk",
+  "blurb_zh": "用年龄、血压、血脂、吸烟及糖尿病信息估算老年人的十年心血管事件风险和指定目标情景。",
+  "intents": [
+    "lab_meaning"
+  ],
+  "triage": {
+    "reason_zh": "人体模型参数完整公开，男女四地区方程均可复现正式发表版图形摘要的八个个人风险值。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.1093/eurheartj/ehab312",
+    "title": "SCORE2-OP risk prediction algorithms: estimating incident cardiovascular event risk in older persons in four geographical risk regions.",
+    "title_zh": "SCORE2-OP：四个地区老年人心血管事件风险预测",
+    "journal": "European Heart Journal",
+    "year": 2021,
+    "authors": "SCORE2-OP working group and ESC Cardiovascular risk collaboration",
+    "article_url": "https://doi.org/10.1093/eurheartj/ehab312",
+    "supplements": [
+      {
+        "label": "期刊正式补充包：Supplementary material_20210604_v2.docx（方法表 1–3、表 S1–S7、图 S1–S10）",
+        "url": "https://oup.silverchair-cdn.com/oup/backfile/Content_public/Journal/eurheartj/42/25/10.1093_eurheartj_ehab312/3/ehab312_supplementary_data.zip?Expires=2147483647&Signature=FH5GmAD9SpBAbirTWCHv0tYDLqRTyhlj-EzPT-a9dlweUcNFlbyNzpi70muolyCWbc4XurqFq8yAGu78Q3xKKazapf~SyzkeqSa3stwGjOE1bBiCRw4Ed2y6ZcIr0wtT7xPxAGqMyUiFrWf-940pUSUnnG5M06R~MJO~us95TD37uS4igg21R~wPjQu9BQUbz8hgQhQ39fuPDezI2OJYpap4Cy6FinpTuxYyWJ05yAezWRHiNJgced~ItsreJTRvQ9cDd-cz7~BWCXUXxUj2SDhz-OpstranBdxUcNfOLMvx6Bx0hHNPYJ4uIcCyXqZ6HA-hTIu1pmC5o2HbP5WpnA__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA"
+      },
+      {
+        "label": "剑桥存档：Supplementary material（38 页，含补充方法表 1–3）",
+        "url": "https://api.repository.cam.ac.uk/server/api/core/bitstreams/9b6ae3ce-c7a3-4cdc-90e2-4222adf48505/content"
+      }
+    ],
+    "card_notes": [
+      "已读取正式发表版全文、期刊 CDN 的完整补充 ZIP（一个 DOCX）及剑桥存档；图形摘要的男女四地区八个风险值已复现。",
+      "使用补充方法表 1 的地区参数和表 3 的精确系数；表 3 的最终低风险示例采用另一套参数，保留其不一致记录。只计算十年主要结局和测量替换情景。"
+    ],
+    "summary_zh": "这项研究在既往没有动脉粥样硬化性心血管病的老年人中建立并验证了结合常规危险因素、考虑其他死亡原因的心血管事件风险模型，并按地理地区进行校准。个人报告只计算所选地区下的十年事件风险和指定血压血脂目标下的模型变化，不计算个人寿命或用药方案。",
+    "summary_status": "draft"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "marker",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true,
+    "targets_flag": "--targets",
+    "levers_json": true
+  },
+  "inputs_status": "verified",
+  "inputs": [
+    {
+      "key": "sbp_mmhg",
+      "label_zh": "收缩压",
+      "aliases": [
+        "SBP",
+        "systolic blood pressure",
+        "高压",
+        "收缩期血压"
+      ],
+      "unit": "mmHg",
+      "accept": {
+        "kPa": 7.500617
+      },
+      "range": [
+        60,
+        300
+      ],
+      "required": true,
+      "from": "measurements",
+      "unit_required": true
+    },
+    {
+      "key": "tc_mmol_l",
+      "label_zh": "总胆固醇",
+      "aliases": [
+        "TC",
+        "TCHO",
+        "CHOL",
+        "total cholesterol",
+        "血清总胆固醇"
+      ],
+      "unit": "mmol/L",
+      "accept": {
+        "mg/dL": 0.0258631837579206
+      },
+      "molar_mass": 386.65,
+      "range": [
+        0.5,
+        25
+      ],
+      "required": true,
+      "from": "measurements",
+      "unit_required": true
+    },
+    {
+      "key": "hdl_mmol_l",
+      "label_zh": "高密度脂蛋白胆固醇",
+      "aliases": [
+        "HDL",
+        "HDL-C",
+        "HDLC",
+        "HDL cholesterol",
+        "高密度脂蛋白胆固醇(HDL-C)"
+      ],
+      "unit": "mmol/L",
+      "accept": {
+        "mg/dL": 0.0258631837579206
+      },
+      "molar_mass": 386.65,
+      "range": [
+        0.1,
+        6
+      ],
+      "required": true,
+      "from": "measurements",
+      "unit_required": true
+    },
+    {
+      "key": "age",
+      "label_zh": "实足年龄",
+      "aliases": [
+        "年龄",
+        "age"
+      ],
+      "unit": "a",
+      "range": [
+        70,
+        89
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--age",
+      "note_zh": "70 岁为本方法目标人群下限；89 岁是本工具保守范围上限，并非论文推导样本最大年龄。"
+    },
+    {
+      "key": "sex",
+      "label_zh": "模型分层性别",
+      "aliases": [
+        "性别",
+        "sex"
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--sex",
+      "note_zh": "male/男 或 female/女；按论文男女方程选择。"
+    },
+    {
+      "key": "smoker",
+      "label_zh": "当前吸烟",
+      "aliases": [
+        "current smoker",
+        "smoking",
+        "吸烟"
+      ],
+      "required": true,
+      "from": "argument",
+      "flag": "--smoker",
+      "note_zh": "明确填写 yes/是 或 no/否；未知不能填否。"
+    },
+    {
+      "key": "diabetes",
+      "label_zh": "已有糖尿病",
+      "aliases": [
+        "diabetes mellitus",
+        "DM",
+        "糖尿病"
+      ],
+      "required": true,
+      "from": "argument",
+      "flag": "--diabetes",
+      "note_zh": "明确填写 yes/是 或 no/否；未知不能填否。"
+    },
+    {
+      "key": "prior_cvd",
+      "label_zh": "既往冠心病、卒中或外周动脉病",
+      "aliases": [
+        "prevalent CVD",
+        "CVD history",
+        "既往CVD"
+      ],
+      "required": true,
+      "from": "argument",
+      "flag": "--prior-cvd",
+      "note_zh": "必须明确为 no/否；已有这些病史时本工具不计算。"
+    },
+    {
+      "key": "region",
+      "label_zh": "原论文地理风险地区",
+      "aliases": [
+        "risk region",
+        "地理风险区"
+      ],
+      "required": true,
+      "from": "argument",
+      "flag": "--region",
+      "note_zh": "low/moderate/high/very_high，按原论文补充表 2 选择；不默认地区，不按族裔选择，中国未在该表中。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "risk_10y_pct",
+      "label_zh": "地区校准后的十年心血管事件风险",
+      "unit": "%"
+    },
+    {
+      "key": "unrecalibrated_risk_10y_pct",
+      "label_zh": "校准前十年心血管事件风险（计算核对）",
+      "unit": "%"
+    },
+    {
+      "key": "linear_predictor",
+      "label_zh": "中心化线性预测和",
+      "unit": "1"
+    },
+    {
+      "key": "region",
+      "label_zh": "原论文地理风险地区"
+    },
+    {
+      "key": "validation_status",
+      "label_zh": "示例复现状态"
+    }
+  ],
+  "validation": {
+    "status": "reproduced",
+    "examples": [
+      {
+        "locator": "Published Graphical Abstract, Individual example; women and men, low/moderate/high/very high risk columns",
+        "quote": "75 years old\nSmoker\nNo diabetes\nSBP: 140 mmHg\nCholesterol: 4.5 mmol/L\nHDL-c: 1.4 mmol/L\n14%\n18%\n28%\n44%\n16%\n21%\n24%\n37%",
+        "values": [
+          14,
+          18,
+          28,
+          44,
+          16,
+          21,
+          24,
+          37
+        ],
+        "tolerance": "各输出绝对误差不超过 0.5 个百分点：图形摘要只印整数百分比；八个输出均在正常四舍五入范围内。未反推或拟合任何常数。",
+        "test": "tests/test_manifest.py::test_graphical_abstract_all_regions"
+      }
+    ]
+  }
+}
