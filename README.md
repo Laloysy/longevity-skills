@@ -492,6 +492,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 ## 肌少症与身体功能
 
+- `skills/intrinsic-capacity-network-score/` — 用体能、认知、营养、心理、视力和听力评估分数计算内在能力及近似网络加权总分。
 - `skills/sarc-f/` — 用提物、走路、起身、爬楼和跌倒问卷计算SARC-F肌少症风险筛查分数。
 
 ## 肝脏与代谢

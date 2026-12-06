@@ -1888,11 +1888,12 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 9,
+          "papers": 10,
           "skills": [
             "apoe-genotype-ad-association",
             "cnsvs-cognitive-age",
             "daily-steps-health-lookup",
+            "intrinsic-capacity-network-score",
             "itfnat-face-name-mci-cutoff",
             "mini-mental-state",
             "montreal-cognitive-assessment",
@@ -2248,7 +2249,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 21,
+          "papers": 22,
           "skills": [
             "calf-circumference-decline-falls",
             "calvarial-bone-marrow-adiposity",
@@ -2262,6 +2263,7 @@
             "gait-speed-survival-lookup",
             "genome-wide-proteomics-frailty",
             "grip-strength-mortality-contrast",
+            "intrinsic-capacity-network-score",
             "lee-mortality-index",
             "osta-handgrip-screen",
             "protein-ret-breakpoint",
@@ -4890,7 +4892,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 12,
+          "papers": 13,
           "skills": [
             "alcohol-burden-of-proof",
             "calvarial-bone-marrow-adiposity",
@@ -4898,6 +4900,7 @@
             "fib4-hiv-hcv",
             "fruit-vegetable-risk-lookup",
             "hotspot-somatic-sweep",
+            "intrinsic-capacity-network-score",
             "kfre-four-variable",
             "nonoccupational-activity-risk",
             "nut-intake-risk-lookup",
@@ -4905,7 +4908,7 @@
             "phenoage-eight-component",
             "share-intrinsic-capacity-domains"
           ],
-          "latest": "2026-12-02",
+          "latest": "2026-12-06",
           "reference": 7,
           "covered": 2,
           "missing": [
