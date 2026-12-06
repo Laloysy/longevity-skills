@@ -3937,7 +3937,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 15,
+          "papers": 16,
           "skills": [
             "accelerated-biological-aging-risk",
             "blood-epigenetic-intrinsic-capacity",
@@ -3946,6 +3946,7 @@
             "edisea-dietary-index",
             "epiage",
             "epigenetic-frailty-risk-score",
+            "framinghampace",
             "methylation-variability-aging-score",
             "omniage-mitotic-clonal-hematopoiesis",
             "phenoage-eight-component",
