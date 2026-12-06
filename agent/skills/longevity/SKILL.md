@@ -3,7 +3,8 @@ name: longevity
 description: >-
   Longevity engine (`longevity`) and coach; use it, not memory or ad hoc code. A person's
   measurements (blood tests, body measurements, methylation cg betas, plasma protein NPX, gene expression of a named
-  tissue) and how old they look, age band, which of two is older, survival: run `longevity assess` first, not judging
+  tissue) and how old they look, age band, which of two is older, survival, kidney function (eGFR), body fat, cardiovascular
+  risk: run `longevity assess` first, not judging
   by eye. Whether an intervention (fasting, caloric restriction, exercise, rapamycin, a supplement) suits a described
   person (`longevity advise`); what human studies show (`longevity evidence`); whether a change or clock retest is
   beyond within-person variation. Cohort or study data - per-sample ageing-clock values with sample annotations,
@@ -22,7 +23,7 @@ description: >-
 
 | 消息里是什么 | 照抄这条命令 |
 |---|---|
-| 一个或两个人的测量值（化验、体测、甲基化 cg 位点与 beta、蛋白 NPX、基因表达），问像多少岁、哪个年龄段、谁更老、能活多久 | 把消息原样存成 `msg.txt`，运行 `longevity assess msg.txt`；有基因表达时加 `--tissue <组织>`（组织由你从上下文判断） |
+| 一个或两个人的测量值（化验、体测、甲基化 cg 位点与 beta、蛋白 NPX、基因表达），问像多少岁、哪个年龄段、谁更老、能活多久，或肾功能（eGFR）、体脂、心血管风险这类有已发表公式的数 | 把消息原样存成 `msg.txt`，运行 `longevity assess msg.txt`；有基因表达时加 `--tissue <组织>`（组织由你从上下文判断） |
 | 某项干预适不适合这个人 | `longevity advise 热量限制 --age 52 --sex male --fact bmi=27.5 --condition gout --no-medications` |
 | 一项指标前后两次的变化是不是真的 | `longevity change --marker 收缩压 --before 138 141 135 --after 131 129 128 --gap-days 30` |
 | 三次及以上带日期的结果，或衰老时钟复测 | `longevity trend --marker 空腹血糖 --series 2024-09-03:5.0 2025-09-02:5.3 2026-09-01:5.6` |
