@@ -4,7 +4,7 @@ Every endpoint is printed. Ranges for input error detection are engineering
 limits, not published clinical cutoffs. Table S9 female calcium differs.
 """
 BOUNDARY = '本报告仅计算记录与GBD 2021人群研究参考范围的算术差值；范围不是个人最优摄入量或安全区间，不预测疾病风险、寿命或改变饮食的收益，不构成营养处方，也不能据此开始、停止或调整药物及补充剂。'
-POPULATION = '适用于25岁及以上成人的同口径记录；年龄只用于核对适用范围。牛奶与钙按论文的男性或女性分层，不推断未提供的性别。'
+POPULATION = '保护性项目及钙、牛奶的范围由GBD 2021相对风险分析所用多国成人队列研究的暴露分布推得（按全球各结局死亡数加权）；红肉和反式脂肪由死亡加权相对风险曲线的最小值抽样得出；加工肉和含糖饮料按严格有害设为0；尿钠1–5克/日来自文献综述与GBD科学委员会决定；均为人群层面的参考值，未在个人层面验证。适用于25岁及以上成人的同口径记录；年龄只用于核对适用范围。牛奶与钙按论文的男性或女性分层，不推断未提供的性别。'
 FEMALE_CALCIUM_S9 = (1.06, 1.2)
 
 # key: label, prefix, unit, bounds (or sex-specific bounds), input maximum, definition
@@ -32,7 +32,7 @@ _ROWS = [
  ('sugar_sweetened_beverages_g_d', '含糖饮料', 'sugar_sweetened_beverages', 'g/d', (0,0), 15000,
   '每226.8克至少50千卡的饮料，包括汽水、能量饮料及果味饮料，排除纯果蔬汁；输入饮料总质量，不是糖质量。'),
  ('red_meat_g_d', '红肉', 'red_meat', 'g/d', (0,200), 3000,
-  '未加工牛、猪、羊、山羊等红肉，排除加工肉、禽、鱼、蛋；参考端点为模型TMREL的95%不确定区间。'),
+  '未加工牛、猪、羊、山羊等红肉，排除加工肉、禽、鱼、蛋；参考端点为模型TMREL的95%不确定区间；约50次抽样的相对风险曲线单调下降，最小值落在暴露上限200克/日（附录1图6），上端点因此不是独立估计的最适量。'),
  ('trans_fat_energy_pct', '反式脂肪供能比', 'trans_fat', '%', (0,1.1), 100,
   '所有来源反式脂肪酸占总能量的百分比；参考端点为模型TMREL的95%不确定区间。'),
  ('calcium_g_d', '膳食钙', 'calcium', 'g/d', {'male':(0.72,0.86),'female':(1.1,1.2)}, 10,
