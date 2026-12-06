@@ -273,6 +273,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/medas-mediterranean-diet-adherence/` — 用14项饮食问卷计算地中海饮食依从性总分及逐项得分。
 
+## 主动脉影像
+
+- `skills/aortic-aging-centiles/` — 用已有 AGT v1 胸主动脉平均直径、中心线长度或弓高弓宽，计算同年龄、同性别的参考百分位。
+
 ## 久坐
 
 - `skills/accelerometry-mortality-dose-response/` — 见「身体活动」。
@@ -369,6 +373,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 ## 心血管
 
+- `skills/aortic-aging-centiles/` — 见「主动脉影像」。
 - `skills/china-par-ascvd-risk/` — 收缩压、血脂、腰围、年龄和几个是否项到齐时，按 China-PAR 算中国成人的 10 年心血管病风险，男女都算。
 - `skills/interheart-waist-hip-tertiles/` — 见「腰臀比」。
 - `skills/pooled-cohort-ascvd-risk/` — 用年龄、血脂、血压、吸烟和糖尿病状态，按原始 PCE 方程估计十年首次心血管病风险。
@@ -406,9 +411,17 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/smoking-cessation-mortality-lookup/` — 见「吸烟」。
 
+## 找词困难自评
+
+- `skills/swfc-questionnaire/` — 根据29项自评回答汇总找词困难总分，保留预印本与问卷版本限制。
+
 ## 抗阻训练
 
 - `skills/protein-ret-breakpoint/` — 见「饮食与营养」。
+
+## 步速
+
+- `skills/gait-speed-survival-lookup/` — 用年龄、性别和4米常速步行时间，查历史老年队列的5年、10年生存率与置信区间。
 
 ## 死亡风险
 
@@ -419,6 +432,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/sleep-duration-risk-lookup/` — 见「睡眠」。
 - `skills/smoking-cessation-mortality-lookup/` — 见「吸烟」。
 - `skills/whole-grain-dose-response/` — 见「饮食与营养」。
+
+## 生存率
+
+- `skills/gait-speed-survival-lookup/` — 见「步速」。
 
 ## 生活方式与健康风险
 
@@ -465,6 +482,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 糖尿病风险筛查
 
 - `skills/new-chinese-diabetes-risk-score/` — 用年龄、性别、腰围、BMI、收缩压和家族史计算糖尿病筛查分数。
+
+## 肌力与死亡关联
+
+- `skills/grip-strength-mortality-contrast/` — 用双手平均握力与指定参照值，换算分性别的全因死亡关联性风险比和置信区间。
 
 ## 肌少症与身体功能
 
@@ -520,6 +541,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/fnih-sarcopenia-cutpoints/` — 用最大握力、四肢瘦体重和 BMI 对照 FNIH 老年人切点，分别查看肌力弱与低瘦体重分层。
 - `skills/reactive-agility-fall-history/` — 用 SKILLCOURT 反应敏捷测试（随机星形跑完成时间、站立踏步简单和选择反应时）的成绩，对照论文印出的探索性切点，看落在有跌倒史一侧还是没有跌倒史一侧。
 - `skills/share-intrinsic-capacity-domains/` — 见「认知与神经」。
+
+## 身体功能
+
+- `skills/gait-speed-survival-lookup/` — 见「步速」。
 
 ## 身体活动
 
@@ -579,6 +604,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/alcohol-burden-of-proof/` — 用自己的每日平均纯酒精摄入量，查阅论文中各疾病相对于无饮酒的风险比及不确定性区间；不推算个人患病概率。
 - `skills/chinese-healthy-eating-index/` — 用每日食物标准份数、总能量、烹调油、钠、添加糖和酒精摄入计算中国健康膳食指数 CHEI。
+- `skills/food-choice-random-forest/` — 用12项食物选择回答分类为三种中国成人膳食模式。
 - `skills/protein-ret-breakpoint/` — 用体重和每日总蛋白摄入量，对照抗阻训练研究的探索性摄入断点。
 - `skills/vegetable-tmrel-gap/` — 用饮食记录中的蔬菜日均克数，计算与论文蔬菜摄入参考范围的差距。
 - `skills/whole-grain-dose-response/` — 按每日全谷物食品摄入量匹配论文中的群体相对风险及置信区间。

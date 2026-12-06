@@ -2,15 +2,15 @@
   "schema": "longevity-catalog/1",
   "version": "2026.49.0",
   "counts": {
-    "skills": 260,
+    "skills": 265,
     "tiers": {
-      "A": 96,
+      "A": 101,
       "B": 83,
       "C": 73,
       "tool": 8
     },
-    "claims": 30218,
-    "claim_entities": 19142
+    "claims": 41493,
+    "claim_entities": 25056
   },
   "intents": [
     {
@@ -3530,6 +3530,554 @@
         "title_zh": "再喂食时的调节亚基与预后指数",
         "journal": "Nature Aging",
         "year": 2023
+      }
+    },
+    {
+      "name": "aortic-aging-centiles",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "主动脉影像",
+        "心血管"
+      ],
+      "blurb_zh": "用已有 AGT v1 胸主动脉平均直径、中心线长度或弓高弓宽，计算同年龄、同性别的参考百分位。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Computes age- and sex-specific Aortic Aging Charts centiles from existing preprint-v1 AGT thoracic aortic measurements. Use when a person has regional mean diameters, centerline lengths, arch height or arch width and wants to understand their position in the reference distribution. Reports Chinese explanations, reference quantiles and normal-equivalent z-scores.",
+      "intents": [
+        "imaging",
+        "lab_meaning"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "runtime": "scientific",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "population": {
+        "age_years": [
+          18,
+          99
+        ],
+        "note_zh": "美国 PMBB 与土耳其 CT-RATE 临床 CT 人群中无已记录主动脉疾病者；不是健康筛查样本或中国人群标准。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "overall_mean_diameter_cm",
+          "label_zh": "胸主动脉整体平均直径",
+          "aliases": [
+            "overall mean diameter",
+            "overall aortic mean diameter",
+            "胸主动脉平均直径"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            15
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm",
+          "label_zh": "升主动脉平均直径",
+          "aliases": [
+            "ascending aorta mean diameter"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            15
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm",
+          "label_zh": "主动脉弓平均直径",
+          "aliases": [
+            "aortic arch mean diameter"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            15
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm",
+          "label_zh": "降胸主动脉平均直径",
+          "aliases": [
+            "descending aorta mean diameter"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            15
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "overall_centerline_length_cm",
+          "label_zh": "胸主动脉整体中心线长度",
+          "aliases": [
+            "overall centerline length"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            1,
+            100
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm",
+          "label_zh": "升主动脉中心线长度",
+          "aliases": [
+            "ascending aorta centerline length"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            60
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm",
+          "label_zh": "主动脉弓中心线长度",
+          "aliases": [
+            "aortic arch centerline length"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.01,
+            40
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm",
+          "label_zh": "降胸主动脉中心线长度",
+          "aliases": [
+            "descending aorta centerline length"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            80
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "arch_height_cm",
+          "label_zh": "主动脉弓高度",
+          "aliases": [
+            "arch height"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.001,
+            30
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "arch_width_cm",
+          "label_zh": "主动脉弓宽度",
+          "aliases": [
+            "arch width"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.01,
+            40
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "age",
+          "label_zh": "影像检查时年龄",
+          "aliases": [
+            "年龄",
+            "age at imaging"
+          ],
+          "unit": "a",
+          "accept": {
+            "years": 1,
+            "岁": 1
+          },
+          "range": [
+            18,
+            99
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "允许小数年龄；表外不外推。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "参考分层性别",
+          "aliases": [
+            "性别",
+            "sex"
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "按作者分层填 male 或 female，缺失不推测。"
+        },
+        {
+          "key": "protocol",
+          "label_zh": "测量方法版本",
+          "required": true,
+          "from": "argument",
+          "flag": "--protocol",
+          "note_zh": "确认符合该预印本的 AGT v1 测量定义后填 agt-preprint-v1。不自动接受修订版 AGT v2。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "overall_mean_diameter_cm_centile",
+          "label_zh": "胸主动脉整体平均直径：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "overall_mean_diameter_cm_z",
+          "label_zh": "胸主动脉整体平均直径：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "overall_mean_diameter_cm_p025",
+          "label_zh": "胸主动脉整体平均直径：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_mean_diameter_cm_p50",
+          "label_zh": "胸主动脉整体平均直径：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_mean_diameter_cm_p975",
+          "label_zh": "胸主动脉整体平均直径：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_centile",
+          "label_zh": "升主动脉平均直径：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_z",
+          "label_zh": "升主动脉平均直径：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_p025",
+          "label_zh": "升主动脉平均直径：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_p50",
+          "label_zh": "升主动脉平均直径：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_p975",
+          "label_zh": "升主动脉平均直径：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_centile",
+          "label_zh": "主动脉弓平均直径：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_z",
+          "label_zh": "主动脉弓平均直径：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_p025",
+          "label_zh": "主动脉弓平均直径：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_p50",
+          "label_zh": "主动脉弓平均直径：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_p975",
+          "label_zh": "主动脉弓平均直径：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_centile",
+          "label_zh": "降胸主动脉平均直径：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_z",
+          "label_zh": "降胸主动脉平均直径：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_p025",
+          "label_zh": "降胸主动脉平均直径：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_p50",
+          "label_zh": "降胸主动脉平均直径：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_p975",
+          "label_zh": "降胸主动脉平均直径：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_centerline_length_cm_centile",
+          "label_zh": "胸主动脉整体中心线长度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "overall_centerline_length_cm_z",
+          "label_zh": "胸主动脉整体中心线长度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "overall_centerline_length_cm_p025",
+          "label_zh": "胸主动脉整体中心线长度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_centerline_length_cm_p50",
+          "label_zh": "胸主动脉整体中心线长度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_centerline_length_cm_p975",
+          "label_zh": "胸主动脉整体中心线长度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_centile",
+          "label_zh": "升主动脉中心线长度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_z",
+          "label_zh": "升主动脉中心线长度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_p025",
+          "label_zh": "升主动脉中心线长度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_p50",
+          "label_zh": "升主动脉中心线长度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_p975",
+          "label_zh": "升主动脉中心线长度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_centile",
+          "label_zh": "主动脉弓中心线长度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_z",
+          "label_zh": "主动脉弓中心线长度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_p025",
+          "label_zh": "主动脉弓中心线长度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_p50",
+          "label_zh": "主动脉弓中心线长度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_p975",
+          "label_zh": "主动脉弓中心线长度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_centile",
+          "label_zh": "降胸主动脉中心线长度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_z",
+          "label_zh": "降胸主动脉中心线长度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_p025",
+          "label_zh": "降胸主动脉中心线长度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_p50",
+          "label_zh": "降胸主动脉中心线长度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_p975",
+          "label_zh": "降胸主动脉中心线长度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_height_cm_centile",
+          "label_zh": "主动脉弓高度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "arch_height_cm_z",
+          "label_zh": "主动脉弓高度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "arch_height_cm_p025",
+          "label_zh": "主动脉弓高度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_height_cm_p50",
+          "label_zh": "主动脉弓高度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_height_cm_p975",
+          "label_zh": "主动脉弓高度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_width_cm_centile",
+          "label_zh": "主动脉弓宽度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "arch_width_cm_z",
+          "label_zh": "主动脉弓宽度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "arch_width_cm_p025",
+          "label_zh": "主动脉弓宽度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_width_cm_p50",
+          "label_zh": "主动脉弓宽度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_width_cm_p975",
+          "label_zh": "主动脉弓宽度：参考 P97.5",
+          "unit": "cm"
+        }
+      ],
+      "paper": {
+        "doi": "10.64898/2026.06.25.26356450",
+        "title": "Aortic Geometric Atlas: Centile-Based Reference Charts and Pathological Signatures Across the Adult Lifespan",
+        "title_zh": "主动脉几何图谱：成人全生命周期百分位参考与病理特征",
+        "journal": "medRxiv",
+        "year": 2026
       }
     },
     {
@@ -12380,6 +12928,275 @@
       }
     },
     {
+      "name": "food-choice-random-forest",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "饮食与营养"
+      ],
+      "blurb_zh": "用12项食物选择回答分类为三种中国成人膳食模式。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Classifies twelve binary food-choice answers into three dietary patterns using the published pretrained random forest from Chinese adults. Use when a person asks which study-defined dietary pattern their answers resemble or how changed answers affect that classification. Reports tree votes, without predicting arterial stiffness, cardiovascular risk, or dietary treatment effects.",
+      "intents": [
+        "intervention_evidence",
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "salty_foods_choice",
+          "label_zh": "咸味食物",
+          "aliases": [
+            "SaltyFoods"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。是否经常食用；论文未规定次数，不擅自换算。"
+        },
+        {
+          "key": "whole_grains_choice",
+          "label_zh": "全谷物",
+          "aliases": [
+            "WholeGrains"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。每天至少两次为是。"
+        },
+        {
+          "key": "smoked_foods_choice",
+          "label_zh": "烟熏食物",
+          "aliases": [
+            "SmokedFoods"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。是否经常食用；论文未规定次数，不擅自换算。"
+        },
+        {
+          "key": "tubers_choice",
+          "label_zh": "薯类",
+          "aliases": [
+            "Tubers",
+            "RootVegetables",
+            "根茎类"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。每天至少两次为是。"
+        },
+        {
+          "key": "oily_foods_choice",
+          "label_zh": "油腻食物",
+          "aliases": [
+            "OilyFoods"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。是否经常食用；论文未规定次数，不擅自换算。"
+        },
+        {
+          "key": "processed_carbs_choice",
+          "label_zh": "加工碳水化合物",
+          "aliases": [
+            "ProcessedCarbs",
+            "ProcessesCarbs",
+            "Pro-cessedCarbs"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。每天至少两次为是。"
+        },
+        {
+          "key": "spicy_foods_choice",
+          "label_zh": "辛辣食物",
+          "aliases": [
+            "SpicyFoods",
+            "Spicy-Food",
+            "SpicyFood"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。是否经常食用；论文未规定次数，不擅自换算。"
+        },
+        {
+          "key": "refined_grains_choice",
+          "label_zh": "精制谷物",
+          "aliases": [
+            "RefinedGrains"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。每天至少两次为是。"
+        },
+        {
+          "key": "soy_choice",
+          "label_zh": "豆制品",
+          "aliases": [
+            "Soy",
+            "SoyProtein"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。每周至少四天为是。"
+        },
+        {
+          "key": "dairy_choice",
+          "label_zh": "乳制品",
+          "aliases": [
+            "Dairy",
+            "DairyProtein",
+            "奶制品"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。每周至少四天为是。"
+        },
+        {
+          "key": "seafood_choice",
+          "label_zh": "海鲜",
+          "aliases": [
+            "Seafood",
+            "SeafoodProtein"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。每周至少四天为是。"
+        },
+        {
+          "key": "bitter_foods_choice",
+          "label_zh": "苦味食物",
+          "aliases": [
+            "BitterFoods"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。是否经常食用；论文未规定次数，不擅自换算。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "dietary_pattern",
+          "label_zh": "膳食模式类别（并列时以竖线连接）"
+        },
+        {
+          "key": "dp1_vote_fraction",
+          "label_zh": "DP1树投票比例",
+          "unit": "1"
+        },
+        {
+          "key": "dp2_vote_fraction",
+          "label_zh": "DP2树投票比例",
+          "unit": "1"
+        },
+        {
+          "key": "dp3_vote_fraction",
+          "label_zh": "DP3树投票比例",
+          "unit": "1"
+        }
+      ],
+      "paper": {
+        "doi": "10.1038/s41514-026-00486-3",
+        "title": "Association of data-driven dietary patterns with arterial stiffness: a cross-sectional study of 1155 Chinese adults.",
+        "title_zh": "食物选择膳食模式与动脉硬度的横断面关联",
+        "journal": "npj Aging",
+        "year": 2026
+      }
+    },
+    {
       "name": "foxo-oser1-oxidative-lifespan",
       "kind": "paper",
       "tier": "B",
@@ -13786,6 +14603,155 @@
         "title_zh": "GAD-7：广泛性焦虑症状简短问卷的验证",
         "journal": "Archives of internal medicine",
         "year": 2006
+      }
+    },
+    {
+      "name": "gait-speed-survival-lookup",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "步速",
+        "身体功能",
+        "生存率"
+      ],
+      "blurb_zh": "用年龄、性别和4米常速步行时间，查历史老年队列的5年、10年生存率与置信区间。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Matches age, sex and usual-paced four-metre walk time to the printed gait-speed groups in Studenski et al., JAMA 2011, and reports five- and ten-year cohort survival percentages and confidence intervals. Use for older adults asking about walking speed, physical function or survival estimates; preserves missing cells and distinguishes group estimates from individual lifespan.",
+      "intents": [
+        "frailty_mortality"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "walk_4m_time_s",
+          "label_zh": "4米常速步行时间",
+          "aliases": [
+            "4米步行时间",
+            "4-m usual walk time",
+            "usual pace 4m walk time",
+            "4米正常步速测试用时"
+          ],
+          "unit": "s",
+          "accept": {
+            "min": 60
+          },
+          "range": [
+            1,
+            400
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "静止站立起步，沿4米直线以平常速度走，计时秒数。仅限这一测量协议；不填快走、跑步、手环全天均速或其他距离用时。1–400秒仅为录入合理范围，非论文切点。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "年龄",
+            "age"
+          ],
+          "unit": "a",
+          "range": [
+            65,
+            120
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "岁；65≤年龄<75、75≤年龄<85、≥85；120仅为录入检查上限，论文未给出最高样本年龄。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "论文性别分组",
+          "aliases": [
+            "性别",
+            "sex"
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "male或female；未知不能推断。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "gait_speed_m_s",
+          "label_zh": "4米常速步速",
+          "unit": "m/s"
+        },
+        {
+          "key": "age_band",
+          "label_zh": "年龄分组"
+        },
+        {
+          "key": "gait_speed_band",
+          "label_zh": "步速分组"
+        },
+        {
+          "key": "survival_5y_pct",
+          "label_zh": "5年组生存率",
+          "unit": "%",
+          "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+        },
+        {
+          "key": "survival_5y_ci_low_pct",
+          "label_zh": "5年组生存率95%置信区间下限",
+          "unit": "%",
+          "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+        },
+        {
+          "key": "survival_5y_ci_high_pct",
+          "label_zh": "5年组生存率95%置信区间上限",
+          "unit": "%",
+          "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+        },
+        {
+          "key": "survival_10y_pct",
+          "label_zh": "10年组生存率",
+          "unit": "%",
+          "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+        },
+        {
+          "key": "survival_10y_ci_low_pct",
+          "label_zh": "10年组生存率95%置信区间下限",
+          "unit": "%",
+          "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+        },
+        {
+          "key": "survival_10y_ci_high_pct",
+          "label_zh": "10年组生存率95%置信区间上限",
+          "unit": "%",
+          "note_zh": "表2；NE输出null，不能理解为0；置信区间描述组估计不确定性。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1001/jama.2010.1923",
+        "title": "Gait speed and survival in older adults.",
+        "title_zh": "老年人的步行速度与生存",
+        "journal": "JAMA",
+        "year": 2011
       }
     },
     {
@@ -16744,6 +17710,171 @@
         "title_zh": "线虫寿命试验里的化合物",
         "journal": "Nature Communications",
         "year": 2022
+      }
+    },
+    {
+      "name": "grip-strength-mortality-contrast",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "肌力与死亡关联"
+      ],
+      "blurb_zh": "用双手平均握力与指定参照值，换算分性别的全因死亡关联性风险比和置信区间。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Computes sex-specific all-cause mortality hazard-ratio contrasts from bilateral mean handgrip strength and a user-selected comparator using the published continuous Cox association. Use for 握力差异、握力与死亡关联 or a grip-strength target scenario in adults aged 40–69; reports Chinese results and coefficient confidence intervals without estimating absolute mortality or training benefits.",
+      "intents": [
+        "frailty_mortality"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "population": {
+        "age_years": [
+          40,
+          69
+        ],
+        "note_zh": "UK Biobank英国成年人，主要为白人；分性别跨年龄模型，未在中国人群校准。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "mean_grip_kg",
+          "label_zh": "双手平均握力",
+          "aliases": [
+            "mean grip strength",
+            "mean handgrip strength",
+            "握力均值",
+            "双手握力平均值"
+          ],
+          "unit": "kg",
+          "accept": {
+            "g": 0.001,
+            "lb": 0.45359237
+          },
+          "range": [
+            0,
+            150
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "左右手握力的算术平均；kg为测力计显示单位，lb按磅显示值换算。0–150 kg是宽松的软件防误填范围，不是论文验证区间。不是惯用手、较强手或最大握力。"
+        },
+        {
+          "key": "reference_grip_kg",
+          "label_zh": "参照握力",
+          "aliases": [
+            "reference grip strength",
+            "comparator grip strength",
+            "握力参照值"
+          ],
+          "unit": "kg",
+          "accept": {
+            "g": 0.001,
+            "lb": 0.45359237
+          },
+          "range": [
+            0,
+            150
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "左右手握力的算术平均；kg为测力计显示单位，lb按磅显示值换算。0–150 kg是宽松的软件防误填范围，不是论文验证区间。参照值须由用户指定，不默认使用健康阈值或人群平均。"
+        },
+        {
+          "key": "age",
+          "label_zh": "测量时年龄",
+          "aliases": [
+            "age",
+            "年龄"
+          ],
+          "unit": "a",
+          "accept": {},
+          "range": [
+            40,
+            69
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "限制到论文报告的招募年龄；不用于年龄分层系数。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "研究分层性别",
+          "aliases": [
+            "sex",
+            "性别"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "female/女/0或male/男/1；选择论文相应分层。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "mean_grip_kg",
+          "label_zh": "双手平均握力",
+          "unit": "kg"
+        },
+        {
+          "key": "reference_grip_kg",
+          "label_zh": "用户指定参照握力",
+          "unit": "kg"
+        },
+        {
+          "key": "grip_deficit_kg",
+          "label_zh": "参照握力减当前握力",
+          "unit": "kg"
+        },
+        {
+          "key": "all_cause_hr",
+          "label_zh": "全因死亡关联性风险比（当前相对参照）",
+          "unit": "1"
+        },
+        {
+          "key": "all_cause_hr_ci_low",
+          "label_zh": "关联性风险比95%区间下限",
+          "unit": "1"
+        },
+        {
+          "key": "all_cause_hr_ci_high",
+          "label_zh": "关联性风险比95%区间上限",
+          "unit": "1"
+        }
+      ],
+      "paper": {
+        "doi": "10.1136/bmj.k1651",
+        "title": "Associations of grip strength with cardiovascular, respiratory, and cancer outcomes and all cause mortality: prospective cohort study of half a million UK Biobank participants.",
+        "title_zh": "握力与心肺疾病、癌症及全因死亡的前瞻性队列研究",
+        "journal": "BMJ (Clinical research ed.)",
+        "year": 2018
       }
     },
     {
@@ -47312,6 +48443,791 @@
         "title": "Structural signature of plasma proteins classifies the status of Alzheimer’s disease",
         "title_zh": "血浆蛋白的结构可及性",
         "journal": "Nature Aging",
+        "year": 2026
+      }
+    },
+    {
+      "name": "swfc-questionnaire",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "找词困难自评"
+      ],
+      "blurb_zh": "根据29项自评回答汇总找词困难总分，保留预印本与问卷版本限制。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. 汇总SWFC英文原问卷的29项回答，输出找词困难逐项分数和原始总分。当用户已有SWFC问卷回答、希望整理找词困难自评或核对计分时使用；明确预印本及版本差异，不将总分转成认知疾病风险。",
+      "intents": [
+        "cognition_dementia"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "q01_score",
+          "label_zh": "第1项：物品名称",
+          "aliases": [
+            "SWFC item 1",
+            "Item 1",
+            "Q1",
+            "找词困难第1项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q02_score",
+          "label_zh": "第2项：交谈选词",
+          "aliases": [
+            "SWFC item 2",
+            "Item 2",
+            "Q2",
+            "找词困难第2项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q03_score",
+          "label_zh": "第3项：日常物品准确名称",
+          "aliases": [
+            "SWFC item 3",
+            "Item 3",
+            "Q3",
+            "找词困难第3项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q04_score",
+          "label_zh": "第4项：亲友姓名",
+          "aliases": [
+            "SWFC item 4",
+            "Item 4",
+            "Q4",
+            "找词困难第4项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q05_score",
+          "label_zh": "第5项：不熟悉者姓名",
+          "aliases": [
+            "SWFC item 5",
+            "Item 5",
+            "Q5",
+            "找词困难第5项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q06_score",
+          "label_zh": "第6项：舌尖现象",
+          "aliases": [
+            "SWFC item 6",
+            "Item 6",
+            "Q6",
+            "找词困难第6项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q07_score",
+          "label_zh": "第7项：名人姓名",
+          "aliases": [
+            "SWFC item 7",
+            "Item 7",
+            "Q7",
+            "找词困难第7项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q08_score",
+          "label_zh": "第8项：交谈停顿",
+          "aliases": [
+            "SWFC item 8",
+            "Item 8",
+            "Q8",
+            "找词困难第8项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q09_score",
+          "label_zh": "第9项：书面信息",
+          "aliases": [
+            "SWFC item 9",
+            "Item 9",
+            "Q9",
+            "找词困难第9项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q10_score",
+          "label_zh": "第10项：选词犹豫",
+          "aliases": [
+            "SWFC item 10",
+            "Item 10",
+            "Q10",
+            "找词困难第10项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q11_score",
+          "label_zh": "第11项：地名",
+          "aliases": [
+            "SWFC item 11",
+            "Item 11",
+            "Q11",
+            "找词困难第11项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q12_score",
+          "label_zh": "第12项：身体表达辅助",
+          "aliases": [
+            "SWFC item 12",
+            "Item 12",
+            "Q12",
+            "找词困难第12项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q13_score",
+          "label_zh": "第13项：请求找词帮助",
+          "aliases": [
+            "SWFC item 13",
+            "Item 13",
+            "Q13",
+            "找词困难第13项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q14_score",
+          "label_zh": "第14项：句子未完成",
+          "aliases": [
+            "SWFC item 14",
+            "Item 14",
+            "Q14",
+            "找词困难第14项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q15_score",
+          "label_zh": "第15项：模糊词",
+          "aliases": [
+            "SWFC item 15",
+            "Item 15",
+            "Q15",
+            "找词困难第15项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q16_score",
+          "label_zh": "第16项：上位词替代",
+          "aliases": [
+            "SWFC item 16",
+            "Item 16",
+            "Q16",
+            "找词困难第16项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q17_score",
+          "label_zh": "第17项：相关词替代",
+          "aliases": [
+            "SWFC item 17",
+            "Item 17",
+            "Q17",
+            "找词困难第17项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q18_score",
+          "label_zh": "第18项：语音混淆",
+          "aliases": [
+            "SWFC item 18",
+            "Item 18",
+            "Q18",
+            "找词困难第18项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q19_score",
+          "label_zh": "第19项：描述替代命名",
+          "aliases": [
+            "SWFC item 19",
+            "Item 19",
+            "Q19",
+            "找词困难第19项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q20_score",
+          "label_zh": "第20项：绕行表达",
+          "aliases": [
+            "SWFC item 20",
+            "Item 20",
+            "Q20",
+            "找词困难第20项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q21_score",
+          "label_zh": "第21项：挫败感",
+          "aliases": [
+            "SWFC item 21",
+            "Item 21",
+            "Q21",
+            "找词困难第21项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q22_score",
+          "label_zh": "第22项：悲伤",
+          "aliases": [
+            "SWFC item 22",
+            "Item 22",
+            "Q22",
+            "找词困难第22项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q23_score",
+          "label_zh": "第23项：减少交谈",
+          "aliases": [
+            "SWFC item 23",
+            "Item 23",
+            "Q23",
+            "找词困难第23项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q24_score",
+          "label_zh": "第24项：表达尴尬",
+          "aliases": [
+            "SWFC item 24",
+            "Item 24",
+            "Q24",
+            "找词困难第24项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q25_score",
+          "label_zh": "第25项：回避社交",
+          "aliases": [
+            "SWFC item 25",
+            "Item 25",
+            "Q25",
+            "找词困难第25项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q26_score",
+          "label_zh": "第26项：社交乐趣减少",
+          "aliases": [
+            "SWFC item 26",
+            "Item 26",
+            "Q26",
+            "找词困难第26项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q27_score",
+          "label_zh": "第27项：被他人冷落",
+          "aliases": [
+            "SWFC item 27",
+            "Item 27",
+            "Q27",
+            "找词困难第27项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q28_score",
+          "label_zh": "第28项：被幼儿化对待",
+          "aliases": [
+            "SWFC item 28",
+            "Item 28",
+            "Q28",
+            "找词困难第28项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q29_score",
+          "label_zh": "第29项：社交焦虑",
+          "aliases": [
+            "SWFC item 29",
+            "Item 29",
+            "Q29",
+            "找词困难第29项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "age",
+            "年龄"
+          ],
+          "unit": "a",
+          "accept": {
+            "years": 1
+          },
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "可选背景，不参与计分；18–120为软件合理范围，研究实际年龄56–90。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "aliases": [
+            "sex",
+            "性别"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选背景，male/男/1或female/女/0，不参与计分。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "q01_score",
+          "label_zh": "第1项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q02_score",
+          "label_zh": "第2项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q03_score",
+          "label_zh": "第3项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q04_score",
+          "label_zh": "第4项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q05_score",
+          "label_zh": "第5项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q06_score",
+          "label_zh": "第6项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q07_score",
+          "label_zh": "第7项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q08_score",
+          "label_zh": "第8项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q09_score",
+          "label_zh": "第9项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q10_score",
+          "label_zh": "第10项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q11_score",
+          "label_zh": "第11项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q12_score",
+          "label_zh": "第12项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q13_score",
+          "label_zh": "第13项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q14_score",
+          "label_zh": "第14项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q15_score",
+          "label_zh": "第15项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q16_score",
+          "label_zh": "第16项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q17_score",
+          "label_zh": "第17项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q18_score",
+          "label_zh": "第18项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q19_score",
+          "label_zh": "第19项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q20_score",
+          "label_zh": "第20项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q21_score",
+          "label_zh": "第21项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q22_score",
+          "label_zh": "第22项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q23_score",
+          "label_zh": "第23项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q24_score",
+          "label_zh": "第24项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q25_score",
+          "label_zh": "第25项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q26_score",
+          "label_zh": "第26项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q27_score",
+          "label_zh": "第27项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q28_score",
+          "label_zh": "第28项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q29_score",
+          "label_zh": "第29项得分",
+          "unit": "1"
+        },
+        {
+          "key": "swfc_total_score",
+          "label_zh": "SWFC原始总分",
+          "unit": "1",
+          "note_zh": "29项相加；理论范围0–145，不提供诊断阈值。"
+        }
+      ],
+      "paper": {
+        "doi": "10.64898/2026.09.11.26362870",
+        "title": "Subjective word-finding complaints in older adults: Development and preliminary psychometric evaluation of a novel self-reported questionnaire.",
+        "title_zh": "老年人主观找词困难：新自评问卷的开发与初步心理测量评估",
+        "journal": "medRxiv : the preprint server for health sciences",
         "year": 2026
       }
     },
