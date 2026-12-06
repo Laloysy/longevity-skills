@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 211,
+  "reference_covered": 212,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -2250,7 +2250,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 22,
+          "papers": 23,
           "skills": [
             "calf-circumference-decline-falls",
             "calvarial-bone-marrow-adiposity",
@@ -2261,6 +2261,7 @@
             "fnih-sarcopenia-cutpoints",
             "frail-scale",
             "frax-uk-risk-lookup",
+            "fried-frailty-phenotype",
             "gait-speed-survival-lookup",
             "genome-wide-proteomics-frailty",
             "grip-strength-mortality-contrast",
@@ -2277,7 +2278,7 @@
           ],
           "latest": "2026-12-06",
           "reference": 16,
-          "covered": 6,
+          "covered": 7,
           "missing": [
             {
               "id": "musculoskeletal-frailty-method-awgs-2019-2025",
@@ -2302,18 +2303,6 @@
               "by": [],
               "doi": [
                 "10.1093/ageing/afy169"
-              ]
-            },
-            {
-              "id": "musculoskeletal-frailty-method-fried-frailty-phenotype",
-              "item": "Fried frailty phenotype",
-              "item_zh": "Fried 衰弱表型",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1093/gerona/56.3.m146"
               ]
             },
             {
