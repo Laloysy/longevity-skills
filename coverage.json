@@ -3921,7 +3921,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 16,
+          "papers": 17,
           "skills": [
             "accelerated-biological-aging-risk",
             "blood-epigenetic-intrinsic-capacity",
@@ -3932,6 +3932,7 @@
             "epigenetic-frailty-risk-score",
             "framinghampace",
             "methylation-variability-aging-score",
+            "multiageepi",
             "omniage-mitotic-clonal-hematopoiesis",
             "phenoage-eight-component",
             "principal-component-clinical-aging",
