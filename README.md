@@ -538,6 +538,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 ## 认知与脑
 
+- `skills/cnsvs-cognitive-age/` — 将 CNS Vital Signs 认知测验标准分换算为表现等价年龄和年龄差。
 - `skills/mini-mental-state/` — 用施测者记录的 MMSE 各项得分计算两部分小计与总分，不作痴呆诊断。
 - `skills/montreal-cognitive-assessment/` — 把专业施测后的MoCA分项得分相加，按受教育年数校正，核对原文认知筛查切点。
 
