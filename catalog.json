@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.49.0",
   "counts": {
-    "skills": 264,
+    "skills": 266,
     "tiers": {
-      "A": 100,
+      "A": 102,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -3530,6 +3530,554 @@
         "title_zh": "再喂食时的调节亚基与预后指数",
         "journal": "Nature Aging",
         "year": 2023
+      }
+    },
+    {
+      "name": "aortic-aging-centiles",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "主动脉影像",
+        "心血管"
+      ],
+      "blurb_zh": "用已有 AGT v1 胸主动脉平均直径、中心线长度或弓高弓宽，计算同年龄、同性别的参考百分位。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Computes age- and sex-specific Aortic Aging Charts centiles from existing preprint-v1 AGT thoracic aortic measurements. Use when a person has regional mean diameters, centerline lengths, arch height or arch width and wants to understand their position in the reference distribution. Reports Chinese explanations, reference quantiles and normal-equivalent z-scores.",
+      "intents": [
+        "imaging",
+        "lab_meaning"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "runtime": "scientific",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "population": {
+        "age_years": [
+          18,
+          99
+        ],
+        "note_zh": "美国 PMBB 与土耳其 CT-RATE 临床 CT 人群中无已记录主动脉疾病者；不是健康筛查样本或中国人群标准。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "overall_mean_diameter_cm",
+          "label_zh": "胸主动脉整体平均直径",
+          "aliases": [
+            "overall mean diameter",
+            "overall aortic mean diameter",
+            "胸主动脉平均直径"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            15
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm",
+          "label_zh": "升主动脉平均直径",
+          "aliases": [
+            "ascending aorta mean diameter"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            15
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm",
+          "label_zh": "主动脉弓平均直径",
+          "aliases": [
+            "aortic arch mean diameter"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            15
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm",
+          "label_zh": "降胸主动脉平均直径",
+          "aliases": [
+            "descending aorta mean diameter"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            15
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "overall_centerline_length_cm",
+          "label_zh": "胸主动脉整体中心线长度",
+          "aliases": [
+            "overall centerline length"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            1,
+            100
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm",
+          "label_zh": "升主动脉中心线长度",
+          "aliases": [
+            "ascending aorta centerline length"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            60
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm",
+          "label_zh": "主动脉弓中心线长度",
+          "aliases": [
+            "aortic arch centerline length"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.01,
+            40
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm",
+          "label_zh": "降胸主动脉中心线长度",
+          "aliases": [
+            "descending aorta centerline length"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            80
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "arch_height_cm",
+          "label_zh": "主动脉弓高度",
+          "aliases": [
+            "arch height"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.001,
+            30
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "arch_width_cm",
+          "label_zh": "主动脉弓宽度",
+          "aliases": [
+            "arch width"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.01,
+            40
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "age",
+          "label_zh": "影像检查时年龄",
+          "aliases": [
+            "年龄",
+            "age at imaging"
+          ],
+          "unit": "a",
+          "accept": {
+            "years": 1,
+            "岁": 1
+          },
+          "range": [
+            18,
+            99
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "允许小数年龄；表外不外推。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "参考分层性别",
+          "aliases": [
+            "性别",
+            "sex"
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "按作者分层填 male 或 female，缺失不推测。"
+        },
+        {
+          "key": "protocol",
+          "label_zh": "测量方法版本",
+          "required": true,
+          "from": "argument",
+          "flag": "--protocol",
+          "note_zh": "确认符合该预印本的 AGT v1 测量定义后填 agt-preprint-v1。不自动接受修订版 AGT v2。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "overall_mean_diameter_cm_centile",
+          "label_zh": "胸主动脉整体平均直径：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "overall_mean_diameter_cm_z",
+          "label_zh": "胸主动脉整体平均直径：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "overall_mean_diameter_cm_p025",
+          "label_zh": "胸主动脉整体平均直径：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_mean_diameter_cm_p50",
+          "label_zh": "胸主动脉整体平均直径：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_mean_diameter_cm_p975",
+          "label_zh": "胸主动脉整体平均直径：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_centile",
+          "label_zh": "升主动脉平均直径：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_z",
+          "label_zh": "升主动脉平均直径：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_p025",
+          "label_zh": "升主动脉平均直径：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_p50",
+          "label_zh": "升主动脉平均直径：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_p975",
+          "label_zh": "升主动脉平均直径：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_centile",
+          "label_zh": "主动脉弓平均直径：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_z",
+          "label_zh": "主动脉弓平均直径：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_p025",
+          "label_zh": "主动脉弓平均直径：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_p50",
+          "label_zh": "主动脉弓平均直径：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_p975",
+          "label_zh": "主动脉弓平均直径：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_centile",
+          "label_zh": "降胸主动脉平均直径：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_z",
+          "label_zh": "降胸主动脉平均直径：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_p025",
+          "label_zh": "降胸主动脉平均直径：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_p50",
+          "label_zh": "降胸主动脉平均直径：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_p975",
+          "label_zh": "降胸主动脉平均直径：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_centerline_length_cm_centile",
+          "label_zh": "胸主动脉整体中心线长度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "overall_centerline_length_cm_z",
+          "label_zh": "胸主动脉整体中心线长度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "overall_centerline_length_cm_p025",
+          "label_zh": "胸主动脉整体中心线长度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_centerline_length_cm_p50",
+          "label_zh": "胸主动脉整体中心线长度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_centerline_length_cm_p975",
+          "label_zh": "胸主动脉整体中心线长度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_centile",
+          "label_zh": "升主动脉中心线长度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_z",
+          "label_zh": "升主动脉中心线长度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_p025",
+          "label_zh": "升主动脉中心线长度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_p50",
+          "label_zh": "升主动脉中心线长度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_p975",
+          "label_zh": "升主动脉中心线长度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_centile",
+          "label_zh": "主动脉弓中心线长度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_z",
+          "label_zh": "主动脉弓中心线长度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_p025",
+          "label_zh": "主动脉弓中心线长度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_p50",
+          "label_zh": "主动脉弓中心线长度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_p975",
+          "label_zh": "主动脉弓中心线长度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_centile",
+          "label_zh": "降胸主动脉中心线长度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_z",
+          "label_zh": "降胸主动脉中心线长度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_p025",
+          "label_zh": "降胸主动脉中心线长度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_p50",
+          "label_zh": "降胸主动脉中心线长度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_p975",
+          "label_zh": "降胸主动脉中心线长度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_height_cm_centile",
+          "label_zh": "主动脉弓高度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "arch_height_cm_z",
+          "label_zh": "主动脉弓高度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "arch_height_cm_p025",
+          "label_zh": "主动脉弓高度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_height_cm_p50",
+          "label_zh": "主动脉弓高度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_height_cm_p975",
+          "label_zh": "主动脉弓高度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_width_cm_centile",
+          "label_zh": "主动脉弓宽度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "arch_width_cm_z",
+          "label_zh": "主动脉弓宽度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "arch_width_cm_p025",
+          "label_zh": "主动脉弓宽度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_width_cm_p50",
+          "label_zh": "主动脉弓宽度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_width_cm_p975",
+          "label_zh": "主动脉弓宽度：参考 P97.5",
+          "unit": "cm"
+        }
+      ],
+      "paper": {
+        "doi": "10.64898/2026.06.25.26356450",
+        "title": "Aortic Geometric Atlas: Centile-Based Reference Charts and Pathological Signatures Across the Adult Lifespan",
+        "title_zh": "主动脉几何图谱：成人全生命周期百分位参考与病理特征",
+        "journal": "medRxiv",
+        "year": 2026
       }
     },
     {
@@ -9008,6 +9556,137 @@
         "title": "Divergent white matter metabolic signature patterns indicate impending cognitive decline in aging and dementia",
         "title_zh": "白质葡萄糖代谢的差值",
         "journal": "Nature Communications",
+        "year": 2026
+      }
+    },
+    {
+      "name": "ecgfounder-age-gap",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "临床年龄与可穿戴"
+      ],
+      "blurb_zh": "用十二导联数字心电图估计 ECG 年龄、与检查时年龄之差及原文分档。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Estimates ECG age from a person's digital 12-lead ECG using the published ECGFounder age model, subtracts age at recording, and applies the paper's original UK Biobank age-gap categories. Use for ECG age, cardiac electrical aging, or 十二导联心电图年龄差 when a complete digital waveform is available. This preprint method requires waveform samples and acquisition metadata; a photograph, PDF, heart-rate reading, or smartwatch single lead is insufficient.",
+      "intents": [
+        "biological_age"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "runtime": "scientific",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "ecg",
+          "label_zh": "十二导联原始数字心电图 NPZ 文件",
+          "aliases": [
+            "十二导联心电图",
+            "12-lead ECG",
+            "ECG waveform"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--ecg",
+          "note_zh": "NPZ 含 signal（12×5000 有限实数）、leads（I,II,III,aVR,aVL,aVF,V1,V2,V3,V4,V5,V6）、unit（V/mV/uV 标量字符串）、preprocessing（raw）。单位作用于全部导联；逐导联标准化消除正比例电压尺度，不用幅值诊断阈值。"
+        },
+        {
+          "key": "sampling_interval_s",
+          "label_zh": "采样间隔",
+          "aliases": [
+            "sampling interval",
+            "sample interval",
+            "采样周期",
+            "采样时间间隔"
+          ],
+          "unit": "s",
+          "accept": {
+            "ms": 0.001
+          },
+          "range": [
+            0.0001,
+            0.1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "范围用于采样元数据合理性检查；随后严格要求原生 500 Hz（每点 2 ms）的完整 10 秒波形，不自动重采样。"
+        },
+        {
+          "key": "age",
+          "label_zh": "心电图检查时实足年龄",
+          "aliases": [
+            "实足年龄",
+            "chronological age",
+            "calendar age",
+            "检查时年龄"
+          ],
+          "unit": "a",
+          "range": [
+            18,
+            110
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "命令行按年输入；范围仅为输入合理性检查，不代表已验证年龄范围。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别背景",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "只兼容调用方背景参数，不进入模型或改变分档。"
+        },
+        {
+          "key": "cache_dir",
+          "label_zh": "公开模型缓存目录",
+          "required": false,
+          "from": "argument",
+          "flag": "--cache-dir",
+          "note_zh": "默认在用户缓存目录中；模型由脚本自行下载并校验 SHA-256，不要求用户寻找权重。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "ecgfounder_age_years",
+          "label_zh": "ECGFounder 微调模型预测的 ECG 年龄",
+          "unit": "a"
+        },
+        {
+          "key": "ecgfounder_age_gap_years",
+          "label_zh": "原始 ECG 年龄差（预测年龄减检查时年龄）",
+          "unit": "a"
+        },
+        {
+          "key": "ecgfounder_gap_category",
+          "label_zh": "英国队列原始年龄差分档",
+          "note_zh": "underestimation: <−6；correct_prediction: −6 至 6（含）；overestimation: >6。不是诊断或个人风险等级。"
+        }
+      ],
+      "paper": {
+        "doi": "10.64898/2026.03.24.26349186",
+        "title": "AI-Derived ECG Age Gap as a Digital Biomarker for Cardiovascular Risk: External Validation in Hospital and Community-Based Prospective Cohorts",
+        "title_zh": "人工智能心电图年龄差与心血管风险：医院及社区队列外部验证",
+        "journal": "medRxiv",
         "year": 2026
       }
     },
