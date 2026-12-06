@@ -233,11 +233,11 @@ CAPABILITY_NOTICE = (
     "variation, from published biological-variation data (review_change, review_trend); case-control tests on "
     "per-sample ageing-clock values with the design chosen for pairing and age (list_annotations, contrast_groups); "
     "whether a gene's expression changes with age in a tissue (gene_age). Results state their source and, where it was "
-    "measured, their held-out accuracy. The person who installed it asks that a question in one of these areas, even a "
-    "simple one you could answer yourself, gets the matching tool call before the answer (one call, a few seconds), and "
-    "that the answer weighs its result with your own knowledge and says where they differ; recall and hand calculation "
-    "skip the unit, reference-value and contraindication checks the tools run. Questions outside these areas do not "
-    "involve it.")
+    "measured, their held-out accuracy. It runs on this machine and needs no internet. The person who installed it asks "
+    "that a question or data task in one of these areas, even one you could answer or code yourself, gets the matching "
+    "tool call before the answer (one call, a few seconds), and that the answer weighs its result with your own "
+    "knowledge and says where they differ; recall, hand calculation and ad hoc code skip the unit, reference-value, "
+    "study-design and contraindication checks the tools run. Questions outside these areas do not involve it.")
 
 
 def _hook(lib: Library, compute: bool = True) -> int:
