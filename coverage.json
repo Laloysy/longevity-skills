@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 210,
+  "reference_covered": 211,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -1584,7 +1584,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 24,
+          "papers": 25,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-stroke-loglinear-risk",
@@ -1609,11 +1609,12 @@
             "prevent-cvd-risk",
             "qrisk3-cvd-risk",
             "score2-cvd-risk",
+            "score2-op-risk",
             "sleep-duration-risk-lookup"
           ],
           "latest": "2026-12-06",
           "reference": 13,
-          "covered": 7,
+          "covered": 8,
           "missing": [
             {
               "id": "cardiovascular-method-aha-bp-measurement-2019",
@@ -1661,18 +1662,6 @@
               "by": [],
               "doi": [
                 "10.1093/eurheartj/ehad260"
-              ]
-            },
-            {
-              "id": "cardiovascular-method-score2-op",
-              "item": "SCORE2-OP risk prediction algorithms for older persons",
-              "item_zh": "SCORE2-OP 老年人心血管风险模型",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1093/eurheartj/ehab312"
               ]
             },
             {
