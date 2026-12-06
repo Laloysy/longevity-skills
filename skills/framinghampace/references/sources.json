@@ -1,0 +1,31 @@
+{
+  "repository": "https://github.com/will-marella/FraminghamPACE",
+  "commit": "2946bcd6a3599ee07dd08814a55ad55d0dbb7a4c",
+  "retrieved": "2026-12-03",
+  "files": {
+    "elasticnet": {
+      "file": "data/WTM_FraminghamPACEa_ENET.rda",
+      "sha256": "2d24e0e62bc0d151d818dbecd0c5d40635e5b6f7349f7b9860641d424e6cb926",
+      "object_name": "WTM_FraminghamPACEa_ENET",
+      "model_name": "WTM_Alternate2"
+    },
+    "ridge": {
+      "file": "data/WTM_FraminghamPACEa_RIDGE.rda",
+      "sha256": "6a913a4e961e62ef5871f9fbf203a900b3f4935268773474561f5f92e185ad89",
+      "object_name": "WTM_FraminghamPACEa_RIDGE",
+      "model_name": "WTM_FraminghamPACE"
+    }
+  },
+  "extraction": "rdata.read_rda; align gold_standard_means by their named CpG coordinate; pair model_probes with model_weights in their released order; preserve Python repr of each IEEE-754 double; blank ElasticNet cells denote probes absent from its published sparse model. No fitted, inferred, or rounded parameters.",
+  "source_fields": [
+    "gold_standard_probes",
+    "gold_standard_means",
+    "model_probes",
+    "model_weights",
+    "model_intercept",
+    "female_weight",
+    "age_weight"
+  ],
+  "score_source": "R/FraminghamPACEaProjector.R: score = intercept + weighted_sum + 0 * age_weight + 0.5 * female_weight",
+  "license_scope": "The extracted coefficients, probe lists and reference data retain data/LICENSE.framinghampace; not relicensed as MIT. Non-commercial research only; commercial/clinical/third-party services are not authorized by that license."
+}
