@@ -1899,9 +1899,10 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 8,
+          "papers": 9,
           "skills": [
             "apoe-genotype-ad-association",
+            "cnsvs-cognitive-age",
             "daily-steps-health-lookup",
             "itfnat-face-name-mci-cutoff",
             "mini-mental-state",
