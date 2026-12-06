@@ -1584,10 +1584,11 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 22,
+          "papers": 23,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-stroke-loglinear-risk",
+            "aortic-aging-centiles",
             "burden-of-proof-sbp-ihd",
             "china-par-ascvd-risk",
             "ctt-ldl-relative-risk",
