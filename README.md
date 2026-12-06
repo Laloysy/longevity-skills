@@ -108,6 +108,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/ecgfounder-age-gap/` — 用十二导联数字心电图估计 ECG 年龄、与检查时年龄之差及原文分档。
 - `skills/face-aging-rate-cancer/` — 你交来的两次面容年龄之差除以相隔年数；不从照片算面容年龄。（名单类）
 - `skills/fasting-mimicking-diet/` — 两次已经算好的生物年龄相减（不从化验重算生物年龄）。（名单类）
+- `skills/finland-efi/` — 从已核对的病历缺陷条目计算芬兰电子衰弱指数和研究分档。
 - `skills/framingham-general-cvd-risk/` — 用年龄、血压、血脂或体质指数估算十年总体心血管风险和等价心脏年龄。
 - `skills/life-cycle-biological-clock/` — 常规化验对照论文点名的时钟指标（不算生物年龄）。（名单类）
 - `skills/phenoage-eight-component/` — 八项常规血检与实足年龄计算不含 CRP 的重拟合表型年龄。

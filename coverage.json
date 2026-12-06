@@ -2251,7 +2251,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 23,
+          "papers": 24,
           "skills": [
             "calf-circumference-decline-falls",
             "calvarial-bone-marrow-adiposity",
@@ -2259,6 +2259,7 @@
             "deficit-accumulation-frailty-index",
             "emfra-factor-scores",
             "epigenetic-frailty-risk-score",
+            "finland-efi",
             "fnih-sarcopenia-cutpoints",
             "frail-scale",
             "frax-uk-risk-lookup",
