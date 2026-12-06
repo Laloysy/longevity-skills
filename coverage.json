@@ -1584,7 +1584,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 23,
+          "papers": 24,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-stroke-loglinear-risk",
@@ -1593,6 +1593,7 @@
             "china-par-ascvd-risk",
             "ctt-ldl-relative-risk",
             "daily-steps-health-lookup",
+            "ecgfounder-age-gap",
             "food-choice-random-forest",
             "framingham-general-cvd-risk",
             "friend-treadmill-vo2-percentiles",
@@ -3936,14 +3937,16 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 14,
+          "papers": 16,
           "skills": [
             "accelerated-biological-aging-risk",
             "blood-epigenetic-intrinsic-capacity",
             "deficit-accumulation-frailty-index",
+            "ecgfounder-age-gap",
             "edisea-dietary-index",
             "epiage",
             "epigenetic-frailty-risk-score",
+            "framinghampace",
             "methylation-variability-aging-score",
             "omniage-mitotic-clonal-hematopoiesis",
             "phenoage-eight-component",
@@ -3954,7 +3957,7 @@
             "time-seq-dna-methylation",
             "wearable-circadian-aging-biomarker"
           ],
-          "latest": "2026-12-02",
+          "latest": "2026-12-06",
           "reference": 22,
           "covered": 10,
           "missing": [
