@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.49.0",
   "counts": {
-    "skills": 270,
+    "skills": 271,
     "tiers": {
-      "A": 106,
+      "A": 107,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -9440,6 +9440,179 @@
         "title_zh": "软骨纤维化解旋酶",
         "journal": "Nature Aging",
         "year": 2024
+      }
+    },
+    {
+      "name": "deephhf",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "心血管风险"
+      ],
+      "blurb_zh": "用单导联全天动态心电图计算 DeepHHF 原始分数和心衰风险分层，不输出绝对发生概率。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. DeepHHF computes the released model's uncalibrated score and heart-failure risk stratum from a person's day-long single-lead Holter ECG. Use when the person supplies raw ECG from the study's acquisition setup and asks about future heart failure risk. Requires a verified sampling interval, voltage unit, electrode placement, device, adult age and absence of prior heart failure.",
+      "intents": [
+        "wearable_sleep"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "runtime": "scientific",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "ecg_mv",
+          "label_zh": "原始单导联动态心电图文件（电压 mV）",
+          "aliases": [
+            "Holter ECG",
+            "动态心电图",
+            "心电原始波形"
+          ],
+          "range": [
+            -5,
+            5
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--ecg",
+          "note_zh": "非标量文件：.npy 或含 signal 的 .npz，形状 (N,1)，每点电压仅接受 mV，范围 [-5,5]；128 Hz、至少 20 小时。文件单位由必填 --ecg-unit 明确声明，不猜测或转换电压单位。"
+        },
+        {
+          "key": "ecg_unit",
+          "label_zh": "原始波形电压单位",
+          "aliases": [
+            "电压单位",
+            "ECG amplitude unit"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--ecg-unit",
+          "note_zh": "枚举字符串，仅接受 mV；不接受 uV 或 V，不做隐式换算。"
+        },
+        {
+          "key": "sample_interval_s",
+          "label_zh": "采样间隔",
+          "aliases": [
+            "sampling interval",
+            "sample interval",
+            "采样周期"
+          ],
+          "unit": "s",
+          "accept": {
+            "s": 1
+          },
+          "range": [
+            0.0001,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "必须精确等于 0.0078125 s，即 128 Hz；不自动重采样。"
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "aliases": [
+            "年龄",
+            "age years",
+            "chronological age"
+          ],
+          "unit": "a",
+          "accept": {
+            "岁": 1
+          },
+          "range": [
+            18,
+            120
+          ],
+          "required": true,
+          "from": "measurements",
+          "flag": "--age",
+          "note_zh": "只用于纳入范围；可用 --age 提供，模型不使用年龄。120 岁是输入合理性上限，非论文推导年龄上限。"
+        },
+        {
+          "key": "prior_hf",
+          "label_zh": "记录前既往心衰",
+          "aliases": [
+            "既往心衰",
+            "prior HF",
+            "history of heart failure"
+          ],
+          "unit": "1",
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "0=无，1=有；必须为 0。未知不能当作 0。"
+        },
+        {
+          "key": "lead",
+          "label_zh": "导联配置",
+          "aliases": [
+            "导联",
+            "ECG lead"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--lead",
+          "note_zh": "仅接受 modified-ii：胸骨右缘第二肋负极、左腋前线第六肋正极。不能由名称猜测电极位置。"
+        },
+        {
+          "key": "device",
+          "label_zh": "Holter 采集设备",
+          "aliases": [
+            "设备",
+            "ECG device"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--device",
+          "note_zh": "仅接受 lifecard-cf；不将其他设备或手表外推为已验证适用。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "deephhf_score",
+          "label_zh": "DeepHHF 原始模型分数",
+          "unit": "1",
+          "note_zh": "不是五年绝对风险，不乘以 100 作风险百分比。"
+        },
+        {
+          "key": "risk_group",
+          "label_zh": "研究风险分层",
+          "note_zh": "LOW/MODERATE/HIGH，按作者未校准分数阈值。"
+        },
+        {
+          "key": "recording_hours",
+          "label_zh": "原始记录时长",
+          "unit": "h"
+        }
+      ],
+      "paper": {
+        "doi": "10.1038/s41746-026-02835-8",
+        "title": "Modeling day-long ECG signals to predict heart failure risk with explainable AI",
+        "title_zh": "全天动态心电图预测心衰风险",
+        "journal": "npj Digital Medicine",
+        "year": 2026
       }
     },
     {
