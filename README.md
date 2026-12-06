@@ -478,6 +478,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/new-chinese-diabetes-risk-score/` — 用年龄、性别、腰围、BMI、收缩压和家族史计算糖尿病筛查分数。
 
+## 肌力与死亡关联
+
+- `skills/grip-strength-mortality-contrast/` — 用双手平均握力与指定参照值，换算分性别的全因死亡关联性风险比和置信区间。
+
 ## 肌少症与身体功能
 
 - `skills/sarc-f/` — 用提物、走路、起身、爬楼和跌倒问卷计算SARC-F肌少症风险筛查分数。
