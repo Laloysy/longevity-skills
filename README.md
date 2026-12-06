@@ -410,6 +410,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/protein-ret-breakpoint/` — 见「饮食与营养」。
 
+## 步速
+
+- `skills/gait-speed-survival-lookup/` — 用年龄、性别和4米常速步行时间，查历史老年队列的5年、10年生存率与置信区间。
+
 ## 死亡风险
 
 - `skills/accelerometry-mortality-dose-response/` — 见「身体活动」。
@@ -419,6 +423,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/sleep-duration-risk-lookup/` — 见「睡眠」。
 - `skills/smoking-cessation-mortality-lookup/` — 见「吸烟」。
 - `skills/whole-grain-dose-response/` — 见「饮食与营养」。
+
+## 生存率
+
+- `skills/gait-speed-survival-lookup/` — 见「步速」。
 
 ## 生活方式与健康风险
 
@@ -520,6 +528,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/fnih-sarcopenia-cutpoints/` — 用最大握力、四肢瘦体重和 BMI 对照 FNIH 老年人切点，分别查看肌力弱与低瘦体重分层。
 - `skills/reactive-agility-fall-history/` — 用 SKILLCOURT 反应敏捷测试（随机星形跑完成时间、站立踏步简单和选择反应时）的成绩，对照论文印出的探索性切点，看落在有跌倒史一侧还是没有跌倒史一侧。
 - `skills/share-intrinsic-capacity-domains/` — 见「认知与神经」。
+
+## 身体功能
+
+- `skills/gait-speed-survival-lookup/` — 见「步速」。
 
 ## 身体活动
 
