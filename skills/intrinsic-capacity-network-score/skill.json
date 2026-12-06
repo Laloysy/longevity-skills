@@ -1,0 +1,272 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "intrinsic-capacity-network-score",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "cohort",
+  "domains": [
+    "肌少症与身体功能"
+  ],
+  "topic": [
+    "musculoskeletal_frailty",
+    "brain_cognition",
+    "organ_aging"
+  ],
+  "blurb_zh": "用体能、认知、营养、心理、视力和听力评估分数计算内在能力及近似网络加权总分。",
+  "intents": [
+    "frailty_mortality"
+  ],
+  "triage": {
+    "reason_zh": "人体队列的补充表S1和S2公开全部量表范围、反向计分规则和六项权重，可计算个人分数；尚无完整个人示例用于复现。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.1007/s11357-026-02370-0",
+    "title": "Intrinsic capacity and mortality in community-dwelling octogenarians: a network analysis from the ilSIRENTE study.",
+    "title_zh": "社区高龄老人的内在能力与死亡：ilSIRENTE研究的网络分析",
+    "journal": "GeroScience",
+    "year": 2026,
+    "authors": "Cacciatore 等",
+    "article_url": "https://link.springer.com/article/10.1007/s11357-026-02370-0",
+    "supplements": [
+      {
+        "label": "Supplementary file1：表S1–S4及图S1",
+        "url": "https://static-content.springer.com/esm/art%3A10.1007%2Fs11357-026-02370-0/MediaObjects/11357_2026_2370_MOESM1_ESM.docx"
+      }
+    ],
+    "card_notes": [
+      "GeroScience 48:7489–7503（2026）；已阅读全文、表1–3、图1–2和唯一补充文件全部内容。",
+      "论文未提供公开代码仓库；个体数据因隐私原因仅可向通讯作者申请。",
+      "加权分数按补充表S2印出的三位小数权重直接相加；权重合计0.999，因此理论上限99.9，属于近似值，未自行补齐权重或重新归一化。",
+      "仍在验证：正文及补充材料没有完整的个人输入—IC总分示例；量表端点与权重核对不能替代个人总分的外部验证。"
+    ],
+    "summary_zh": "这项研究在意大利社区高龄老人中发现，内在能力与后续全因死亡相关，活动能力在各领域中表现出较稳定的关联，而网络加权没有改善预测表现。个人报告只计算各领域能力分数、未加权总分和按印出权重计算的近似加权总分，不推算个人死亡概率或治疗收益。",
+    "summary_status": "draft"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "marker",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true,
+    "targets_flag": "--targets",
+    "levers_json": true
+  },
+  "inputs_status": "draft",
+  "inputs": [
+    {
+      "key": "sppb_score",
+      "label_zh": "活动能力（SPPB）",
+      "aliases": [
+        "SPPB",
+        "SPPB summary score",
+        "Short Physical Performance Battery",
+        "简易体能状况量表",
+        "简易体能测试"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        12
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "填写已完成评估的SPPB总分，不是步速或起立秒数。 只接受原量表整数分数；缺项不补0。"
+    },
+    {
+      "key": "cps_score",
+      "label_zh": "认知（CPS）",
+      "aliases": [
+        "CPS",
+        "Cognitive Performance Scale",
+        "认知表现量表",
+        "认知表现量表总分"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        6
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "填写已完成评估的CPS总分，不接受MMSE或MoCA替代。 只接受原量表整数分数；缺项不补0。"
+    },
+    {
+      "key": "mds_drs_score",
+      "label_zh": "心理（MDS-DRS）",
+      "aliases": [
+        "MDS-DRS",
+        "MDS Depression Rating Scale",
+        "DRS",
+        "MDS抑郁评定量表"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        14
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "填写MDS-DRS总分，不接受PHQ-9或GDS替代。 只接受原量表整数分数；缺项不补0。"
+    },
+    {
+      "key": "mna_sf_score",
+      "label_zh": "活力／营养（MNA-SF）",
+      "aliases": [
+        "MNA-SF",
+        "Mini Nutritional Assessment–Short Form",
+        "微型营养评估简表",
+        "简易营养评价简表"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        14
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "填写已完成评估的MNA-SF总分，不是完整版MNA或BMI；不从不完整的MDS条目推断。 只接受原量表整数分数；缺项不补0。"
+    },
+    {
+      "key": "vision_score",
+      "label_zh": "视力（MDS-HC d1）",
+      "aliases": [
+        "Vision item d1",
+        "MDS-HC D1",
+        "视力条目D1",
+        "视觉功能评分"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        4
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "MDS-HC D1：0=视力适当，1=受损，2=中度受损，3=高度受损，4=严重受损；不是视力表读数。 只接受原量表整数分数；缺项不补0。"
+    },
+    {
+      "key": "hearing_score",
+      "label_zh": "听力（MDS-HC c1）",
+      "aliases": [
+        "Hearing item c1",
+        "MDS-HC C1",
+        "听力条目C1",
+        "听觉功能评分"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        3
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "MDS-HC C1：0=听力适当，1=轻微困难，2=仅在特殊情况下能听见，3=高度受损；不是听力分贝。 只接受原量表整数分数；缺项不补0。"
+    },
+    {
+      "key": "age",
+      "label_zh": "年龄",
+      "aliases": [
+        "Age",
+        "年龄"
+      ],
+      "unit": "a",
+      "accept": {
+        "years": 1
+      },
+      "range": [
+        18,
+        120
+      ],
+      "required": false,
+      "from": "profile",
+      "flag": "--age",
+      "note_zh": "可省略，仅用于提示研究年龄适用性；18–120是软件输入范围，非研究年龄上限。"
+    },
+    {
+      "key": "sex",
+      "label_zh": "性别",
+      "aliases": [
+        "Sex",
+        "性别"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": false,
+      "from": "profile",
+      "flag": "--sex",
+      "note_zh": "可省略；male/男/1或female/女/0，不参与评分。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "locomotion_score",
+      "label_zh": "活动能力（SPPB）标准化分数",
+      "unit": "1"
+    },
+    {
+      "key": "cognition_score",
+      "label_zh": "认知（CPS）标准化分数",
+      "unit": "1"
+    },
+    {
+      "key": "psychological_score",
+      "label_zh": "心理（MDS-DRS）标准化分数",
+      "unit": "1"
+    },
+    {
+      "key": "vitality_score",
+      "label_zh": "活力／营养（MNA-SF）标准化分数",
+      "unit": "1"
+    },
+    {
+      "key": "vision_score",
+      "label_zh": "视力（MDS-HC d1）标准化分数",
+      "unit": "1"
+    },
+    {
+      "key": "hearing_score",
+      "label_zh": "听力（MDS-HC c1）标准化分数",
+      "unit": "1"
+    },
+    {
+      "key": "sensory_score",
+      "label_zh": "感官领域分数",
+      "unit": "1"
+    },
+    {
+      "key": "ic_unweighted_score",
+      "label_zh": "未加权内在能力总分",
+      "unit": "1"
+    },
+    {
+      "key": "ic_weighted_rounded_score",
+      "label_zh": "网络加权内在能力总分（印出权重近似值）",
+      "unit": "1",
+      "note_zh": "表S2权重原样点积，合计0.999，理论上限99.9；没有重新归一化或推断额外精度。"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "gap_zh": "已核查全文、正文表1–3及图1–2、Supplementary file1中的表S1–S4与图S1，未见给定六项个人输入对应IC总分的印出示例。表1只有队列均值和合并的感官分类，不能完整还原评分；S2给出权重但无个人逐项贡献或总分，三位小数权重合计0.999。未推断未舍入权重，按显示值报告近似分数；S1端点检查及S2常数核对不是完整个人示例复现。"
+  }
+}

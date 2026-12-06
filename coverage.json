@@ -1,7 +1,7 @@
 {
   "schema": "longevity-coverage/1",
   "reference_items": 583,
-  "reference_covered": 208,
+  "reference_covered": 211,
   "unlabelled": {
     "claims": 0,
     "effects": 0,
@@ -11,17 +11,18 @@
     {
       "topic": "physical_activity",
       "label_zh": "运动与体力活动",
-      "background_rows": 266,
+      "background_rows": 308,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 11,
+          "papers": 12,
           "skills": [
             "accelerometry-mortality-dose-response",
             "age-stratified-step-range",
             "daily-steps-health-lookup",
             "friend-treadmill-vo2-percentiles",
+            "gait-speed-survival-lookup",
             "ipaq-activity-score",
             "modifiable-risk-factor-score",
             "nonoccupational-activity-risk",
@@ -30,7 +31,7 @@
             "sedentary-dose-response",
             "senior-fitness-independence"
           ],
-          "latest": "2026-11-30",
+          "latest": "2026-12-06",
           "reference": 7,
           "covered": 1,
           "missing": [
@@ -109,11 +110,11 @@
           ]
         },
         "population": {
-          "rows": 620,
-          "effects": 142,
-          "papers": 141,
+          "rows": 731,
+          "effects": 153,
+          "papers": 181,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 16,
           "covered": 5,
           "missing": [
@@ -297,11 +298,11 @@
           ]
         },
         "mechanism": {
-          "rows": 164,
+          "rows": 166,
           "effects": 0,
-          "papers": 6,
+          "papers": 7,
           "skills": [],
-          "latest": "2026-12-01",
+          "latest": "2026-12-04",
           "reference": 2,
           "covered": 1,
           "missing": [
@@ -324,16 +325,17 @@
     {
       "topic": "diet_nutrition",
       "label_zh": "饮食与营养",
-      "background_rows": 517,
+      "background_rows": 619,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 13,
+          "papers": 14,
           "skills": [
             "burden-of-proof-dietary-risk",
             "chinese-healthy-eating-index",
             "edisea-dietary-index",
+            "food-choice-random-forest",
             "fruit-vegetable-risk-lookup",
             "gbd-dietary-intake-gap",
             "healthy-eating-index-2020",
@@ -345,7 +347,7 @@
             "vegetable-tmrel-gap",
             "whole-grain-dose-response"
           ],
-          "latest": "2026-11-30",
+          "latest": "2026-12-06",
           "reference": 8,
           "covered": 4,
           "missing": [
@@ -401,11 +403,11 @@
           ]
         },
         "population": {
-          "rows": 740,
-          "effects": 133,
-          "papers": 122,
+          "rows": 815,
+          "effects": 138,
+          "papers": 144,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 23,
           "covered": 9,
           "missing": [
@@ -607,11 +609,11 @@
           ]
         },
         "mechanism": {
-          "rows": 98,
+          "rows": 103,
           "effects": 0,
-          "papers": 12,
+          "papers": 15,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-04",
           "reference": 3,
           "covered": 3,
           "missing": []
@@ -621,7 +623,7 @@
     {
       "topic": "sleep_circadian",
       "label_zh": "睡眠与昼夜节律",
-      "background_rows": 255,
+      "background_rows": 306,
       "cells": {
         "method": {
           "rows": 0,
@@ -635,7 +637,7 @@
             "stop-bang",
             "wearable-circadian-aging-biomarker"
           ],
-          "latest": "2026-12-02",
+          "latest": "2026-12-06",
           "reference": 9,
           "covered": 4,
           "missing": [
@@ -702,11 +704,11 @@
           ]
         },
         "population": {
-          "rows": 218,
+          "rows": 264,
           "effects": 29,
-          "papers": 60,
+          "papers": 75,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-06",
           "reference": 17,
           "covered": 5,
           "missing": [
@@ -904,7 +906,7 @@
     {
       "topic": "tobacco_alcohol",
       "label_zh": "吸烟与饮酒",
-      "background_rows": 101,
+      "background_rows": 109,
       "cells": {
         "method": {
           "rows": 0,
@@ -980,11 +982,11 @@
           ]
         },
         "population": {
-          "rows": 206,
+          "rows": 238,
           "effects": 67,
-          "papers": 77,
+          "papers": 95,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 21,
           "covered": 3,
           "missing": [
@@ -1251,7 +1253,7 @@
     {
       "topic": "body_weight_metabolism",
       "label_zh": "体重与代谢",
-      "background_rows": 800,
+      "background_rows": 871,
       "cells": {
         "method": {
           "rows": 0,
@@ -1375,11 +1377,11 @@
           ]
         },
         "population": {
-          "rows": 1338,
-          "effects": 184,
-          "papers": 227,
+          "rows": 1821,
+          "effects": 189,
+          "papers": 290,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-06",
           "reference": 22,
           "covered": 13,
           "missing": [
@@ -1538,11 +1540,11 @@
           ]
         },
         "mechanism": {
-          "rows": 113,
+          "rows": 155,
           "effects": 0,
-          "papers": 19,
+          "papers": 24,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 2,
           "covered": 0,
           "missing": [
@@ -1577,19 +1579,22 @@
     {
       "topic": "cardiovascular",
       "label_zh": "心血管",
-      "background_rows": 1037,
+      "background_rows": 1410,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 21,
+          "papers": 25,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-stroke-loglinear-risk",
+            "aortic-aging-centiles",
             "burden-of-proof-sbp-ihd",
             "china-par-ascvd-risk",
             "ctt-ldl-relative-risk",
             "daily-steps-health-lookup",
+            "ecgfounder-age-gap",
+            "food-choice-random-forest",
             "framingham-general-cvd-risk",
             "friend-treadmill-vo2-percentiles",
             "fruit-vegetable-risk-lookup",
@@ -1604,11 +1609,12 @@
             "prevent-cvd-risk",
             "qrisk3-cvd-risk",
             "score2-cvd-risk",
+            "score2-op-risk",
             "sleep-duration-risk-lookup"
           ],
-          "latest": "2026-12-02",
+          "latest": "2026-12-06",
           "reference": 13,
-          "covered": 7,
+          "covered": 8,
           "missing": [
             {
               "id": "cardiovascular-method-aha-bp-measurement-2019",
@@ -1659,18 +1665,6 @@
               ]
             },
             {
-              "id": "cardiovascular-method-score2-op",
-              "item": "SCORE2-OP risk prediction algorithms for older persons",
-              "item_zh": "SCORE2-OP 老年人心血管风险模型",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1093/eurheartj/ehab312"
-              ]
-            },
-            {
               "id": "cardiovascular-method-who-cvd-risk-charts-2019",
               "item": "WHO cardiovascular disease risk charts (2019 revision) for 21 global regions",
               "item_zh": "世界卫生组织心血管病风险图表（2019 年修订版，21 个地区）",
@@ -1685,11 +1679,11 @@
           ]
         },
         "population": {
-          "rows": 1377,
-          "effects": 85,
-          "papers": 217,
+          "rows": 2018,
+          "effects": 123,
+          "papers": 282,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 24,
           "covered": 11,
           "missing": [
@@ -1875,11 +1869,11 @@
           ]
         },
         "mechanism": {
-          "rows": 73,
+          "rows": 167,
           "effects": 0,
-          "papers": 14,
+          "papers": 20,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 1,
           "covered": 1,
           "missing": []
@@ -1889,22 +1883,25 @@
     {
       "topic": "brain_cognition",
       "label_zh": "认知与脑",
-      "background_rows": 867,
+      "background_rows": 1184,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 7,
+          "papers": 10,
           "skills": [
             "apoe-genotype-ad-association",
+            "cnsvs-cognitive-age",
             "daily-steps-health-lookup",
+            "intrinsic-capacity-network-score",
             "itfnat-face-name-mci-cutoff",
             "mini-mental-state",
             "montreal-cognitive-assessment",
             "reactive-agility-fall-history",
-            "share-intrinsic-capacity-domains"
+            "share-intrinsic-capacity-domains",
+            "swfc-questionnaire"
           ],
-          "latest": "2026-11-30",
+          "latest": "2026-12-06",
           "reference": 9,
           "covered": 2,
           "missing": [
@@ -1996,13 +1993,13 @@
           ]
         },
         "population": {
-          "rows": 3445,
-          "effects": 46,
-          "papers": 270,
+          "rows": 4663,
+          "effects": 73,
+          "papers": 385,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 18,
-          "covered": 4,
+          "covered": 5,
           "missing": [
             {
               "id": "brain-cognition-population-aa-blood-biomarker-guideline-2025",
@@ -2125,18 +2122,6 @@
               ]
             },
             {
-              "id": "brain-cognition-population-us-pointer",
-              "item": "U.S. POINTER trial (structured versus self-guided multidomain lifestyle intervention)",
-              "item_zh": "美国 POINTER 试验（结构化与自主多领域生活方式干预对比）",
-              "priority": "P1",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1001/jama.2025.12923"
-              ]
-            },
-            {
               "id": "brain-cognition-population-uspstf-cognitive-screening-2020",
               "item": "USPSTF recommendation: screening for cognitive impairment in older adults (2020)",
               "item_zh": "美国预防服务工作组：老年人认知障碍筛查建议（2020）",
@@ -2220,11 +2205,11 @@
           ]
         },
         "mechanism": {
-          "rows": 308,
+          "rows": 415,
           "effects": 0,
-          "papers": 40,
+          "papers": 59,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 3,
           "covered": 1,
           "missing": [
@@ -2259,12 +2244,12 @@
     {
       "topic": "musculoskeletal_frailty",
       "label_zh": "肌骨与衰弱",
-      "background_rows": 358,
+      "background_rows": 455,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 19,
+          "papers": 22,
           "skills": [
             "calf-circumference-decline-falls",
             "calvarial-bone-marrow-adiposity",
@@ -2275,7 +2260,10 @@
             "fnih-sarcopenia-cutpoints",
             "frail-scale",
             "frax-uk-risk-lookup",
+            "gait-speed-survival-lookup",
             "genome-wide-proteomics-frailty",
+            "grip-strength-mortality-contrast",
+            "intrinsic-capacity-network-score",
             "lee-mortality-index",
             "osta-handgrip-screen",
             "protein-ret-breakpoint",
@@ -2286,7 +2274,7 @@
             "share-intrinsic-capacity-domains",
             "short-physical-performance-battery"
           ],
-          "latest": "2026-11-30",
+          "latest": "2026-12-06",
           "reference": 16,
           "covered": 6,
           "missing": [
@@ -2414,11 +2402,11 @@
           ]
         },
         "population": {
-          "rows": 1499,
-          "effects": 46,
-          "papers": 193,
+          "rows": 2284,
+          "effects": 69,
+          "papers": 279,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 18,
           "covered": 7,
           "missing": [
@@ -2612,11 +2600,11 @@
           ]
         },
         "mechanism": {
-          "rows": 500,
+          "rows": 572,
           "effects": 0,
-          "papers": 32,
+          "papers": 35,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 2,
           "covered": 0,
           "missing": [
@@ -2651,7 +2639,7 @@
     {
       "topic": "mental_social",
       "label_zh": "心理与社交",
-      "background_rows": 170,
+      "background_rows": 248,
       "cells": {
         "method": {
           "rows": 0,
@@ -2802,11 +2790,11 @@
           ]
         },
         "population": {
-          "rows": 565,
-          "effects": 13,
-          "papers": 123,
+          "rows": 1087,
+          "effects": 24,
+          "papers": 170,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 13,
           "covered": 3,
           "missing": [
@@ -3005,7 +2993,7 @@
     {
       "topic": "screening_prevention",
       "label_zh": "筛查与疫苗",
-      "background_rows": 189,
+      "background_rows": 201,
       "cells": {
         "method": {
           "rows": 0,
@@ -3103,11 +3091,11 @@
           ]
         },
         "population": {
-          "rows": 324,
+          "rows": 450,
           "effects": 0,
-          "papers": 59,
+          "papers": 73,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 27,
           "covered": 13,
           "missing": [
@@ -3302,11 +3290,11 @@
           ]
         },
         "mechanism": {
-          "rows": 2,
+          "rows": 34,
           "effects": 0,
-          "papers": 2,
+          "papers": 8,
           "skills": [],
-          "latest": "2026-12-01",
+          "latest": "2026-12-04",
           "reference": 1,
           "covered": 0,
           "missing": [
@@ -3329,7 +3317,7 @@
     {
       "topic": "drugs_supplements",
       "label_zh": "药物与补充剂",
-      "background_rows": 1491,
+      "background_rows": 1928,
       "cells": {
         "method": {
           "rows": 0,
@@ -3410,11 +3398,11 @@
           ]
         },
         "population": {
-          "rows": 2122,
-          "effects": 113,
-          "papers": 164,
+          "rows": 2421,
+          "effects": 126,
+          "papers": 212,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 18,
           "covered": 9,
           "missing": [
@@ -3574,11 +3562,11 @@
           ]
         },
         "mechanism": {
-          "rows": 1077,
+          "rows": 1250,
           "effects": 0,
-          "papers": 53,
+          "papers": 74,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 8,
           "covered": 8,
           "missing": []
@@ -3588,7 +3576,7 @@
     {
       "topic": "environment",
       "label_zh": "环境暴露",
-      "background_rows": 240,
+      "background_rows": 249,
       "cells": {
         "method": {
           "rows": 0,
@@ -3638,11 +3626,11 @@
           ]
         },
         "population": {
-          "rows": 154,
+          "rows": 214,
           "effects": 0,
-          "papers": 22,
+          "papers": 35,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 23,
           "covered": 2,
           "missing": [
@@ -3922,11 +3910,11 @@
           ]
         },
         "mechanism": {
-          "rows": 24,
+          "rows": 48,
           "effects": 0,
-          "papers": 2,
+          "papers": 3,
           "skills": [],
-          "latest": "2026-11-30",
+          "latest": "2026-12-04",
           "reference": 3,
           "covered": 3,
           "missing": []
@@ -3936,19 +3924,21 @@
     {
       "topic": "biological_age",
       "label_zh": "生物年龄与时钟",
-      "background_rows": 253,
+      "background_rows": 368,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 14,
+          "papers": 16,
           "skills": [
             "accelerated-biological-aging-risk",
             "blood-epigenetic-intrinsic-capacity",
             "deficit-accumulation-frailty-index",
+            "ecgfounder-age-gap",
             "edisea-dietary-index",
             "epiage",
             "epigenetic-frailty-risk-score",
+            "framinghampace",
             "methylation-variability-aging-score",
             "omniage-mitotic-clonal-hematopoiesis",
             "phenoage-eight-component",
@@ -3959,7 +3949,7 @@
             "time-seq-dna-methylation",
             "wearable-circadian-aging-biomarker"
           ],
-          "latest": "2026-12-02",
+          "latest": "2026-12-06",
           "reference": 22,
           "covered": 10,
           "missing": [
@@ -4111,11 +4101,11 @@
           ]
         },
         "population": {
-          "rows": 1853,
+          "rows": 2684,
           "effects": 11,
-          "papers": 131,
+          "papers": 175,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 12,
           "covered": 4,
           "missing": [
@@ -4274,11 +4264,11 @@
           ]
         },
         "mechanism": {
-          "rows": 176,
+          "rows": 378,
           "effects": 0,
-          "papers": 25,
+          "papers": 34,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 4,
           "covered": 3,
           "missing": [
@@ -4301,7 +4291,7 @@
     {
       "topic": "genetics",
       "label_zh": "遗传",
-      "background_rows": 575,
+      "background_rows": 697,
       "cells": {
         "method": {
           "rows": 0,
@@ -4394,13 +4384,13 @@
           ]
         },
         "population": {
-          "rows": 2149,
+          "rows": 3154,
           "effects": 0,
-          "papers": 117,
+          "papers": 175,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 21,
-          "covered": 2,
+          "covered": 3,
           "missing": [
             {
               "id": "genetics-population-aha-prs-statement",
@@ -4496,18 +4486,6 @@
               "by": [],
               "doi": [
                 "10.1038/srep21243"
-              ]
-            },
-            {
-              "id": "genetics-population-chip-adverse-outcomes",
-              "item": "Age-related clonal hematopoiesis and adverse outcomes",
-              "item_zh": "年龄相关克隆性造血与不良结局",
-              "priority": "P0",
-              "status": "reviewed",
-              "covered": false,
-              "by": [],
-              "doi": [
-                "10.1056/nejmoa1408617"
               ]
             },
             {
@@ -4693,11 +4671,11 @@
           ]
         },
         "mechanism": {
-          "rows": 241,
+          "rows": 269,
           "effects": 0,
-          "papers": 10,
+          "papers": 15,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 8,
           "covered": 6,
           "missing": [
@@ -4732,7 +4710,7 @@
     {
       "topic": "aging_biology",
       "label_zh": "衰老机制",
-      "background_rows": 2268,
+      "background_rows": 3277,
       "cells": {
         "method": {
           "rows": 0,
@@ -4752,11 +4730,11 @@
           "missing": []
         },
         "population": {
-          "rows": 2317,
-          "effects": 3,
-          "papers": 121,
+          "rows": 4169,
+          "effects": 4,
+          "papers": 183,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 4,
           "covered": 0,
           "missing": [
@@ -4846,11 +4824,11 @@
           ]
         },
         "mechanism": {
-          "rows": 3303,
+          "rows": 4039,
           "effects": 0,
-          "papers": 118,
+          "papers": 143,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 22,
           "covered": 18,
           "missing": [
@@ -4909,12 +4887,12 @@
     {
       "topic": "organ_aging",
       "label_zh": "器官与系统老化",
-      "background_rows": 1124,
+      "background_rows": 1467,
       "cells": {
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 12,
+          "papers": 13,
           "skills": [
             "alcohol-burden-of-proof",
             "calvarial-bone-marrow-adiposity",
@@ -4922,6 +4900,7 @@
             "fib4-hiv-hcv",
             "fruit-vegetable-risk-lookup",
             "hotspot-somatic-sweep",
+            "intrinsic-capacity-network-score",
             "kfre-four-variable",
             "nonoccupational-activity-risk",
             "nut-intake-risk-lookup",
@@ -4929,7 +4908,7 @@
             "phenoage-eight-component",
             "share-intrinsic-capacity-domains"
           ],
-          "latest": "2026-12-02",
+          "latest": "2026-12-06",
           "reference": 7,
           "covered": 2,
           "missing": [
@@ -4996,11 +4975,11 @@
           ]
         },
         "population": {
-          "rows": 2814,
+          "rows": 4448,
           "effects": 9,
-          "papers": 237,
+          "papers": 322,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 31,
           "covered": 4,
           "missing": [
@@ -5402,11 +5381,11 @@
           ]
         },
         "mechanism": {
-          "rows": 843,
+          "rows": 1461,
           "effects": 0,
-          "papers": 51,
+          "papers": 76,
           "skills": [],
-          "latest": "2026-12-02",
+          "latest": "2026-12-04",
           "reference": 6,
           "covered": 5,
           "missing": [
