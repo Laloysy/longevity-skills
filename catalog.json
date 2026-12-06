@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.49.0",
   "counts": {
-    "skills": 261,
+    "skills": 262,
     "tiers": {
-      "A": 97,
+      "A": 98,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -47461,6 +47461,791 @@
         "title": "Structural signature of plasma proteins classifies the status of Alzheimer’s disease",
         "title_zh": "血浆蛋白的结构可及性",
         "journal": "Nature Aging",
+        "year": 2026
+      }
+    },
+    {
+      "name": "swfc-questionnaire",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "找词困难自评"
+      ],
+      "blurb_zh": "根据29项自评回答汇总找词困难总分，保留预印本与问卷版本限制。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. 汇总SWFC英文原问卷的29项回答，输出找词困难逐项分数和原始总分。当用户已有SWFC问卷回答、希望整理找词困难自评或核对计分时使用；明确预印本及版本差异，不将总分转成认知疾病风险。",
+      "intents": [
+        "cognition_dementia"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "q01_score",
+          "label_zh": "第1项：物品名称",
+          "aliases": [
+            "SWFC item 1",
+            "Item 1",
+            "Q1",
+            "找词困难第1项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q02_score",
+          "label_zh": "第2项：交谈选词",
+          "aliases": [
+            "SWFC item 2",
+            "Item 2",
+            "Q2",
+            "找词困难第2项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q03_score",
+          "label_zh": "第3项：日常物品准确名称",
+          "aliases": [
+            "SWFC item 3",
+            "Item 3",
+            "Q3",
+            "找词困难第3项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q04_score",
+          "label_zh": "第4项：亲友姓名",
+          "aliases": [
+            "SWFC item 4",
+            "Item 4",
+            "Q4",
+            "找词困难第4项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q05_score",
+          "label_zh": "第5项：不熟悉者姓名",
+          "aliases": [
+            "SWFC item 5",
+            "Item 5",
+            "Q5",
+            "找词困难第5项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q06_score",
+          "label_zh": "第6项：舌尖现象",
+          "aliases": [
+            "SWFC item 6",
+            "Item 6",
+            "Q6",
+            "找词困难第6项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q07_score",
+          "label_zh": "第7项：名人姓名",
+          "aliases": [
+            "SWFC item 7",
+            "Item 7",
+            "Q7",
+            "找词困难第7项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q08_score",
+          "label_zh": "第8项：交谈停顿",
+          "aliases": [
+            "SWFC item 8",
+            "Item 8",
+            "Q8",
+            "找词困难第8项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q09_score",
+          "label_zh": "第9项：书面信息",
+          "aliases": [
+            "SWFC item 9",
+            "Item 9",
+            "Q9",
+            "找词困难第9项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q10_score",
+          "label_zh": "第10项：选词犹豫",
+          "aliases": [
+            "SWFC item 10",
+            "Item 10",
+            "Q10",
+            "找词困难第10项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q11_score",
+          "label_zh": "第11项：地名",
+          "aliases": [
+            "SWFC item 11",
+            "Item 11",
+            "Q11",
+            "找词困难第11项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q12_score",
+          "label_zh": "第12项：身体表达辅助",
+          "aliases": [
+            "SWFC item 12",
+            "Item 12",
+            "Q12",
+            "找词困难第12项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q13_score",
+          "label_zh": "第13项：请求找词帮助",
+          "aliases": [
+            "SWFC item 13",
+            "Item 13",
+            "Q13",
+            "找词困难第13项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q14_score",
+          "label_zh": "第14项：句子未完成",
+          "aliases": [
+            "SWFC item 14",
+            "Item 14",
+            "Q14",
+            "找词困难第14项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q15_score",
+          "label_zh": "第15项：模糊词",
+          "aliases": [
+            "SWFC item 15",
+            "Item 15",
+            "Q15",
+            "找词困难第15项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q16_score",
+          "label_zh": "第16项：上位词替代",
+          "aliases": [
+            "SWFC item 16",
+            "Item 16",
+            "Q16",
+            "找词困难第16项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q17_score",
+          "label_zh": "第17项：相关词替代",
+          "aliases": [
+            "SWFC item 17",
+            "Item 17",
+            "Q17",
+            "找词困难第17项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q18_score",
+          "label_zh": "第18项：语音混淆",
+          "aliases": [
+            "SWFC item 18",
+            "Item 18",
+            "Q18",
+            "找词困难第18项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q19_score",
+          "label_zh": "第19项：描述替代命名",
+          "aliases": [
+            "SWFC item 19",
+            "Item 19",
+            "Q19",
+            "找词困难第19项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q20_score",
+          "label_zh": "第20项：绕行表达",
+          "aliases": [
+            "SWFC item 20",
+            "Item 20",
+            "Q20",
+            "找词困难第20项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q21_score",
+          "label_zh": "第21项：挫败感",
+          "aliases": [
+            "SWFC item 21",
+            "Item 21",
+            "Q21",
+            "找词困难第21项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q22_score",
+          "label_zh": "第22项：悲伤",
+          "aliases": [
+            "SWFC item 22",
+            "Item 22",
+            "Q22",
+            "找词困难第22项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q23_score",
+          "label_zh": "第23项：减少交谈",
+          "aliases": [
+            "SWFC item 23",
+            "Item 23",
+            "Q23",
+            "找词困难第23项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q24_score",
+          "label_zh": "第24项：表达尴尬",
+          "aliases": [
+            "SWFC item 24",
+            "Item 24",
+            "Q24",
+            "找词困难第24项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q25_score",
+          "label_zh": "第25项：回避社交",
+          "aliases": [
+            "SWFC item 25",
+            "Item 25",
+            "Q25",
+            "找词困难第25项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q26_score",
+          "label_zh": "第26项：社交乐趣减少",
+          "aliases": [
+            "SWFC item 26",
+            "Item 26",
+            "Q26",
+            "找词困难第26项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q27_score",
+          "label_zh": "第27项：被他人冷落",
+          "aliases": [
+            "SWFC item 27",
+            "Item 27",
+            "Q27",
+            "找词困难第27项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q28_score",
+          "label_zh": "第28项：被幼儿化对待",
+          "aliases": [
+            "SWFC item 28",
+            "Item 28",
+            "Q28",
+            "找词困难第28项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "q29_score",
+          "label_zh": "第29项：社交焦虑",
+          "aliases": [
+            "SWFC item 29",
+            "Item 29",
+            "Q29",
+            "找词困难第29项"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            5
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "英文原问卷该题的整数得分：0从不、1很少、2有时、3经常、4非常经常、5总是；按与10年前比较的框架回答，缺答不可补0。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "age",
+            "年龄"
+          ],
+          "unit": "a",
+          "accept": {
+            "years": 1
+          },
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "可选背景，不参与计分；18–120为软件合理范围，研究实际年龄56–90。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "aliases": [
+            "sex",
+            "性别"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可选背景，male/男/1或female/女/0，不参与计分。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "q01_score",
+          "label_zh": "第1项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q02_score",
+          "label_zh": "第2项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q03_score",
+          "label_zh": "第3项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q04_score",
+          "label_zh": "第4项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q05_score",
+          "label_zh": "第5项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q06_score",
+          "label_zh": "第6项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q07_score",
+          "label_zh": "第7项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q08_score",
+          "label_zh": "第8项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q09_score",
+          "label_zh": "第9项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q10_score",
+          "label_zh": "第10项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q11_score",
+          "label_zh": "第11项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q12_score",
+          "label_zh": "第12项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q13_score",
+          "label_zh": "第13项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q14_score",
+          "label_zh": "第14项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q15_score",
+          "label_zh": "第15项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q16_score",
+          "label_zh": "第16项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q17_score",
+          "label_zh": "第17项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q18_score",
+          "label_zh": "第18项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q19_score",
+          "label_zh": "第19项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q20_score",
+          "label_zh": "第20项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q21_score",
+          "label_zh": "第21项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q22_score",
+          "label_zh": "第22项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q23_score",
+          "label_zh": "第23项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q24_score",
+          "label_zh": "第24项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q25_score",
+          "label_zh": "第25项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q26_score",
+          "label_zh": "第26项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q27_score",
+          "label_zh": "第27项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q28_score",
+          "label_zh": "第28项得分",
+          "unit": "1"
+        },
+        {
+          "key": "q29_score",
+          "label_zh": "第29项得分",
+          "unit": "1"
+        },
+        {
+          "key": "swfc_total_score",
+          "label_zh": "SWFC原始总分",
+          "unit": "1",
+          "note_zh": "29项相加；理论范围0–145，不提供诊断阈值。"
+        }
+      ],
+      "paper": {
+        "doi": "10.64898/2026.09.11.26362870",
+        "title": "Subjective word-finding complaints in older adults: Development and preliminary psychometric evaluation of a novel self-reported questionnaire.",
+        "title_zh": "老年人主观找词困难：新自评问卷的开发与初步心理测量评估",
+        "journal": "medRxiv : the preprint server for health sciences",
         "year": 2026
       }
     },

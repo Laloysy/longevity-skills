@@ -1895,7 +1895,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 7,
+          "papers": 8,
           "skills": [
             "apoe-genotype-ad-association",
             "daily-steps-health-lookup",
@@ -1903,9 +1903,10 @@
             "mini-mental-state",
             "montreal-cognitive-assessment",
             "reactive-agility-fall-history",
-            "share-intrinsic-capacity-domains"
+            "share-intrinsic-capacity-domains",
+            "swfc-questionnaire"
           ],
-          "latest": "2026-11-30",
+          "latest": "2026-12-06",
           "reference": 9,
           "covered": 2,
           "missing": [
