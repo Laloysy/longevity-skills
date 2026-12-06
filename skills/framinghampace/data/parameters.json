@@ -1,0 +1,16 @@
+{
+  "elasticnet": {
+    "model_intercept": 0.880140475668933,
+    "female_weight": 0.0442732427198893,
+    "age_weight": 0.0100531414374347
+  },
+  "ridge": {
+    "model_intercept": 1.20302753591011,
+    "female_weight": 0.029265769773048,
+    "age_weight": 0.00936343954450808
+  },
+  "fixed_covariates": {
+    "age": 0.0,
+    "female": 0.5
+  }
+}
