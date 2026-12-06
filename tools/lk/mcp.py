@@ -13,7 +13,7 @@ import sys
 import traceback
 from typing import Any, Callable, Dict, List, Optional
 
-from . import advise, assess, clinical_v2, gene_age, cohort, geo, series, compare, evidence, methods, noise, panel, proteome, reference, transcriptome
+from . import advise, assess, clinical_v2, combine, gene_age, cohort, geo, series, compare, evidence, methods, noise, panel, proteome, reference, transcriptome
 from .library import Library, LKError
 from .run import run as run_method
 
@@ -197,6 +197,17 @@ TOOLS: List[Dict[str, Any]] = [
          "people": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "text": {"type": "string"}}},
                     "description": "the two profiles as [{label, text}, {label, text}] when the text's labels are unclear"},
          "bands": {"type": "string"}}}},
+    {"name": "combine_effects",
+     "description": "Two (or more) interventions or mutations each have a known effect on lifespan (percent change of mean "
+                    "lifespan against control, in an animal model or any study): what is the effect of applying them together, and "
+                    "does the combination outlive each single? Independent-action estimate (lifespan ratios multiply), chosen "
+                    "beforehand among five zero-parameter rules on 1,031 double-intervention records of another organism; returns "
+                    "the estimate, its validation error band, P(combination lives longer than each single) and the validation "
+                    "results, so it can be weighed against specific knowledge of the two.",
+     "inputSchema": {"type": "object", "properties": {
+         "effects": {"type": "array", "description": "one entry per intervention: 'label=+8.6' text, or {label, effect} where effect is a "
+                                                     "percent, a list of replicate percents, or text such as '592/545' (treated/control lifespans)",
+                     "items": {"anyOf": [{"type": "string"}, {"type": "object"}]}}}, "required": ["effects"]}},
     {"name": "gene_age",
      "description": "Does a gene's expression rise or fall with age in a human tissue? GTEx v10 age association per tissue "
                     "(sex and death-circumstance adjusted) combined with human expression studies that did not use GTEx; serum or "
@@ -478,6 +489,8 @@ def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     if name == "compare_age":
         return _prior_not_used(compare.compare_from_payload(lib, {k: args.get(k) for k in ("panel_text", "panel_ref", "profile_a", "profile_b",
                                                                                           "modality", "tissue", "people", "bands")}), args)
+    if name == "combine_effects":
+        return combine.from_payload(lib, {"effects": args.get("effects")})
     if name == "gene_age":
         return gene_age.from_payload(lib, {k: args.get(k) for k in ("genes", "tissue", "measure")})
     if name == "expression_age":

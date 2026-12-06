@@ -1,0 +1,145 @@
+{
+ "schema": "longevity-combine-validation/1",
+ "preregistration": "Registered 2026-12-06 before the validation data were downloaded. Candidates: mult 1+D=(1+a)(1+b); add D=a+b (floor -99%); strong D=the single with larger |effect|; min D=min(a,b); half=(mult+strong)/2. References (not selectable): D=0, D=(a+b)/2. Rule: lowest MAE (percentage points) over all records; if the paper-clustered bootstrap 95% CI of MAE_best-MAE_mult contains 0, keep mult. Pairwise direction and error bands are reported, not used for the choice. Fly and mouse records of the database are not used.",
+ "data": {
+  "source": "SynergyAge (Bunu et al., Sci Data 2020, doi 10.1038/s41597-020-0550-5), C. elegans records only",
+  "file_sha256": "6e8110abb45d63350f2e26f987bd5fc802d79eec958548968da25b8205aa34f4",
+  "records": 1031,
+  "papers": 121,
+  "record": "two-component genotype with both single components (same allele names) in the same paper at the same temperature; effects are percent change of mean lifespan against that paper's wild type",
+  "not_used": "fly and mouse records of the same database (never loaded); DrugAge export has no paired single/combination records",
+  "median_single_effect_pp": 15.3,
+  "median_abs_single_effect_pp": 24.4
+ },
+ "results": {
+  "mult": {
+   "mae_pp": 29.46,
+   "median_abs_error_pp": 20.78,
+   "direction_vs_single": 0.807,
+   "direction_pairs": 2039
+  },
+  "add": {
+   "mae_pp": 31.77,
+   "median_abs_error_pp": 22.38,
+   "direction_vs_single": 0.806,
+   "direction_pairs": 2039
+  },
+  "strong": {
+   "mae_pp": 37.43,
+   "median_abs_error_pp": 26.03,
+   "direction_vs_single": 0.691,
+   "direction_pairs": 2039
+  },
+  "min": {
+   "mae_pp": 43.1,
+   "median_abs_error_pp": 25.99,
+   "direction_vs_single": 0.62,
+   "direction_pairs": 2039
+  },
+  "half": {
+   "mae_pp": 31.33,
+   "median_abs_error_pp": 22.75,
+   "direction_vs_single": 0.807,
+   "direction_pairs": 2039
+  },
+  "ref_zero": {
+   "mae_pp": 47.97,
+   "median_abs_error_pp": 31.97,
+   "direction_vs_single": 0.629,
+   "direction_pairs": 2039
+  },
+  "ref_mean": {
+   "mae_pp": 30.04,
+   "median_abs_error_pp": 19.81,
+   "direction_vs_single": 0.781,
+   "direction_pairs": 2039
+  }
+ },
+ "lowest_mae": "mult",
+ "lowest_minus_mult_mae_ci95": [
+  0.0,
+  0.0
+ ],
+ "chosen": "mult",
+ "log_residual_quantiles": {
+  "0.05": -0.5206,
+  "0.1": -0.4097,
+  "0.25": -0.249,
+  "0.5": -0.0991,
+  "0.75": 0.0517,
+  "0.9": 0.1749,
+  "0.95": 0.2798
+ },
+ "direction_by_gap": [
+  {
+   "gap_pp": [
+    0.0,
+    5.0
+   ],
+   "n": 174,
+   "agreement": 0.483
+  },
+  {
+   "gap_pp": [
+    5.0,
+    15.0
+   ],
+   "n": 348,
+   "agreement": 0.69
+  },
+  {
+   "gap_pp": [
+    15.0,
+    30.0
+   ],
+   "n": 526,
+   "agreement": 0.804
+  },
+  {
+   "gap_pp": [
+    30.0,
+    null
+   ],
+   "n": 991,
+   "agreement": 0.907
+  }
+ ],
+ "abs_error_by_predicted_size": [
+  {
+   "abs_predicted_pp": [
+    0.0,
+    10.0
+   ],
+   "n": 160,
+   "mae_pp": 17.4,
+   "median_abs_error_pp": 15.1
+  },
+  {
+   "abs_predicted_pp": [
+    10.0,
+    30.0
+   ],
+   "n": 278,
+   "mae_pp": 17.9,
+   "median_abs_error_pp": 14.5
+  },
+  {
+   "abs_predicted_pp": [
+    30.0,
+    60.0
+   ],
+   "n": 224,
+   "mae_pp": 25.3,
+   "median_abs_error_pp": 19.9
+  },
+  {
+   "abs_predicted_pp": [
+    60.0,
+    null
+   ],
+   "n": 369,
+   "mae_pp": 45.9,
+   "median_abs_error_pp": 34.9
+  }
+ ]
+}
