@@ -273,6 +273,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/medas-mediterranean-diet-adherence/` — 用14项饮食问卷计算地中海饮食依从性总分及逐项得分。
 
+## 主动脉影像
+
+- `skills/aortic-aging-centiles/` — 用已有 AGT v1 胸主动脉平均直径、中心线长度或弓高弓宽，计算同年龄、同性别的参考百分位。
+
 ## 久坐
 
 - `skills/accelerometry-mortality-dose-response/` — 见「身体活动」。
@@ -369,6 +373,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 ## 心血管
 
+- `skills/aortic-aging-centiles/` — 见「主动脉影像」。
 - `skills/china-par-ascvd-risk/` — 收缩压、血脂、腰围、年龄和几个是否项到齐时，按 China-PAR 算中国成人的 10 年心血管病风险，男女都算。
 - `skills/interheart-waist-hip-tertiles/` — 见「腰臀比」。
 - `skills/pooled-cohort-ascvd-risk/` — 用年龄、血脂、血压、吸烟和糖尿病状态，按原始 PCE 方程估计十年首次心血管病风险。
@@ -477,6 +482,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 糖尿病风险筛查
 
 - `skills/new-chinese-diabetes-risk-score/` — 用年龄、性别、腰围、BMI、收缩压和家族史计算糖尿病筛查分数。
+
+## 肌力与死亡关联
+
+- `skills/grip-strength-mortality-contrast/` — 用双手平均握力与指定参照值，换算分性别的全因死亡关联性风险比和置信区间。
 
 ## 肌少症与身体功能
 

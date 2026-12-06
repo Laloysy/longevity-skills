@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.49.0",
   "counts": {
-    "skills": 263,
+    "skills": 265,
     "tiers": {
-      "A": 99,
+      "A": 101,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -3530,6 +3530,554 @@
         "title_zh": "再喂食时的调节亚基与预后指数",
         "journal": "Nature Aging",
         "year": 2023
+      }
+    },
+    {
+      "name": "aortic-aging-centiles",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "主动脉影像",
+        "心血管"
+      ],
+      "blurb_zh": "用已有 AGT v1 胸主动脉平均直径、中心线长度或弓高弓宽，计算同年龄、同性别的参考百分位。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Computes age- and sex-specific Aortic Aging Charts centiles from existing preprint-v1 AGT thoracic aortic measurements. Use when a person has regional mean diameters, centerline lengths, arch height or arch width and wants to understand their position in the reference distribution. Reports Chinese explanations, reference quantiles and normal-equivalent z-scores.",
+      "intents": [
+        "imaging",
+        "lab_meaning"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "runtime": "scientific",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "population": {
+        "age_years": [
+          18,
+          99
+        ],
+        "note_zh": "美国 PMBB 与土耳其 CT-RATE 临床 CT 人群中无已记录主动脉疾病者；不是健康筛查样本或中国人群标准。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "overall_mean_diameter_cm",
+          "label_zh": "胸主动脉整体平均直径",
+          "aliases": [
+            "overall mean diameter",
+            "overall aortic mean diameter",
+            "胸主动脉平均直径"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            15
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm",
+          "label_zh": "升主动脉平均直径",
+          "aliases": [
+            "ascending aorta mean diameter"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            15
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm",
+          "label_zh": "主动脉弓平均直径",
+          "aliases": [
+            "aortic arch mean diameter"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            15
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm",
+          "label_zh": "降胸主动脉平均直径",
+          "aliases": [
+            "descending aorta mean diameter"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            15
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "overall_centerline_length_cm",
+          "label_zh": "胸主动脉整体中心线长度",
+          "aliases": [
+            "overall centerline length"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            1,
+            100
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm",
+          "label_zh": "升主动脉中心线长度",
+          "aliases": [
+            "ascending aorta centerline length"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            60
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm",
+          "label_zh": "主动脉弓中心线长度",
+          "aliases": [
+            "aortic arch centerline length"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.01,
+            40
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm",
+          "label_zh": "降胸主动脉中心线长度",
+          "aliases": [
+            "descending aorta centerline length"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.1,
+            80
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "arch_height_cm",
+          "label_zh": "主动脉弓高度",
+          "aliases": [
+            "arch height"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.001,
+            30
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "arch_width_cm",
+          "label_zh": "主动脉弓宽度",
+          "aliases": [
+            "arch width"
+          ],
+          "unit": "cm",
+          "accept": {
+            "mm": 0.1,
+            "cm": 1
+          },
+          "range": [
+            0.01,
+            40
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "至少提供十项支持指标之一。仅接受预印本 AGT v1 测量；范围是输入保护而非临床阈值。"
+        },
+        {
+          "key": "age",
+          "label_zh": "影像检查时年龄",
+          "aliases": [
+            "年龄",
+            "age at imaging"
+          ],
+          "unit": "a",
+          "accept": {
+            "years": 1,
+            "岁": 1
+          },
+          "range": [
+            18,
+            99
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "允许小数年龄；表外不外推。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "参考分层性别",
+          "aliases": [
+            "性别",
+            "sex"
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "按作者分层填 male 或 female，缺失不推测。"
+        },
+        {
+          "key": "protocol",
+          "label_zh": "测量方法版本",
+          "required": true,
+          "from": "argument",
+          "flag": "--protocol",
+          "note_zh": "确认符合该预印本的 AGT v1 测量定义后填 agt-preprint-v1。不自动接受修订版 AGT v2。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "overall_mean_diameter_cm_centile",
+          "label_zh": "胸主动脉整体平均直径：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "overall_mean_diameter_cm_z",
+          "label_zh": "胸主动脉整体平均直径：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "overall_mean_diameter_cm_p025",
+          "label_zh": "胸主动脉整体平均直径：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_mean_diameter_cm_p50",
+          "label_zh": "胸主动脉整体平均直径：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_mean_diameter_cm_p975",
+          "label_zh": "胸主动脉整体平均直径：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_centile",
+          "label_zh": "升主动脉平均直径：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_z",
+          "label_zh": "升主动脉平均直径：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_p025",
+          "label_zh": "升主动脉平均直径：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_p50",
+          "label_zh": "升主动脉平均直径：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_mean_diameter_cm_p975",
+          "label_zh": "升主动脉平均直径：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_centile",
+          "label_zh": "主动脉弓平均直径：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_z",
+          "label_zh": "主动脉弓平均直径：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_p025",
+          "label_zh": "主动脉弓平均直径：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_p50",
+          "label_zh": "主动脉弓平均直径：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_mean_diameter_cm_p975",
+          "label_zh": "主动脉弓平均直径：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_centile",
+          "label_zh": "降胸主动脉平均直径：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_z",
+          "label_zh": "降胸主动脉平均直径：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_p025",
+          "label_zh": "降胸主动脉平均直径：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_p50",
+          "label_zh": "降胸主动脉平均直径：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_mean_diameter_cm_p975",
+          "label_zh": "降胸主动脉平均直径：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_centerline_length_cm_centile",
+          "label_zh": "胸主动脉整体中心线长度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "overall_centerline_length_cm_z",
+          "label_zh": "胸主动脉整体中心线长度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "overall_centerline_length_cm_p025",
+          "label_zh": "胸主动脉整体中心线长度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_centerline_length_cm_p50",
+          "label_zh": "胸主动脉整体中心线长度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "overall_centerline_length_cm_p975",
+          "label_zh": "胸主动脉整体中心线长度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_centile",
+          "label_zh": "升主动脉中心线长度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_z",
+          "label_zh": "升主动脉中心线长度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_p025",
+          "label_zh": "升主动脉中心线长度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_p50",
+          "label_zh": "升主动脉中心线长度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "ascending_aorta_centerline_length_cm_p975",
+          "label_zh": "升主动脉中心线长度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_centile",
+          "label_zh": "主动脉弓中心线长度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_z",
+          "label_zh": "主动脉弓中心线长度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_p025",
+          "label_zh": "主动脉弓中心线长度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_p50",
+          "label_zh": "主动脉弓中心线长度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "aortic_arch_centerline_length_cm_p975",
+          "label_zh": "主动脉弓中心线长度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_centile",
+          "label_zh": "降胸主动脉中心线长度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_z",
+          "label_zh": "降胸主动脉中心线长度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_p025",
+          "label_zh": "降胸主动脉中心线长度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_p50",
+          "label_zh": "降胸主动脉中心线长度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "descending_aorta_centerline_length_cm_p975",
+          "label_zh": "降胸主动脉中心线长度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_height_cm_centile",
+          "label_zh": "主动脉弓高度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "arch_height_cm_z",
+          "label_zh": "主动脉弓高度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "arch_height_cm_p025",
+          "label_zh": "主动脉弓高度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_height_cm_p50",
+          "label_zh": "主动脉弓高度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_height_cm_p975",
+          "label_zh": "主动脉弓高度：参考 P97.5",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_width_cm_centile",
+          "label_zh": "主动脉弓宽度：百分位",
+          "unit": "%"
+        },
+        {
+          "key": "arch_width_cm_z",
+          "label_zh": "主动脉弓宽度：正态等效 z",
+          "unit": "1"
+        },
+        {
+          "key": "arch_width_cm_p025",
+          "label_zh": "主动脉弓宽度：参考 P2.5",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_width_cm_p50",
+          "label_zh": "主动脉弓宽度：参考中位数",
+          "unit": "cm"
+        },
+        {
+          "key": "arch_width_cm_p975",
+          "label_zh": "主动脉弓宽度：参考 P97.5",
+          "unit": "cm"
+        }
+      ],
+      "paper": {
+        "doi": "10.64898/2026.06.25.26356450",
+        "title": "Aortic Geometric Atlas: Centile-Based Reference Charts and Pathological Signatures Across the Adult Lifespan",
+        "title_zh": "主动脉几何图谱：成人全生命周期百分位参考与病理特征",
+        "journal": "medRxiv",
+        "year": 2026
       }
     },
     {
@@ -17162,6 +17710,171 @@
         "title_zh": "线虫寿命试验里的化合物",
         "journal": "Nature Communications",
         "year": 2022
+      }
+    },
+    {
+      "name": "grip-strength-mortality-contrast",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "肌力与死亡关联"
+      ],
+      "blurb_zh": "用双手平均握力与指定参照值，换算分性别的全因死亡关联性风险比和置信区间。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Computes sex-specific all-cause mortality hazard-ratio contrasts from bilateral mean handgrip strength and a user-selected comparator using the published continuous Cox association. Use for 握力差异、握力与死亡关联 or a grip-strength target scenario in adults aged 40–69; reports Chinese results and coefficient confidence intervals without estimating absolute mortality or training benefits.",
+      "intents": [
+        "frailty_mortality"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "population": {
+        "age_years": [
+          40,
+          69
+        ],
+        "note_zh": "UK Biobank英国成年人，主要为白人；分性别跨年龄模型，未在中国人群校准。"
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "mean_grip_kg",
+          "label_zh": "双手平均握力",
+          "aliases": [
+            "mean grip strength",
+            "mean handgrip strength",
+            "握力均值",
+            "双手握力平均值"
+          ],
+          "unit": "kg",
+          "accept": {
+            "g": 0.001,
+            "lb": 0.45359237
+          },
+          "range": [
+            0,
+            150
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "左右手握力的算术平均；kg为测力计显示单位，lb按磅显示值换算。0–150 kg是宽松的软件防误填范围，不是论文验证区间。不是惯用手、较强手或最大握力。"
+        },
+        {
+          "key": "reference_grip_kg",
+          "label_zh": "参照握力",
+          "aliases": [
+            "reference grip strength",
+            "comparator grip strength",
+            "握力参照值"
+          ],
+          "unit": "kg",
+          "accept": {
+            "g": 0.001,
+            "lb": 0.45359237
+          },
+          "range": [
+            0,
+            150
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "左右手握力的算术平均；kg为测力计显示单位，lb按磅显示值换算。0–150 kg是宽松的软件防误填范围，不是论文验证区间。参照值须由用户指定，不默认使用健康阈值或人群平均。"
+        },
+        {
+          "key": "age",
+          "label_zh": "测量时年龄",
+          "aliases": [
+            "age",
+            "年龄"
+          ],
+          "unit": "a",
+          "accept": {},
+          "range": [
+            40,
+            69
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "限制到论文报告的招募年龄；不用于年龄分层系数。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "研究分层性别",
+          "aliases": [
+            "sex",
+            "性别"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "female/女/0或male/男/1；选择论文相应分层。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "mean_grip_kg",
+          "label_zh": "双手平均握力",
+          "unit": "kg"
+        },
+        {
+          "key": "reference_grip_kg",
+          "label_zh": "用户指定参照握力",
+          "unit": "kg"
+        },
+        {
+          "key": "grip_deficit_kg",
+          "label_zh": "参照握力减当前握力",
+          "unit": "kg"
+        },
+        {
+          "key": "all_cause_hr",
+          "label_zh": "全因死亡关联性风险比（当前相对参照）",
+          "unit": "1"
+        },
+        {
+          "key": "all_cause_hr_ci_low",
+          "label_zh": "关联性风险比95%区间下限",
+          "unit": "1"
+        },
+        {
+          "key": "all_cause_hr_ci_high",
+          "label_zh": "关联性风险比95%区间上限",
+          "unit": "1"
+        }
+      ],
+      "paper": {
+        "doi": "10.1136/bmj.k1651",
+        "title": "Associations of grip strength with cardiovascular, respiratory, and cancer outcomes and all cause mortality: prospective cohort study of half a million UK Biobank participants.",
+        "title_zh": "握力与心肺疾病、癌症及全因死亡的前瞻性队列研究",
+        "journal": "BMJ (Clinical research ed.)",
+        "year": 2018
       }
     },
     {
