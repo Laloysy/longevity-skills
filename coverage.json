@@ -2256,7 +2256,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 20,
+          "papers": 21,
           "skills": [
             "calf-circumference-decline-falls",
             "calvarial-bone-marrow-adiposity",
@@ -2269,6 +2269,7 @@
             "frax-uk-risk-lookup",
             "gait-speed-survival-lookup",
             "genome-wide-proteomics-frailty",
+            "grip-strength-mortality-contrast",
             "lee-mortality-index",
             "osta-handgrip-screen",
             "protein-ret-breakpoint",
