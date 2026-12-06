@@ -417,6 +417,20 @@
     "assess"
    ],
    "sha256": "db137212faaac51ef07133d55152611c1f569ab2a20e9e7a48684c3af27ae47b"
+  },
+  {
+   "id": "combine-validation",
+   "path": "data/reference/combine_validation.json",
+   "kind": "validation",
+   "tier": "library_reference",
+   "what_zh": "两种干预合并寿命效应（longevity combine）的事先登记、五个零参数候选规则的验证成绩、误差带与方向一致率（只含汇总数，不含逐条记录）",
+   "source": "SynergyAge (Bunu et al., Sci Data 2020, doi 10.1038/s41597-020-0550-5), C. elegans records only (tax_id 6239); sqlite of huggingface.co/datasets/longevity-genie/bio-mcp-data, sha256 in the file",
+   "licence": "SynergyAge: free for academic use (database terms); only summary statistics are stored here",
+   "derived_by": "tools/reference/validate_combine.py",
+   "used_by": [
+    "combine"
+   ],
+   "sha256": "e8ea8dddc9f656da65c59ee3f4720fc4adf15b82402e1e877ad5d6e95f8b380e"
   }
  ]
 }

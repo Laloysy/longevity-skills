@@ -245,7 +245,7 @@ class DecisionTableRunsTest(unittest.TestCase):
         for row in top:
             if row.startswith("|") and not row.startswith("|---") and "照抄" not in row:
                 commands += re.findall(r"`longevity ([a-z-]+ [^`]+)`", row)
-        self.assertEqual(len(commands), 6, commands)
+        self.assertEqual(len(commands), 7, commands)   # six rows; the change row also names trend
         with tempfile.TemporaryDirectory() as tmp:
             Path(tmp, "msg.txt").write_text(self.PANEL, encoding="utf-8")
             Path(tmp, "spec.json").write_text(json.dumps({   # the smallest spec the contrast row's command reads

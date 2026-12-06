@@ -7,7 +7,7 @@ import json
 import sys
 from typing import Any, Dict, List, Optional
 
-from . import advise, assess, gene_age, clinical_v2, cohort, compare, evidence, geo, methods, noise, panel, proteome, reference, series, store, transcriptome
+from . import advise, assess, combine, gene_age, clinical_v2, cohort, compare, evidence, geo, methods, noise, panel, proteome, reference, series, store, transcriptome
 from .library import Library, LKError, open_library
 from . import mcp as _mcp
 from .run import parse_measurement
@@ -42,6 +42,7 @@ longevity: methods, evidence and within-person variation from the longevity-skil
   longevity expression-age --tissue whole_blood x.txt  age band of an RNA-seq profile (GTEx-trained reference model)
   longevity protein-age olink.txt                      age from an Olink profile (published OrganAge model, scale gate)
   longevity gene-age CDKN2A --tissue muscle            does a gene's expression rise or fall with age in a human tissue
+  longevity combine "X=+8.6" "Y=-39.2"                 two interventions' known lifespan effects -> effect of both together
   longevity contrast --input spec.json                 case vs control for a clock readout in a public dataset (research)
   longevity annotations GSE_series_matrix_header.txt   sample annotations of a GEO series, to pick age and individual fields
   longevity geo-fetch GSE25395 --out dir               fetch a GEO series' annotations and the CpG rows the clocks need (research)
@@ -421,6 +422,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--measure", choices=["mrna", "protein"], help="default mRNA; protein for serum/plasma protein levels")
             a = p.parse_args(rest)
             out = gene_age.lookup(lib, a.genes, a.tissue, a.measure)
+        elif cmd == "combine":
+            p = Parser(prog="longevity combine",
+                       description="Lifespan effect of two (or more) interventions or mutations applied together, from each one's own "
+                                   "effect: independent-action estimate (lifespan ratios multiply), an error band and, against each "
+                                   "single, whether the combination lives longer, with validation results.")
+            p.add_argument("effects", nargs="+",
+                           help="LABEL=EFFECT per intervention; EFFECT is a percent change of mean lifespan (+8.6, -39.2%%), "
+                                "replicates (-24.4,-0.4: their mean) or treated/control lifespans (592/545)")
+            a = p.parse_args(rest)
+            out = combine.from_cli(lib, a.effects)
         elif cmd == "compare-age":
             p = Parser(prog="longevity compare-age",
                        description="Which of two proteomic or methylation profiles looks older (age-direction vote; no age estimate).")

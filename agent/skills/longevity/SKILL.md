@@ -7,12 +7,11 @@ description: >-
   heart risk: run `longevity assess` first, not judging
   by eye. Whether an intervention (fasting, caloric restriction, exercise, rapamycin, a supplement) suits a described
   person (`longevity advise`); what human studies show (`longevity evidence`); whether a change or clock retest is
-  beyond within-person variation. Cohort or study data - per-sample ageing-clock values with sample annotations,
-  asking if cases differ from controls: `longevity contrast` picks the test for the design (paired or repeated
-  samples, age adjustment). Whether a gene rises or falls with age (`longevity
-  gene-age`); coaching one member over time.
+  beyond within-person variation. Cohort data - per-sample clock values with annotations, cases vs controls:
+  `longevity contrast` picks the test for the design. Whether a gene rises or falls with age (`longevity gene-age`).
+  Two interventions or mutations with known single lifespan effects, combined (`longevity combine`). Coaching a member.
   像多少岁、哪个年龄段、两人谁更老、能活多久、生物年龄、甲基化年龄、蛋白组年龄、死亡风险、适不适合我、断食、补剂有没有用、
-  基因随年龄升降、变化是不是真的、复测、公开数据集两组比较、长寿教练、抗衰、打卡、血压、血糖、用药、剂量。
+  基因随年龄升降、两个突变合并效果、变化是不是真的、复测、公开数据集两组比较、长寿教练、抗衰、打卡、血压、血糖、用药、剂量。
 ---
 
 # longevity
@@ -25,14 +24,14 @@ description: >-
 |---|---|
 | 一个或两个人的测量值（化验、体测、甲基化 cg 位点与 beta、蛋白 NPX、基因表达），问像多少岁、哪个年龄段、谁更老、能活多久，或肾功能（eGFR）、体脂、心血管风险这类有已发表公式的数 | 把消息原样存成 `msg.txt`，运行 `longevity assess msg.txt`；有基因表达时加 `--tissue <组织>`（组织由你从上下文判断） |
 | 某项干预适不适合这个人 | `longevity advise 热量限制 --age 52 --sex male --fact bmi=27.5 --condition gout --no-medications` |
-| 一项指标前后两次的变化是不是真的 | `longevity change --marker 收缩压 --before 138 141 135 --after 131 129 128 --gap-days 30` |
-| 三次及以上带日期的结果，或衰老时钟复测 | `longevity trend --marker 空腹血糖 --series 2024-09-03:5.0 2025-09-02:5.3 2026-09-01:5.6` |
+| 一项指标前后两次的变化是不是真的（三次及以上带日期的结果、衰老时钟复测改用 `longevity trend --marker 空腹血糖 --series 2024-09-03:5.0 2025-09-02:5.3 2026-09-01:5.6`） | `longevity change --marker 收缩压 --before 138 141 135 --after 131 129 128 --gap-days 30` |
+| 两种干预或两个突变各自对寿命的效果已知（人或动物都可以），问两者合并后的效果，或合并后比其中一种单独时活得长还是短 | `longevity combine "甲=+8.6" "乙=-24.4,-0.4"`（每种一项：百分比、几次结果、或“处理/对照”寿命如 `592/545`） |
 | 队列或研究数据：每个样本的衰老时钟读数（如一个 GEO 系列的甲基化时钟值）加样本注释，问病例组与对照组（或处理前后）有没有显著差异、方向如何 | 先运行 `annotations <注释文件>` 看字段，按研究对分组和读数的定义写好 spec，运行 `longevity contrast --input spec.json`，不自己写检验代码；还没有数据时先用 `geo-fetch` 取数（见下文第 4 条） |
 | 某个药物、补剂、饮食，论文怎么说 | `longevity evidence NMN` |
 
 没有 `longevity` 命令时，把命令开头换成 `uvx --from git+https://github.com/zwbao/longevity-skills longevity`，或在仓库检出里换成 `python3 longevity`。上下文里已有 "longevity plugin: already computed" 一段时，里面已经算出的数字直接用，不再重算；摘要里写着还需要调用的部分（"还需要调用 X（参数 Y）"），在给最终答案之前照做（传 `panel_ref`，消息里写明的病史、用药、吸烟作为 background 传给工具，不自己凭印象加减）；只有消息里没有这些事实或调用失败时才跳过。上下文里没有这一段、或写着 "nothing could be computed" 时，照上表自己运行一次；数据类型读错了（例如把某个组织的基因表达当成血浆蛋白）就带上正确的参数（`--tissue`、`--modality`）再调。
 
-下表没有一行对得上的问题（例如只问某个基因的突变或某种干预对动物寿命的作用，消息里没有个人的测量值），不运行命令去找，直接用你自己的知识作答，标明是 AI 判断。某个基因的表达（或血清、血浆里某个蛋白的水平）在人的某个组织里随年龄升高还是降低，是例外：运行 `longevity gene-age 基因符号 --tissue "组织原话"`（血清、血浆蛋白加 `--measure protein`；基因名没写明、只描述了功能或相互作用时，先判断最可能的一到两个基因，各查一次），结果按它给出的 `check`（同一 |z| 下与留出的独立人类研究方向一致的比例）加权：一致比例明显高于你自己的把握时以它为准，|z| 小（一致比例接近 0.5–0.7）时结合你对这个基因的了解再定。
+下表没有一行对得上的问题（例如只问某一个基因的突变或某一种干预对动物寿命的作用，消息里没有个人的测量值，也没有给出几种干预各自的效果），不运行命令去找，直接用你自己的知识作答，标明是 AI 判断。几种干预各自的效果已经给出、问合并效果时属于上表 `combine` 一行：先运行它，再按结果里的验证误差和你对这两者的具体了解（例如一个的作用依赖另一个）权衡，没有具体依据时以它的估计为准。某个基因的表达（或血清、血浆里某个蛋白的水平）在人的某个组织里随年龄升高还是降低，是例外：运行 `longevity gene-age 基因符号 --tissue "组织原话"`（血清、血浆蛋白加 `--measure protein`；基因名没写明、只描述了功能或相互作用时，先判断最可能的一到两个基因，各查一次），结果按它给出的 `check`（同一 |z| 下与留出的独立人类研究方向一致的比例）加权：一致比例明显高于你自己的把握时以它为准，|z| 小（一致比例接近 0.5–0.7）时结合你对这个基因的了解再定。
 
 **最终答案永远给一个预测值：方法可以不出数，宿主必须结合证据给最可能值并说明把握大小。** 数字来自工具；工具不出数时照实说原因，再结合全部证据（算出的读数、年龄、病史、用药、生物学常识）给出最可能的选项或数值，标明这是 AI 判断。把握大小分高、中、低，用通俗说法（"把握较大""把握一般""把握很小"）；接近一半时说"倾向 X，把握很小"。不用"分不清""说不准"代替答案，也不只说"请咨询医生"了事。
 
@@ -48,7 +47,7 @@ description: >-
 
 ## 工具与命令细节
 
-有 MCP 工具（`assess`、`estimate_age`、`expression_age`、`protein_age`、`compare_age`、`run_method`、`find_methods`、`read_method`、`advise_intervention`、`query_evidence`、`review_change`、`review_trend`、`plan_experiment`，研究用途的 `fetch_geo_series`、`series_clocks`、`list_annotations`、`contrast_groups`）就直接用，它们和同名命令对应（`predict` 只有命令）。`longevity --help` 列出全部命令，每个命令的参数以 `longevity <命令> --help` 为准。
+有 MCP 工具（`assess`、`combine_effects`、`estimate_age`、`expression_age`、`protein_age`、`compare_age`、`run_method`、`find_methods`、`read_method`、`advise_intervention`、`query_evidence`、`review_change`、`review_trend`、`plan_experiment`，研究用途的 `fetch_geo_series`、`series_clocks`、`list_annotations`、`contrast_groups`）就直接用，它们和同名命令对应（`predict` 只有命令）。`longevity --help` 列出全部命令，每个命令的参数以 `longevity <命令> --help` 为准。
 
 1. **个人数据**：`assess` 对文本里的每个人运行数据够用的全部已发表方法；年龄未知时附上本库的参考估计（化验、甲基化 cg 位点各有一个）；两份组学并排时给出 A 比 B 更老的概率。
    - 多人的文本：每个人的数据前写清标签（`A:`、`B:`，或甲、乙、Participant A 这类写法），年龄、性别用带标签的写法（`--age A:60 --age B:45`、`--sex A:male`）。拿不准哪段属于谁时，不让引擎猜：把每个人的文本分开，用 `people`（`[{"label": "A", "text": "…"}, …]`）显式传入（MCP `assess` 的 `people` 字段；命令行写法见 `longevity assess --help`）。
