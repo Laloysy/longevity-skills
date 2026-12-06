@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.49.0",
   "counts": {
-    "skills": 262,
+    "skills": 263,
     "tiers": {
-      "A": 98,
+      "A": 99,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -12377,6 +12377,275 @@
         "title_zh": "FNIH 肌少症项目：依据、研究设计、会议建议与最终切点",
         "journal": "The journals of gerontology. Series A, Biological sciences and medical sciences",
         "year": 2014
+      }
+    },
+    {
+      "name": "food-choice-random-forest",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "饮食与营养"
+      ],
+      "blurb_zh": "用12项食物选择回答分类为三种中国成人膳食模式。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Classifies twelve binary food-choice answers into three dietary patterns using the published pretrained random forest from Chinese adults. Use when a person asks which study-defined dietary pattern their answers resemble or how changed answers affect that classification. Reports tree votes, without predicting arterial stiffness, cardiovascular risk, or dietary treatment effects.",
+      "intents": [
+        "intervention_evidence",
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "salty_foods_choice",
+          "label_zh": "咸味食物",
+          "aliases": [
+            "SaltyFoods"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。是否经常食用；论文未规定次数，不擅自换算。"
+        },
+        {
+          "key": "whole_grains_choice",
+          "label_zh": "全谷物",
+          "aliases": [
+            "WholeGrains"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。每天至少两次为是。"
+        },
+        {
+          "key": "smoked_foods_choice",
+          "label_zh": "烟熏食物",
+          "aliases": [
+            "SmokedFoods"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。是否经常食用；论文未规定次数，不擅自换算。"
+        },
+        {
+          "key": "tubers_choice",
+          "label_zh": "薯类",
+          "aliases": [
+            "Tubers",
+            "RootVegetables",
+            "根茎类"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。每天至少两次为是。"
+        },
+        {
+          "key": "oily_foods_choice",
+          "label_zh": "油腻食物",
+          "aliases": [
+            "OilyFoods"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。是否经常食用；论文未规定次数，不擅自换算。"
+        },
+        {
+          "key": "processed_carbs_choice",
+          "label_zh": "加工碳水化合物",
+          "aliases": [
+            "ProcessedCarbs",
+            "ProcessesCarbs",
+            "Pro-cessedCarbs"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。每天至少两次为是。"
+        },
+        {
+          "key": "spicy_foods_choice",
+          "label_zh": "辛辣食物",
+          "aliases": [
+            "SpicyFoods",
+            "Spicy-Food",
+            "SpicyFood"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。是否经常食用；论文未规定次数，不擅自换算。"
+        },
+        {
+          "key": "refined_grains_choice",
+          "label_zh": "精制谷物",
+          "aliases": [
+            "RefinedGrains"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。每天至少两次为是。"
+        },
+        {
+          "key": "soy_choice",
+          "label_zh": "豆制品",
+          "aliases": [
+            "Soy",
+            "SoyProtein"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。每周至少四天为是。"
+        },
+        {
+          "key": "dairy_choice",
+          "label_zh": "乳制品",
+          "aliases": [
+            "Dairy",
+            "DairyProtein",
+            "奶制品"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。每周至少四天为是。"
+        },
+        {
+          "key": "seafood_choice",
+          "label_zh": "海鲜",
+          "aliases": [
+            "Seafood",
+            "SeafoodProtein"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。每周至少四天为是。"
+        },
+        {
+          "key": "bitter_foods_choice",
+          "label_zh": "苦味食物",
+          "aliases": [
+            "BitterFoods"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "二元类别：1=是，0=否；不接受摄入量。是否经常食用；论文未规定次数，不擅自换算。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "dietary_pattern",
+          "label_zh": "膳食模式类别（并列时以竖线连接）"
+        },
+        {
+          "key": "dp1_vote_fraction",
+          "label_zh": "DP1树投票比例",
+          "unit": "1"
+        },
+        {
+          "key": "dp2_vote_fraction",
+          "label_zh": "DP2树投票比例",
+          "unit": "1"
+        },
+        {
+          "key": "dp3_vote_fraction",
+          "label_zh": "DP3树投票比例",
+          "unit": "1"
+        }
+      ],
+      "paper": {
+        "doi": "10.1038/s41514-026-00486-3",
+        "title": "Association of data-driven dietary patterns with arterial stiffness: a cross-sectional study of 1155 Chinese adults.",
+        "title_zh": "食物选择膳食模式与动脉硬度的横断面关联",
+        "journal": "npj Aging",
+        "year": 2026
       }
     },
     {
