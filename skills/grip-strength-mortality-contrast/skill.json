@@ -1,0 +1,202 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "grip-strength-mortality-contrast",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "cohort",
+  "topic": [
+    "musculoskeletal_frailty"
+  ],
+  "domains": [
+    "肌力与死亡关联"
+  ],
+  "blurb_zh": "用双手平均握力与指定参照值，换算分性别的全因死亡关联性风险比和置信区间。",
+  "intents": [
+    "frailty_mortality"
+  ],
+  "triage": {
+    "reason_zh": "图1和补表F印出分性别每5 kg握力差的全因死亡HR及区间，可用个人测量换算；已复现印出的5 kg对比。",
+    "reviewed": false
+  },
+  "population": {
+    "age_years": [
+      40,
+      69
+    ],
+    "note_zh": "UK Biobank英国成年人，主要为白人；分性别跨年龄模型，未在中国人群校准。"
+  },
+  "paper": {
+    "doi": "10.1136/bmj.k1651",
+    "title": "Associations of grip strength with cardiovascular, respiratory, and cancer outcomes and all cause mortality: prospective cohort study of half a million UK Biobank participants.",
+    "title_zh": "握力与心肺疾病、癌症及全因死亡的前瞻性队列研究",
+    "journal": "BMJ (Clinical research ed.)",
+    "year": 2018,
+    "authors": "Celis-Morales 等",
+    "article_url": "https://www.bmj.com/content/361/bmj.k1651",
+    "supplements": [
+      {
+        "label": "Supplementary tables A–R（使用F表Model 4全因死亡行）",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5939721/bin/celc039411.ww1.pdf"
+      }
+    ],
+    "card_notes": [
+      "已读取期刊版全文、图1及完整补充表A–R；采用图1/补表F的Model 4全因死亡连续握力系数。",
+      "仅复现每5 kg的相对关联；其他差值按同一连续Cox模型换算，非个人绝对风险验证。",
+      "不采用存在印刷不一致的四分位阈值、肌无力分类或年龄分层；未发布可用的代码仓库链接。"
+    ],
+    "summary_zh": "这项研究在英国成年人的前瞻性队列中发现，较低握力与全因死亡及多种疾病结局有关，加入握力也改善了既有风险评分的区分能力。个人报告只换算双手平均握力相对指定参照值的全因死亡关联性风险比和置信区间，不计算绝对死亡概率或训练效果。",
+    "summary_status": "draft"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "marker",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true,
+    "targets_flag": "--targets",
+    "levers_json": true
+  },
+  "inputs_status": "verified",
+  "inputs": [
+    {
+      "key": "mean_grip_kg",
+      "label_zh": "双手平均握力",
+      "aliases": [
+        "mean grip strength",
+        "mean handgrip strength",
+        "握力均值",
+        "双手握力平均值"
+      ],
+      "unit": "kg",
+      "accept": {
+        "g": 0.001,
+        "lb": 0.45359237
+      },
+      "range": [
+        0,
+        150
+      ],
+      "unit_required": true,
+      "required": true,
+      "from": "measurements",
+      "note_zh": "左右手握力的算术平均；kg为测力计显示单位，lb按磅显示值换算。0–150 kg是宽松的软件防误填范围，不是论文验证区间。不是惯用手、较强手或最大握力。"
+    },
+    {
+      "key": "reference_grip_kg",
+      "label_zh": "参照握力",
+      "aliases": [
+        "reference grip strength",
+        "comparator grip strength",
+        "握力参照值"
+      ],
+      "unit": "kg",
+      "accept": {
+        "g": 0.001,
+        "lb": 0.45359237
+      },
+      "range": [
+        0,
+        150
+      ],
+      "unit_required": true,
+      "required": true,
+      "from": "measurements",
+      "note_zh": "左右手握力的算术平均；kg为测力计显示单位，lb按磅显示值换算。0–150 kg是宽松的软件防误填范围，不是论文验证区间。参照值须由用户指定，不默认使用健康阈值或人群平均。"
+    },
+    {
+      "key": "age",
+      "label_zh": "测量时年龄",
+      "aliases": [
+        "age",
+        "年龄"
+      ],
+      "unit": "a",
+      "accept": {},
+      "range": [
+        40,
+        69
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--age",
+      "note_zh": "限制到论文报告的招募年龄；不用于年龄分层系数。"
+    },
+    {
+      "key": "sex",
+      "label_zh": "研究分层性别",
+      "aliases": [
+        "sex",
+        "性别"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--sex",
+      "note_zh": "female/女/0或male/男/1；选择论文相应分层。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "mean_grip_kg",
+      "label_zh": "双手平均握力",
+      "unit": "kg"
+    },
+    {
+      "key": "reference_grip_kg",
+      "label_zh": "用户指定参照握力",
+      "unit": "kg"
+    },
+    {
+      "key": "grip_deficit_kg",
+      "label_zh": "参照握力减当前握力",
+      "unit": "kg"
+    },
+    {
+      "key": "all_cause_hr",
+      "label_zh": "全因死亡关联性风险比（当前相对参照）",
+      "unit": "1"
+    },
+    {
+      "key": "all_cause_hr_ci_low",
+      "label_zh": "关联性风险比95%区间下限",
+      "unit": "1"
+    },
+    {
+      "key": "all_cause_hr_ci_high",
+      "label_zh": "关联性风险比95%区间上限",
+      "unit": "1"
+    }
+  ],
+  "validation": {
+    "status": "reproduced",
+    "examples": [
+      {
+        "locator": "Fig 1, all cause mortality, women and men; confirmed in Supplementary Table F, Model 4",
+        "quote": "per 5 kg lower grip strength\nAll cause mortality\nWomen 1.20 (1.17 to 1.23)\nMen 1.16 (1.15 to 1.17)",
+        "values": [
+          1.2,
+          1.17,
+          1.23,
+          1.16,
+          1.15
+        ],
+        "tolerance": "绝对误差1e-12；复现图示5 kg差对应的两位小数HR和区间，仅允许浮点误差；不宣称恢复未发表的小数位。",
+        "test": "tests/test_manifest.py::test_printed_five_kg_contrast"
+      }
+    ]
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "cnsvs-cognitive-age",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "cross_sectional",
+  "domains": [
+    "认知与脑"
+  ],
+  "topic": [
+    "brain_cognition"
+  ],
+  "blurb_zh": "将 CNS Vital Signs 认知测验标准分换算为表现等价年龄和年龄差。",
+  "intents": [
+    "cognition_dementia"
+  ],
+  "triage": {
+    "reason_zh": "人体研究的补表 S12 印出了各认知域每标准分对应年数，可结合个人有效测验分数与年龄计算；预印本保持草稿。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.64898/2026.09.24.26363984",
+    "title": "Partner-inflicted brain injury may cognitively age survivors by over a decade.",
+    "title_zh": "伴侣所致脑损伤与幸存女性的认知表现年龄差",
+    "journal": "medRxiv : the preprint server for health sciences",
+    "year": 2026,
+    "authors": "McFarland 与 Valera",
+    "article_url": "https://www.medrxiv.org/content/10.64898/2026.09.24.26363984v1.full",
+    "supplements": [
+      {
+        "label": "补充方法、图 S1–S2、表 S1–S12（PDF）",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/13622419/bin/NIHPP2026.09.24.26363984v1-supplement-1.pdf"
+      },
+      {
+        "label": "Europe PMC 补充文件包",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13622419/supplementaryFiles"
+      }
+    ],
+    "card_notes": [
+      "预印本，未经同行评审；版本发表于 2026-09-27。",
+      "已复现心理运动速度两个未截断组均年龄差；尚未复现逐人截断后的队列均值。",
+      "未发现可下载的 Data S1 或公开分析代码；数据可向通讯作者申请，论文称研究结束后上传 FITBIR。"
+    ],
+    "summary_zh": "这项研究在经历伴侣身体暴力的成年女性中发现，报告脑损伤次数较多者在多个认知领域表现较差，并以表现等价年龄描述差异。个人报告只将指定认知域的有效年龄校正标准分换算为认知年龄和年龄差，不判断脑损伤原因或预测痴呆。",
+    "summary_status": "draft"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "marker",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true,
+    "targets_flag": "--targets",
+    "levers_json": true
+  },
+  "inputs_status": "verified",
+  "inputs": [
+    {
+      "key": "cns_standard_score",
+      "label_zh": "CNSVS 年龄校正标准分",
+      "aliases": [
+        "CNSVS standard score",
+        "CNS Vital Signs standard score",
+        "年龄校正标准分",
+        "标准分",
+        "Standard Score"
+      ],
+      "unit": "score",
+      "accept": {},
+      "range": [
+        -1000,
+        200
+      ],
+      "unit_required": true,
+      "required": true,
+      "from": "measurements",
+      "note_zh": "所选认知域的年龄校正标准分，均值100、标准差15；不是原始分、百分位、反应毫秒数、MoCA 或 MMSE。范围是软件合理性检查，不是论文有效性界限。"
+    },
+    {
+      "key": "cns_validity",
+      "label_zh": "测验有效性标志",
+      "aliases": [
+        "CNSVS validity",
+        "Validity Indicator",
+        "有效性标志"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "由该域报告录入：有效=1、无效=0；无效或未知不计算。"
+    },
+    {
+      "key": "age",
+      "label_zh": "测验时实足年龄",
+      "aliases": [
+        "年龄",
+        "Age"
+      ],
+      "unit": "a",
+      "accept": {},
+      "range": [
+        18,
+        90
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--age",
+      "note_zh": "命令行仅接收岁；年龄边界来自方法的参考数据范围，并非队列年龄最小最大值。"
+    },
+    {
+      "key": "sex",
+      "label_zh": "性别",
+      "required": true,
+      "from": "profile",
+      "flag": "--sex",
+      "note_zh": "female/f/女/女性；仅实现女性人群。"
+    },
+    {
+      "key": "domain",
+      "label_zh": "认知域",
+      "required": true,
+      "from": "argument",
+      "flag": "--domain",
+      "note_zh": "每次选择一个表 S12 认知域：simple_attention, reaction_time, verbal_memory, motor_speed, composite_memory, cognitive_flexibility, executive_function, psychomotor_speed, visual_memory, reasoning, complex_attention, processing_speed, social_acuity, working_memory, sustained_attention；不支持全局认知。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "domain",
+      "label_zh": "认知域"
+    },
+    {
+      "key": "standard_score",
+      "label_zh": "年龄校正标准分",
+      "unit": "score"
+    },
+    {
+      "key": "cognitive_age_years",
+      "label_zh": "表现等价认知年龄（18–90岁限制后）",
+      "unit": "a"
+    },
+    {
+      "key": "cognitive_age_gap_years",
+      "label_zh": "限制后的认知年龄减实足年龄",
+      "unit": "a"
+    },
+    {
+      "key": "unbounded_gap_years",
+      "label_zh": "未截断年龄差（仅供计算核对）",
+      "unit": "a",
+      "note_zh": "超出参考范围时不能解释为精确年龄。"
+    },
+    {
+      "key": "bound_status",
+      "label_zh": "边界状态",
+      "note_zh": "none 未越界；lower 触及下界；upper 触及上界。"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "gap_zh": "预印本，未经同行评审；已用表 S3 的心理运动速度组均分和表 S12 的系数复现方法印出的两个未截断组均年龄差。已查 medRxiv 全文及补充页面、PMC 全文、Europe PMC 补充文件包全部内容及 FITBIR；Data S1 未能取得，不能复现逐人截断后的队列均值或确认个人预测精度。",
+    "examples": [
+      {
+        "locator": "Table S3 p.43; Table S12 p.48; Methods p.34 lines 895–897",
+        "quote": "Psychomotor speed 63/32 95.8 86.2 0.55 0.12, 0.99 0.015\nPsychomotor speed 1.77 32 20.8 (11.6 to 29.9) <0.0001 11.3 (1.2 to 21.5) 0.033\nBefore bounding, mean gaps across the four bands were 7.4, 7.8, 18.7 and 24.4 years, and after bounding they are 9.5, 8.7, 17.3 and 20.8 years.",
+        "values": [
+          7.4,
+          24.4
+        ],
+        "tolerance": "绝对误差分别不超过0.16与0.21年；均分四舍五入至0.1分、系数至0.01年/分、结果至0.1年。仅复现线性未截断均值，不将组均分冒充个人测量。",
+        "test": "tests/test_manifest.py::test_printed_unbounded_psychomotor_gaps"
+      }
+    ]
+  }
+}
