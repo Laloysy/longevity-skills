@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.49.0",
   "counts": {
-    "skills": 272,
+    "skills": 273,
     "tiers": {
-      "A": 108,
+      "A": 109,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -305694,6 +305694,674 @@
         "title_zh": "全球疾病负担研究中的饮食风险与健康影响",
         "journal": "Lancet (London, England)",
         "year": 2019
+      }
+    },
+    {
+      "name": "gbd-dietary-tmrel-gap",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "method",
+      "domains": [
+        "饮食与营养"
+      ],
+      "blurb_zh": "将个人日均摄入量和24小时尿钠与GBD 2021饮食参考范围逐项比较，保留男女差异及原表不一致。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Compares an adult's recorded dietary intake and 24-hour urinary sodium with the GBD 2021 dietary theoretical minimum risk exposure ranges. Use for questions about the gap between personal records and these published ranges, including sex-specific milk and calcium values. Reports endpoint differences and user-supplied scenarios, preserving the conflicting female calcium ranges.",
+      "intents": [
+        "intervention_evidence",
+        "before_after"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "年龄",
+            "age"
+          ],
+          "unit": "a",
+          "accept": {
+            "years": 1
+          },
+          "range": [
+            25,
+            120
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--age",
+          "note_zh": "论文饮食模型适用于25岁及以上；120岁是输入防错上限。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "论文性别分层",
+          "aliases": [
+            "性别",
+            "sex"
+          ],
+          "required": false,
+          "from": "argument",
+          "flag": "--sex",
+          "note_zh": "male或female；提供牛奶或钙时必填，其余项目不使用性别。"
+        },
+        {
+          "key": "fruits_g_d",
+          "label_zh": "水果",
+          "aliases": [
+            "fruits",
+            "fruit intake",
+            "水果摄入量"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            5000
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "包括鲜、冻、熟、罐装或干水果；排除果汁及盐渍或腌制水果。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        },
+        {
+          "key": "vegetables_g_d",
+          "label_zh": "蔬菜",
+          "aliases": [
+            "vegetables",
+            "vegetable intake",
+            "蔬菜摄入量"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            5000
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "包括鲜、冻、熟、罐装或干蔬菜；排除豆类、腌菜、蔬菜汁、坚果种子及土豆、玉米等淀粉类蔬菜。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        },
+        {
+          "key": "whole_grains_g_d",
+          "label_zh": "全谷物",
+          "aliases": [
+            "whole grains",
+            "whole grain intake",
+            "全谷物摄入量"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            3000
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "麸皮、胚芽、胚乳保持天然比例的全谷物部分；不能把混合食品总重全部计入。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        },
+        {
+          "key": "nuts_seeds_g_d",
+          "label_zh": "坚果和种子",
+          "aliases": [
+            "nuts and seeds",
+            "坚果及种子",
+            "坚果种子摄入量"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            1000
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "包括树坚果、种子及花生。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        },
+        {
+          "key": "fibre_g_d",
+          "label_zh": "膳食纤维",
+          "aliases": [
+            "fibre",
+            "fiber",
+            "dietary fibre",
+            "dietary fiber",
+            "膳食纤维摄入量"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            200
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "来自水果、蔬菜、谷物、豆类等所有来源的膳食纤维总摄入量。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        },
+        {
+          "key": "legumes_g_d",
+          "label_zh": "豆类",
+          "aliases": [
+            "legumes",
+            "pulses",
+            "豆类摄入量"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            3000
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "包括鲜、冻、熟、罐装或干豆类和杂豆。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        },
+        {
+          "key": "omega6_energy_pct",
+          "label_zh": "Omega-6供能比",
+          "aliases": [
+            "omega-6 energy percent",
+            "omega6 energy percent",
+            "ω-6供能比"
+          ],
+          "unit": "%",
+          "accept": {
+            "1": 100
+          },
+          "range": [
+            0,
+            100
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "Omega-6多不饱和脂肪酸占总能量的百分比；不是全部脂肪或食物质量百分比。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        },
+        {
+          "key": "seafood_omega3_g_d",
+          "label_zh": "海产品EPA和DHA",
+          "aliases": [
+            "seafood omega-3 fatty acids",
+            "EPA+DHA",
+            "EPA和DHA摄入量"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            20
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "EPA与DHA摄入量之和，不能用鱼肉重量、鱼油总重或ALA代替；表中470–660 mg/day按1000 mg=1 g换算。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        },
+        {
+          "key": "processed_meat_g_d",
+          "label_zh": "加工肉",
+          "aliases": [
+            "processed meat",
+            "加工肉摄入量"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            2000
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "经烟熏、腌制、盐渍或加入化学防腐剂保存的肉。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        },
+        {
+          "key": "urinary_sodium_g_d",
+          "label_zh": "24小时尿钠",
+          "aliases": [
+            "24 h urinary sodium",
+            "24-hour urinary sodium",
+            "24h尿钠",
+            "24小时尿钠排泄量"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            30
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "完整24小时尿钠排泄质量，不是膳食钠、食盐、随机尿或尿钠浓度；不进行这些量之间的推算。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        },
+        {
+          "key": "sugar_sweetened_beverages_g_d",
+          "label_zh": "含糖饮料",
+          "aliases": [
+            "sugar-sweetened beverages",
+            "SSB",
+            "含糖饮料摄入量"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            15000
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "每226.8克至少50千卡的饮料，包括汽水、能量饮料及果味饮料，排除纯果蔬汁；输入饮料总质量，不是糖质量。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        },
+        {
+          "key": "red_meat_g_d",
+          "label_zh": "红肉",
+          "aliases": [
+            "red meat",
+            "红肉摄入量"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            3000
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "未加工牛、猪、羊、山羊等红肉，排除加工肉、禽、鱼、蛋；参考端点为模型TMREL的95%不确定区间；约50次抽样的相对风险曲线单调下降，最小值落在暴露上限200克/日（附录1图6），上端点因此不是独立估计的最适量。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        },
+        {
+          "key": "trans_fat_energy_pct",
+          "label_zh": "反式脂肪供能比",
+          "aliases": [
+            "trans fat energy percent",
+            "trans fatty acids energy percent",
+            "反式脂肪酸供能比"
+          ],
+          "unit": "%",
+          "accept": {
+            "1": 100
+          },
+          "range": [
+            0,
+            100
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "所有来源反式脂肪酸占总能量的百分比；参考端点为模型TMREL的95%不确定区间。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        },
+        {
+          "key": "calcium_g_d",
+          "label_zh": "膳食钙",
+          "aliases": [
+            "dietary calcium",
+            "calcium intake",
+            "钙摄入量"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            10
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "所有来源钙的摄入量，不是血钙；女性另列S9的1.06–1.2 g/day，保留原文差异。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        },
+        {
+          "key": "milk_g_d",
+          "label_zh": "牛奶",
+          "aliases": [
+            "milk",
+            "dairy milk",
+            "牛奶摄入量"
+          ],
+          "unit": "g/d",
+          "accept": {
+            "g/d": 1
+          },
+          "range": [
+            0,
+            10000
+          ],
+          "unit_required": true,
+          "required": false,
+          "from": "measurements",
+          "note_zh": "包括脱脂、低脂和全脂乳；排除植物奶、发酵乳制品及奶酪等其他乳制品。 仅计算所提供项目；至少提供一项。范围上限为输入防错界限。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "fruits_lower_difference",
+          "label_zh": "水果下端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "fruits_upper_difference",
+          "label_zh": "水果上端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "fruits_position",
+          "label_zh": "水果相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "vegetables_lower_difference",
+          "label_zh": "蔬菜下端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "vegetables_upper_difference",
+          "label_zh": "蔬菜上端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "vegetables_position",
+          "label_zh": "蔬菜相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "whole_grains_lower_difference",
+          "label_zh": "全谷物下端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "whole_grains_upper_difference",
+          "label_zh": "全谷物上端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "whole_grains_position",
+          "label_zh": "全谷物相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "nuts_seeds_lower_difference",
+          "label_zh": "坚果和种子下端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "nuts_seeds_upper_difference",
+          "label_zh": "坚果和种子上端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "nuts_seeds_position",
+          "label_zh": "坚果和种子相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "fibre_lower_difference",
+          "label_zh": "膳食纤维下端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "fibre_upper_difference",
+          "label_zh": "膳食纤维上端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "fibre_position",
+          "label_zh": "膳食纤维相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "legumes_lower_difference",
+          "label_zh": "豆类下端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "legumes_upper_difference",
+          "label_zh": "豆类上端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "legumes_position",
+          "label_zh": "豆类相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "omega6_lower_difference",
+          "label_zh": "Omega-6供能比下端点减记录值",
+          "unit": "%",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "omega6_upper_difference",
+          "label_zh": "Omega-6供能比上端点减记录值",
+          "unit": "%",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "omega6_position",
+          "label_zh": "Omega-6供能比相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "seafood_omega3_lower_difference",
+          "label_zh": "海产品EPA和DHA下端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "seafood_omega3_upper_difference",
+          "label_zh": "海产品EPA和DHA上端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "seafood_omega3_position",
+          "label_zh": "海产品EPA和DHA相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "processed_meat_lower_difference",
+          "label_zh": "加工肉下端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "processed_meat_upper_difference",
+          "label_zh": "加工肉上端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "processed_meat_position",
+          "label_zh": "加工肉相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "urinary_sodium_lower_difference",
+          "label_zh": "24小时尿钠下端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "urinary_sodium_upper_difference",
+          "label_zh": "24小时尿钠上端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "urinary_sodium_position",
+          "label_zh": "24小时尿钠相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "sugar_sweetened_beverages_lower_difference",
+          "label_zh": "含糖饮料下端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "sugar_sweetened_beverages_upper_difference",
+          "label_zh": "含糖饮料上端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "sugar_sweetened_beverages_position",
+          "label_zh": "含糖饮料相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "red_meat_lower_difference",
+          "label_zh": "红肉下端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "red_meat_upper_difference",
+          "label_zh": "红肉上端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "red_meat_position",
+          "label_zh": "红肉相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "trans_fat_lower_difference",
+          "label_zh": "反式脂肪供能比下端点减记录值",
+          "unit": "%",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "trans_fat_upper_difference",
+          "label_zh": "反式脂肪供能比上端点减记录值",
+          "unit": "%",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "trans_fat_position",
+          "label_zh": "反式脂肪供能比相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "calcium_lower_difference",
+          "label_zh": "膳食钙下端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "calcium_upper_difference",
+          "label_zh": "膳食钙上端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "calcium_position",
+          "label_zh": "膳食钙相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "milk_lower_difference",
+          "label_zh": "牛奶下端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "milk_upper_difference",
+          "label_zh": "牛奶上端点减记录值",
+          "unit": "g/d",
+          "note_zh": "正值表示低于该端点，负值表示高于；供能比的差值单位为百分点。"
+        },
+        {
+          "key": "milk_position",
+          "label_zh": "牛奶相对印出范围的位置",
+          "note_zh": "below / within / above；包含端点，仅为数值比较，不是健康分档。"
+        },
+        {
+          "key": "calcium_s9_lower_difference",
+          "label_zh": "女性钙按表S9下端点减记录值",
+          "unit": "g/d",
+          "note_zh": "只在女性提供钙记录时输出，保留与饮食表1、表8的不一致。"
+        },
+        {
+          "key": "calcium_s9_upper_difference",
+          "label_zh": "女性钙按表S9上端点减记录值",
+          "unit": "g/d",
+          "note_zh": "只在女性提供钙记录时输出，保留与饮食表1、表8的不一致。"
+        },
+        {
+          "key": "calcium_s9_position",
+          "label_zh": "女性钙按表S9的范围位置",
+          "note_zh": "below / within / above；与表8并列，不择一判定。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1016/s0140-6736(24)00933-4",
+        "title": "Global burden and strength of evidence for 88 risk factors in 204 countries and 811 subnational locations, 1990-2021: a systematic analysis for the Global Burden of Disease Study 2021.",
+        "title_zh": "全球疾病负担研究2021：风险因素负担与证据强度",
+        "journal": "Lancet (London, England)",
+        "year": 2024
       }
     },
     {

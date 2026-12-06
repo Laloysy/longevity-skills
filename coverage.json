@@ -330,7 +330,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 14,
+          "papers": 15,
           "skills": [
             "burden-of-proof-dietary-risk",
             "chinese-healthy-eating-index",
@@ -338,6 +338,7 @@
             "food-choice-random-forest",
             "fruit-vegetable-risk-lookup",
             "gbd-dietary-intake-gap",
+            "gbd-dietary-tmrel-gap",
             "healthy-eating-index-2020",
             "medas-mediterranean-diet-adherence",
             "mifflin-st-jeor-ree",
