@@ -330,11 +330,12 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 13,
+          "papers": 14,
           "skills": [
             "burden-of-proof-dietary-risk",
             "chinese-healthy-eating-index",
             "edisea-dietary-index",
+            "food-choice-random-forest",
             "fruit-vegetable-risk-lookup",
             "gbd-dietary-intake-gap",
             "healthy-eating-index-2020",
@@ -346,7 +347,7 @@
             "vegetable-tmrel-gap",
             "whole-grain-dose-response"
           ],
-          "latest": "2026-11-30",
+          "latest": "2026-12-06",
           "reference": 8,
           "covered": 4,
           "missing": [
@@ -1583,7 +1584,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 21,
+          "papers": 22,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-stroke-loglinear-risk",
@@ -1591,6 +1592,7 @@
             "china-par-ascvd-risk",
             "ctt-ldl-relative-risk",
             "daily-steps-health-lookup",
+            "food-choice-random-forest",
             "framingham-general-cvd-risk",
             "friend-treadmill-vo2-percentiles",
             "fruit-vegetable-risk-lookup",
