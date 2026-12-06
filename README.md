@@ -406,6 +406,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/smoking-cessation-mortality-lookup/` — 见「吸烟」。
 
+## 找词困难自评
+
+- `skills/swfc-questionnaire/` — 根据29项自评回答汇总找词困难总分，保留预印本与问卷版本限制。
+
 ## 抗阻训练
 
 - `skills/protein-ret-breakpoint/` — 见「饮食与营养」。
