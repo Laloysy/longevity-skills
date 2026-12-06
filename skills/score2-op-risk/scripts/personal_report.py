@@ -152,7 +152,10 @@ def write_report(args):
              f"{'当前吸烟' if flags['smoker'] else '当前不吸烟'}，{'有' if flags['diabetes'] else '无'}糖尿病史。"]
     for key, unit in MEASUREMENT_UNITS.items():
         lines.append(f"- {skillkit.spec_by_key(manifest, key)['label_zh']}：{values[key]:g} {unit}")
-    lines += ['', '本工具限定 70–89 岁、既往无冠心病/卒中/外周动脉病者；89 岁是本实现的保守上限。',
+    lines += ['', '方法人群：模型在挪威 CONOR 队列约 28,500 名 65 岁及以上、无动脉粥样硬化性心血管病者中推导，'
+              '按欧洲及周边四个地理风险地区重新校准，并在 ARIC、CPRD、HYVET、MESA、PROSPER、SPRINT '
+              '约 34 万名欧美人群中外部验证；未在中国人群中验证或校准。',
+              '本工具限定 70–89 岁、既往无冠心病/卒中/外周动脉病者；89 岁是本实现的保守上限。',
               '风险地区是原论文的地理校准组，不是这个人的风险等级。糖尿病按既有诊断填写，不由化验值推断。',
               '方程使用当前血压和血脂；近期刚改变治疗时，应由医生评估这些测量能否代表稳定状态。',
               '本报告不计算五年风险、个人置信区间、寿命、药物获益或治疗阈值。']
