@@ -1,0 +1,9 @@
+"""Constants: preprint Methods 2.2.1, 2.3; Table 2 (English items)."""
+ITEM_KEYS = ('q01_score', 'q02_score', 'q03_score', 'q04_score', 'q05_score', 'q06_score', 'q07_score', 'q08_score', 'q09_score', 'q10_score', 'q11_score', 'q12_score', 'q13_score', 'q14_score', 'q15_score', 'q16_score', 'q17_score', 'q18_score', 'q19_score', 'q20_score', 'q21_score', 'q22_score', 'q23_score', 'q24_score', 'q25_score', 'q26_score', 'q27_score', 'q28_score', 'q29_score')
+LABELS = {'q01_score': '物品名称', 'q02_score': '交谈选词', 'q03_score': '日常物品准确名称', 'q04_score': '亲友姓名', 'q05_score': '不熟悉者姓名', 'q06_score': '舌尖现象', 'q07_score': '名人姓名', 'q08_score': '交谈停顿', 'q09_score': '书面信息', 'q10_score': '选词犹豫', 'q11_score': '地名', 'q12_score': '身体表达辅助', 'q13_score': '请求找词帮助', 'q14_score': '句子未完成', 'q15_score': '模糊词', 'q16_score': '上位词替代', 'q17_score': '相关词替代', 'q18_score': '语音混淆', 'q19_score': '描述替代命名', 'q20_score': '绕行表达', 'q21_score': '挫败感', 'q22_score': '悲伤', 'q23_score': '减少交谈', 'q24_score': '表达尴尬', 'q25_score': '回避社交', 'q26_score': '社交乐趣减少', 'q27_score': '被他人冷落', 'q28_score': '被幼儿化对待', 'q29_score': '社交焦虑'}
+RESPONSE_SCORES = {'never': 0, 'rarely': 1, 'sometimes': 2, 'frequently': 3, 'very frequently': 4, 'always': 5}
+ITEM_MIN = 0
+ITEM_MAX = 5
+TOTAL_MAX = len(ITEM_KEYS) * ITEM_MAX  # Derived arithmetic bound, not a printed example.
+INPUT_UNITS = {'q01_score': '1', 'q02_score': '1', 'q03_score': '1', 'q04_score': '1', 'q05_score': '1', 'q06_score': '1', 'q07_score': '1', 'q08_score': '1', 'q09_score': '1', 'q10_score': '1', 'q11_score': '1', 'q12_score': '1', 'q13_score': '1', 'q14_score': '1', 'q15_score': '1', 'q16_score': '1', 'q17_score': '1', 'q18_score': '1', 'q19_score': '1', 'q20_score': '1', 'q21_score': '1', 'q22_score': '1', 'q23_score': '1', 'q24_score': '1', 'q25_score': '1', 'q26_score': '1', 'q27_score': '1', 'q28_score': '1', 'q29_score': '1', 'age': 'a', 'sex': '1'}
+BOUNDARY = '本报告仅汇总自报找词困难，不能诊断或排除轻度认知障碍、痴呆或阿尔茨海默病，不能预测个人发病风险，也不能据此开始、停用或调整药物。'
