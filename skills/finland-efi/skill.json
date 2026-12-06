@@ -1,0 +1,1097 @@
+{
+  "schema": "longevity-skill/1",
+  "name": "finland-efi",
+  "kind": "paper",
+  "tier": "A",
+  "species": [
+    "human"
+  ],
+  "evidence": "cohort",
+  "domains": [
+    "临床年龄与可穿戴"
+  ],
+  "topic": [
+    "musculoskeletal_frailty"
+  ],
+  "blurb_zh": "从已核对的病历缺陷条目计算芬兰电子衰弱指数和研究分档。",
+  "intents": [
+    "biological_age"
+  ],
+  "triage": {
+    "reason_zh": "人体队列预印本公布53项等权编码、可用条目分母和分档阈值，可从核对后的个人条目重算eFI。",
+    "reviewed": false
+  },
+  "paper": {
+    "doi": "10.64898/2026.06.23.26356323",
+    "title": "A next-generation electronic frailty index leveraging deep learning on unstructured health records extends risk prediction across the full frailty spectrum",
+    "title_zh": "结合病历自由文本的新一代电子衰弱指数",
+    "journal": "medRxiv",
+    "year": 2026,
+    "authors": "Khan 等",
+    "article_url": "https://www.medrxiv.org/content/10.64898/2026.06.23.26356323v1",
+    "supplements": [
+      {
+        "label": "补充附录（方法及表1）",
+        "url": "https://www.medrxiv.org/content/medrxiv/early/2026/06/25/2026.06.23.26356323/DC1/embed/media-1.pdf?download=true"
+      }
+    ],
+    "card_notes": [
+      "预印本，未经同行评审；本工具不用于临床决策。",
+      "本工具只重算已经核对的条目状态；不自动提取病历文本，不复建作者的深度学习模型。",
+      "原表第11及16项名称与所列ICD-10代码疑似交错，保留原表，须按条目编号和代码核对，不凭疾病中文名称替换。",
+      "已复现附录中的逐项0/1编码；正文与附录未发现可从全部个人输入重算的完整eFI算例。"
+    ],
+    "summary_zh": "这项研究在芬兰成年人病历中发现，结合诊断、化验和文本信息的电子衰弱指数与不良健康结局相关。个人报告只计算已经核对的缺陷条目所对应的指数及研究分档，不计算个人死亡或发病概率。",
+    "summary_status": "draft"
+  },
+  "entry": {
+    "script": "scripts/personal_report.py",
+    "measurements_flag": "--measurements",
+    "measurements_header": [
+      "marker",
+      "value",
+      "unit"
+    ],
+    "age_flag": "--age",
+    "sex_flag": "--sex",
+    "out_flag": "--out",
+    "result_json": true,
+    "targets_flag": "--targets",
+    "levers_json": true
+  },
+  "population": {
+    "age_years": [
+      35,
+      103
+    ],
+    "note_zh": "芬兰中部公共医疗EHR回顾性队列（2010–2023年）；对其他地区、语言和记录体系尚无外部验证。"
+  },
+  "inputs_status": "verified",
+  "inputs": [
+    {
+      "key": "asthma_deficit",
+      "label_zh": "哮喘条目",
+      "aliases": [
+        "Asthma deficit",
+        "eFI item 1",
+        "eFI第1项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "atrial_fibrillation_deficit",
+      "label_zh": "心房颤动条目",
+      "aliases": [
+        "Atrial fibrillation deficit",
+        "eFI item 2",
+        "eFI第2项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "cancer_deficit",
+      "label_zh": "癌症条目",
+      "aliases": [
+        "Cancer deficit",
+        "eFI item 3",
+        "eFI第3项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "cardiac_valve_disease_deficit",
+      "label_zh": "心脏瓣膜病条目",
+      "aliases": [
+        "Cardiac valve disease deficit",
+        "eFI item 4",
+        "eFI第4项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "cerebrovascular_disease_deficit",
+      "label_zh": "脑血管病条目",
+      "aliases": [
+        "Cerebrovascular disease deficit",
+        "eFI item 5",
+        "eFI第5项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "chronic_liver_disease_deficit",
+      "label_zh": "慢性肝病条目",
+      "aliases": [
+        "Chronic liver disease deficit",
+        "eFI item 6",
+        "eFI第6项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "connective_tissue_diseases_deficit",
+      "label_zh": "结缔组织疾病条目",
+      "aliases": [
+        "Connective tissue diseases deficit",
+        "eFI item 7",
+        "eFI第7项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "copd_deficit",
+      "label_zh": "慢阻肺、慢性支气管炎或肺气肿条目",
+      "aliases": [
+        "COPD, chronic bronchitis, and emphysema deficit",
+        "eFI item 8",
+        "eFI第8项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "dementia_deficit",
+      "label_zh": "痴呆条目",
+      "aliases": [
+        "Dementia deficit",
+        "eFI item 9",
+        "eFI第9项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "diabetes_deficit",
+      "label_zh": "糖尿病条目",
+      "aliases": [
+        "Diabetes deficit",
+        "eFI item 10",
+        "eFI第10项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "gastrointestinal_tract_deficit",
+      "label_zh": "胃肠道疾病（原表第11项）条目",
+      "aliases": [
+        "Diseases of the gastrointestinal tract deficit",
+        "eFI item 11",
+        "eFI第11项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "urinary_tract_deficit",
+      "label_zh": "尿路疾病条目",
+      "aliases": [
+        "Diseases of the urinary tract deficit",
+        "eFI item 12",
+        "eFI第12项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "dizziness_deficit",
+      "label_zh": "头晕或眩晕条目",
+      "aliases": [
+        "Dizziness or vertigo deficit",
+        "eFI item 13",
+        "eFI第13项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "dyspnoea_deficit",
+      "label_zh": "呼吸困难条目",
+      "aliases": [
+        "Dyspnoea deficit",
+        "eFI item 14",
+        "eFI第14项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "epilepsy_deficit",
+      "label_zh": "癫痫条目",
+      "aliases": [
+        "Epilepsy deficit",
+        "eFI item 15",
+        "eFI第15项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "gallbladder_pancreas_deficit",
+      "label_zh": "胆囊、胆管及胰腺疾病（原表第16项）条目",
+      "aliases": [
+        "Gallbladder, bile duct, and pancreatic diseases deficit",
+        "eFI item 16",
+        "eFI第16项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "heart_failure_deficit",
+      "label_zh": "心力衰竭条目",
+      "aliases": [
+        "Heart failure deficit",
+        "eFI item 17",
+        "eFI第17项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "hypertension_deficit",
+      "label_zh": "高血压条目",
+      "aliases": [
+        "Hypertension deficit",
+        "eFI item 18",
+        "eFI第18项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "inflammatory_arthropathies_deficit",
+      "label_zh": "炎症性关节病条目",
+      "aliases": [
+        "Inflammatory arthropathies deficit",
+        "eFI item 19",
+        "eFI第19项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "ischemic_heart_disease_deficit",
+      "label_zh": "缺血性心脏病条目",
+      "aliases": [
+        "Ischemic heart disease deficit",
+        "eFI item 20",
+        "eFI第20项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "mood_disorders_deficit",
+      "label_zh": "心境障碍条目",
+      "aliases": [
+        "Mood disorders deficit",
+        "eFI item 21",
+        "eFI第21项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "obesity_deficit",
+      "label_zh": "肥胖条目",
+      "aliases": [
+        "Obesity deficit",
+        "eFI item 22",
+        "eFI第22项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "orthostatic_hypotension_deficit",
+      "label_zh": "体位性低血压条目",
+      "aliases": [
+        "Orthostatic hypotension deficit",
+        "eFI item 23",
+        "eFI第23项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "osteoarthritis_deficit",
+      "label_zh": "骨关节炎条目",
+      "aliases": [
+        "Osteoarthritis deficit",
+        "eFI item 24",
+        "eFI第24项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "osteoporosis_deficit",
+      "label_zh": "骨质疏松条目",
+      "aliases": [
+        "Osteoporosis deficit",
+        "eFI item 25",
+        "eFI第25项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "pain_deficit",
+      "label_zh": "疼痛条目",
+      "aliases": [
+        "Pain deficit",
+        "eFI item 26",
+        "eFI第26项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "parkinsonism_deficit",
+      "label_zh": "帕金森病及帕金森综合征条目",
+      "aliases": [
+        "Parkinson’s disease and parkinsonism deficit",
+        "eFI item 27",
+        "eFI第27项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "peripheral_artery_disease_deficit",
+      "label_zh": "外周动脉疾病条目",
+      "aliases": [
+        "Peripheral artery disease deficit",
+        "eFI item 28",
+        "eFI第28项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "venous_insufficiency_deficit",
+      "label_zh": "外周静脉功能不全条目",
+      "aliases": [
+        "Peripheral venous insufficiency deficit",
+        "eFI item 29",
+        "eFI第29项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "pressure_ulcer_deficit",
+      "label_zh": "压疮条目",
+      "aliases": [
+        "Pressure ulcer deficit",
+        "eFI item 30",
+        "eFI第30项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "renal_disease_deficit",
+      "label_zh": "肾脏疾病条目",
+      "aliases": [
+        "Renal disease deficit",
+        "eFI item 31",
+        "eFI第31项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "schizophrenia_deficit",
+      "label_zh": "精神分裂症及妄想障碍条目",
+      "aliases": [
+        "Schizophrenia and delusional disorders deficit",
+        "eFI item 32",
+        "eFI第32项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "sleep_disorders_deficit",
+      "label_zh": "睡眠障碍条目",
+      "aliases": [
+        "Sleep disorders deficit",
+        "eFI item 33",
+        "eFI第33项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "thyroid_disease_deficit",
+      "label_zh": "甲状腺疾病条目",
+      "aliases": [
+        "Thyroid disease deficit",
+        "eFI item 34",
+        "eFI第34项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "mobility_deficit",
+      "label_zh": "行动受限条目",
+      "aliases": [
+        "Mobility limitations deficit",
+        "eFI item 35",
+        "eFI第35项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "vision_deficit",
+      "label_zh": "视力受损条目",
+      "aliases": [
+        "Visual impairment deficit",
+        "eFI item 36",
+        "eFI第36项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "hearing_deficit",
+      "label_zh": "听力受损条目",
+      "aliases": [
+        "Hearing impairment deficit",
+        "eFI item 37",
+        "eFI第37项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "bathing_deficit",
+      "label_zh": "洗澡需要帮助条目",
+      "aliases": [
+        "Needing help with bathing deficit",
+        "eFI item 38",
+        "eFI第38项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "dressing_deficit",
+      "label_zh": "穿衣需要帮助条目",
+      "aliases": [
+        "Needing help with dressing deficit",
+        "eFI item 39",
+        "eFI第39项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "meals_deficit",
+      "label_zh": "进食或备餐需要帮助条目",
+      "aliases": [
+        "Needing help with eating and/or preparing meals deficit",
+        "eFI item 40",
+        "eFI第40项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "incontinence_deficit",
+      "label_zh": "失禁条目",
+      "aliases": [
+        "Incontinence deficit",
+        "eFI item 41",
+        "eFI第41项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "falls_deficit",
+      "label_zh": "跌倒条目",
+      "aliases": [
+        "Falls deficit",
+        "eFI item 42",
+        "eFI第42项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "neurocognitive_deficit",
+      "label_zh": "年龄相关神经认知问题条目",
+      "aliases": [
+        "Age-related neurocognitive problems deficit",
+        "eFI item 43",
+        "eFI第43项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "loneliness_deficit",
+      "label_zh": "孤独条目",
+      "aliases": [
+        "Loneliness deficit",
+        "eFI item 44",
+        "eFI第44项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": true,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。必须核查记录后填写；缺项不能自动当作0。"
+    },
+    {
+      "key": "hba1c_deficit",
+      "label_zh": "糖化血红蛋白异常条目",
+      "aliases": [
+        "HbA1c deficit",
+        "eFI item 45",
+        "eFI第45项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": false,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。不可用的化验条目整行省略，不可填0或留空值。"
+    },
+    {
+      "key": "haemoglobin_deficit",
+      "label_zh": "血红蛋白偏低条目",
+      "aliases": [
+        "Haemoglobin deficit",
+        "eFI item 46",
+        "eFI第46项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": false,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。不可用的化验条目整行省略，不可填0或留空值。"
+    },
+    {
+      "key": "potassium_deficit",
+      "label_zh": "血钾异常条目",
+      "aliases": [
+        "Potassium deficit",
+        "eFI item 47",
+        "eFI第47项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": false,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。不可用的化验条目整行省略，不可填0或留空值。"
+    },
+    {
+      "key": "sodium_deficit",
+      "label_zh": "血钠异常条目",
+      "aliases": [
+        "Sodium deficit",
+        "eFI item 48",
+        "eFI第48项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": false,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。不可用的化验条目整行省略，不可填0或留空值。"
+    },
+    {
+      "key": "triglycerides_deficit",
+      "label_zh": "甘油三酯偏高条目",
+      "aliases": [
+        "Triglycerides deficit",
+        "eFI item 49",
+        "eFI第49项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": false,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。不可用的化验条目整行省略，不可填0或留空值。"
+    },
+    {
+      "key": "ldl_deficit",
+      "label_zh": "低密度脂蛋白胆固醇偏高条目",
+      "aliases": [
+        "LDL cholesterol deficit",
+        "eFI item 50",
+        "eFI第50项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": false,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。不可用的化验条目整行省略，不可填0或留空值。"
+    },
+    {
+      "key": "crp_deficit",
+      "label_zh": "C反应蛋白偏高条目",
+      "aliases": [
+        "C-reactive protein deficit",
+        "eFI item 51",
+        "eFI第51项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": false,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。不可用的化验条目整行省略，不可填0或留空值。"
+    },
+    {
+      "key": "creatinine_deficit",
+      "label_zh": "肌酐异常条目",
+      "aliases": [
+        "Creatinine deficit",
+        "eFI item 52",
+        "eFI第52项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": false,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。不可用的化验条目整行省略，不可填0或留空值。"
+    },
+    {
+      "key": "glucose_deficit",
+      "label_zh": "空腹血糖异常条目",
+      "aliases": [
+        "Glucose deficit",
+        "eFI item 53",
+        "eFI第53项"
+      ],
+      "unit": "1",
+      "accept": {},
+      "range": [
+        0,
+        1
+      ],
+      "required": false,
+      "from": "measurements",
+      "note_zh": "已按附录表1及时间窗核对的二元条目状态：0=未记录该缺陷，1=已记录该缺陷；不是原始化验值或诊断。不可用的化验条目整行省略，不可填0或留空值。"
+    },
+    {
+      "key": "age",
+      "label_zh": "实足年龄",
+      "aliases": [
+        "年龄",
+        "age"
+      ],
+      "unit": "a",
+      "range": [
+        35,
+        103
+      ],
+      "required": true,
+      "from": "profile",
+      "flag": "--age",
+      "note_zh": "仅检查研究人群年龄范围，不进入评分。"
+    },
+    {
+      "key": "sex",
+      "label_zh": "性别",
+      "required": false,
+      "from": "profile",
+      "flag": "--sex",
+      "note_zh": "背景信息；血红蛋白及肌酐条目须预先按原表女性或男性阈值编码。"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "efi_score",
+      "label_zh": "电子衰弱指数（0–100）",
+      "unit": "1"
+    },
+    {
+      "key": "frailty_category",
+      "label_zh": "研究衰弱分档"
+    },
+    {
+      "key": "present_deficits",
+      "label_zh": "缺陷条目数",
+      "unit": "1"
+    },
+    {
+      "key": "available_deficits",
+      "label_zh": "可用条目数",
+      "unit": "1"
+    }
+  ],
+  "validation": {
+    "status": "draft",
+    "gap_zh": "预印本，未经同行评审。已读取正文、22页补充附录及Data/Code页；逐项文本状态0/1编码可复现，但未找到给定完整个人条目及最终eFI的印刷算例，也未复现原始NLP提取或风险模型。",
+    "examples": [
+      {
+        "locator": "Supplementary Table 1, appendix p 4, items 35–44",
+        "quote": "0 = No problem, 1 = Problem present",
+        "values": [
+          0,
+          1
+        ],
+        "tolerance": "离散编码必须完全相等；只验证逐项编码，不声称复现完整eFI或NLP模型。",
+        "test": "tests/test_manifest.py::test_printed_free_text_item_scores"
+      }
+    ]
+  },
+  "data_files": [
+    {
+      "path": "references/items.json",
+      "source_url": "https://www.medrxiv.org/content/medrxiv/early/2026/06/25/2026.06.23.26356323/DC1/embed/media-1.pdf?download=true",
+      "license": "Transcribed factual item definitions; original article and supplement are not bundled.",
+      "sha256": "662f945822cfd3e3f5463202c75a2272eb3044d43f47b356c13ff22121783686",
+      "redistributable": "yes"
+    }
+  ]
+}
