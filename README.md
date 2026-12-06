@@ -127,6 +127,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/epigenetic-frailty-risk-score/` — 甲基化数值，可带衰弱指数。
 - `skills/framinghampace/` — 用全血甲基化 β 值计算 FraminghamPACE 衰老速度（预印本研究读数）。
 - `skills/methylation-variability-aging-score/` — 血液甲基化芯片（450K 或 EPIC）的 β 值，按论文补充表和作者代码算把甲基化水平和变异性合在一起的衰老评分。
+- `skills/multiageepi/` — 用血液甲基化芯片的309个位点β值计算MultiAgeEpi多维衰老评分，输出无单位的研究评分，不换算成岁。
 - `skills/nanopore-parent-origin-methylation/` — 已标准化的甲基化套论文系数，或两数相减（个人原始甲基化比例做不出标准化）。（名单类）
 - `skills/omniage-mitotic-clonal-hematopoiesis/` — 探针甲基化对应的干细胞分裂次数。
 - `skills/semaglutide-epigenetic-aging-trial/` — 同一时钟第 32 周减基线（只做减法，旁边附论文组间差）。（名单类）
@@ -349,6 +350,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 多基因评分
 
 - `skills/genome-wide-polygenic-score/` — 用个人基因型剂量计算五种常见病的原始多基因加权分数，要求位点齐全，不换算患病概率。
+
+## 多维衰老评分
+
+- `skills/multiageepi/` — 见「甲基化」。
 
 ## 尼古丁依赖与吸烟行为
 

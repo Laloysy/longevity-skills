@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.49.0",
   "counts": {
-    "skills": 274,
+    "skills": 275,
     "tiers": {
-      "A": 110,
+      "A": 111,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -327556,6 +327556,6572 @@
         "title_zh": "代谢组器官年龄差",
         "journal": "Nature Communications",
         "year": 2025
+      }
+    },
+    {
+      "name": "multiageepi",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "甲基化",
+        "多维衰老评分"
+      ],
+      "blurb_zh": "用血液甲基化芯片的309个位点β值计算MultiAgeEpi多维衰老评分，输出无单位的研究评分，不换算成岁。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Calculates the MultiAgeEpi multidimensional aging score from a person's processed blood DNA methylation beta values using the published CpG weights. Use when a person provides EPIC methylation data and asks for MultiAgeEpi or a multidimensional epigenetic aging readout. Reports a unitless score in Chinese, not an age in years.",
+      "intents": [
+        "epigenetic_age"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "item",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "cg00031779_beta",
+          "label_zh": "cg00031779 甲基化β值",
+          "aliases": [
+            "cg00031779",
+            "cg00031779 beta value",
+            "cg00031779 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg00125544_beta",
+          "label_zh": "cg00125544 甲基化β值",
+          "aliases": [
+            "cg00125544",
+            "cg00125544 beta value",
+            "cg00125544 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg00197452_beta",
+          "label_zh": "cg00197452 甲基化β值",
+          "aliases": [
+            "cg00197452",
+            "cg00197452 beta value",
+            "cg00197452 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg00231855_beta",
+          "label_zh": "cg00231855 甲基化β值",
+          "aliases": [
+            "cg00231855",
+            "cg00231855 beta value",
+            "cg00231855 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg00374596_beta",
+          "label_zh": "cg00374596 甲基化β值",
+          "aliases": [
+            "cg00374596",
+            "cg00374596 beta value",
+            "cg00374596 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg00409245_beta",
+          "label_zh": "cg00409245 甲基化β值",
+          "aliases": [
+            "cg00409245",
+            "cg00409245 beta value",
+            "cg00409245 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg00534919_beta",
+          "label_zh": "cg00534919 甲基化β值",
+          "aliases": [
+            "cg00534919",
+            "cg00534919 beta value",
+            "cg00534919 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg00543288_beta",
+          "label_zh": "cg00543288 甲基化β值",
+          "aliases": [
+            "cg00543288",
+            "cg00543288 beta value",
+            "cg00543288 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg00658698_beta",
+          "label_zh": "cg00658698 甲基化β值",
+          "aliases": [
+            "cg00658698",
+            "cg00658698 beta value",
+            "cg00658698 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg00667636_beta",
+          "label_zh": "cg00667636 甲基化β值",
+          "aliases": [
+            "cg00667636",
+            "cg00667636 beta value",
+            "cg00667636 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg00857282_beta",
+          "label_zh": "cg00857282 甲基化β值",
+          "aliases": [
+            "cg00857282",
+            "cg00857282 beta value",
+            "cg00857282 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg00996764_beta",
+          "label_zh": "cg00996764 甲基化β值",
+          "aliases": [
+            "cg00996764",
+            "cg00996764 beta value",
+            "cg00996764 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg01216311_beta",
+          "label_zh": "cg01216311 甲基化β值",
+          "aliases": [
+            "cg01216311",
+            "cg01216311 beta value",
+            "cg01216311 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg01291947_beta",
+          "label_zh": "cg01291947 甲基化β值",
+          "aliases": [
+            "cg01291947",
+            "cg01291947 beta value",
+            "cg01291947 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg01336233_beta",
+          "label_zh": "cg01336233 甲基化β值",
+          "aliases": [
+            "cg01336233",
+            "cg01336233 beta value",
+            "cg01336233 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg01387102_beta",
+          "label_zh": "cg01387102 甲基化β值",
+          "aliases": [
+            "cg01387102",
+            "cg01387102 beta value",
+            "cg01387102 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg01544157_beta",
+          "label_zh": "cg01544157 甲基化β值",
+          "aliases": [
+            "cg01544157",
+            "cg01544157 beta value",
+            "cg01544157 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg01591028_beta",
+          "label_zh": "cg01591028 甲基化β值",
+          "aliases": [
+            "cg01591028",
+            "cg01591028 beta value",
+            "cg01591028 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg01681367_beta",
+          "label_zh": "cg01681367 甲基化β值",
+          "aliases": [
+            "cg01681367",
+            "cg01681367 beta value",
+            "cg01681367 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg01684175_beta",
+          "label_zh": "cg01684175 甲基化β值",
+          "aliases": [
+            "cg01684175",
+            "cg01684175 beta value",
+            "cg01684175 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg01726073_beta",
+          "label_zh": "cg01726073 甲基化β值",
+          "aliases": [
+            "cg01726073",
+            "cg01726073 beta value",
+            "cg01726073 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg01755187_beta",
+          "label_zh": "cg01755187 甲基化β值",
+          "aliases": [
+            "cg01755187",
+            "cg01755187 beta value",
+            "cg01755187 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg01855290_beta",
+          "label_zh": "cg01855290 甲基化β值",
+          "aliases": [
+            "cg01855290",
+            "cg01855290 beta value",
+            "cg01855290 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg01904978_beta",
+          "label_zh": "cg01904978 甲基化β值",
+          "aliases": [
+            "cg01904978",
+            "cg01904978 beta value",
+            "cg01904978 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg01921845_beta",
+          "label_zh": "cg01921845 甲基化β值",
+          "aliases": [
+            "cg01921845",
+            "cg01921845 beta value",
+            "cg01921845 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02024598_beta",
+          "label_zh": "cg02024598 甲基化β值",
+          "aliases": [
+            "cg02024598",
+            "cg02024598 beta value",
+            "cg02024598 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02253236_beta",
+          "label_zh": "cg02253236 甲基化β值",
+          "aliases": [
+            "cg02253236",
+            "cg02253236 beta value",
+            "cg02253236 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02315619_beta",
+          "label_zh": "cg02315619 甲基化β值",
+          "aliases": [
+            "cg02315619",
+            "cg02315619 beta value",
+            "cg02315619 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02324338_beta",
+          "label_zh": "cg02324338 甲基化β值",
+          "aliases": [
+            "cg02324338",
+            "cg02324338 beta value",
+            "cg02324338 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02342919_beta",
+          "label_zh": "cg02342919 甲基化β值",
+          "aliases": [
+            "cg02342919",
+            "cg02342919 beta value",
+            "cg02342919 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02373380_beta",
+          "label_zh": "cg02373380 甲基化β值",
+          "aliases": [
+            "cg02373380",
+            "cg02373380 beta value",
+            "cg02373380 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02478770_beta",
+          "label_zh": "cg02478770 甲基化β值",
+          "aliases": [
+            "cg02478770",
+            "cg02478770 beta value",
+            "cg02478770 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02618300_beta",
+          "label_zh": "cg02618300 甲基化β值",
+          "aliases": [
+            "cg02618300",
+            "cg02618300 beta value",
+            "cg02618300 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02644798_beta",
+          "label_zh": "cg02644798 甲基化β值",
+          "aliases": [
+            "cg02644798",
+            "cg02644798 beta value",
+            "cg02644798 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02759911_beta",
+          "label_zh": "cg02759911 甲基化β值",
+          "aliases": [
+            "cg02759911",
+            "cg02759911 beta value",
+            "cg02759911 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02813993_beta",
+          "label_zh": "cg02813993 甲基化β值",
+          "aliases": [
+            "cg02813993",
+            "cg02813993 beta value",
+            "cg02813993 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02837122_beta",
+          "label_zh": "cg02837122 甲基化β值",
+          "aliases": [
+            "cg02837122",
+            "cg02837122 beta value",
+            "cg02837122 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02907982_beta",
+          "label_zh": "cg02907982 甲基化β值",
+          "aliases": [
+            "cg02907982",
+            "cg02907982 beta value",
+            "cg02907982 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02911284_beta",
+          "label_zh": "cg02911284 甲基化β值",
+          "aliases": [
+            "cg02911284",
+            "cg02911284 beta value",
+            "cg02911284 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02913568_beta",
+          "label_zh": "cg02913568 甲基化β值",
+          "aliases": [
+            "cg02913568",
+            "cg02913568 beta value",
+            "cg02913568 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg02957433_beta",
+          "label_zh": "cg02957433 甲基化β值",
+          "aliases": [
+            "cg02957433",
+            "cg02957433 beta value",
+            "cg02957433 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03029420_beta",
+          "label_zh": "cg03029420 甲基化β值",
+          "aliases": [
+            "cg03029420",
+            "cg03029420 beta value",
+            "cg03029420 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03062595_beta",
+          "label_zh": "cg03062595 甲基化β值",
+          "aliases": [
+            "cg03062595",
+            "cg03062595 beta value",
+            "cg03062595 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03116579_beta",
+          "label_zh": "cg03116579 甲基化β值",
+          "aliases": [
+            "cg03116579",
+            "cg03116579 beta value",
+            "cg03116579 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03281680_beta",
+          "label_zh": "cg03281680 甲基化β值",
+          "aliases": [
+            "cg03281680",
+            "cg03281680 beta value",
+            "cg03281680 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03285349_beta",
+          "label_zh": "cg03285349 甲基化β值",
+          "aliases": [
+            "cg03285349",
+            "cg03285349 beta value",
+            "cg03285349 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03310007_beta",
+          "label_zh": "cg03310007 甲基化β值",
+          "aliases": [
+            "cg03310007",
+            "cg03310007 beta value",
+            "cg03310007 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03332292_beta",
+          "label_zh": "cg03332292 甲基化β值",
+          "aliases": [
+            "cg03332292",
+            "cg03332292 beta value",
+            "cg03332292 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03370998_beta",
+          "label_zh": "cg03370998 甲基化β值",
+          "aliases": [
+            "cg03370998",
+            "cg03370998 beta value",
+            "cg03370998 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03437713_beta",
+          "label_zh": "cg03437713 甲基化β值",
+          "aliases": [
+            "cg03437713",
+            "cg03437713 beta value",
+            "cg03437713 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03734967_beta",
+          "label_zh": "cg03734967 甲基化β值",
+          "aliases": [
+            "cg03734967",
+            "cg03734967 beta value",
+            "cg03734967 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03826807_beta",
+          "label_zh": "cg03826807 甲基化β值",
+          "aliases": [
+            "cg03826807",
+            "cg03826807 beta value",
+            "cg03826807 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03836638_beta",
+          "label_zh": "cg03836638 甲基化β值",
+          "aliases": [
+            "cg03836638",
+            "cg03836638 beta value",
+            "cg03836638 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03838327_beta",
+          "label_zh": "cg03838327 甲基化β值",
+          "aliases": [
+            "cg03838327",
+            "cg03838327 beta value",
+            "cg03838327 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03871034_beta",
+          "label_zh": "cg03871034 甲基化β值",
+          "aliases": [
+            "cg03871034",
+            "cg03871034 beta value",
+            "cg03871034 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03877706_beta",
+          "label_zh": "cg03877706 甲基化β值",
+          "aliases": [
+            "cg03877706",
+            "cg03877706 beta value",
+            "cg03877706 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg03879109_beta",
+          "label_zh": "cg03879109 甲基化β值",
+          "aliases": [
+            "cg03879109",
+            "cg03879109 beta value",
+            "cg03879109 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg04033464_beta",
+          "label_zh": "cg04033464 甲基化β值",
+          "aliases": [
+            "cg04033464",
+            "cg04033464 beta value",
+            "cg04033464 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg04117338_beta",
+          "label_zh": "cg04117338 甲基化β值",
+          "aliases": [
+            "cg04117338",
+            "cg04117338 beta value",
+            "cg04117338 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg04193644_beta",
+          "label_zh": "cg04193644 甲基化β值",
+          "aliases": [
+            "cg04193644",
+            "cg04193644 beta value",
+            "cg04193644 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg04207746_beta",
+          "label_zh": "cg04207746 甲基化β值",
+          "aliases": [
+            "cg04207746",
+            "cg04207746 beta value",
+            "cg04207746 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg04213565_beta",
+          "label_zh": "cg04213565 甲基化β值",
+          "aliases": [
+            "cg04213565",
+            "cg04213565 beta value",
+            "cg04213565 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg04517696_beta",
+          "label_zh": "cg04517696 甲基化β值",
+          "aliases": [
+            "cg04517696",
+            "cg04517696 beta value",
+            "cg04517696 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg04584675_beta",
+          "label_zh": "cg04584675 甲基化β值",
+          "aliases": [
+            "cg04584675",
+            "cg04584675 beta value",
+            "cg04584675 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg04645174_beta",
+          "label_zh": "cg04645174 甲基化β值",
+          "aliases": [
+            "cg04645174",
+            "cg04645174 beta value",
+            "cg04645174 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg04788987_beta",
+          "label_zh": "cg04788987 甲基化β值",
+          "aliases": [
+            "cg04788987",
+            "cg04788987 beta value",
+            "cg04788987 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg04917615_beta",
+          "label_zh": "cg04917615 甲基化β值",
+          "aliases": [
+            "cg04917615",
+            "cg04917615 beta value",
+            "cg04917615 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg04922576_beta",
+          "label_zh": "cg04922576 甲基化β值",
+          "aliases": [
+            "cg04922576",
+            "cg04922576 beta value",
+            "cg04922576 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg04986004_beta",
+          "label_zh": "cg04986004 甲基化β值",
+          "aliases": [
+            "cg04986004",
+            "cg04986004 beta value",
+            "cg04986004 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05045343_beta",
+          "label_zh": "cg05045343 甲基化β值",
+          "aliases": [
+            "cg05045343",
+            "cg05045343 beta value",
+            "cg05045343 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05141870_beta",
+          "label_zh": "cg05141870 甲基化β值",
+          "aliases": [
+            "cg05141870",
+            "cg05141870 beta value",
+            "cg05141870 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05151778_beta",
+          "label_zh": "cg05151778 甲基化β值",
+          "aliases": [
+            "cg05151778",
+            "cg05151778 beta value",
+            "cg05151778 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05293861_beta",
+          "label_zh": "cg05293861 甲基化β值",
+          "aliases": [
+            "cg05293861",
+            "cg05293861 beta value",
+            "cg05293861 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05319610_beta",
+          "label_zh": "cg05319610 甲基化β值",
+          "aliases": [
+            "cg05319610",
+            "cg05319610 beta value",
+            "cg05319610 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05325763_beta",
+          "label_zh": "cg05325763 甲基化β值",
+          "aliases": [
+            "cg05325763",
+            "cg05325763 beta value",
+            "cg05325763 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05338670_beta",
+          "label_zh": "cg05338670 甲基化β值",
+          "aliases": [
+            "cg05338670",
+            "cg05338670 beta value",
+            "cg05338670 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05396243_beta",
+          "label_zh": "cg05396243 甲基化β值",
+          "aliases": [
+            "cg05396243",
+            "cg05396243 beta value",
+            "cg05396243 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05421901_beta",
+          "label_zh": "cg05421901 甲基化β值",
+          "aliases": [
+            "cg05421901",
+            "cg05421901 beta value",
+            "cg05421901 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05460523_beta",
+          "label_zh": "cg05460523 甲基化β值",
+          "aliases": [
+            "cg05460523",
+            "cg05460523 beta value",
+            "cg05460523 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05477174_beta",
+          "label_zh": "cg05477174 甲基化β值",
+          "aliases": [
+            "cg05477174",
+            "cg05477174 beta value",
+            "cg05477174 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05575921_beta",
+          "label_zh": "cg05575921 甲基化β值",
+          "aliases": [
+            "cg05575921",
+            "cg05575921 beta value",
+            "cg05575921 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05710777_beta",
+          "label_zh": "cg05710777 甲基化β值",
+          "aliases": [
+            "cg05710777",
+            "cg05710777 beta value",
+            "cg05710777 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05771094_beta",
+          "label_zh": "cg05771094 甲基化β值",
+          "aliases": [
+            "cg05771094",
+            "cg05771094 beta value",
+            "cg05771094 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05816380_beta",
+          "label_zh": "cg05816380 甲基化β值",
+          "aliases": [
+            "cg05816380",
+            "cg05816380 beta value",
+            "cg05816380 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05889768_beta",
+          "label_zh": "cg05889768 甲基化β值",
+          "aliases": [
+            "cg05889768",
+            "cg05889768 beta value",
+            "cg05889768 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05937818_beta",
+          "label_zh": "cg05937818 甲基化β值",
+          "aliases": [
+            "cg05937818",
+            "cg05937818 beta value",
+            "cg05937818 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg05999191_beta",
+          "label_zh": "cg05999191 甲基化β值",
+          "aliases": [
+            "cg05999191",
+            "cg05999191 beta value",
+            "cg05999191 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg06019998_beta",
+          "label_zh": "cg06019998 甲基化β值",
+          "aliases": [
+            "cg06019998",
+            "cg06019998 beta value",
+            "cg06019998 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg06031849_beta",
+          "label_zh": "cg06031849 甲基化β值",
+          "aliases": [
+            "cg06031849",
+            "cg06031849 beta value",
+            "cg06031849 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg06112555_beta",
+          "label_zh": "cg06112555 甲基化β值",
+          "aliases": [
+            "cg06112555",
+            "cg06112555 beta value",
+            "cg06112555 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg06146072_beta",
+          "label_zh": "cg06146072 甲基化β值",
+          "aliases": [
+            "cg06146072",
+            "cg06146072 beta value",
+            "cg06146072 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg06303772_beta",
+          "label_zh": "cg06303772 甲基化β值",
+          "aliases": [
+            "cg06303772",
+            "cg06303772 beta value",
+            "cg06303772 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg06387829_beta",
+          "label_zh": "cg06387829 甲基化β值",
+          "aliases": [
+            "cg06387829",
+            "cg06387829 beta value",
+            "cg06387829 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg06579415_beta",
+          "label_zh": "cg06579415 甲基化β值",
+          "aliases": [
+            "cg06579415",
+            "cg06579415 beta value",
+            "cg06579415 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg06644428_beta",
+          "label_zh": "cg06644428 甲基化β值",
+          "aliases": [
+            "cg06644428",
+            "cg06644428 beta value",
+            "cg06644428 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg06690548_beta",
+          "label_zh": "cg06690548 甲基化β值",
+          "aliases": [
+            "cg06690548",
+            "cg06690548 beta value",
+            "cg06690548 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg06805893_beta",
+          "label_zh": "cg06805893 甲基化β值",
+          "aliases": [
+            "cg06805893",
+            "cg06805893 beta value",
+            "cg06805893 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg06825828_beta",
+          "label_zh": "cg06825828 甲基化β值",
+          "aliases": [
+            "cg06825828",
+            "cg06825828 beta value",
+            "cg06825828 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg06866187_beta",
+          "label_zh": "cg06866187 甲基化β值",
+          "aliases": [
+            "cg06866187",
+            "cg06866187 beta value",
+            "cg06866187 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg06899274_beta",
+          "label_zh": "cg06899274 甲基化β值",
+          "aliases": [
+            "cg06899274",
+            "cg06899274 beta value",
+            "cg06899274 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg07112032_beta",
+          "label_zh": "cg07112032 甲基化β值",
+          "aliases": [
+            "cg07112032",
+            "cg07112032 beta value",
+            "cg07112032 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg07221530_beta",
+          "label_zh": "cg07221530 甲基化β值",
+          "aliases": [
+            "cg07221530",
+            "cg07221530 beta value",
+            "cg07221530 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg07288631_beta",
+          "label_zh": "cg07288631 甲基化β值",
+          "aliases": [
+            "cg07288631",
+            "cg07288631 beta value",
+            "cg07288631 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg07342559_beta",
+          "label_zh": "cg07342559 甲基化β值",
+          "aliases": [
+            "cg07342559",
+            "cg07342559 beta value",
+            "cg07342559 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg07380563_beta",
+          "label_zh": "cg07380563 甲基化β值",
+          "aliases": [
+            "cg07380563",
+            "cg07380563 beta value",
+            "cg07380563 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg07382437_beta",
+          "label_zh": "cg07382437 甲基化β值",
+          "aliases": [
+            "cg07382437",
+            "cg07382437 beta value",
+            "cg07382437 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg07448344_beta",
+          "label_zh": "cg07448344 甲基化β值",
+          "aliases": [
+            "cg07448344",
+            "cg07448344 beta value",
+            "cg07448344 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg07483393_beta",
+          "label_zh": "cg07483393 甲基化β值",
+          "aliases": [
+            "cg07483393",
+            "cg07483393 beta value",
+            "cg07483393 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg07509161_beta",
+          "label_zh": "cg07509161 甲基化β值",
+          "aliases": [
+            "cg07509161",
+            "cg07509161 beta value",
+            "cg07509161 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg07571637_beta",
+          "label_zh": "cg07571637 甲基化β值",
+          "aliases": [
+            "cg07571637",
+            "cg07571637 beta value",
+            "cg07571637 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg07726584_beta",
+          "label_zh": "cg07726584 甲基化β值",
+          "aliases": [
+            "cg07726584",
+            "cg07726584 beta value",
+            "cg07726584 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg08013331_beta",
+          "label_zh": "cg08013331 甲基化β值",
+          "aliases": [
+            "cg08013331",
+            "cg08013331 beta value",
+            "cg08013331 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg08057120_beta",
+          "label_zh": "cg08057120 甲基化β值",
+          "aliases": [
+            "cg08057120",
+            "cg08057120 beta value",
+            "cg08057120 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg08305778_beta",
+          "label_zh": "cg08305778 甲基化β值",
+          "aliases": [
+            "cg08305778",
+            "cg08305778 beta value",
+            "cg08305778 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg08414790_beta",
+          "label_zh": "cg08414790 甲基化β值",
+          "aliases": [
+            "cg08414790",
+            "cg08414790 beta value",
+            "cg08414790 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg08516516_beta",
+          "label_zh": "cg08516516 甲基化β值",
+          "aliases": [
+            "cg08516516",
+            "cg08516516 beta value",
+            "cg08516516 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg08685696_beta",
+          "label_zh": "cg08685696 甲基化β值",
+          "aliases": [
+            "cg08685696",
+            "cg08685696 beta value",
+            "cg08685696 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg08735172_beta",
+          "label_zh": "cg08735172 甲基化β值",
+          "aliases": [
+            "cg08735172",
+            "cg08735172 beta value",
+            "cg08735172 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg08745595_beta",
+          "label_zh": "cg08745595 甲基化β值",
+          "aliases": [
+            "cg08745595",
+            "cg08745595 beta value",
+            "cg08745595 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg08875089_beta",
+          "label_zh": "cg08875089 甲基化β值",
+          "aliases": [
+            "cg08875089",
+            "cg08875089 beta value",
+            "cg08875089 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg09173768_beta",
+          "label_zh": "cg09173768 甲基化β值",
+          "aliases": [
+            "cg09173768",
+            "cg09173768 beta value",
+            "cg09173768 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg09387650_beta",
+          "label_zh": "cg09387650 甲基化β值",
+          "aliases": [
+            "cg09387650",
+            "cg09387650 beta value",
+            "cg09387650 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg09393696_beta",
+          "label_zh": "cg09393696 甲基化β值",
+          "aliases": [
+            "cg09393696",
+            "cg09393696 beta value",
+            "cg09393696 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg09490370_beta",
+          "label_zh": "cg09490370 甲基化β值",
+          "aliases": [
+            "cg09490370",
+            "cg09490370 beta value",
+            "cg09490370 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg09612493_beta",
+          "label_zh": "cg09612493 甲基化β值",
+          "aliases": [
+            "cg09612493",
+            "cg09612493 beta value",
+            "cg09612493 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg09643752_beta",
+          "label_zh": "cg09643752 甲基化β值",
+          "aliases": [
+            "cg09643752",
+            "cg09643752 beta value",
+            "cg09643752 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg09654796_beta",
+          "label_zh": "cg09654796 甲基化β值",
+          "aliases": [
+            "cg09654796",
+            "cg09654796 beta value",
+            "cg09654796 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg09744052_beta",
+          "label_zh": "cg09744052 甲基化β值",
+          "aliases": [
+            "cg09744052",
+            "cg09744052 beta value",
+            "cg09744052 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg09758742_beta",
+          "label_zh": "cg09758742 甲基化β值",
+          "aliases": [
+            "cg09758742",
+            "cg09758742 beta value",
+            "cg09758742 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg09830360_beta",
+          "label_zh": "cg09830360 甲基化β值",
+          "aliases": [
+            "cg09830360",
+            "cg09830360 beta value",
+            "cg09830360 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg09860956_beta",
+          "label_zh": "cg09860956 甲基化β值",
+          "aliases": [
+            "cg09860956",
+            "cg09860956 beta value",
+            "cg09860956 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg10124663_beta",
+          "label_zh": "cg10124663 甲基化β值",
+          "aliases": [
+            "cg10124663",
+            "cg10124663 beta value",
+            "cg10124663 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg10270037_beta",
+          "label_zh": "cg10270037 甲基化β值",
+          "aliases": [
+            "cg10270037",
+            "cg10270037 beta value",
+            "cg10270037 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg10297165_beta",
+          "label_zh": "cg10297165 甲基化β值",
+          "aliases": [
+            "cg10297165",
+            "cg10297165 beta value",
+            "cg10297165 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg10331163_beta",
+          "label_zh": "cg10331163 甲基化β值",
+          "aliases": [
+            "cg10331163",
+            "cg10331163 beta value",
+            "cg10331163 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg10387007_beta",
+          "label_zh": "cg10387007 甲基化β值",
+          "aliases": [
+            "cg10387007",
+            "cg10387007 beta value",
+            "cg10387007 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg10788939_beta",
+          "label_zh": "cg10788939 甲基化β值",
+          "aliases": [
+            "cg10788939",
+            "cg10788939 beta value",
+            "cg10788939 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg10799253_beta",
+          "label_zh": "cg10799253 甲基化β值",
+          "aliases": [
+            "cg10799253",
+            "cg10799253 beta value",
+            "cg10799253 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg10913394_beta",
+          "label_zh": "cg10913394 甲基化β值",
+          "aliases": [
+            "cg10913394",
+            "cg10913394 beta value",
+            "cg10913394 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg10970090_beta",
+          "label_zh": "cg10970090 甲基化β值",
+          "aliases": [
+            "cg10970090",
+            "cg10970090 beta value",
+            "cg10970090 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg11022119_beta",
+          "label_zh": "cg11022119 甲基化β值",
+          "aliases": [
+            "cg11022119",
+            "cg11022119 beta value",
+            "cg11022119 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg11024682_beta",
+          "label_zh": "cg11024682 甲基化β值",
+          "aliases": [
+            "cg11024682",
+            "cg11024682 beta value",
+            "cg11024682 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg11084729_beta",
+          "label_zh": "cg11084729 甲基化β值",
+          "aliases": [
+            "cg11084729",
+            "cg11084729 beta value",
+            "cg11084729 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg11212237_beta",
+          "label_zh": "cg11212237 甲基化β值",
+          "aliases": [
+            "cg11212237",
+            "cg11212237 beta value",
+            "cg11212237 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg11216888_beta",
+          "label_zh": "cg11216888 甲基化β值",
+          "aliases": [
+            "cg11216888",
+            "cg11216888 beta value",
+            "cg11216888 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg11241206_beta",
+          "label_zh": "cg11241206 甲基化β值",
+          "aliases": [
+            "cg11241206",
+            "cg11241206 beta value",
+            "cg11241206 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg11350264_beta",
+          "label_zh": "cg11350264 甲基化β值",
+          "aliases": [
+            "cg11350264",
+            "cg11350264 beta value",
+            "cg11350264 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg11525951_beta",
+          "label_zh": "cg11525951 甲基化β值",
+          "aliases": [
+            "cg11525951",
+            "cg11525951 beta value",
+            "cg11525951 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg11606444_beta",
+          "label_zh": "cg11606444 甲基化β值",
+          "aliases": [
+            "cg11606444",
+            "cg11606444 beta value",
+            "cg11606444 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg11629921_beta",
+          "label_zh": "cg11629921 甲基化β值",
+          "aliases": [
+            "cg11629921",
+            "cg11629921 beta value",
+            "cg11629921 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg11632906_beta",
+          "label_zh": "cg11632906 甲基化β值",
+          "aliases": [
+            "cg11632906",
+            "cg11632906 beta value",
+            "cg11632906 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg11857921_beta",
+          "label_zh": "cg11857921 甲基化β值",
+          "aliases": [
+            "cg11857921",
+            "cg11857921 beta value",
+            "cg11857921 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg11923617_beta",
+          "label_zh": "cg11923617 甲基化β值",
+          "aliases": [
+            "cg11923617",
+            "cg11923617 beta value",
+            "cg11923617 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg12001634_beta",
+          "label_zh": "cg12001634 甲基化β值",
+          "aliases": [
+            "cg12001634",
+            "cg12001634 beta value",
+            "cg12001634 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg12157614_beta",
+          "label_zh": "cg12157614 甲基化β值",
+          "aliases": [
+            "cg12157614",
+            "cg12157614 beta value",
+            "cg12157614 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg12251919_beta",
+          "label_zh": "cg12251919 甲基化β值",
+          "aliases": [
+            "cg12251919",
+            "cg12251919 beta value",
+            "cg12251919 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg12360935_beta",
+          "label_zh": "cg12360935 甲基化β值",
+          "aliases": [
+            "cg12360935",
+            "cg12360935 beta value",
+            "cg12360935 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg12456800_beta",
+          "label_zh": "cg12456800 甲基化β值",
+          "aliases": [
+            "cg12456800",
+            "cg12456800 beta value",
+            "cg12456800 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg12492481_beta",
+          "label_zh": "cg12492481 甲基化β值",
+          "aliases": [
+            "cg12492481",
+            "cg12492481 beta value",
+            "cg12492481 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg12589140_beta",
+          "label_zh": "cg12589140 甲基化β值",
+          "aliases": [
+            "cg12589140",
+            "cg12589140 beta value",
+            "cg12589140 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg12656479_beta",
+          "label_zh": "cg12656479 甲基化β值",
+          "aliases": [
+            "cg12656479",
+            "cg12656479 beta value",
+            "cg12656479 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg12857717_beta",
+          "label_zh": "cg12857717 甲基化β值",
+          "aliases": [
+            "cg12857717",
+            "cg12857717 beta value",
+            "cg12857717 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg12919873_beta",
+          "label_zh": "cg12919873 甲基化β值",
+          "aliases": [
+            "cg12919873",
+            "cg12919873 beta value",
+            "cg12919873 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg12950753_beta",
+          "label_zh": "cg12950753 甲基化β值",
+          "aliases": [
+            "cg12950753",
+            "cg12950753 beta value",
+            "cg12950753 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg12952552_beta",
+          "label_zh": "cg12952552 甲基化β值",
+          "aliases": [
+            "cg12952552",
+            "cg12952552 beta value",
+            "cg12952552 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg13095325_beta",
+          "label_zh": "cg13095325 甲基化β值",
+          "aliases": [
+            "cg13095325",
+            "cg13095325 beta value",
+            "cg13095325 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg13186599_beta",
+          "label_zh": "cg13186599 甲基化β值",
+          "aliases": [
+            "cg13186599",
+            "cg13186599 beta value",
+            "cg13186599 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg13202585_beta",
+          "label_zh": "cg13202585 甲基化β值",
+          "aliases": [
+            "cg13202585",
+            "cg13202585 beta value",
+            "cg13202585 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg13300580_beta",
+          "label_zh": "cg13300580 甲基化β值",
+          "aliases": [
+            "cg13300580",
+            "cg13300580 beta value",
+            "cg13300580 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg13393163_beta",
+          "label_zh": "cg13393163 甲基化β值",
+          "aliases": [
+            "cg13393163",
+            "cg13393163 beta value",
+            "cg13393163 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg13408528_beta",
+          "label_zh": "cg13408528 甲基化β值",
+          "aliases": [
+            "cg13408528",
+            "cg13408528 beta value",
+            "cg13408528 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg13521672_beta",
+          "label_zh": "cg13521672 甲基化β值",
+          "aliases": [
+            "cg13521672",
+            "cg13521672 beta value",
+            "cg13521672 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg13541882_beta",
+          "label_zh": "cg13541882 甲基化β值",
+          "aliases": [
+            "cg13541882",
+            "cg13541882 beta value",
+            "cg13541882 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg13616945_beta",
+          "label_zh": "cg13616945 甲基化β值",
+          "aliases": [
+            "cg13616945",
+            "cg13616945 beta value",
+            "cg13616945 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg13714067_beta",
+          "label_zh": "cg13714067 甲基化β值",
+          "aliases": [
+            "cg13714067",
+            "cg13714067 beta value",
+            "cg13714067 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg13722048_beta",
+          "label_zh": "cg13722048 甲基化β值",
+          "aliases": [
+            "cg13722048",
+            "cg13722048 beta value",
+            "cg13722048 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg13870990_beta",
+          "label_zh": "cg13870990 甲基化β值",
+          "aliases": [
+            "cg13870990",
+            "cg13870990 beta value",
+            "cg13870990 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg14099160_beta",
+          "label_zh": "cg14099160 甲基化β值",
+          "aliases": [
+            "cg14099160",
+            "cg14099160 beta value",
+            "cg14099160 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg14144459_beta",
+          "label_zh": "cg14144459 甲基化β值",
+          "aliases": [
+            "cg14144459",
+            "cg14144459 beta value",
+            "cg14144459 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg14210001_beta",
+          "label_zh": "cg14210001 甲基化β值",
+          "aliases": [
+            "cg14210001",
+            "cg14210001 beta value",
+            "cg14210001 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg14240473_beta",
+          "label_zh": "cg14240473 甲基化β值",
+          "aliases": [
+            "cg14240473",
+            "cg14240473 beta value",
+            "cg14240473 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg14361969_beta",
+          "label_zh": "cg14361969 甲基化β值",
+          "aliases": [
+            "cg14361969",
+            "cg14361969 beta value",
+            "cg14361969 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg14364729_beta",
+          "label_zh": "cg14364729 甲基化β值",
+          "aliases": [
+            "cg14364729",
+            "cg14364729 beta value",
+            "cg14364729 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg14582220_beta",
+          "label_zh": "cg14582220 甲基化β值",
+          "aliases": [
+            "cg14582220",
+            "cg14582220 beta value",
+            "cg14582220 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg14647379_beta",
+          "label_zh": "cg14647379 甲基化β值",
+          "aliases": [
+            "cg14647379",
+            "cg14647379 beta value",
+            "cg14647379 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg14752965_beta",
+          "label_zh": "cg14752965 甲基化β值",
+          "aliases": [
+            "cg14752965",
+            "cg14752965 beta value",
+            "cg14752965 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg14798206_beta",
+          "label_zh": "cg14798206 甲基化β值",
+          "aliases": [
+            "cg14798206",
+            "cg14798206 beta value",
+            "cg14798206 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg14934826_beta",
+          "label_zh": "cg14934826 甲基化β值",
+          "aliases": [
+            "cg14934826",
+            "cg14934826 beta value",
+            "cg14934826 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg14949231_beta",
+          "label_zh": "cg14949231 甲基化β值",
+          "aliases": [
+            "cg14949231",
+            "cg14949231 beta value",
+            "cg14949231 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg15096147_beta",
+          "label_zh": "cg15096147 甲基化β值",
+          "aliases": [
+            "cg15096147",
+            "cg15096147 beta value",
+            "cg15096147 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg15130433_beta",
+          "label_zh": "cg15130433 甲基化β值",
+          "aliases": [
+            "cg15130433",
+            "cg15130433 beta value",
+            "cg15130433 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg15158458_beta",
+          "label_zh": "cg15158458 甲基化β值",
+          "aliases": [
+            "cg15158458",
+            "cg15158458 beta value",
+            "cg15158458 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg15173617_beta",
+          "label_zh": "cg15173617 甲基化β值",
+          "aliases": [
+            "cg15173617",
+            "cg15173617 beta value",
+            "cg15173617 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg15439301_beta",
+          "label_zh": "cg15439301 甲基化β值",
+          "aliases": [
+            "cg15439301",
+            "cg15439301 beta value",
+            "cg15439301 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg15608925_beta",
+          "label_zh": "cg15608925 甲基化β值",
+          "aliases": [
+            "cg15608925",
+            "cg15608925 beta value",
+            "cg15608925 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg15762399_beta",
+          "label_zh": "cg15762399 甲基化β值",
+          "aliases": [
+            "cg15762399",
+            "cg15762399 beta value",
+            "cg15762399 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg15837205_beta",
+          "label_zh": "cg15837205 甲基化β值",
+          "aliases": [
+            "cg15837205",
+            "cg15837205 beta value",
+            "cg15837205 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg15851317_beta",
+          "label_zh": "cg15851317 甲基化β值",
+          "aliases": [
+            "cg15851317",
+            "cg15851317 beta value",
+            "cg15851317 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg15989637_beta",
+          "label_zh": "cg15989637 甲基化β值",
+          "aliases": [
+            "cg15989637",
+            "cg15989637 beta value",
+            "cg15989637 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg16007403_beta",
+          "label_zh": "cg16007403 甲基化β值",
+          "aliases": [
+            "cg16007403",
+            "cg16007403 beta value",
+            "cg16007403 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg16054859_beta",
+          "label_zh": "cg16054859 甲基化β值",
+          "aliases": [
+            "cg16054859",
+            "cg16054859 beta value",
+            "cg16054859 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg16168624_beta",
+          "label_zh": "cg16168624 甲基化β值",
+          "aliases": [
+            "cg16168624",
+            "cg16168624 beta value",
+            "cg16168624 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg16183926_beta",
+          "label_zh": "cg16183926 甲基化β值",
+          "aliases": [
+            "cg16183926",
+            "cg16183926 beta value",
+            "cg16183926 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg16320201_beta",
+          "label_zh": "cg16320201 甲基化β值",
+          "aliases": [
+            "cg16320201",
+            "cg16320201 beta value",
+            "cg16320201 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg16370025_beta",
+          "label_zh": "cg16370025 甲基化β值",
+          "aliases": [
+            "cg16370025",
+            "cg16370025 beta value",
+            "cg16370025 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg16434940_beta",
+          "label_zh": "cg16434940 甲基化β值",
+          "aliases": [
+            "cg16434940",
+            "cg16434940 beta value",
+            "cg16434940 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg16586594_beta",
+          "label_zh": "cg16586594 甲基化β值",
+          "aliases": [
+            "cg16586594",
+            "cg16586594 beta value",
+            "cg16586594 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg16740586_beta",
+          "label_zh": "cg16740586 甲基化β值",
+          "aliases": [
+            "cg16740586",
+            "cg16740586 beta value",
+            "cg16740586 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg16831065_beta",
+          "label_zh": "cg16831065 甲基化β值",
+          "aliases": [
+            "cg16831065",
+            "cg16831065 beta value",
+            "cg16831065 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg16961036_beta",
+          "label_zh": "cg16961036 甲基化β值",
+          "aliases": [
+            "cg16961036",
+            "cg16961036 beta value",
+            "cg16961036 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg17001051_beta",
+          "label_zh": "cg17001051 甲基化β值",
+          "aliases": [
+            "cg17001051",
+            "cg17001051 beta value",
+            "cg17001051 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg17050275_beta",
+          "label_zh": "cg17050275 甲基化β值",
+          "aliases": [
+            "cg17050275",
+            "cg17050275 beta value",
+            "cg17050275 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg17058475_beta",
+          "label_zh": "cg17058475 甲基化β值",
+          "aliases": [
+            "cg17058475",
+            "cg17058475 beta value",
+            "cg17058475 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg17129217_beta",
+          "label_zh": "cg17129217 甲基化β值",
+          "aliases": [
+            "cg17129217",
+            "cg17129217 beta value",
+            "cg17129217 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg17371911_beta",
+          "label_zh": "cg17371911 甲基化β值",
+          "aliases": [
+            "cg17371911",
+            "cg17371911 beta value",
+            "cg17371911 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg17418414_beta",
+          "label_zh": "cg17418414 甲基化β值",
+          "aliases": [
+            "cg17418414",
+            "cg17418414 beta value",
+            "cg17418414 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg17501210_beta",
+          "label_zh": "cg17501210 甲基化β值",
+          "aliases": [
+            "cg17501210",
+            "cg17501210 beta value",
+            "cg17501210 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg17901584_beta",
+          "label_zh": "cg17901584 甲基化β值",
+          "aliases": [
+            "cg17901584",
+            "cg17901584 beta value",
+            "cg17901584 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg17932405_beta",
+          "label_zh": "cg17932405 甲基化β值",
+          "aliases": [
+            "cg17932405",
+            "cg17932405 beta value",
+            "cg17932405 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg17953300_beta",
+          "label_zh": "cg17953300 甲基化β值",
+          "aliases": [
+            "cg17953300",
+            "cg17953300 beta value",
+            "cg17953300 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg17982746_beta",
+          "label_zh": "cg17982746 甲基化β值",
+          "aliases": [
+            "cg17982746",
+            "cg17982746 beta value",
+            "cg17982746 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg18008546_beta",
+          "label_zh": "cg18008546 甲基化β值",
+          "aliases": [
+            "cg18008546",
+            "cg18008546 beta value",
+            "cg18008546 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg18059457_beta",
+          "label_zh": "cg18059457 甲基化β值",
+          "aliases": [
+            "cg18059457",
+            "cg18059457 beta value",
+            "cg18059457 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg18124949_beta",
+          "label_zh": "cg18124949 甲基化β值",
+          "aliases": [
+            "cg18124949",
+            "cg18124949 beta value",
+            "cg18124949 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg18132241_beta",
+          "label_zh": "cg18132241 甲基化β值",
+          "aliases": [
+            "cg18132241",
+            "cg18132241 beta value",
+            "cg18132241 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg18181624_beta",
+          "label_zh": "cg18181624 甲基化β值",
+          "aliases": [
+            "cg18181624",
+            "cg18181624 beta value",
+            "cg18181624 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg18181703_beta",
+          "label_zh": "cg18181703 甲基化β值",
+          "aliases": [
+            "cg18181703",
+            "cg18181703 beta value",
+            "cg18181703 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg18346693_beta",
+          "label_zh": "cg18346693 甲基化β值",
+          "aliases": [
+            "cg18346693",
+            "cg18346693 beta value",
+            "cg18346693 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg18744389_beta",
+          "label_zh": "cg18744389 甲基化β值",
+          "aliases": [
+            "cg18744389",
+            "cg18744389 beta value",
+            "cg18744389 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg18826520_beta",
+          "label_zh": "cg18826520 甲基化β值",
+          "aliases": [
+            "cg18826520",
+            "cg18826520 beta value",
+            "cg18826520 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg19404888_beta",
+          "label_zh": "cg19404888 甲基化β值",
+          "aliases": [
+            "cg19404888",
+            "cg19404888 beta value",
+            "cg19404888 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg19465124_beta",
+          "label_zh": "cg19465124 甲基化β值",
+          "aliases": [
+            "cg19465124",
+            "cg19465124 beta value",
+            "cg19465124 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg19693031_beta",
+          "label_zh": "cg19693031 甲基化β值",
+          "aliases": [
+            "cg19693031",
+            "cg19693031 beta value",
+            "cg19693031 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg19859270_beta",
+          "label_zh": "cg19859270 甲基化β值",
+          "aliases": [
+            "cg19859270",
+            "cg19859270 beta value",
+            "cg19859270 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg20059675_beta",
+          "label_zh": "cg20059675 甲基化β值",
+          "aliases": [
+            "cg20059675",
+            "cg20059675 beta value",
+            "cg20059675 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg20093719_beta",
+          "label_zh": "cg20093719 甲基化β值",
+          "aliases": [
+            "cg20093719",
+            "cg20093719 beta value",
+            "cg20093719 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg20167047_beta",
+          "label_zh": "cg20167047 甲基化β值",
+          "aliases": [
+            "cg20167047",
+            "cg20167047 beta value",
+            "cg20167047 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg20360841_beta",
+          "label_zh": "cg20360841 甲基化β值",
+          "aliases": [
+            "cg20360841",
+            "cg20360841 beta value",
+            "cg20360841 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg20389635_beta",
+          "label_zh": "cg20389635 甲基化β值",
+          "aliases": [
+            "cg20389635",
+            "cg20389635 beta value",
+            "cg20389635 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg20401551_beta",
+          "label_zh": "cg20401551 甲基化β值",
+          "aliases": [
+            "cg20401551",
+            "cg20401551 beta value",
+            "cg20401551 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg20532629_beta",
+          "label_zh": "cg20532629 甲基化β值",
+          "aliases": [
+            "cg20532629",
+            "cg20532629 beta value",
+            "cg20532629 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg20624009_beta",
+          "label_zh": "cg20624009 甲基化β值",
+          "aliases": [
+            "cg20624009",
+            "cg20624009 beta value",
+            "cg20624009 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg20701305_beta",
+          "label_zh": "cg20701305 甲基化β值",
+          "aliases": [
+            "cg20701305",
+            "cg20701305 beta value",
+            "cg20701305 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg20752847_beta",
+          "label_zh": "cg20752847 甲基化β值",
+          "aliases": [
+            "cg20752847",
+            "cg20752847 beta value",
+            "cg20752847 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg20842915_beta",
+          "label_zh": "cg20842915 甲基化β值",
+          "aliases": [
+            "cg20842915",
+            "cg20842915 beta value",
+            "cg20842915 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg21075678_beta",
+          "label_zh": "cg21075678 甲基化β值",
+          "aliases": [
+            "cg21075678",
+            "cg21075678 beta value",
+            "cg21075678 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg21190742_beta",
+          "label_zh": "cg21190742 甲基化β值",
+          "aliases": [
+            "cg21190742",
+            "cg21190742 beta value",
+            "cg21190742 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg21325760_beta",
+          "label_zh": "cg21325760 甲基化β值",
+          "aliases": [
+            "cg21325760",
+            "cg21325760 beta value",
+            "cg21325760 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg21534940_beta",
+          "label_zh": "cg21534940 甲基化β值",
+          "aliases": [
+            "cg21534940",
+            "cg21534940 beta value",
+            "cg21534940 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg21555962_beta",
+          "label_zh": "cg21555962 甲基化β值",
+          "aliases": [
+            "cg21555962",
+            "cg21555962 beta value",
+            "cg21555962 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg22070156_beta",
+          "label_zh": "cg22070156 甲基化β值",
+          "aliases": [
+            "cg22070156",
+            "cg22070156 beta value",
+            "cg22070156 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg22118885_beta",
+          "label_zh": "cg22118885 甲基化β值",
+          "aliases": [
+            "cg22118885",
+            "cg22118885 beta value",
+            "cg22118885 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg22443651_beta",
+          "label_zh": "cg22443651 甲基化β值",
+          "aliases": [
+            "cg22443651",
+            "cg22443651 beta value",
+            "cg22443651 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg22569523_beta",
+          "label_zh": "cg22569523 甲基化β值",
+          "aliases": [
+            "cg22569523",
+            "cg22569523 beta value",
+            "cg22569523 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg22577252_beta",
+          "label_zh": "cg22577252 甲基化β值",
+          "aliases": [
+            "cg22577252",
+            "cg22577252 beta value",
+            "cg22577252 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg22719960_beta",
+          "label_zh": "cg22719960 甲基化β值",
+          "aliases": [
+            "cg22719960",
+            "cg22719960 beta value",
+            "cg22719960 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg22758894_beta",
+          "label_zh": "cg22758894 甲基化β值",
+          "aliases": [
+            "cg22758894",
+            "cg22758894 beta value",
+            "cg22758894 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg22814582_beta",
+          "label_zh": "cg22814582 甲基化β值",
+          "aliases": [
+            "cg22814582",
+            "cg22814582 beta value",
+            "cg22814582 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg22898145_beta",
+          "label_zh": "cg22898145 甲基化β值",
+          "aliases": [
+            "cg22898145",
+            "cg22898145 beta value",
+            "cg22898145 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg22967008_beta",
+          "label_zh": "cg22967008 甲基化β值",
+          "aliases": [
+            "cg22967008",
+            "cg22967008 beta value",
+            "cg22967008 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg23069036_beta",
+          "label_zh": "cg23069036 甲基化β值",
+          "aliases": [
+            "cg23069036",
+            "cg23069036 beta value",
+            "cg23069036 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg23131993_beta",
+          "label_zh": "cg23131993 甲基化β值",
+          "aliases": [
+            "cg23131993",
+            "cg23131993 beta value",
+            "cg23131993 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg23151051_beta",
+          "label_zh": "cg23151051 甲基化β值",
+          "aliases": [
+            "cg23151051",
+            "cg23151051 beta value",
+            "cg23151051 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg23360774_beta",
+          "label_zh": "cg23360774 甲基化β值",
+          "aliases": [
+            "cg23360774",
+            "cg23360774 beta value",
+            "cg23360774 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg23514673_beta",
+          "label_zh": "cg23514673 甲基化β值",
+          "aliases": [
+            "cg23514673",
+            "cg23514673 beta value",
+            "cg23514673 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg23591669_beta",
+          "label_zh": "cg23591669 甲基化β值",
+          "aliases": [
+            "cg23591669",
+            "cg23591669 beta value",
+            "cg23591669 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg23691961_beta",
+          "label_zh": "cg23691961 甲基化β值",
+          "aliases": [
+            "cg23691961",
+            "cg23691961 beta value",
+            "cg23691961 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg23957660_beta",
+          "label_zh": "cg23957660 甲基化β值",
+          "aliases": [
+            "cg23957660",
+            "cg23957660 beta value",
+            "cg23957660 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg24382141_beta",
+          "label_zh": "cg24382141 甲基化β值",
+          "aliases": [
+            "cg24382141",
+            "cg24382141 beta value",
+            "cg24382141 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg24390742_beta",
+          "label_zh": "cg24390742 甲基化β值",
+          "aliases": [
+            "cg24390742",
+            "cg24390742 beta value",
+            "cg24390742 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg24396624_beta",
+          "label_zh": "cg24396624 甲基化β值",
+          "aliases": [
+            "cg24396624",
+            "cg24396624 beta value",
+            "cg24396624 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg24413918_beta",
+          "label_zh": "cg24413918 甲基化β值",
+          "aliases": [
+            "cg24413918",
+            "cg24413918 beta value",
+            "cg24413918 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg24537734_beta",
+          "label_zh": "cg24537734 甲基化β值",
+          "aliases": [
+            "cg24537734",
+            "cg24537734 beta value",
+            "cg24537734 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg24557378_beta",
+          "label_zh": "cg24557378 甲基化β值",
+          "aliases": [
+            "cg24557378",
+            "cg24557378 beta value",
+            "cg24557378 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg24644672_beta",
+          "label_zh": "cg24644672 甲基化β值",
+          "aliases": [
+            "cg24644672",
+            "cg24644672 beta value",
+            "cg24644672 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg24782169_beta",
+          "label_zh": "cg24782169 甲基化β值",
+          "aliases": [
+            "cg24782169",
+            "cg24782169 beta value",
+            "cg24782169 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg24930888_beta",
+          "label_zh": "cg24930888 甲基化β值",
+          "aliases": [
+            "cg24930888",
+            "cg24930888 beta value",
+            "cg24930888 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg25081552_beta",
+          "label_zh": "cg25081552 甲基化β值",
+          "aliases": [
+            "cg25081552",
+            "cg25081552 beta value",
+            "cg25081552 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg25223738_beta",
+          "label_zh": "cg25223738 甲基化β值",
+          "aliases": [
+            "cg25223738",
+            "cg25223738 beta value",
+            "cg25223738 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg25300829_beta",
+          "label_zh": "cg25300829 甲基化β值",
+          "aliases": [
+            "cg25300829",
+            "cg25300829 beta value",
+            "cg25300829 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg25311470_beta",
+          "label_zh": "cg25311470 甲基化β值",
+          "aliases": [
+            "cg25311470",
+            "cg25311470 beta value",
+            "cg25311470 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg25406166_beta",
+          "label_zh": "cg25406166 甲基化β值",
+          "aliases": [
+            "cg25406166",
+            "cg25406166 beta value",
+            "cg25406166 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg25457000_beta",
+          "label_zh": "cg25457000 甲基化β值",
+          "aliases": [
+            "cg25457000",
+            "cg25457000 beta value",
+            "cg25457000 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg25469221_beta",
+          "label_zh": "cg25469221 甲基化β值",
+          "aliases": [
+            "cg25469221",
+            "cg25469221 beta value",
+            "cg25469221 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg25560398_beta",
+          "label_zh": "cg25560398 甲基化β值",
+          "aliases": [
+            "cg25560398",
+            "cg25560398 beta value",
+            "cg25560398 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg25713558_beta",
+          "label_zh": "cg25713558 甲基化β值",
+          "aliases": [
+            "cg25713558",
+            "cg25713558 beta value",
+            "cg25713558 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg25881852_beta",
+          "label_zh": "cg25881852 甲基化β值",
+          "aliases": [
+            "cg25881852",
+            "cg25881852 beta value",
+            "cg25881852 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg25935597_beta",
+          "label_zh": "cg25935597 甲基化β值",
+          "aliases": [
+            "cg25935597",
+            "cg25935597 beta value",
+            "cg25935597 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg26019558_beta",
+          "label_zh": "cg26019558 甲基化β值",
+          "aliases": [
+            "cg26019558",
+            "cg26019558 beta value",
+            "cg26019558 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg26065232_beta",
+          "label_zh": "cg26065232 甲基化β值",
+          "aliases": [
+            "cg26065232",
+            "cg26065232 beta value",
+            "cg26065232 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg26322322_beta",
+          "label_zh": "cg26322322 甲基化β值",
+          "aliases": [
+            "cg26322322",
+            "cg26322322 beta value",
+            "cg26322322 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg26409555_beta",
+          "label_zh": "cg26409555 甲基化β值",
+          "aliases": [
+            "cg26409555",
+            "cg26409555 beta value",
+            "cg26409555 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg26493487_beta",
+          "label_zh": "cg26493487 甲基化β值",
+          "aliases": [
+            "cg26493487",
+            "cg26493487 beta value",
+            "cg26493487 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg26566898_beta",
+          "label_zh": "cg26566898 甲基化β值",
+          "aliases": [
+            "cg26566898",
+            "cg26566898 beta value",
+            "cg26566898 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg26657230_beta",
+          "label_zh": "cg26657230 甲基化β值",
+          "aliases": [
+            "cg26657230",
+            "cg26657230 beta value",
+            "cg26657230 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg26680520_beta",
+          "label_zh": "cg26680520 甲基化β值",
+          "aliases": [
+            "cg26680520",
+            "cg26680520 beta value",
+            "cg26680520 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg26846299_beta",
+          "label_zh": "cg26846299 甲基化β值",
+          "aliases": [
+            "cg26846299",
+            "cg26846299 beta value",
+            "cg26846299 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg26992539_beta",
+          "label_zh": "cg26992539 甲基化β值",
+          "aliases": [
+            "cg26992539",
+            "cg26992539 beta value",
+            "cg26992539 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg27092986_beta",
+          "label_zh": "cg27092986 甲基化β值",
+          "aliases": [
+            "cg27092986",
+            "cg27092986 beta value",
+            "cg27092986 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg27144883_beta",
+          "label_zh": "cg27144883 甲基化β值",
+          "aliases": [
+            "cg27144883",
+            "cg27144883 beta value",
+            "cg27144883 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg27147846_beta",
+          "label_zh": "cg27147846 甲基化β值",
+          "aliases": [
+            "cg27147846",
+            "cg27147846 beta value",
+            "cg27147846 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg27243685_beta",
+          "label_zh": "cg27243685 甲基化β值",
+          "aliases": [
+            "cg27243685",
+            "cg27243685 beta value",
+            "cg27243685 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg27298118_beta",
+          "label_zh": "cg27298118 甲基化β值",
+          "aliases": [
+            "cg27298118",
+            "cg27298118 beta value",
+            "cg27298118 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg27304834_beta",
+          "label_zh": "cg27304834 甲基化β值",
+          "aliases": [
+            "cg27304834",
+            "cg27304834 beta value",
+            "cg27304834 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg27350487_beta",
+          "label_zh": "cg27350487 甲基化β值",
+          "aliases": [
+            "cg27350487",
+            "cg27350487 beta value",
+            "cg27350487 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg27393419_beta",
+          "label_zh": "cg27393419 甲基化β值",
+          "aliases": [
+            "cg27393419",
+            "cg27393419 beta value",
+            "cg27393419 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg27507413_beta",
+          "label_zh": "cg27507413 甲基化β值",
+          "aliases": [
+            "cg27507413",
+            "cg27507413 beta value",
+            "cg27507413 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg27530641_beta",
+          "label_zh": "cg27530641 甲基化β值",
+          "aliases": [
+            "cg27530641",
+            "cg27530641 beta value",
+            "cg27530641 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "cg27658967_beta",
+          "label_zh": "cg27658967 甲基化β值",
+          "aliases": [
+            "cg27658967",
+            "cg27658967 beta value",
+            "cg27658967 β值"
+          ],
+          "unit": "1",
+          "accept": {
+            "%": 0.01
+          },
+          "range": [
+            0,
+            1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "需要已完成质量控制与标准化的血液EPIC v1/v2甲基化β值；1表示0–1比例，%表示0–100百分比；不是M值或原始信号强度。"
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "aliases": [
+            "年龄",
+            "chronological age"
+          ],
+          "unit": "a",
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "仅作背景显示，不进入MultiAgeEpi公式。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "male或female，仅作背景显示，不进入MultiAgeEpi公式。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "multiageepi_score",
+          "label_zh": "MultiAgeEpi原始评分",
+          "unit": "1",
+          "note_zh": "截距加309个β值的加权和；未做队列z标准化，不是岁数，不减实足年龄，不裁剪到0–1。"
+        }
+      ],
+      "paper": {
+        "doi": "10.64898/2026.06.01.26354629",
+        "title": "MultiAge: A New Multidimensional Biomarker of Biological Age Derived from Comprehensive Phenotypic and Molecular Profiling",
+        "title_zh": "MultiAge：整合全面表型与分子测量的多维生物衰老指标",
+        "journal": "medRxiv",
+        "year": 2026
       }
     },
     {
