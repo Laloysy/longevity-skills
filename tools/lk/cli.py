@@ -223,6 +223,19 @@ def _without_evaluation_names(lib: Library, obj: Any) -> Any:
     return clean(obj)
 
 
+# The same text on every prompt the hook has nothing to compute for: it does not depend on the prompt's content.
+CAPABILITY_NOTICE = (
+    "longevity plugin is installed (MCP server `longevity`, command `longevity`, skill `longevity`). It computes, rather "
+    "than recalls: published age, survival, kidney-function, body-fat and cardiovascular-risk equations and ageing clocks "
+    "from a person's measurements (assess, run_method, estimate_age, compare_age); whether a named intervention suits a "
+    "described person, from a rule table of contraindications and required facts (advise_intervention); what human "
+    "studies show for a drug, supplement or diet (query_evidence); whether a change between tests exceeds within-person "
+    "variation (review_change, review_trend); case-control tests on per-sample ageing-clock values with the design "
+    "chosen for pairing and age (list_annotations, contrast_groups); whether a gene's expression changes with age in a "
+    "tissue (gene_age). Results state their source and, where it was measured, their held-out accuracy. Questions outside these areas do not "
+    "involve it.")
+
+
 def _hook(lib: Library, compute: bool = True) -> int:
     """Prompt hook (Claude Code UserPromptSubmit and similar): never blocks, never fails the prompt.
 
@@ -236,8 +249,11 @@ def _hook(lib: Library, compute: bool = True) -> int:
         except ValueError:
             text = raw
         if len(text) > assess.MAX_OMICS_TEXT or not assess.has_personal_measurements(text, lib):
-            # no personal measurements: nothing to compute; which command a plain question needs is the host's call,
-            # guided by the skill's description (no keyword routing here)
+            # no personal measurements: nothing to compute. Whether the question needs the library is the host's call
+            # (no keyword routing here); it gets the same one-line notice of what the library does on every such prompt,
+            # whatever the prompt says, so the choice is made knowing the tools exist. Plain stdout, not computed context.
+            if compute:
+                sys.stdout.write(CAPABILITY_NOTICE + "\n")
             return 0
         context = None
         if text and compute:
