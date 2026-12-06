@@ -112,6 +112,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/life-cycle-biological-clock/` — 常规化验对照论文点名的时钟指标（不算生物年龄）。（名单类）
 - `skills/phenoage-eight-component/` — 八项常规血检与实足年龄计算不含 CRP 的重拟合表型年龄。
 - `skills/principal-component-clinical-aging/` — 用常规化验、血压和健康问卷算 LinAge 临床衰老年龄。
+- `skills/score2-op-risk/` — 用年龄、血压、血脂、吸烟及糖尿病信息估算老年人的十年心血管事件风险和指定目标情景。
 - `skills/share-intrinsic-capacity-domains/` — 见「认知与神经」。
 - `skills/sleep-chart-biological-ageing/` — 睡眠小时数落在论文的短、正常还是长睡眠组（不算生物年龄差）。（名单类）
 - `skills/wearable-aging-clock/` — 把你已拿到的腕部脉搏波年龄减去实足年龄；不从脉搏波算年龄。（名单类）
@@ -491,6 +492,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 ## 肌少症与身体功能
 
+- `skills/intrinsic-capacity-network-score/` — 用体能、认知、营养、心理、视力和听力评估分数计算内在能力及近似网络加权总分。
 - `skills/sarc-f/` — 用提物、走路、起身、爬楼和跌倒问卷计算SARC-F肌少症风险筛查分数。
 
 ## 肝脏与代谢
@@ -538,6 +540,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 ## 认知与脑
 
+- `skills/cnsvs-cognitive-age/` — 将 CNS Vital Signs 认知测验标准分换算为表现等价年龄和年龄差。
 - `skills/mini-mental-state/` — 用施测者记录的 MMSE 各项得分计算两部分小计与总分，不作痴呆诊断。
 - `skills/montreal-cognitive-assessment/` — 把专业施测后的MoCA分项得分相加，按受教育年数校正，核对原文认知筛查切点。
 

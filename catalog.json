@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.49.0",
   "counts": {
-    "skills": 267,
+    "skills": 270,
     "tiers": {
-      "A": 103,
+      "A": 106,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -8751,6 +8751,156 @@
         "title_zh": "老年人体能与衰弱的整体临床评估",
         "journal": "CMAJ",
         "year": 2005
+      }
+    },
+    {
+      "name": "cnsvs-cognitive-age",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cross_sectional",
+      "domains": [
+        "认知与脑"
+      ],
+      "blurb_zh": "将 CNS Vital Signs 认知测验标准分换算为表现等价年龄和年龄差。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Converts a woman's valid CNS Vital Signs age-adjusted domain standard score into performance-equivalent cognitive age and age gap using published years-per-point factors. Use for a CNSVS report or a request to interpret cognitive test performance as an age equivalent. Requires test-time age and domain validity; excludes global cognition and other cognitive batteries.",
+      "intents": [
+        "cognition_dementia"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "cns_standard_score",
+          "label_zh": "CNSVS 年龄校正标准分",
+          "aliases": [
+            "CNSVS standard score",
+            "CNS Vital Signs standard score",
+            "年龄校正标准分",
+            "标准分",
+            "Standard Score"
+          ],
+          "unit": "score",
+          "accept": {},
+          "range": [
+            -1000,
+            200
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "所选认知域的年龄校正标准分，均值100、标准差15；不是原始分、百分位、反应毫秒数、MoCA 或 MMSE。范围是软件合理性检查，不是论文有效性界限。"
+        },
+        {
+          "key": "cns_validity",
+          "label_zh": "测验有效性标志",
+          "aliases": [
+            "CNSVS validity",
+            "Validity Indicator",
+            "有效性标志"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "由该域报告录入：有效=1、无效=0；无效或未知不计算。"
+        },
+        {
+          "key": "age",
+          "label_zh": "测验时实足年龄",
+          "aliases": [
+            "年龄",
+            "Age"
+          ],
+          "unit": "a",
+          "accept": {},
+          "range": [
+            18,
+            90
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "命令行仅接收岁；年龄边界来自方法的参考数据范围，并非队列年龄最小最大值。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "female/f/女/女性；仅实现女性人群。"
+        },
+        {
+          "key": "domain",
+          "label_zh": "认知域",
+          "required": true,
+          "from": "argument",
+          "flag": "--domain",
+          "note_zh": "每次选择一个表 S12 认知域：simple_attention, reaction_time, verbal_memory, motor_speed, composite_memory, cognitive_flexibility, executive_function, psychomotor_speed, visual_memory, reasoning, complex_attention, processing_speed, social_acuity, working_memory, sustained_attention；不支持全局认知。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "domain",
+          "label_zh": "认知域"
+        },
+        {
+          "key": "standard_score",
+          "label_zh": "年龄校正标准分",
+          "unit": "score"
+        },
+        {
+          "key": "cognitive_age_years",
+          "label_zh": "表现等价认知年龄（18–90岁限制后）",
+          "unit": "a"
+        },
+        {
+          "key": "cognitive_age_gap_years",
+          "label_zh": "限制后的认知年龄减实足年龄",
+          "unit": "a"
+        },
+        {
+          "key": "unbounded_gap_years",
+          "label_zh": "未截断年龄差（仅供计算核对）",
+          "unit": "a",
+          "note_zh": "超出参考范围时不能解释为精确年龄。"
+        },
+        {
+          "key": "bound_status",
+          "label_zh": "边界状态",
+          "note_zh": "none 未越界；lower 触及下界；upper 触及上界。"
+        }
+      ],
+      "paper": {
+        "doi": "10.64898/2026.09.24.26363984",
+        "title": "Partner-inflicted brain injury may cognitively age survivors by over a decade.",
+        "title_zh": "伴侣所致脑损伤与幸存女性的认知表现年龄差",
+        "journal": "medRxiv : the preprint server for health sciences",
+        "year": 2026
       }
     },
     {
@@ -309163,6 +309313,252 @@
       }
     },
     {
+      "name": "intrinsic-capacity-network-score",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "肌少症与身体功能"
+      ],
+      "blurb_zh": "用体能、认知、营养、心理、视力和听力评估分数计算内在能力及近似网络加权总分。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Calculates unweighted intrinsic capacity and an approximate network-weighted score from completed SPPB, CPS, MDS-DRS, MNA-SF and MDS-HC vision/hearing assessments. Use when a person asks to calculate 内在能力 or compare geriatric assessment scores and target values. Reports domain scores and score changes in Chinese.",
+      "intents": [
+        "frailty_mortality"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "sppb_score",
+          "label_zh": "活动能力（SPPB）",
+          "aliases": [
+            "SPPB",
+            "SPPB summary score",
+            "Short Physical Performance Battery",
+            "简易体能状况量表",
+            "简易体能测试"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            12
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "填写已完成评估的SPPB总分，不是步速或起立秒数。 只接受原量表整数分数；缺项不补0。"
+        },
+        {
+          "key": "cps_score",
+          "label_zh": "认知（CPS）",
+          "aliases": [
+            "CPS",
+            "Cognitive Performance Scale",
+            "认知表现量表",
+            "认知表现量表总分"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            6
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "填写已完成评估的CPS总分，不接受MMSE或MoCA替代。 只接受原量表整数分数；缺项不补0。"
+        },
+        {
+          "key": "mds_drs_score",
+          "label_zh": "心理（MDS-DRS）",
+          "aliases": [
+            "MDS-DRS",
+            "MDS Depression Rating Scale",
+            "DRS",
+            "MDS抑郁评定量表"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            14
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "填写MDS-DRS总分，不接受PHQ-9或GDS替代。 只接受原量表整数分数；缺项不补0。"
+        },
+        {
+          "key": "mna_sf_score",
+          "label_zh": "活力／营养（MNA-SF）",
+          "aliases": [
+            "MNA-SF",
+            "Mini Nutritional Assessment–Short Form",
+            "微型营养评估简表",
+            "简易营养评价简表"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            14
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "填写已完成评估的MNA-SF总分，不是完整版MNA或BMI；不从不完整的MDS条目推断。 只接受原量表整数分数；缺项不补0。"
+        },
+        {
+          "key": "vision_score",
+          "label_zh": "视力（MDS-HC d1）",
+          "aliases": [
+            "Vision item d1",
+            "MDS-HC D1",
+            "视力条目D1",
+            "视觉功能评分"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            4
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "MDS-HC D1：0=视力适当，1=受损，2=中度受损，3=高度受损，4=严重受损；不是视力表读数。 只接受原量表整数分数；缺项不补0。"
+        },
+        {
+          "key": "hearing_score",
+          "label_zh": "听力（MDS-HC c1）",
+          "aliases": [
+            "Hearing item c1",
+            "MDS-HC C1",
+            "听力条目C1",
+            "听觉功能评分"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            3
+          ],
+          "required": true,
+          "from": "measurements",
+          "note_zh": "MDS-HC C1：0=听力适当，1=轻微困难，2=仅在特殊情况下能听见，3=高度受损；不是听力分贝。 只接受原量表整数分数；缺项不补0。"
+        },
+        {
+          "key": "age",
+          "label_zh": "年龄",
+          "aliases": [
+            "Age",
+            "年龄"
+          ],
+          "unit": "a",
+          "accept": {
+            "years": 1
+          },
+          "range": [
+            18,
+            120
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "可省略，仅用于提示研究年龄适用性；18–120是软件输入范围，非研究年龄上限。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别",
+          "aliases": [
+            "Sex",
+            "性别"
+          ],
+          "unit": "1",
+          "accept": {},
+          "range": [
+            0,
+            1
+          ],
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "可省略；male/男/1或female/女/0，不参与评分。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "locomotion_score",
+          "label_zh": "活动能力（SPPB）标准化分数",
+          "unit": "1"
+        },
+        {
+          "key": "cognition_score",
+          "label_zh": "认知（CPS）标准化分数",
+          "unit": "1"
+        },
+        {
+          "key": "psychological_score",
+          "label_zh": "心理（MDS-DRS）标准化分数",
+          "unit": "1"
+        },
+        {
+          "key": "vitality_score",
+          "label_zh": "活力／营养（MNA-SF）标准化分数",
+          "unit": "1"
+        },
+        {
+          "key": "vision_score",
+          "label_zh": "视力（MDS-HC d1）标准化分数",
+          "unit": "1"
+        },
+        {
+          "key": "hearing_score",
+          "label_zh": "听力（MDS-HC c1）标准化分数",
+          "unit": "1"
+        },
+        {
+          "key": "sensory_score",
+          "label_zh": "感官领域分数",
+          "unit": "1"
+        },
+        {
+          "key": "ic_unweighted_score",
+          "label_zh": "未加权内在能力总分",
+          "unit": "1"
+        },
+        {
+          "key": "ic_weighted_rounded_score",
+          "label_zh": "网络加权内在能力总分（印出权重近似值）",
+          "unit": "1",
+          "note_zh": "表S2权重原样点积，合计0.999，理论上限99.9；没有重新归一化或推断额外精度。"
+        }
+      ],
+      "paper": {
+        "doi": "10.1007/s11357-026-02370-0",
+        "title": "Intrinsic capacity and mortality in community-dwelling octogenarians: a network analysis from the ilSIRENTE study.",
+        "title_zh": "社区高龄老人的内在能力与死亡：ilSIRENTE研究的网络分析",
+        "journal": "GeroScience",
+        "year": 2026
+      }
+    },
+    {
       "name": "ipaq-activity-score",
       "kind": "paper",
       "tier": "A",
@@ -334458,6 +334854,223 @@
         "doi": "10.1093/eurheartj/ehab309",
         "title": "SCORE2 risk prediction algorithms: new models to estimate 10-year risk of cardiovascular disease in Europe.",
         "title_zh": "SCORE2：欧洲成人十年心血管风险",
+        "journal": "European Heart Journal",
+        "year": 2021
+      }
+    },
+    {
+      "name": "score2-op-risk",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "临床年龄与可穿戴"
+      ],
+      "blurb_zh": "用年龄、血压、血脂、吸烟及糖尿病信息估算老年人的十年心血管事件风险和指定目标情景。",
+      "description": "Tier A personal readout: computes one person's value with the paper's printed method and reproduces a printed example. Estimates ten-year fatal and non-fatal cardiovascular event risk with the sex-specific SCORE2-OP equations and four geographical calibrations. Use for adults aged 70–89 with no prior coronary heart disease, stroke or peripheral artery disease who provide blood pressure, total and HDL cholesterol, smoking and diabetes history. Supports user-specified blood-pressure and lipid targets. Reports the unresolved discrepancy between the printed rescaling table and worked examples, and does not infer treatment benefit.",
+      "intents": [
+        "lab_meaning"
+      ],
+      "has_script": true,
+      "validation_status": "reproduced",
+      "validation_label_zh": "已复现论文",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true,
+        "targets_flag": "--targets",
+        "levers_json": true
+      },
+      "inputs_status": "verified",
+      "inputs": [
+        {
+          "key": "sbp_mmhg",
+          "label_zh": "收缩压",
+          "aliases": [
+            "SBP",
+            "systolic blood pressure",
+            "高压",
+            "收缩期血压"
+          ],
+          "unit": "mmHg",
+          "accept": {
+            "kPa": 7.500617
+          },
+          "range": [
+            60,
+            300
+          ],
+          "required": true,
+          "from": "measurements",
+          "unit_required": true
+        },
+        {
+          "key": "tc_mmol_l",
+          "label_zh": "总胆固醇",
+          "aliases": [
+            "TC",
+            "TCHO",
+            "CHOL",
+            "total cholesterol",
+            "血清总胆固醇"
+          ],
+          "unit": "mmol/L",
+          "accept": {
+            "mg/dL": 0.0258631837579206
+          },
+          "molar_mass": 386.65,
+          "range": [
+            0.5,
+            25
+          ],
+          "required": true,
+          "from": "measurements",
+          "unit_required": true
+        },
+        {
+          "key": "hdl_mmol_l",
+          "label_zh": "高密度脂蛋白胆固醇",
+          "aliases": [
+            "HDL",
+            "HDL-C",
+            "HDLC",
+            "HDL cholesterol",
+            "高密度脂蛋白胆固醇(HDL-C)"
+          ],
+          "unit": "mmol/L",
+          "accept": {
+            "mg/dL": 0.0258631837579206
+          },
+          "molar_mass": 386.65,
+          "range": [
+            0.1,
+            6
+          ],
+          "required": true,
+          "from": "measurements",
+          "unit_required": true
+        },
+        {
+          "key": "age",
+          "label_zh": "实足年龄",
+          "aliases": [
+            "年龄",
+            "age"
+          ],
+          "unit": "a",
+          "range": [
+            70,
+            89
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "70 岁为本方法目标人群下限；89 岁是本工具保守范围上限，并非论文推导样本最大年龄。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "模型分层性别",
+          "aliases": [
+            "性别",
+            "sex"
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "male/男 或 female/女；按论文男女方程选择。"
+        },
+        {
+          "key": "smoker",
+          "label_zh": "当前吸烟",
+          "aliases": [
+            "current smoker",
+            "smoking",
+            "吸烟"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--smoker",
+          "note_zh": "明确填写 yes/是 或 no/否；未知不能填否。"
+        },
+        {
+          "key": "diabetes",
+          "label_zh": "已有糖尿病",
+          "aliases": [
+            "diabetes mellitus",
+            "DM",
+            "糖尿病"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--diabetes",
+          "note_zh": "明确填写 yes/是 或 no/否；未知不能填否。"
+        },
+        {
+          "key": "prior_cvd",
+          "label_zh": "既往冠心病、卒中或外周动脉病",
+          "aliases": [
+            "prevalent CVD",
+            "CVD history",
+            "既往CVD"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--prior-cvd",
+          "note_zh": "必须明确为 no/否；已有这些病史时本工具不计算。"
+        },
+        {
+          "key": "region",
+          "label_zh": "原论文地理风险地区",
+          "aliases": [
+            "risk region",
+            "地理风险区"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--region",
+          "note_zh": "low/moderate/high/very_high，按原论文补充表 2 选择；不默认地区，不按族裔选择，中国未在该表中。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "risk_10y_pct",
+          "label_zh": "地区校准后的十年心血管事件风险",
+          "unit": "%"
+        },
+        {
+          "key": "unrecalibrated_risk_10y_pct",
+          "label_zh": "校准前十年心血管事件风险（计算核对）",
+          "unit": "%"
+        },
+        {
+          "key": "linear_predictor",
+          "label_zh": "中心化线性预测和",
+          "unit": "1"
+        },
+        {
+          "key": "region",
+          "label_zh": "原论文地理风险地区"
+        },
+        {
+          "key": "validation_status",
+          "label_zh": "示例复现状态"
+        }
+      ],
+      "paper": {
+        "doi": "10.1093/eurheartj/ehab312",
+        "title": "SCORE2-OP risk prediction algorithms: estimating incident cardiovascular event risk in older persons in four geographical risk regions.",
+        "title_zh": "SCORE2-OP：四个地区老年人心血管事件风险预测",
         "journal": "European Heart Journal",
         "year": 2021
       }
