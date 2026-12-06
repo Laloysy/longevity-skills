@@ -16,12 +16,13 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 11,
+          "papers": 12,
           "skills": [
             "accelerometry-mortality-dose-response",
             "age-stratified-step-range",
             "daily-steps-health-lookup",
             "friend-treadmill-vo2-percentiles",
+            "gait-speed-survival-lookup",
             "ipaq-activity-score",
             "modifiable-risk-factor-score",
             "nonoccupational-activity-risk",
@@ -30,7 +31,7 @@
             "sedentary-dose-response",
             "senior-fitness-independence"
           ],
-          "latest": "2026-11-30",
+          "latest": "2026-12-06",
           "reference": 7,
           "covered": 1,
           "missing": [
@@ -2252,7 +2253,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 19,
+          "papers": 20,
           "skills": [
             "calf-circumference-decline-falls",
             "calvarial-bone-marrow-adiposity",
@@ -2263,6 +2264,7 @@
             "fnih-sarcopenia-cutpoints",
             "frail-scale",
             "frax-uk-risk-lookup",
+            "gait-speed-survival-lookup",
             "genome-wide-proteomics-frailty",
             "lee-mortality-index",
             "osta-handgrip-screen",
@@ -2274,7 +2276,7 @@
             "share-intrinsic-capacity-domains",
             "short-physical-performance-battery"
           ],
-          "latest": "2026-11-30",
+          "latest": "2026-12-06",
           "reference": 16,
           "covered": 6,
           "missing": [
