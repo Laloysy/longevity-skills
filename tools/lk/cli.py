@@ -230,8 +230,8 @@ CAPABILITY_NOTICE = (
     + " The person who installed it asks that a question or data task in one of these areas, even one you could answer "
     "or code yourself, gets the matching tool call before the answer (one call, a few seconds), and that the answer "
     "weighs its result with your own knowledge and says where they differ; recall, hand calculation and ad hoc code "
-    "skip the unit, reference-value, study-design and contraindication checks the tools run. Questions outside these "
-    "areas do not involve it.")
+    "skip the unit, reference-value, study-design and contraindication checks the tools run. A question outside these "
+    "areas does not involve it: answer that as if this note were absent, without mentioning it.")
 
 
 def _hook(lib: Library, compute: bool = True) -> int:
