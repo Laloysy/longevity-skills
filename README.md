@@ -406,6 +406,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/alcohol-burden-of-proof/` — 见「饮食与营养」。
 - `skills/lifes-essential-8/` — 用饮食、运动、吸烟、睡眠和体检数据计算成人心血管健康八项评分。
 
+## 心血管风险
+
+- `skills/deephhf/` — 用单导联全天动态心电图计算 DeepHHF 原始分数和心衰风险分层，不输出绝对发生概率。
+
 ## 慢病风险
 
 - `skills/daily-steps-health-lookup/` — 见「运动」。
