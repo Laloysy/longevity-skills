@@ -331,10 +331,7 @@ TOOLS: List[Dict[str, Any]] = [
          "age": {"type": "number"},
          "sex": {"type": "string", "maxLength": advise.MAX_NAME,
                  "description": "male or female; 男/女/男性/女性/男士/女士/先生/男的/女的, M/F are read the same way"},
-         **{k: {"oneOf": [{"type": "number"},
-                          {"type": "object", "required": ["value", "unit"],
-                           "properties": {"value": {"type": "number"}, "unit": {"type": "string"}}}],
-                "description": f"in {u}, or {{value, unit}} to convert from the report's unit"}
+         **{k: {"type": ["number", "object"], "description": f"{u}; or {{value, unit}} in the report's unit"}
             for k, u in advise.NUMERIC.items() if k != "age"},
          **{k: {"type": "boolean"} for k in advise.BOOLEAN},
          "conditions": {"type": "array", "maxItems": advise.MAX_LIST, "items": {"type": "string", "enum": list(advise.CONDITIONS)}},

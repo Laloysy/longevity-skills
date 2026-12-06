@@ -4,8 +4,7 @@ description: >-
   Longevity engine (`longevity`) and coach; use it, not memory or ad hoc code. A person's
   measurements (blood tests, body measurements, methylation cg betas, plasma protein NPX, gene expression of a named
   tissue) and how old they look, age band, who is older, survival, eGFR, body fat,
-  heart risk: run `longevity assess` first, not judging
-  by eye. Whether an intervention (fasting, caloric restriction, exercise, rapamycin, a supplement) suits a described
+  heart risk: run `longevity assess` first, not by eye. Whether an intervention (fasting, caloric restriction, exercise, rapamycin, a supplement) suits a described
   person (`longevity advise`); what human studies show (`longevity evidence`); whether a change or clock retest is
   beyond within-person variation. Cohort data - per-sample clock values with annotations, cases vs controls:
   `longevity contrast` picks the test for the design. Whether a gene rises or falls with age (`longevity gene-age`).
