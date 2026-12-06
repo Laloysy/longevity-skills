@@ -518,6 +518,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/ckd-epi-2021-egfr/` — 血肌酐、年龄和性别算肾小球滤过率估计值（eGFR），有胱抑素 C 时用肌酐加胱抑素 C 方程，按 KDIGO 分 G1–G5；有尿白蛋白/肌酐比时再分 A1–A3。
 
+## 脑健康
+
+- `skills/oldest-old-plasma-nfl-reference/` — 用血浆神经丝轻链检测值定位超高龄队列分档，并查相同或相邻浓度的已发表生存参考。
+
 ## 腰臀比
 
 - `skills/interheart-waist-hip-tertiles/` — 用腰围、臀围和性别计算腰臀比及研究三分位组，并查看该组心梗关联。
@@ -530,6 +534,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 ## 营养与代谢
 
 - `skills/fruit-vegetable-risk-lookup/` — 用日均果蔬摄入量查出论文中的人群相对风险及相邻表格行。
+
+## 血浆蛋白
+
+- `skills/oldest-old-plasma-nfl-reference/` — 见「脑健康」。
 
 ## 血液测序
 
@@ -554,6 +562,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/cnsvs-cognitive-age/` — 将 CNS Vital Signs 认知测验标准分换算为表现等价年龄和年龄差。
 - `skills/mini-mental-state/` — 用施测者记录的 MMSE 各项得分计算两部分小计与总分，不作痴呆诊断。
 - `skills/montreal-cognitive-assessment/` — 把专业施测后的MoCA分项得分相加，按受教育年数校正，核对原文认知筛查切点。
+
+## 超高龄
+
+- `skills/oldest-old-plasma-nfl-reference/` — 见「脑健康」。
 
 ## 跌倒与肌肉
 
