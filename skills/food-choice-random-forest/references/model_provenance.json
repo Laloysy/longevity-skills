@@ -1,0 +1,9 @@
+{
+  "upstream_url": "https://github.com/CChen0901/Dietary-Pattern-Classification",
+  "commit": "cd93d959bd3be225b612e6bed1bbb02402288934",
+  "source_path": "model/Prediction_Model",
+  "source_sha256": "1764f4910e3b6b7508931761a7406baff72d3eb2758d8fefd7da822578c60200",
+  "forest_sha256": "d40983a79a5c778da26ff964b1cfda15da5e9879d367893b911daaa1ab4324cb",
+  "conversion": "Lossless extraction of tree nodes, categorical split masks, factor levels, classes and cutoffs; no retraining or inferred constants.",
+  "license_note": "No LICENSE file or model-specific redistribution grant in the upstream repository at the pinned commit; no claim of an MIT or other permissive upstream license."
+}
