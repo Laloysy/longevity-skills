@@ -1584,7 +1584,7 @@
         "method": {
           "rows": 0,
           "effects": 0,
-          "papers": 25,
+          "papers": 26,
           "skills": [
             "alcohol-burden-of-proof",
             "alcohol-stroke-loglinear-risk",
@@ -1593,6 +1593,7 @@
             "china-par-ascvd-risk",
             "ctt-ldl-relative-risk",
             "daily-steps-health-lookup",
+            "deephhf",
             "ecgfounder-age-gap",
             "food-choice-random-forest",
             "framingham-general-cvd-risk",
