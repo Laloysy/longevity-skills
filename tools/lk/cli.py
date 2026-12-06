@@ -413,8 +413,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             out = reference.estimate_from_payload(lib, payload)
         elif cmd == "gene-age":
             p = Parser(prog="longevity gene-age",
-                       description="Does a gene's expression rise or fall with age in a human tissue: GTEx v10 age association "
-                                   "and non-GTEx human studies (plasma proteins: UK Biobank-PPP and CKB), with a leave-one-study-out check.")
+                       description="Does a gene's expression rise or fall with age in a human tissue or cell type: GTEx v10 age association, "
+                                   "non-GTEx human studies, blood cell types from OneK1K single-cell data, cultured fibroblasts "
+                                   "(plasma proteins: UK Biobank-PPP and CKB), with a leave-one-study-out check; stand-ins are labelled.")
             p.add_argument("genes", nargs="+", help="gene symbols (HGNC; aliases accepted)")
             p.add_argument("--tissue", help="tissue or cell type in words (e.g. 'skeletal muscle', 'CD8 T cells', 'frontal cortex') or a GTEx key")
             p.add_argument("--measure", choices=["mrna", "protein"], help="default mRNA; protein for serum/plasma protein levels")

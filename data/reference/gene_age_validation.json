@@ -20,7 +20,7 @@
      1.0
     ],
     "agreement": 0.581,
-    "n": 4394
+    "n": 4379
    },
    {
     "abs_z": [
@@ -28,7 +28,7 @@
      2.0
     ],
     "agreement": 0.748,
-    "n": 4014
+    "n": 4009
    },
    {
     "abs_z": [
@@ -36,7 +36,7 @@
      4.0
     ],
     "agreement": 0.878,
-    "n": 7661
+    "n": 7655
    },
    {
     "abs_z": [
@@ -44,7 +44,7 @@
      8.0
     ],
     "agreement": 0.914,
-    "n": 8579
+    "n": 8575
    },
    {
     "abs_z": [
@@ -52,7 +52,133 @@
      null
     ],
     "agreement": 0.885,
-    "n": 2862
+    "n": 2857
+   }
+  ],
+  "across_tissues_fallback_for_cell_type": [
+   {
+    "abs_z": [
+     0.0,
+     1.0
+    ],
+    "agreement": 0.516,
+    "n": 3450
+   },
+   {
+    "abs_z": [
+     1.0,
+     2.0
+    ],
+    "agreement": 0.564,
+    "n": 3194
+   },
+   {
+    "abs_z": [
+     2.0,
+     4.0
+    ],
+    "agreement": 0.588,
+    "n": 5169
+   },
+   {
+    "abs_z": [
+     4.0,
+     8.0
+    ],
+    "agreement": 0.723,
+    "n": 4758
+   },
+   {
+    "abs_z": [
+     8.0,
+     null
+    ],
+    "agreement": 0.838,
+    "n": 1866
+   }
+  ],
+  "bulk_tissue_for_cell_type": [
+   {
+    "abs_z": [
+     0.0,
+     1.0
+    ],
+    "agreement": 0.543,
+    "n": 2431
+   },
+   {
+    "abs_z": [
+     1.0,
+     2.0
+    ],
+    "agreement": 0.581,
+    "n": 2410
+   },
+   {
+    "abs_z": [
+     2.0,
+     4.0
+    ],
+    "agreement": 0.669,
+    "n": 4026
+   },
+   {
+    "abs_z": [
+     4.0,
+     8.0
+    ],
+    "agreement": 0.782,
+    "n": 4298
+   },
+   {
+    "abs_z": [
+     8.0,
+     null
+    ],
+    "agreement": 0.899,
+    "n": 2307
+   }
+  ],
+  "cell_type_own_data": [
+   {
+    "abs_z": [
+     0.0,
+     1.0
+    ],
+    "agreement": 0.418,
+    "n": 2587
+   },
+   {
+    "abs_z": [
+     1.0,
+     2.0
+    ],
+    "agreement": 0.363,
+    "n": 2364
+   },
+   {
+    "abs_z": [
+     2.0,
+     4.0
+    ],
+    "agreement": 0.367,
+    "n": 1227
+   },
+   {
+    "abs_z": [
+     4.0,
+     8.0
+    ],
+    "agreement": 0.631,
+    "n": 103
+   },
+   {
+    "abs_z": [
+     8.0,
+     null
+    ],
+    "agreement": 0.5,
+    "n": 2
    }
   ],
   "plasma_protein": [
@@ -139,48 +265,6 @@
     "n": 1760
    }
   ],
-  "tissue_gtex_and_studies_blood_cell_type": [
-   {
-    "abs_z": [
-     0.0,
-     1.0
-    ],
-    "agreement": 0.525,
-    "n": 560
-   },
-   {
-    "abs_z": [
-     1.0,
-     2.0
-    ],
-    "agreement": 0.583,
-    "n": 528
-   },
-   {
-    "abs_z": [
-     2.0,
-     4.0
-    ],
-    "agreement": 0.672,
-    "n": 877
-   },
-   {
-    "abs_z": [
-     4.0,
-     8.0
-    ],
-    "agreement": 0.788,
-    "n": 838
-   },
-   {
-    "abs_z": [
-     8.0,
-     null
-    ],
-    "agreement": 0.861,
-    "n": 345
-   }
-  ],
   "tissue_gtex_only": [
    {
     "abs_z": [
@@ -223,32 +307,6 @@
     "n": 4
    }
   ],
-  "tissue_gtex_only_blood_cell_type": [
-   {
-    "abs_z": [
-     0.0,
-     1.0
-    ],
-    "agreement": 0.0,
-    "n": 1
-   },
-   {
-    "abs_z": [
-     1.0,
-     2.0
-    ],
-    "agreement": 1.0,
-    "n": 2
-   },
-   {
-    "abs_z": [
-     2.0,
-     4.0
-    ],
-    "agreement": 1.0,
-    "n": 2
-   }
-  ],
   "tissue_studies_only": [
    {
     "abs_z": [
@@ -289,48 +347,6 @@
     ],
     "agreement": 0.998,
     "n": 831
-   }
-  ],
-  "tissue_studies_only_blood_cell_type": [
-   {
-    "abs_z": [
-     0.0,
-     1.0
-    ],
-    "agreement": 0.561,
-    "n": 41
-   },
-   {
-    "abs_z": [
-     1.0,
-     2.0
-    ],
-    "agreement": 0.462,
-    "n": 39
-   },
-   {
-    "abs_z": [
-     2.0,
-     4.0
-    ],
-    "agreement": 0.708,
-    "n": 72
-   },
-   {
-    "abs_z": [
-     4.0,
-     8.0
-    ],
-    "agreement": 0.822,
-    "n": 73
-   },
-   {
-    "abs_z": [
-     8.0,
-     null
-    ],
-    "agreement": 0.833,
-    "n": 48
    }
   ]
  },
@@ -491,5 +507,86 @@
     "n": 76
    }
   }
- }
+ },
+ "per_cell_type": {
+  "fleischer2018:fibroblast": {
+   "words": "skin fibroblasts",
+   "targets": 6448,
+   "fallback": {
+    "agreement": 0.535,
+    "n": 6281
+   }
+  },
+  "onek1k:b_cell": {
+   "words": "B cells",
+   "targets": 1645,
+   "now": {
+    "agreement": 0.584,
+    "n": 1642
+   },
+   "fallback": {
+    "agreement": 0.596,
+    "n": 1645
+   }
+  },
+  "onek1k:cd4_t_cell": {
+   "words": "CD4+ T cells",
+   "targets": 3752,
+   "now": {
+    "agreement": 0.699,
+    "n": 3740
+   },
+   "fallback": {
+    "agreement": 0.685,
+    "n": 3739
+   }
+  },
+  "onek1k:cd8_t_cell": {
+   "words": "CD8+ T cells",
+   "targets": 4913,
+   "now": {
+    "agreement": 0.782,
+    "n": 4903
+   },
+   "fallback": {
+    "agreement": 0.737,
+    "n": 4901
+   }
+  },
+  "onek1k:monocyte": {
+   "words": "monocytes",
+   "targets": 538,
+   "now": {
+    "agreement": 0.701,
+    "n": 538
+   },
+   "fallback": {
+    "agreement": 0.665,
+    "n": 538
+   }
+  },
+  "onek1k:nk_cell": {
+   "words": "NK cells",
+   "targets": 1299,
+   "now": {
+    "agreement": 0.582,
+    "n": 1297
+   },
+   "fallback": {
+    "agreement": 0.565,
+    "n": 1298
+   }
+  },
+  "fibroblast_cross_dataset": {
+   "fleischer_targets_gtex_sign": {
+    "agreement": 0.383,
+    "n": 5994
+   },
+   "gtex_targets_fleischer_sign": {
+    "agreement": 0.547,
+    "n": 289
+   }
+  }
+ },
+ "weak_hint_rule": "stand-in answers (across_tissues_fallback_for_cell_type, bulk_tissue_for_cell_type) whose checked agreement at their |z| is below 0.7 or unmeasured are labelled weak hints"
 }

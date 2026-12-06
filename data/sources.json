@@ -268,6 +268,34 @@
    "sha256": "1bccd51b6ba49004669fda0e67c27e13100a62b50d74f5a9d4208b8a1e8af396"
   },
   {
+   "id": "celltype-age-assoc",
+   "path": "data/reference/celltype_age_assoc.csv.gz",
+   "kind": "reference",
+   "tier": "library_reference",
+   "what_zh": "细胞类型自身的逐基因年龄关联：外周血各细胞群（OneK1K 单细胞 981 人逐人伪批量，log2 CPM 对年龄回归、校正性别）与培养皮肤成纤维细胞（Fleischer 2018，141 人），供 gene-age 对细胞类型问题直接作答，不再用全血代替",
+   "source": "OneK1K, Yazar et al. 2022 Science (doi 10.1126/science.abf3041), CELLxGENE Census 2025-11-08 dataset 3faad104-2ab8-4434-816d-474d8d2641db; Fleischer et al. 2018 Genome Biol (doi 10.1186/s13059-018-1599-6), GEO GSE113957 FPKM (progeria lines dropped)",
+   "licence": "CC BY 4.0 (CELLxGENE dataset); GEO public data (Genome Biology article CC BY 4.0); values derived and rounded",
+   "derived_by": "tools/reference/build_celltype_age_assoc.py",
+   "used_by": [
+    "gene-age"
+   ],
+   "sha256": "6c937ccb2c712d7f82615906bbf4228022cd3083ecfa570fd966174cc67c58d4"
+  },
+  {
+   "id": "celltype-age-assoc-card",
+   "path": "data/reference/celltype_age_assoc.json",
+   "kind": "validation",
+   "tier": "library_reference",
+   "what_zh": "上表每个细胞群的供体数、基因数、年龄范围与方法说明",
+   "source": "tools/reference/build_celltype_age_assoc.py",
+   "licence": "derived",
+   "derived_by": "tools/reference/build_celltype_age_assoc.py",
+   "used_by": [
+    "gene-age"
+   ],
+   "sha256": "01324911268c6da4cc6677b859e2aa0ffa7cd05e27209b3171a3ba608daea45c"
+  },
+  {
    "id": "gene-age-validation",
    "path": "data/reference/gene_age_validation.json",
    "kind": "validation",
@@ -279,7 +307,7 @@
    "used_by": [
     "gene-age"
    ],
-   "sha256": "adee6b9d6a3634345431bfdc3fa5835a14f8fa0384017ba2c7245a78b314bcdf"
+   "sha256": "36f842f23c668b5a1324c0ffa660b66a3df055ed53c35544727b2f4995b88ba5"
   },
   {
    "id": "gtex-tx-band-mix-check",

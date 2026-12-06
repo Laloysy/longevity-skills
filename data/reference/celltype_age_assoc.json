@@ -1,0 +1,223 @@
+{
+ "schema": "longevity-celltype-age-assoc/1",
+ "source": "OneK1K (Yazar 2022 Science, doi 10.1126/science.abf3041), CELLxGENE Census 2025-11-08 dataset 3faad104-2ab8-4434-816d-474d8d2641db",
+ "licence": "CC BY 4.0",
+ "method": "raw UMI counts are summed per donor and cell group (pseudobulk; groups below, defined by lineage, not by results). A donor-group with fewer than MIN_CELLS cells is dropped. Per group: log2(counts per million + 1) regressed on age (years) with sex as covariate; genes kept when their mean CPM in the group is at least 1 and they are counted in at least half the donors. The age t-statistic is written as z (rounded to 0.1, capped at +-40); n = donors. Groups include the within-lineage shift of subsets with age (for example naive to memory inside CD8+ T cells), as a sorted-cell experiment would.  Cultured dermal fibroblasts (same fit; FPKM in place of CPM, one row per gene symbol from its best-expressed RefSeq transcript): Fleischer et al. 2018 Genome Biology (doi 10.1186/s13059-018-1599-6), primary fibroblast lines of 133 healthy donors aged 1-96 (GEO GSE113957, GSE113957_fpkm.txt.gz in <omics>/fleischer2018/); the progeria (HGPS) lines are dropped. GTEx has its own cultured-fibroblast tissue; the two are independent and are checked against each other.",
+ "min_cells": 10,
+ "covariates": [
+  "sex"
+ ],
+ "groups": {
+  "cd8_t_cell": {
+   "labels": [
+    "naive thymus-derived CD8-positive, alpha-beta T cell",
+    "effector memory CD8-positive, alpha-beta T cell",
+    "central memory CD8-positive, alpha-beta T cell"
+   ],
+   "donors": 981,
+   "genes": 11044,
+   "age_range": [
+    19.0,
+    97.0
+   ],
+   "median_cells_per_donor": 218.0
+  },
+  "cd8_naive_t_cell": {
+   "labels": [
+    "naive thymus-derived CD8-positive, alpha-beta T cell"
+   ],
+   "donors": 834,
+   "genes": 7948,
+   "age_range": [
+    19.0,
+    93.0
+   ],
+   "median_cells_per_donor": 42.5
+  },
+  "cd8_memory_t_cell": {
+   "labels": [
+    "effector memory CD8-positive, alpha-beta T cell",
+    "central memory CD8-positive, alpha-beta T cell"
+   ],
+   "donors": 979,
+   "genes": 10442,
+   "age_range": [
+    19.0,
+    97.0
+   ],
+   "median_cells_per_donor": 150.0
+  },
+  "cd4_t_cell": {
+   "labels": [
+    "naive thymus-derived CD4-positive, alpha-beta T cell",
+    "central memory CD4-positive, alpha-beta T cell",
+    "effector memory CD4-positive, alpha-beta T cell",
+    "regulatory T cell",
+    "CD4-positive, alpha-beta cytotoxic T cell"
+   ],
+   "donors": 981,
+   "genes": 11066,
+   "age_range": [
+    19.0,
+    97.0
+   ],
+   "median_cells_per_donor": 621.0
+  },
+  "cd4_naive_t_cell": {
+   "labels": [
+    "naive thymus-derived CD4-positive, alpha-beta T cell"
+   ],
+   "donors": 979,
+   "genes": 10779,
+   "age_range": [
+    19.0,
+    97.0
+   ],
+   "median_cells_per_donor": 244.0
+  },
+  "cd4_memory_t_cell": {
+   "labels": [
+    "central memory CD4-positive, alpha-beta T cell",
+    "effector memory CD4-positive, alpha-beta T cell"
+   ],
+   "donors": 981,
+   "genes": 11121,
+   "age_range": [
+    19.0,
+    97.0
+   ],
+   "median_cells_per_donor": 308.0
+  },
+  "regulatory_t_cell": {
+   "labels": [
+    "regulatory T cell"
+   ],
+   "donors": 882,
+   "genes": 5619,
+   "age_range": [
+    19.0,
+    97.0
+   ],
+   "median_cells_per_donor": 25.0
+  },
+  "t_cell": {
+   "labels": [
+    "naive thymus-derived CD8-positive, alpha-beta T cell",
+    "effector memory CD8-positive, alpha-beta T cell",
+    "central memory CD8-positive, alpha-beta T cell",
+    "naive thymus-derived CD4-positive, alpha-beta T cell",
+    "central memory CD4-positive, alpha-beta T cell",
+    "effector memory CD4-positive, alpha-beta T cell",
+    "regulatory T cell",
+    "CD4-positive, alpha-beta cytotoxic T cell",
+    "gamma-delta T cell",
+    "mucosal invariant T cell"
+   ],
+   "donors": 981,
+   "genes": 11213,
+   "age_range": [
+    19.0,
+    97.0
+   ],
+   "median_cells_per_donor": 885.0
+  },
+  "b_cell": {
+   "labels": [
+    "naive B cell",
+    "memory B cell",
+    "transitional stage B cell",
+    "plasmablast"
+   ],
+   "donors": 979,
+   "genes": 10217,
+   "age_range": [
+    19.0,
+    97.0
+   ],
+   "median_cells_per_donor": 114.0
+  },
+  "nk_cell": {
+   "labels": [
+    "natural killer cell",
+    "CD16-negative, CD56-bright natural killer cell, human"
+   ],
+   "donors": 980,
+   "genes": 10617,
+   "age_range": [
+    19.0,
+    97.0
+   ],
+   "median_cells_per_donor": 154.0
+  },
+  "monocyte": {
+   "labels": [
+    "CD14-positive monocyte",
+    "CD14-low, CD16-positive monocyte"
+   ],
+   "donors": 792,
+   "genes": 9044,
+   "age_range": [
+    19.0,
+    97.0
+   ],
+   "median_cells_per_donor": 43.0
+  },
+  "cd14_monocyte": {
+   "labels": [
+    "CD14-positive monocyte"
+   ],
+   "donors": 660,
+   "genes": 8312,
+   "age_range": [
+    19.0,
+    97.0
+   ],
+   "median_cells_per_donor": 36.0
+  },
+  "cd16_monocyte": {
+   "labels": [
+    "CD14-low, CD16-positive monocyte"
+   ],
+   "donors": 510,
+   "genes": 7504,
+   "age_range": [
+    19.0,
+    94.0
+   ],
+   "median_cells_per_donor": 22.0
+  },
+  "dendritic_cell": {
+   "labels": [
+    "conventional dendritic cell",
+    "plasmacytoid dendritic cell"
+   ],
+   "donors": 219,
+   "genes": 7509,
+   "age_range": [
+    19.0,
+    90.0
+   ],
+   "median_cells_per_donor": 13.0
+  },
+  "pbmc": {
+   "labels": "all cells",
+   "donors": 981,
+   "genes": 11801,
+   "age_range": [
+    19.0,
+    97.0
+   ],
+   "median_cells_per_donor": 1246.0
+  },
+  "fibroblast": {
+   "source": "Fleischer 2018 Genome Biol (doi 10.1186/s13059-018-1599-6), GEO GSE113957",
+   "donors": 141,
+   "genes": 11783,
+   "age_range": [
+    1.0,
+    96.0
+   ],
+   "excluded": "HGPS lines"
+  }
+ }
+}

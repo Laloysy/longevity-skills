@@ -22,12 +22,55 @@ def lib(monkeypatch):
 
 def test_tissue_words_map_to_gtex_and_study_tables(lib):
     keys = gene_age._gtex_header(lib)
-    assert gene_age.map_tissue("CD8+ T cells", keys)[:2] == (["whole_blood"], ["t_cell", "blood"])
+    assert gene_age.map_tissue("CD8+ T cells", keys)[:2] == (["whole_blood"], ["t_cell", "blood"])   # stand-in when no cell table
     assert gene_age.map_tissue("skeletal muscle", keys)[:2] == (["muscle_skeletal"], ["muscle"])
     assert gene_age.map_tissue("superior frontal gyrus", keys)[0] == ["brain_frontal_cortex_ba9"]
     assert gene_age.map_tissue("entorhinal cortex", keys)[0] == ["brain_cortex"]
     assert gene_age.map_tissue("Brain_Hippocampus", keys)[0] == ["brain_hippocampus"]   # a GTEx key as given
     assert gene_age.map_tissue("tears", keys)[:2] == ([], [])
+
+
+def test_cell_words_map_to_their_own_tables():
+    assert gene_age.map_cell("CD8+ T cells") == ("cd8_t_cell", ["t_cell"])
+    assert gene_age.map_cell("naive CD8 T cells")[0] == "cd8_naive_t_cell"
+    assert gene_age.map_cell("CD4+ memory T cells")[0] == "cd4_memory_t_cell"
+    assert gene_age.map_cell("classical monocytes")[0] == "cd14_monocyte"
+    assert gene_age.map_cell("peripheral blood mononuclear cells")[0] == "pbmc"
+    assert gene_age.map_cell("skin fibroblasts")[0] == "fibroblast"
+    assert gene_age.map_cell("EBV lymphoblastoid cells") == (None, [])
+    assert gene_age.map_cell("Schwann cells") == (None, [])
+    assert gene_age.is_cell_type("Schwann cells") and not gene_age.is_cell_type("frontal cortex")
+
+
+def test_blood_cell_type_is_a_labelled_stand_in_with_a_cell_type_check(lib):
+    out = gene_age.lookup(lib, ["CD248", "LEF1"], "CD8+ T cells")
+    assert out["tissue_used"]["gtex"] == ["whole_blood"] and out["tissue_note_zh"]
+    for g in out["genes"]:
+        assert g["basis"] == "bulk_tissue_for_cell_type" and g["stand_in"]
+        assert "blood cell type" in g["check"]["what"]
+    # the single-cell table answers only when named for validation
+    g = gene_age.lookup(lib, ["CD248"], "CD8+ T cells", cell_tables={"cd8_t_cell"})["genes"][0]
+    assert g["basis"].startswith("cell_type_own_data") and any(e["source"].startswith("OneK1K") for e in g["evidence"])
+
+
+def test_fibroblasts_read_fibroblast_data(lib):
+    g = gene_age.lookup(lib, ["MKI67"], "skin fibroblasts")["genes"][0]
+    assert g["basis"].startswith("cell_type_own_data")
+    assert {e["source"].split()[0] for e in g["evidence"]} >= {"Fleischer", "GTEx"}
+
+
+def test_stand_in_answers_carry_their_cell_type_check_and_weak_label(lib):
+    out = gene_age.lookup(lib, ["CDKN2A", "COL1A1", "B2M"], "Schwann cells")
+    for g in out["genes"]:
+        assert g["basis"] == "across_tissues_fallback_for_cell_type" and g["stand_in"]
+        chk = g.get("check")
+        weak = chk is None or chk["agreed_with_left_out_study"] < gene_age.WEAK_BELOW
+        assert (g["strength"] == "weak_hint") == weak
+        if weak:
+            assert "弱提示" in g["message_zh"] and "不应压过" in g["message_zh"]
+        assert g["direction"] in ("up", "down")          # a direction is always given
+    g = gene_age.lookup(lib, ["MKI67"], "skin fibroblasts")["genes"][0]   # two fibroblast datasets that often disagree
+    assert g["strength"] == "weak_hint" and not g["stand_in"] and "两套独立数据" in g["message_zh"]
 
 
 def test_lookup_reports_direction_evidence_and_check(lib):
