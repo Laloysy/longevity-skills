@@ -2,9 +2,9 @@
   "schema": "longevity-catalog/1",
   "version": "2026.49.0",
   "counts": {
-    "skills": 265,
+    "skills": 266,
     "tiers": {
-      "A": 101,
+      "A": 102,
       "B": 83,
       "C": 73,
       "tool": 8
@@ -9556,6 +9556,137 @@
         "title": "Divergent white matter metabolic signature patterns indicate impending cognitive decline in aging and dementia",
         "title_zh": "白质葡萄糖代谢的差值",
         "journal": "Nature Communications",
+        "year": 2026
+      }
+    },
+    {
+      "name": "ecgfounder-age-gap",
+      "kind": "paper",
+      "tier": "A",
+      "species": [
+        "human"
+      ],
+      "evidence": "cohort",
+      "domains": [
+        "临床年龄与可穿戴"
+      ],
+      "blurb_zh": "用十二导联数字心电图估计 ECG 年龄、与检查时年龄之差及原文分档。",
+      "description": "Tier A draft: the paper's printed example is not reproduced yet, so treat the readout as provisional. Estimates ECG age from a person's digital 12-lead ECG using the published ECGFounder age model, subtracts age at recording, and applies the paper's original UK Biobank age-gap categories. Use for ECG age, cardiac electrical aging, or 十二导联心电图年龄差 when a complete digital waveform is available. This preprint method requires waveform samples and acquisition metadata; a photograph, PDF, heart-rate reading, or smartwatch single lead is insufficient.",
+      "intents": [
+        "biological_age"
+      ],
+      "has_script": true,
+      "validation_status": "draft",
+      "validation_label_zh": "仍在验证",
+      "entry": {
+        "script": "scripts/personal_report.py",
+        "runtime": "scientific",
+        "measurements_flag": "--measurements",
+        "measurements_header": [
+          "marker",
+          "value",
+          "unit"
+        ],
+        "age_flag": "--age",
+        "sex_flag": "--sex",
+        "out_flag": "--out",
+        "result_json": true
+      },
+      "inputs_status": "draft",
+      "inputs": [
+        {
+          "key": "ecg",
+          "label_zh": "十二导联原始数字心电图 NPZ 文件",
+          "aliases": [
+            "十二导联心电图",
+            "12-lead ECG",
+            "ECG waveform"
+          ],
+          "required": true,
+          "from": "argument",
+          "flag": "--ecg",
+          "note_zh": "NPZ 含 signal（12×5000 有限实数）、leads（I,II,III,aVR,aVL,aVF,V1,V2,V3,V4,V5,V6）、unit（V/mV/uV 标量字符串）、preprocessing（raw）。单位作用于全部导联；逐导联标准化消除正比例电压尺度，不用幅值诊断阈值。"
+        },
+        {
+          "key": "sampling_interval_s",
+          "label_zh": "采样间隔",
+          "aliases": [
+            "sampling interval",
+            "sample interval",
+            "采样周期",
+            "采样时间间隔"
+          ],
+          "unit": "s",
+          "accept": {
+            "ms": 0.001
+          },
+          "range": [
+            0.0001,
+            0.1
+          ],
+          "unit_required": true,
+          "required": true,
+          "from": "measurements",
+          "note_zh": "范围用于采样元数据合理性检查；随后严格要求原生 500 Hz（每点 2 ms）的完整 10 秒波形，不自动重采样。"
+        },
+        {
+          "key": "age",
+          "label_zh": "心电图检查时实足年龄",
+          "aliases": [
+            "实足年龄",
+            "chronological age",
+            "calendar age",
+            "检查时年龄"
+          ],
+          "unit": "a",
+          "range": [
+            18,
+            110
+          ],
+          "required": true,
+          "from": "profile",
+          "flag": "--age",
+          "note_zh": "命令行按年输入；范围仅为输入合理性检查，不代表已验证年龄范围。"
+        },
+        {
+          "key": "sex",
+          "label_zh": "性别背景",
+          "required": false,
+          "from": "profile",
+          "flag": "--sex",
+          "note_zh": "只兼容调用方背景参数，不进入模型或改变分档。"
+        },
+        {
+          "key": "cache_dir",
+          "label_zh": "公开模型缓存目录",
+          "required": false,
+          "from": "argument",
+          "flag": "--cache-dir",
+          "note_zh": "默认在用户缓存目录中；模型由脚本自行下载并校验 SHA-256，不要求用户寻找权重。"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "ecgfounder_age_years",
+          "label_zh": "ECGFounder 微调模型预测的 ECG 年龄",
+          "unit": "a"
+        },
+        {
+          "key": "ecgfounder_age_gap_years",
+          "label_zh": "原始 ECG 年龄差（预测年龄减检查时年龄）",
+          "unit": "a"
+        },
+        {
+          "key": "ecgfounder_gap_category",
+          "label_zh": "英国队列原始年龄差分档",
+          "note_zh": "underestimation: <−6；correct_prediction: −6 至 6（含）；overestimation: >6。不是诊断或个人风险等级。"
+        }
+      ],
+      "paper": {
+        "doi": "10.64898/2026.03.24.26349186",
+        "title": "AI-Derived ECG Age Gap as a Digital Biomarker for Cardiovascular Risk: External Validation in Hospital and Community-Based Prospective Cohorts",
+        "title_zh": "人工智能心电图年龄差与心血管风险：医院及社区队列外部验证",
+        "journal": "medRxiv",
         "year": 2026
       }
     },
