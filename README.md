@@ -105,12 +105,15 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/biological-aging-generational-shifts/` — 你交来的 PhenoAge 减去年龄的未标准化差和出生年；不是论文的标准化年龄差。（名单类）
 - `skills/blood-protein-assessment/` — 研究用：把已在一批样本内秩逆正态变换、缩放好的血液蛋白量乘论文系数加总；单个人的化验值没法直接套，糖化血红蛋白只作对照。（名单类）
 - `skills/deficit-accumulation-frailty-index/` — 用已评估的健康缺陷计数算虚弱指数，附原论文的探索性生存模型。
+- `skills/ecgfounder-age-gap/` — 用十二导联数字心电图估计 ECG 年龄、与检查时年龄之差及原文分档。
 - `skills/face-aging-rate-cancer/` — 你交来的两次面容年龄之差除以相隔年数；不从照片算面容年龄。（名单类）
 - `skills/fasting-mimicking-diet/` — 两次已经算好的生物年龄相减（不从化验重算生物年龄）。（名单类）
+- `skills/finland-efi/` — 从已核对的病历缺陷条目计算芬兰电子衰弱指数和研究分档。
 - `skills/framingham-general-cvd-risk/` — 用年龄、血压、血脂或体质指数估算十年总体心血管风险和等价心脏年龄。
 - `skills/life-cycle-biological-clock/` — 常规化验对照论文点名的时钟指标（不算生物年龄）。（名单类）
 - `skills/phenoage-eight-component/` — 八项常规血检与实足年龄计算不含 CRP 的重拟合表型年龄。
 - `skills/principal-component-clinical-aging/` — 用常规化验、血压和健康问卷算 LinAge 临床衰老年龄。
+- `skills/score2-op-risk/` — 用年龄、血压、血脂、吸烟及糖尿病信息估算老年人的十年心血管事件风险和指定目标情景。
 - `skills/share-intrinsic-capacity-domains/` — 见「认知与神经」。
 - `skills/sleep-chart-biological-ageing/` — 睡眠小时数落在论文的短、正常还是长睡眠组（不算生物年龄差）。（名单类）
 - `skills/wearable-aging-clock/` — 把你已拿到的腕部脉搏波年龄减去实足年龄；不从脉搏波算年龄。（名单类）
@@ -122,6 +125,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/edisea-dietary-index/` — 用茶、全谷物、水果、薯条、酒、加工肉、甜饮料等十类食物每天的份数，算与表观衰老较慢相关的饮食指数 EDISEA。
 - `skills/epigenetic-clock-reliability/` — 同一个时钟两次年龄的差，只做相减，不计算论文的主成分时钟。（名单类）
 - `skills/epigenetic-frailty-risk-score/` — 甲基化数值，可带衰弱指数。
+- `skills/framinghampace/` — 用全血甲基化 β 值计算 FraminghamPACE 衰老速度（预印本研究读数）。
 - `skills/methylation-variability-aging-score/` — 血液甲基化芯片（450K 或 EPIC）的 β 值，按论文补充表和作者代码算把甲基化水平和变异性合在一起的衰老评分。
 - `skills/nanopore-parent-origin-methylation/` — 已标准化的甲基化套论文系数，或两数相减（个人原始甲基化比例做不出标准化）。（名单类）
 - `skills/omniage-mitotic-clonal-hematopoiesis/` — 探针甲基化对应的干细胞分裂次数。
@@ -273,6 +277,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/medas-mediterranean-diet-adherence/` — 用14项饮食问卷计算地中海饮食依从性总分及逐项得分。
 
+## 主动脉影像
+
+- `skills/aortic-aging-centiles/` — 用已有 AGT v1 胸主动脉平均直径、中心线长度或弓高弓宽，计算同年龄、同性别的参考百分位。
+
 ## 久坐
 
 - `skills/accelerometry-mortality-dose-response/` — 见「身体活动」。
@@ -369,6 +377,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 ## 心血管
 
+- `skills/aortic-aging-centiles/` — 见「主动脉影像」。
 - `skills/china-par-ascvd-risk/` — 收缩压、血脂、腰围、年龄和几个是否项到齐时，按 China-PAR 算中国成人的 10 年心血管病风险，男女都算。
 - `skills/interheart-waist-hip-tertiles/` — 见「腰臀比」。
 - `skills/pooled-cohort-ascvd-risk/` — 用年龄、血脂、血压、吸烟和糖尿病状态，按原始 PCE 方程估计十年首次心血管病风险。
@@ -398,6 +407,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/alcohol-burden-of-proof/` — 见「饮食与营养」。
 - `skills/lifes-essential-8/` — 用饮食、运动、吸烟、睡眠和体检数据计算成人心血管健康八项评分。
 
+## 心血管风险
+
+- `skills/deephhf/` — 用单导联全天动态心电图计算 DeepHHF 原始分数和心衰风险分层，不输出绝对发生概率。
+
 ## 慢病风险
 
 - `skills/daily-steps-health-lookup/` — 见「运动」。
@@ -406,9 +419,17 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/smoking-cessation-mortality-lookup/` — 见「吸烟」。
 
+## 找词困难自评
+
+- `skills/swfc-questionnaire/` — 根据29项自评回答汇总找词困难总分，保留预印本与问卷版本限制。
+
 ## 抗阻训练
 
 - `skills/protein-ret-breakpoint/` — 见「饮食与营养」。
+
+## 步速
+
+- `skills/gait-speed-survival-lookup/` — 用年龄、性别和4米常速步行时间，查历史老年队列的5年、10年生存率与置信区间。
 
 ## 死亡风险
 
@@ -419,6 +440,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/sleep-duration-risk-lookup/` — 见「睡眠」。
 - `skills/smoking-cessation-mortality-lookup/` — 见「吸烟」。
 - `skills/whole-grain-dose-response/` — 见「饮食与营养」。
+
+## 生存率
+
+- `skills/gait-speed-survival-lookup/` — 见「步速」。
 
 ## 生活方式与健康风险
 
@@ -466,8 +491,13 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/new-chinese-diabetes-risk-score/` — 用年龄、性别、腰围、BMI、收缩压和家族史计算糖尿病筛查分数。
 
+## 肌力与死亡关联
+
+- `skills/grip-strength-mortality-contrast/` — 用双手平均握力与指定参照值，换算分性别的全因死亡关联性风险比和置信区间。
+
 ## 肌少症与身体功能
 
+- `skills/intrinsic-capacity-network-score/` — 用体能、认知、营养、心理、视力和听力评估分数计算内在能力及近似网络加权总分。
 - `skills/sarc-f/` — 用提物、走路、起身、爬楼和跌倒问卷计算SARC-F肌少症风险筛查分数。
 
 ## 肝脏与代谢
@@ -504,6 +534,11 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/clinical-frailty-scale-7/` — 把临床人员选定的整体功能描述对应到原版七级临床衰弱量表，解释该等级；不自动判断症状或计算个人死亡概率。
 - `skills/frail-scale/` — 用疲劳、上楼和步行困难、疾病种数及一年体重变化计算FRAIL衰弱筛查分数。
+- `skills/fried-frailty-phenotype/` — 按非自主减重、疲惫、握力、步行计时和规范问卷活动量计算Fried五项衰弱表型及三级分层。
+
+## 衰老速度
+
+- `skills/framinghampace/` — 见「甲基化」。
 
 ## 认知与神经
 
@@ -511,6 +546,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 ## 认知与脑
 
+- `skills/cnsvs-cognitive-age/` — 将 CNS Vital Signs 认知测验标准分换算为表现等价年龄和年龄差。
 - `skills/mini-mental-state/` — 用施测者记录的 MMSE 各项得分计算两部分小计与总分，不作痴呆诊断。
 - `skills/montreal-cognitive-assessment/` — 把专业施测后的MoCA分项得分相加，按受教育年数校正，核对原文认知筛查切点。
 
@@ -520,6 +556,10 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/fnih-sarcopenia-cutpoints/` — 用最大握力、四肢瘦体重和 BMI 对照 FNIH 老年人切点，分别查看肌力弱与低瘦体重分层。
 - `skills/reactive-agility-fall-history/` — 用 SKILLCOURT 反应敏捷测试（随机星形跑完成时间、站立踏步简单和选择反应时）的成绩，对照论文印出的探索性切点，看落在有跌倒史一侧还是没有跌倒史一侧。
 - `skills/share-intrinsic-capacity-domains/` — 见「认知与神经」。
+
+## 身体功能
+
+- `skills/gait-speed-survival-lookup/` — 见「步速」。
 
 ## 身体活动
 
@@ -579,6 +619,8 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/alcohol-burden-of-proof/` — 用自己的每日平均纯酒精摄入量，查阅论文中各疾病相对于无饮酒的风险比及不确定性区间；不推算个人患病概率。
 - `skills/chinese-healthy-eating-index/` — 用每日食物标准份数、总能量、烹调油、钠、添加糖和酒精摄入计算中国健康膳食指数 CHEI。
+- `skills/food-choice-random-forest/` — 用12项食物选择回答分类为三种中国成人膳食模式。
+- `skills/gbd-dietary-tmrel-gap/` — 将个人日均摄入量和24小时尿钠与GBD 2021饮食参考范围逐项比较，保留男女差异及原表不一致。
 - `skills/protein-ret-breakpoint/` — 用体重和每日总蛋白摄入量，对照抗阻训练研究的探索性摄入断点。
 - `skills/vegetable-tmrel-gap/` — 用饮食记录中的蔬菜日均克数，计算与论文蔬菜摄入参考范围的差距。
 - `skills/whole-grain-dose-response/` — 按每日全谷物食品摄入量匹配论文中的群体相对风险及置信区间。

@@ -1,0 +1,78 @@
+FraminghamPACE Non-Commercial Research Use License
+
+Version 1.0 (2026)
+
+Copyright (c) 2026 The Trustees of Columbia University in the City of New York
+and Duke University. All rights reserved.
+
+1. DEFINITIONS.
+"Software" means the FraminghamPACE algorithm, source code, model coefficients,
+CpG probe identifiers and weights, scripts, and documentation in this
+repository, and any modification of the foregoing.
+"Licensor" means the copyright holders named above and their authorized
+licensing agents.
+"You" means the individual or entity exercising rights under this License.
+"Non-Commercial Research Use" means use for academic, scholarly, scientific, or
+educational research or teaching that is not undertaken for or directed toward
+commercial advantage or monetary compensation.
+"Commercial Use" means any use that is not Non-Commercial Research Use,
+including without limitation: use in or to develop any product or service; use
+to provide testing, scoring, analysis, or reporting to any person for a fee or
+other consideration; use in any clinical or diagnostic service; and use by,
+for, or on behalf of any for-profit entity in the conduct of its business.
+"Patent Rights" means any patent or patent application owned or controlled by
+Licensor that claims any method, composition, or use embodied in or practiced
+by the Software.
+"Marks" means "FraminghamPACE," "PACE," "DunedinPACE," any confusingly similar
+designation, and Licensor's logos.
+
+2. LICENSE GRANT. Subject to every term of this License, Licensor grants You a
+worldwide, royalty-free, non-exclusive, non-transferable, non-sublicensable
+license to use, reproduce, and modify the Software solely for Non-Commercial
+Research Use.
+
+3. CONDITIONS. (a) You must retain in all copies and modified versions this
+License and all copyright and other notices. (b) You must conspicuously mark any
+modifications and must not misrepresent their origin. (c) You may distribute the
+Software or any modification only under this same License and only for
+Non-Commercial Research Use. (d) You must cite the associated publication in any
+work that relies on the Software.
+
+4. COMMERCIAL USE RESERVED. No Commercial Use is permitted under this License.
+All commercial rights in the Software and the underlying technology are reserved
+to Licensor and are available only under a separate written license. To request
+a commercial license, contact Columbia Technology Ventures at
+techventures@columbia.edu.
+
+5. NO PATENT LICENSE. Nothing in this License grants, by implication, estoppel,
+exhaustion, or otherwise, any license, immunity, or covenant under the Patent
+Rights, all of which are expressly reserved. Public availability of the Software
+is not a covenant not to sue and does not license any Patent Right.
+
+6. NO TRADEMARK LICENSE. This License grants no right in the Marks. The Marks
+may be used only for accurate scholarly attribution and may not be used to
+identify, brand, or promote any product, service, or pipeline.
+
+7. NO DATA; NO PHI. The Software contains no individual-level data, and You may
+not introduce into this repository any individual-level data, raw methylation
+files (including .idat files), protected health information, or other
+human-subjects data.
+
+8. RESERVATION OF RIGHTS. All rights not expressly granted are reserved. This
+License grants no right to use the Software to provide services to any third
+party.
+
+9. DISCLAIMER OF WARRANTY. THE SOFTWARE IS PROVIDED "AS IS," WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. THE SOFTWARE IS FOR RESEARCH USE
+ONLY AND IS NOT FOR USE IN DIAGNOSTIC OR CLINICAL PROCEDURES.
+
+10. LIMITATION OF LIABILITY. IN NO EVENT WILL LICENSOR BE LIABLE FOR ANY CLAIM
+OR FOR ANY DIRECT, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES ARISING FROM
+OR RELATING TO THE SOFTWARE OR THIS LICENSE.
+
+11. TERMINATION. This License and all rights granted terminate automatically
+upon any breach. On termination You must cease all use and destroy all copies.
+
+12. GOVERNING LAW. This License is governed by the laws of the State of New
+York, without regard to its conflict-of-laws rules.

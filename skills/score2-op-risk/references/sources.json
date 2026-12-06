@@ -1,0 +1,17 @@
+{
+  "retrieved": "2026-12-04",
+  "publisher_page": "https://academic.oup.com/eurheartj/article/42/25/2455/6297711",
+  "retrieved_publisher_page": "https://oup.silverchair-cdn.com/article-minimal/6297711",
+  "pmc_fulltext": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8248997/",
+  "supplement_url": "https://oup.silverchair-cdn.com/oup/backfile/Content_public/Journal/eurheartj/42/25/10.1093_eurheartj_ehab312/3/ehab312_supplementary_data.zip?Expires=2147483647&Signature=FH5GmAD9SpBAbirTWCHv0tYDLqRTyhlj-EzPT-a9dlweUcNFlbyNzpi70muolyCWbc4XurqFq8yAGu78Q3xKKazapf~SyzkeqSa3stwGjOE1bBiCRw4Ed2y6ZcIr0wtT7xPxAGqMyUiFrWf-940pUSUnnG5M06R~MJO~us95TD37uS4igg21R~wPjQu9BQUbz8hgQhQ39fuPDezI2OJYpap4Cy6FinpTuxYyWJ05yAezWRHiNJgced~ItsreJTRvQ9cDd-cz7~BWCXUXxUj2SDhz-OpstranBdxUcNfOLMvx6Bx0hHNPYJ4uIcCyXqZ6HA-hTIu1pmC5o2HbP5WpnA__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA",
+  "zip_sha256": "3d83763887832894a6d0b63427f156ee746b9c81a613febface65b32e4ac8481",
+  "members": [
+    {
+      "path": "ehab312-suppl_data/Supplementary material_20210604_v2.docx",
+      "sha256": "82e08e8cdb99521ec44c8c25df03731a59a8b580915167603592465228e470ba"
+    }
+  ],
+  "cambridge_item": "https://www.repository.cam.ac.uk/items/b5df96f3-8918-4416-8890-a6d7fcda0c48",
+  "cambridge_supplement_sha256": "5ad3f620754bbf244b93ccf9d09b31b9d157edd625a0580b1d76782e8dc9b973",
+  "validation_figure_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/484f/8248997/271f4ab8d4db/ehab312f6.jpg"
+}
