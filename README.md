@@ -533,6 +533,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 
 - `skills/clinical-frailty-scale-7/` — 把临床人员选定的整体功能描述对应到原版七级临床衰弱量表，解释该等级；不自动判断症状或计算个人死亡概率。
 - `skills/frail-scale/` — 用疲劳、上楼和步行困难、疾病种数及一年体重变化计算FRAIL衰弱筛查分数。
+- `skills/fried-frailty-phenotype/` — 按非自主减重、疲惫、握力、步行计时和规范问卷活动量计算Fried五项衰弱表型及三级分层。
 
 ## 衰老速度
 
