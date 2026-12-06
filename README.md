@@ -619,6 +619,7 @@ python3 -m tools.lsk test --changed origin/main   # 只测相对 main 改动过�
 - `skills/alcohol-burden-of-proof/` — 用自己的每日平均纯酒精摄入量，查阅论文中各疾病相对于无饮酒的风险比及不确定性区间；不推算个人患病概率。
 - `skills/chinese-healthy-eating-index/` — 用每日食物标准份数、总能量、烹调油、钠、添加糖和酒精摄入计算中国健康膳食指数 CHEI。
 - `skills/food-choice-random-forest/` — 用12项食物选择回答分类为三种中国成人膳食模式。
+- `skills/gbd-dietary-tmrel-gap/` — 将个人日均摄入量和24小时尿钠与GBD 2021饮食参考范围逐项比较，保留男女差异及原表不一致。
 - `skills/protein-ret-breakpoint/` — 用体重和每日总蛋白摄入量，对照抗阻训练研究的探索性摄入断点。
 - `skills/vegetable-tmrel-gap/` — 用饮食记录中的蔬菜日均克数，计算与论文蔬菜摄入参考范围的差距。
 - `skills/whole-grain-dose-response/` — 按每日全谷物食品摄入量匹配论文中的群体相对风险及置信区间。
