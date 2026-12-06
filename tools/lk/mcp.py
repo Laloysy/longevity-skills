@@ -199,9 +199,11 @@ TOOLS: List[Dict[str, Any]] = [
          "bands": {"type": "string"}}}},
     {"name": "gene_age",
      "description": "Does a gene's expression rise or fall with age in a human tissue? GTEx v10 age association per tissue "
-                    "(sex and death-circumstance adjusted) combined with human expression studies that did not use GTEx; serum or "
+                    "(sex and death-circumstance adjusted) combined with human expression studies that did not use GTEx; blood cell "
+                    "types from their own single-cell data (OneK1K, 981 donors) and fibroblasts from cultured-fibroblast data; serum or "
                     "plasma proteins from UK Biobank-PPP and China Kadoorie Biobank Olink age effects. Returns direction, z, the "
-                    "evidence rows and how often that direction agreed with a left-out human study at that |z|.",
+                    "evidence rows and how often that direction agreed with left-out independent data at that |z|; a cell type "
+                    "read through another tissue is marked as a stand-in, and as a weak hint when that stand-in checks poorly.",
      "inputSchema": {"type": "object", "properties": {
          "genes": {"type": "array", "items": {"type": "string"}, "description": "gene symbols"},
          "tissue": {"type": "string", "description": "tissue or cell type in words, or a GTEx key"},

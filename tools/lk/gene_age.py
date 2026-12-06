@@ -8,12 +8,20 @@ Evidence per gene and tissue:
            held out of the age models are held out here too).
   studies  per-study age effects from human expression studies that did not use GTEx
            (data/reference/tx_age_effects_nongtex.csv.gz), merged per tissue by Stouffer's method with weights sqrt(n).
+  cells    for a cell type with data of its own (data/reference/celltype_age_assoc.csv.gz,
+           tools/reference/build_celltype_age_assoc.py): blood cell types from OneK1K single-cell PBMC of 981 donors
+           (pseudobulk per donor and lineage group, log2 CPM on age with sex), cultured dermal fibroblasts from Fleischer
+           2018 (141 donors) read together with GTEx cultured fibroblasts. These replace the whole-blood stand-in that
+           GTEx (no sorted cells) used to force: whole blood changes with age partly through its cell make-up.
   protein  for serum or plasma protein questions: per-protein age effects of UK Biobank-PPP and China Kadoorie Biobank
            Olink data (data/reference/olink_age_effects_merged.csv.gz).
 
 Combination, fixed before any check: z = (z_gtex + z_studies) / sqrt(2) when both exist, otherwise the one that does;
 with neither for the tissue asked, the median GTEx z over all tissues where the gene is expressed and the studies'
-across-tissue merge stand in (flagged as a fallback). The sign of z is the direction. How often that direction agreed
+across-tissue merge stand in (flagged as a fallback). A cell type with no data of its own read through its bulk tissue
+or the across-tissue merge is a stand-in: its check is measured against cell-type data (the stand-in's agreement on genes
+that sorted or single-cell data found changing), and below WEAK_BELOW (or unmeasured) the answer is labelled a weak hint
+that should not outweigh the reader's knowledge of the gene. The sign of z is the direction. How often that direction agreed
 with an independent study is measured by leaving each study out in turn (tools/reference/validate_gene_age.py ->
 data/reference/gene_age_validation.json) and is reported next to every answer, by |z|.
 
@@ -35,6 +43,8 @@ from .library import Library, LKError
 GTEX_FILE = "data/reference/gtex_tx_age_assoc.csv.gz"
 STUDY_FILE = "data/reference/tx_age_effects_nongtex.csv.gz"
 PROTEIN_FILE = "data/reference/olink_age_effects_merged.csv.gz"
+CELL_FILE = "data/reference/celltype_age_assoc.csv.gz"
+WEAK_BELOW = 0.70      # a checked agreement below this (or no check) makes the answer a weak hint (fixed beforehand)
 VALIDATION_FILE = "data/reference/gene_age_validation.json"
 STUDY_DATASET = "tx-age-effects-nongtex"
 MIN_CHECK_PAIRS = 30   # a |z| bin checked on fewer pairs is not reported (too few to say anything)
@@ -92,7 +102,63 @@ TISSUE_MAP: List[Tuple[str, List[str], List[str]]] = [
 ]
 PROTEIN_TISSUES = r"serum|plasma|circulat"
 
+# Cell types with an age association of their own (data/reference/celltype_age_assoc.csv.gz: OneK1K blood single-cell
+# pseudobulk; Fleischer 2018 cultured dermal fibroblasts). First match wins (narrow before broad); words only, defined by
+# lineage before any check. Cell types not listed here (neutrophils, macrophages, Schwann cells, ...) have no table of
+# their own and fall to the tissue map below. GTEx cultured fibroblasts are the same cells and are read with them.
+# Only the groups in READ_OWN_DATA answer questions. The blood groups are kept for validation: on independent sorted cells
+# (Reynolds 2015 MESA CD4+ T cells and monocytes, |z| >= 3) OneK1K alone agreed less often than the whole-blood reading
+# (0.74 vs 0.93; 0.55 vs 0.66) and adding it to that reading changed neither (0.92; 0.67), so blood cell types keep the
+# whole-blood reading, labelled a stand-in, with its agreement measured against the OneK1K and Reynolds cell types.
+READ_OWN_DATA = {"fibroblast"}
+CELL_MAP: List[Tuple[str, str, List[str]]] = [   # (pattern, cell group, study tissues of the same cell type)
+    (r"lymphoblast|\blcl\b|ebv", "", []),                                   # transformed lines: tissue map
+    (r"fibroblast", "fibroblast", []),
+    (r"naive.{0,20}cd8|cd8.{0,20}naive", "cd8_naive_t_cell", ["t_cell"]),
+    (r"memory.{0,20}cd8|cd8.{0,20}memory|cd8.{0,20}(tem|tcm|effector)", "cd8_memory_t_cell", ["t_cell"]),
+    (r"\bcd8|cytotoxic t", "cd8_t_cell", ["t_cell"]),
+    (r"\btreg|regulatory t", "regulatory_t_cell", ["t_cell"]),
+    (r"naive.{0,20}cd4|cd4.{0,20}naive", "cd4_naive_t_cell", ["t_cell"]),
+    (r"memory.{0,20}cd4|cd4.{0,20}memory|cd4.{0,20}(tem|tcm|effector)", "cd4_memory_t_cell", ["t_cell"]),
+    (r"\bcd4|helper t", "cd4_t_cell", ["t_cell"]),
+    (r"\bt[ -]?cell|\bt lymph|thymocyte", "t_cell", ["t_cell"]),
+    (r"\bb[ -]?cell|\bb lymph", "b_cell", []),
+    (r"\bnk\b|natural killer", "nk_cell", []),
+    (r"non[ -]?classical monocyte|cd16\+? monocyte", "cd16_monocyte", ["monocyte"]),
+    (r"classical monocyte|cd14\+? monocyte", "cd14_monocyte", ["monocyte"]),
+    (r"monocyte", "monocyte", ["monocyte"]),
+    (r"dendritic", "dendritic_cell", []),
+    (r"pbmc|mononuclear", "pbmc", ["blood"]),
+]
+
+
+def map_cell(tissue: Optional[str]) -> Tuple[Optional[str], List[str]]:
+    """(single-cell group, study tissues) for a blood cell type named in words; (None, []) otherwise."""
+    f = _fold(tissue)
+    if not f:
+        return None, []
+    for pat, group, st in CELL_MAP:
+        if re.search(pat, f):
+            return (group or None), (st if group else [])
+    return None, []
+
 _CACHE: Dict[str, Any] = {}
+
+# Answers that read a cell type through something else; their check is measured against cell-type data (validate script).
+CELL_SOURCE_NAMES = {"onek1k": "OneK1K blood single-cell (pseudobulk per donor)",
+                     "fleischer2018": "Fleischer 2018 cultured dermal fibroblasts (RNA-seq)"}
+STAND_IN_KINDS = {"bulk_tissue_for_cell_type", "across_tissues_fallback_for_cell_type"}
+STAND_IN_ZH = {"bulk_tissue_for_cell_type": "所在的整块组织", "across_tissues_fallback_for_cell_type": "跨组织的合并结果"}
+CHECK_WHAT = {
+    "_": "share of genes a left-out human study found changing with age (|z| >= 3) whose direction this lookup, rebuilt without "
+         "that study, gave the same; same basis and |z| range",
+    "bulk_tissue_for_cell_type": "share of genes changing with age inside a sorted or single-cell blood cell type (|z| >= 3) whose "
+                                 "direction the bulk tissue (whole blood) gave the same; same |z| range",
+    "cell_type_own_data": "share of genes one cultured-fibroblast dataset found changing with age (|z| >= 3) whose direction the "
+                          "other, independent dataset gave the same; same |z| range",
+    "across_tissues_fallback_for_cell_type": "share of genes changing with age inside a sorted or single-cell blood cell type (|z| >= 3) "
+                                             "whose direction the across-tissue merge gave the same; same |z| range",
+}
 
 
 def _fold(text: Any) -> str:
@@ -185,9 +251,26 @@ def _check_for(lib: Library, kind: str, z: float) -> Optional[Dict[str, Any]]:
     return None
 
 
+def is_cell_type(tissue: Optional[str]) -> bool:
+    """True when the words name a cell type rather than a tissue (cells, -cytes, -phages, -phils, -blasts, neurons, glia)."""
+    f = _fold(tissue)
+    if re.search(r"leukocyte|white blood|^blood cells?$|whole blood", f):   # the whole white-cell mix, read as blood
+        return False
+    return bool(re.search(r"cells?\b|cyte|phages?\b|phils?\b|blasts?\b|neurons?\b|\bglia|\bpbmc|mononuclear", f))
+
+
+def _cell_rows(lib: Library, genes: Iterable[str]) -> Dict[str, List[List[str]]]:
+    if not (lib.root / CELL_FILE).is_file():
+        return {g: [] for g in genes}
+    return _rows_for(lib, CELL_FILE, genes)
+
+
 def lookup(lib: Library, genes: List[str], tissue: Optional[str] = None, measure: Optional[str] = None,
-           exclude_sources: Optional[List[str]] = None) -> Dict[str, Any]:
-    """Direction of change with age for each gene in the tissue named (words or a GTEx key)."""
+           exclude_sources: Optional[List[str]] = None, cell_tables: Any = True) -> Dict[str, Any]:
+    """Direction of change with age for each gene in the tissue or cell type named (words or a GTEx key).
+
+    `exclude_sources` drops study or cell-type sources (validation); `cell_tables` names the cell groups read from their
+    own data (True: READ_OWN_DATA; a set of groups: those, for validation; False: none)."""
     from .transcriptome import Genes
     if not genes:
         raise LKError("give at least one gene symbol", "bad_input", 3)
@@ -196,11 +279,19 @@ def lookup(lib: Library, genes: List[str], tissue: Optional[str] = None, measure
     header = _gtex_header(lib)
     protein = (measure or "").lower().startswith("prot") or (not measure and bool(re.search(PROTEIN_TISSUES, _fold(tissue))))
     gt, st, pat = map_tissue(tissue, header) if tissue else ([], [], None)
-    proxy = gt == ["whole_blood"] and bool(st) and st[0] != "blood"
+    cell, cst = map_cell(tissue) if (tissue and not protein) else (None, [])
+    if cell not in (READ_OWN_DATA if cell_tables is True else set(cell_tables or ())):
+        cell, cst = None, []
+    if cell:   # the cell type's own table replaces the whole-blood stand-in (GTEx cultured cells, if any, are the same cells)
+        gt, st = [k for k in gt if k.startswith("cells_")], cst
+    asked_cell = bool(tissue) and not protein and is_cell_type(tissue)
+    same_cells = any(k.startswith("cells_") for k in gt)   # GTEx cultured fibroblasts / EBV lymphocytes are those cells
+    stand_in = asked_cell and not cell and not same_cells  # a cell type read through a bulk tissue or across tissues
     held = list(lib.held_out_rows(STUDY_DATASET)) + list(exclude_sources or [])
     syms = sorted(set(resolved.values()))
     g_rows = _rows_for(lib, GTEX_FILE, syms)
     s_rows = _rows_for(lib, STUDY_FILE, syms)
+    c_rows = _cell_rows(lib, syms) if cell else {}
     p_rows = _rows_for(lib, PROTEIN_FILE, syms, col=1) if protein else {}
     results = []
     for given, sym in resolved.items():
@@ -217,6 +308,12 @@ def lookup(lib: Library, genes: List[str], tissue: Optional[str] = None, measure
                 kind, z = "plasma_protein", pz
                 ev.append({"source": "UK Biobank-PPP and China Kadoorie Biobank Olink (merged)", "tissue": "plasma", "z": round(pz, 1)})
         if z is None:
+            zc = None
+            if cell:
+                cr = [r for r in c_rows.get(sym) or [] if r[1] == cell and not _held(r[2], held)]
+                if cr:
+                    zc = _num(cr[0][5])
+                    ev.append({"source": CELL_SOURCE_NAMES.get(cr[0][2], cr[0][2]), "tissue": cell, "z": zc, "n": _num(cr[0][6])})
             zg_list = [gz[t] for t in gt if t in gz]
             zg = statistics.mean(zg_list) if zg_list else None
             if zg is not None:
@@ -225,11 +322,16 @@ def lookup(lib: Library, genes: List[str], tissue: Optional[str] = None, measure
             zs = _stouffer([(_num(r[7]) or 0.0, _num(r[8]) or 1.0) for r in srows])
             for r in srows:
                 ev.append({"source": r[2], "tissue": r[1], "z": round(_num(r[7]) or 0.0, 1), "n": _num(r[8])})
-            parts = [v for v in (zg, zs) if v is not None]
+            parts = [v for v in (zc, zg, zs) if v is not None]
             if parts:
-                kind = "tissue_gtex_and_studies" if len(parts) == 2 else ("tissue_gtex_only" if zg is not None else "tissue_studies_only")
-                if proxy:  # a blood cell type read through whole blood: checked separately (cell-type studies left out)
-                    kind += "_blood_cell_type"
+                if zc is not None:
+                    kind = "cell_type_own_data" + ("_and_studies" if zs is not None else "")
+                elif cell:   # cell type with a table, gene not in it: GTEx cultured cells of that type, or its studies
+                    kind = "cell_type_gtex_cultured" if zg is not None else "cell_type_studies_only"
+                else:
+                    kind = "tissue_gtex_and_studies" if (zg is not None and zs is not None) else ("tissue_gtex_only" if zg is not None else "tissue_studies_only")
+                    if stand_in:
+                        kind = "bulk_tissue_for_cell_type"
                 z = sum(parts) / math.sqrt(len(parts))
         if z is None:  # fallback: across tissues
             zg_all = statistics.median(gz.values()) if gz else None
@@ -240,7 +342,8 @@ def lookup(lib: Library, genes: List[str], tissue: Optional[str] = None, measure
             if zs_all is not None:
                 ev.append({"source": "non-GTEx studies", "tissue": "all tissues (Stouffer)", "z": round(zs_all, 1)})
             if parts:
-                kind, z = "across_tissues_fallback", sum(parts) / math.sqrt(len(parts))
+                kind = "across_tissues_fallback_for_cell_type" if asked_cell else "across_tissues_fallback"
+                z = sum(parts) / math.sqrt(len(parts))
         item: Dict[str, Any] = {"gene": given, "symbol": sym}
         if z is None:
             item.update({"status": "not_found", "message_zh": f"{sym} 不在这些表里（GTEx 各组织未表达或未测，研究表也没有）。"})
@@ -250,27 +353,55 @@ def lookup(lib: Library, genes: List[str], tissue: Optional[str] = None, measure
                          "basis": kind, "evidence": ev[:12]})
             if chk:
                 item["check"] = {"agreed_with_left_out_study": chk["agreement"], "pairs": chk["n"], "abs_z": chk["abs_z"],
-                                 "what": "share of genes a left-out human study found changing with age (|z| >= 3) whose direction this "
-                                         "lookup, rebuilt without that study, gave the same; same basis and |z| range"}
+                                 "what": CHECK_WHAT.get(kind, CHECK_WHAT["_"])}
+            if asked_cell:   # a cell-type answer: its check is measured on cell-type data; low or missing -> weak hint
+                weak = not chk or chk["agreement"] < WEAK_BELOW
+                item["stand_in"] = kind in STAND_IN_KINDS
+                item["strength"] = "weak_hint" if weak else ("stand_in" if item["stand_in"] else "cell_type_data")
+                if weak:
+                    agree = (f"在同一 |z| 下方向一致率只有 {chk['agreement']:.0%}（0.5 为瞎猜）" if chk else "方向一致率没有足够数据核对")
+                    if item["stand_in"]:
+                        why = f"问的是一种细胞，这里没有这种细胞自己的数据，用{STAND_IN_ZH[kind]}代替；在已知细胞类型的独立数据上，这种代用{agree}"
+                    else:
+                        why = f"这种细胞的两套独立数据彼此核对，{agree}"
+                    item["message_zh"] = why + "。这只是弱提示，不应压过你对该基因生物学的判断。"
         results.append(item)
     doc = _validation(lib)
+    if protein:
+        used = {"protein": "plasma"}
+    elif cell:
+        used = {"single_cell": cell, "studies": st}
+    else:
+        used = {"gtex": gt, "studies": st} if (gt or st) else None
+    if protein or not tissue:
+        note = None
+    elif cell:
+        note = (f"“{tissue}”按这种细胞自己的数据读：培养皮肤成纤维细胞 141 人（Fleischer 2018）与 GTEx 培养成纤维细胞；"
+                "两套数据在多数基因的方向上并不一致，结果把握低。")
+    elif stand_in and (gt or st):
+        note = (f"“{tissue}”是一种细胞，没有这种细胞自己的表，用所在的整块组织（{', '.join(gt) or ', '.join(st)}）代替；整块组织的变化部分来自"
+                "细胞构成随年龄的改变，与单一细胞类型里的方向可能相反。")
+    elif not (gt or st):
+        note = f"“{tissue}”没有对应的组织或细胞表，用跨组织的合并结果（把握较低）。"
+    else:
+        note = None
     return {"schema": "longevity-gene-age/1", "status": "ok" if any(r["status"] == "ok" for r in results) else "not_found",
             "tier": "library_reference",
             "tissue_asked": tissue, "measure": "protein" if protein else "mRNA",
-            "tissue_used": {"protein": "plasma"} if protein else ({"gtex": gt, "studies": st} if (gt or st) else None),
-            "tissue_note_zh": (None if (protein or gt or st or not tissue) else f"“{tissue}”没有对应的组织表，用跨组织的合并结果（把握较低）。")
-                              or (f"“{tissue}”是一种细胞，GTEx 没有分选细胞，用全血代替；全血的变化部分来自细胞组成随年龄的改变，"
-                                  "与单一细胞类型里的方向可能不同。" if not protein and proxy else None),
+            "tissue_used": used,
+            "tissue_note_zh": note,
             "genes": results,
             "overall_check": doc.get("summary"),
-            "how_to_read_zh": "check 是同类结果在同一 |z| 范围内与留出的独立人类研究方向一致的比例（0.5 为瞎猜）；"
+            "how_to_read_zh": "check 是同类结果在同一 |z| 范围内与留出的独立人类数据方向一致的比例（0.5 为瞎猜）；"
                               "比例在 0.7 以下时这个方向只比瞎猜略好，应与你对这个基因的了解一起权衡，不必照搬；比例在 0.9 以上时以它为准。"
-                              "这些比例是对大样本研究测得的，单个小样本研究与它不一致的机会更大。",
-            "caveats_zh": ["方向来自成人横断面数据（GTEx 约 20–79 岁，各研究的年龄范围不同）；单个小样本研究的结果可能与之相反。",
+                              "问的是某种细胞时，check 是在细胞类型数据上核对的（用整块组织或跨组织合并代替这种细胞时标 stand_in）；"
+                              "其一致率低于 0.7 或无法核对时 strength 为 weak_hint：只作弱提示，不应压过你对该基因生物学的判断。这些比例是对大样本数据测得的，单个小样本研究与它不一致的机会更大。",
+            "caveats_zh": ["方向来自成人横断面数据（GTEx 约 20–79 岁，OneK1K 19–97 岁，各研究的年龄范围不同）；单个小样本研究的结果可能与之相反。",
                            "GTEx 年龄只有 10 岁一档的分组，z 表示方向和把握，不是变化幅度。",
                            "只有人类数据；其他物种的方向可能不同。"],
             "sources": {"gtex": "GTEx v10 public TPM (open access)", "studies": "Peters 2015, Li 2026, An 2025, Glass 2013, Xu 2024, Su 2015, "
                         "Zahn 2006, Tumasian 2021, Rodwell 2004, Reynolds 2015 (CC BY / CC0)",
+                        "cell_types": "OneK1K, Yazar 2022 Science (CELLxGENE Census, CC BY 4.0)",
                         "protein": "Sun 2023 / Eldjarn 2023 (UKB-PPP), Iona 2025 (CKB), CC BY"}}
 
 
