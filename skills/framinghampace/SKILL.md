@@ -41,6 +41,8 @@ python3 scripts/personal_report.py --measurements my_betas.csv --out out
 
 上游参数及参考数据保留 [FraminghamPACE Non-Commercial Research Use License](data/LICENSE.framinghampace)，不是 MIT 授权数据，仅限非商业研究。许可未授权商业、临床或第三方评分服务；相应许可事项见该文件。
 
+验证人群：美国弗雷明汉心脏研究子代队列（n=2,069，几乎全为欧洲裔白人）开发；CARDIA、HRS、WHI、LOLIPOP 和 CALERIE 外部评估；论文未报告东亚人群验证。报告须写明这一点。
+
 报告先显示论文卡片，再显示个人结果；不得把队列风险比、重复性或 CALERIE 的组平均效应写成个人效果。不得输出剂量、开始或停用药物的指令。每份报告都必须保留：
 
 > 边界: 预印本，未经同行评审；这是全血甲基化的研究性衰老速度读数，不是临床诊断、个人寿命预测或治疗效果证明，不能据此开始、停止或调整药物。
