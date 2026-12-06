@@ -20,12 +20,23 @@ from .run import run as run_method
 SUPPORTED = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
 FALLBACK = "2025-06-18"  # answered when the client asks for a version not listed above
 
+# What the library does, in one paragraph: the MCP server's instructions and the prompt hook's notice both use it, so a
+# host that sees only one of them (no hooks, or MCP tools deferred behind a search) still learns what it is for.
+CAPABILITIES = (
+    "It computes, rather than recalls: published age, survival, kidney-function, body-fat and cardiovascular-risk "
+    "equations and ageing clocks from a person's measurements (assess, run_method, estimate_age, compare_age); whether a "
+    "named intervention suits a described person, from a rule table of contraindications and required facts "
+    "(advise_intervention); what human studies show for a drug, supplement or diet (query_evidence); whether a change "
+    "between tests exceeds within-person variation, from published biological-variation data (review_change, "
+    "review_trend); case-control tests on per-sample ageing-clock values with the design chosen for pairing and age "
+    "(list_annotations, contrast_groups); whether a gene's expression changes with age in a tissue (gene_age). Results "
+    "state their source and, where it was measured, their held-out accuracy. It runs on this machine and needs no "
+    "internet.")
 INSTRUCTIONS = (
     "Longevity and ageing methods from published papers, with an evidence store and within-person variation data. "
-    "Typical flow: find_methods (the person's words, or what data they have) -> read_method -> run_method. "
-    "Ask about a drug, supplement, diet or gene with query_evidence. Ask whether a lab change is real with review_change "
-    "(two values or two groups) or review_trend (dated series). Every result names its source; animal or cell results "
-    "are not human effects, and nothing here is a dose or a reason to start or stop a medicine."
+    + CAPABILITIES + " For a question or data task in these areas, call the matching tool before answering, then weigh "
+    "its result with your own knowledge. Every result names its source; animal or cell results are not human effects, "
+    "and nothing here is a dose or a reason to start or stop a medicine."
 )
 
 _MEAS = {"type": "array", "description": "Lab or body measurements from ONE sampling occasion.",
@@ -559,6 +570,16 @@ def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     raise RpcError(-32602, f"unknown tool: {name!r}")
 
 
+
+# Entry tools a host needs for a first call; Claude Code otherwise defers every MCP tool behind a search step, so the host
+# sees only bare names and tends to answer from recall or write its own code. The rest stay deferred to save context.
+UPFRONT = ("assess", "run_method", "advise_intervention", "query_evidence", "review_change", "review_trend",
+           "list_annotations", "contrast_groups", "gene_age")
+
+
+def listed_tools() -> List[Dict[str, Any]]:
+    return [{**t, "_meta": {"anthropic/alwaysLoad": True}} if t["name"] in UPFRONT else t for t in TOOLS]
+
 class RpcError(Exception):
     def __init__(self, code: int, message: str) -> None:
         super().__init__(message)
@@ -611,7 +632,7 @@ class Server:
             return self._error(mid, -32600, "invalid request") if is_request else None
         handlers: Dict[str, Callable[[Dict[str, Any]], Any]] = {
             "initialize": self.initialize, "ping": lambda p: {},
-            "tools/list": lambda p: {"tools": TOOLS}, "tools/call": self.tools_call,
+            "tools/list": lambda p: {"tools": listed_tools()}, "tools/call": self.tools_call,
             "resources/list": lambda p: {"resources": []}, "prompts/list": lambda p: {"prompts": []},
         }
         if not is_request:  # notifications (initialized, cancelled, ...) need no answer

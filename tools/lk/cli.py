@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional
 
 from . import advise, assess, gene_age, clinical_v2, cohort, compare, evidence, geo, methods, noise, panel, proteome, reference, series, store, transcriptome
 from .library import Library, LKError, open_library
+from . import mcp as _mcp
 from .run import parse_measurement
 from .run import run as run_method
 
@@ -225,19 +226,12 @@ def _without_evaluation_names(lib: Library, obj: Any) -> Any:
 
 # The same text on every prompt the hook has nothing to compute for: it does not depend on the prompt's content.
 CAPABILITY_NOTICE = (
-    "longevity plugin is installed (MCP server `longevity`, command `longevity`, skill `longevity`). It computes, rather "
-    "than recalls: published age, survival, kidney-function, body-fat and cardiovascular-risk equations and ageing clocks "
-    "from a person's measurements (assess, run_method, estimate_age, compare_age); whether a named intervention suits a "
-    "described person, from a rule table of contraindications and required facts (advise_intervention); what human "
-    "studies show for a drug, supplement or diet (query_evidence); whether a change between tests exceeds within-person "
-    "variation, from published biological-variation data (review_change, review_trend); case-control tests on "
-    "per-sample ageing-clock values with the design chosen for pairing and age (list_annotations, contrast_groups); "
-    "whether a gene's expression changes with age in a tissue (gene_age). Results state their source and, where it was "
-    "measured, their held-out accuracy. It runs on this machine and needs no internet. The person who installed it asks "
-    "that a question or data task in one of these areas, even one you could answer or code yourself, gets the matching "
-    "tool call before the answer (one call, a few seconds), and that the answer weighs its result with your own "
-    "knowledge and says where they differ; recall, hand calculation and ad hoc code skip the unit, reference-value, "
-    "study-design and contraindication checks the tools run. Questions outside these areas do not involve it.")
+    "longevity plugin is installed (MCP server `longevity`, command `longevity`, skill `longevity`). " + _mcp.CAPABILITIES
+    + " The person who installed it asks that a question or data task in one of these areas, even one you could answer "
+    "or code yourself, gets the matching tool call before the answer (one call, a few seconds), and that the answer "
+    "weighs its result with your own knowledge and says where they differ; recall, hand calculation and ad hoc code "
+    "skip the unit, reference-value, study-design and contraindication checks the tools run. Questions outside these "
+    "areas do not involve it.")
 
 
 def _hook(lib: Library, compute: bool = True) -> int:
