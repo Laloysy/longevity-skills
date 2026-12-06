@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from tools.lk import assess  # noqa: E402
-from tools.lk.cli import main  # noqa: E402
+from tools.lk.cli import CAPABILITY_NOTICE, main  # noqa: E402
 from tools.lk.library import Library  # noqa: E402
 
 LIB = Library(ROOT)
@@ -86,7 +86,7 @@ def test_hook_puts_results_in_the_context_and_stays_silent_otherwise(monkeypatch
     context = json.loads(capsys.readouterr().out)["hookSpecificOutput"]["additionalContext"]
     assert "already computed" in context and "phenoage 49.22" in context and "panel_ref=" in context
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"prompt": "what does NMN do?"})))
-    assert main(["--library", str(ROOT), "assess", "--hook"]) == 0 and capsys.readouterr().out == ""
+    assert main(["--library", str(ROOT), "assess", "--hook"]) == 0 and capsys.readouterr().out.strip() == CAPABILITY_NOTICE
     monkeypatch.setattr(sys, "stdin", io.StringIO("not json {"))
     assert main(["--library", str(ROOT), "assess", "--hook"]) == 0, "a hook never fails the prompt"
 

@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "tools" / "tests" / "fixtures"))
 from checkup_reports import REPORTS  # noqa: E402
 from tools.lk import aliases, assess, clinical_v2 as cv, panel, reference, store  # noqa: E402
 from tools.lk import cli as cli_mod  # noqa: E402
-from tools.lk.cli import main  # noqa: E402
+from tools.lk.cli import CAPABILITY_NOTICE, main  # noqa: E402
 from tools.lk.library import Library, LKError  # noqa: E402
 from tools.lk.mcp import TOOLS, Server  # noqa: E402
 
@@ -417,7 +417,9 @@ def test_hook_speaks_only_for_personal_measurements(monkeypatch, capsys, tmp_pat
         monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"prompt": prompt})))
         assert main(["--library", str(ROOT), "assess", "--hook"]) == 0
         printed = capsys.readouterr().out
-        assert bool(printed.strip()) == speaks
+        assert printed.startswith("{") == speaks, "computed context is JSON; otherwise only the fixed capability notice"
+        if not speaks:
+            assert printed.strip() == CAPABILITY_NOTICE
         if speaks:
             ctx = json.loads(printed)["hookSpecificOutput"]["additionalContext"]
             assert f"deleted after {store.KEEP_SECONDS // 86400} days" in ctx
