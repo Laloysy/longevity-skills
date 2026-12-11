@@ -6,6 +6,7 @@ import gzip
 import io
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -16,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "tests" / "fixtures"))
 
 from checkup_reports import REPORTS  # noqa: E402
-from tools.lk import aliases, assess, clinical_v2 as cv, panel, reference, store  # noqa: E402
+from tools.lk import aliases, assess, clinical_v2 as cv, mcp, panel, reference, store  # noqa: E402
 from tools.lk import cli as cli_mod  # noqa: E402
 from tools.lk.cli import CAPABILITY_NOTICE, main  # noqa: E402
 from tools.lk.library import Library, LKError  # noqa: E402
@@ -453,3 +454,42 @@ def test_clinical_v2_doc_theta_matches_the_validation_file():
     doc = (ROOT / "docs" / "clinical-v2.md").read_text()
     assert f"θ ≈ {round(v['theta'], 3)}" in doc and f"γ ≈ {round(v['gamma'], 4)}" in doc
     assert "选项" not in doc.split("--bands")[1][:200]
+
+
+# ---- what the host is told about the tools -------------------------------------------------------------------------------
+
+def test_every_decision_table_command_is_discoverable_by_the_host():
+    """SKILL.md's decision table is what the host routes by. A command can only be used if the host can find it, and
+    two things tell the host a tool exists: the capability text (sent by the MCP server and by the prompt hook) and the
+    alwaysLoad set (without it Claude Code defers a tool behind a search). v1.7 added a `combine` row and left it out
+    of both, so the one new command was the one the host was not told about.
+
+    Every command the table names is read from it, several per row where a row names several (the change row also
+    names trend). The mapping from command to MCP tool is fixed, so that the test reads the table rather than a list
+    of its own."""
+    command_tool = {"assess": "assess", "advise": "advise_intervention", "change": "review_change",
+                    "trend": "review_trend", "evidence": "query_evidence", "contrast": "contrast_groups",
+                    "combine": "combine_effects"}
+    skill = (ROOT / "agent" / "skills" / "longevity" / "SKILL.md").read_text(encoding="utf-8")
+    lines = skill.splitlines()
+    head = next(i for i, ln in enumerate(lines) if ln.startswith("|") and "照抄这条命令" in ln)
+    commands = []
+    for ln in lines[head + 2:]:                      # the header and its separator are skipped; the table ends at the
+        if not ln.startswith("|"):                  # first line that is not a row
+            break
+        for m in re.finditer(r"`longevity ([a-z\-]+)", ln):
+            if m.group(1) not in commands:
+                commands.append(m.group(1))
+    assert len(commands) >= 6, commands
+    assert set(commands) <= set(command_tool), "a command in the table has no MCP tool mapped here: %s" % (
+        sorted(set(commands) - set(command_tool)))
+    tool_names = {t["name"] for t in TOOLS}
+    for command in commands:
+        tool = command_tool[command]
+        assert tool in tool_names, (command, tool)
+        assert tool in mcp.CAPABILITIES, "the capability text does not name the tool of `%s`" % command
+        assert tool in mcp.UPFRONT, "the tool of `%s` is deferred behind a search, not loaded up front" % command
+    assert all(t in tool_names for t in mcp.UPFRONT), "UPFRONT names a tool that does not exist"
+    listed = {t["name"]: t.get("_meta") for t in mcp.listed_tools()}
+    assert all(listed[t] == {"anthropic/alwaysLoad": True} for t in mcp.UPFRONT)
+    assert not any(listed[t] for t in tool_names - set(mcp.UPFRONT)), "only the upfront tools carry alwaysLoad"

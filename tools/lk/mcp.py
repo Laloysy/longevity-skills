@@ -29,7 +29,8 @@ CAPABILITIES = (
     "(advise_intervention); what human studies show for a drug, supplement or diet (query_evidence); whether a change "
     "between tests exceeds within-person variation, from published biological-variation data (review_change, "
     "review_trend); case-control tests on per-sample ageing-clock values with the design chosen for pairing and age "
-    "(list_annotations, contrast_groups); whether a gene's expression changes with age in a tissue (gene_age). Results "
+    "(list_annotations, contrast_groups); whether a gene's expression changes with age in a tissue (gene_age); the "
+    "combined effect of two interventions or mutations on lifespan, from each one's own effect (combine_effects). Results "
     "state their source and, where it was measured, their held-out accuracy. It runs on this machine and needs no "
     "internet.")
 INSTRUCTIONS = (
@@ -586,7 +587,7 @@ def call(lib: Library, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
 # Entry tools a host needs for a first call; Claude Code otherwise defers every MCP tool behind a search step, so the host
 # sees only bare names and tends to answer from recall or write its own code. The rest stay deferred to save context.
 UPFRONT = ("assess", "run_method", "advise_intervention", "query_evidence", "review_change", "review_trend",
-           "list_annotations", "contrast_groups", "gene_age")
+           "list_annotations", "contrast_groups", "gene_age", "combine_effects")
 
 
 def listed_tools() -> List[Dict[str, Any]]:
