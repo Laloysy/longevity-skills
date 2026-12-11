@@ -33,8 +33,13 @@ _BP = re.compile(r"(?P<name>血压|收缩压\s*/\s*舒张压|SBP\s*/\s*DBP|systo
 # "**Donor B**", "Individual A (male):", "Sample Mom:"; several on one line are fine), or, at the start of a line, a bare
 # label or a relation ("A:", "乙：", "我：", "我老公：", "My wife:", "Me:"). Half- and full-width colons, Markdown bold
 # and headings. Labels are kept as written (Mom, Kid, OLD); only a single ASCII letter is put in upper case.
+# 人 is the everyday Chinese word here ("人 A：", "人 B："). Unlike the other keywords it also forms words (两人, 成人,
+# 每人, 人均), so it is a mark only when it stands alone: not followed by another Chinese character, a bracket or a
+# colon. "两人化验摘要（每人 ≥3 项）：" and "成人：" are not people; "人 A：" is.
 PERSON_KEYWORDS = (r"(?:participant|patient|person|subject|individual|case|sample|donor|profile|"
                    r"患者|病人|受试者|参与者|对象|样本|供者|个体)")
+PERSON_MARK_KEYWORDS = (r"(?:participant|patient|person|subject|individual|case|sample|donor|profile|"
+                        r"患者|病人|受试者|参与者|对象|样本|供者|个体|人(?![\u4e00-\u9fff（(：:]))")
 _SHORT_LABEL = r"(?:[A-Za-z](?![A-Za-z0-9])|\d{1,3}(?![\d.])|[甲乙丙丁戊己庚辛]|[一二三四五六七八九十](?![十百千万]))"
 # a word label ("Sample Mom:", "Donor OLD:") needs a colon, or the mark alone on its line
 _WORD_LABEL = r"(?:[A-Za-z][A-Za-z0-9_\-]{1,20}|[\u4e00-\u9fff]{1,4})"
@@ -55,7 +60,7 @@ _LABEL_STOPWORDS = {"history", "information", "info", "name", "names", "id", "id
                     "phone", "email", "sample", "samples", "blood", "serum", "plasma", "visit", "test", "tests", "panel"}
 _BOLD = r"(?:\*\*|__)?"
 PERSON_MARK = re.compile(
-    rf"(?<![A-Za-z]){_BOLD}[ \t]*{PERSON_KEYWORDS}[ \t]*[-_#]?[ \t]*(?:(?P<label>{_SHORT_LABEL})|(?P<word>{_WORD_LABEL}))"
+    rf"(?<![A-Za-z]){_BOLD}[ \t]*{PERSON_MARK_KEYWORDS}[ \t]*[-_#]?[ \t]*(?:(?P<label>{_SHORT_LABEL})|(?P<word>{_WORD_LABEL}))"
     rf"[ \t]*{_BOLD}[ \t]*(?:[(（](?P<note>[^()（）\n]{{0,40}})[)）])?[ \t]*{_BOLD}[ \t]*"
     rf"(?:(?P<colon>[:：])[ \t]*{_BOLD}|(?P<eol>(?=[ \t]*(?:\n|$))))",
     re.I | re.M)
