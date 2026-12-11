@@ -89,6 +89,24 @@ def test_names_vocabulary_and_unknown_interventions():
     assert "不给剂量" in out["caveats_zh"][0] and out["monitoring"][0]["what"] == "体重" and out["library_evidence"]["counts"] is not None
 
 
+def test_the_everyday_name_for_intermittent_fasting_is_in_the_table():
+    """"间歇断食" is how people say it; the rule carries 间歇性禁食 and 间歇禁食 but not this, and none of the
+    three matching steps reach it (not equal to a listed name, not contained in one, not a prefix of one). It was
+    the one everyday spelling of a listed intervention that fell through to not_in_table.
+
+    Read against the real table on disk: the autouse fixture above would otherwise answer from FIXTURE."""
+    table = json.loads((ROOT / "data" / "interventions.json").read_text(encoding="utf-8"))
+    by_name = {name: advise.match_intervention(table, name) for name in
+               ("间歇断食", "间歇性禁食", "间歇禁食", "轻断食", "限时进食", "16:8 进食")}
+    for name, (item, _) in by_name.items():
+        assert item is not None and item["id"] == "intermittent_fasting", (name, item, by_name[name][1])
+    assert by_name["间歇断食"][0] is by_name["间歇性禁食"][0], "the everyday name and the listed one are one rule"
+    # and nothing else was pulled in by the new alias
+    for other in ("热量限制", "生酮", "雷帕霉素"):
+        item, _ = advise.match_intervention(table, other)
+        assert item is not None and item["id"] != "intermittent_fasting", other
+
+
 def test_command_line_and_mcp_entry(capsys):
     from tools.lk.cli import main
     assert main(["--library", str(ROOT), "advise", "热量限制", "--age", "52", "--fact", "bmi=17", "--no-conditions", "--no-medications", "--pregnant", "no"]) == 0
