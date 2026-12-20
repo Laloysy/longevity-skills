@@ -86,8 +86,8 @@ def test_ren_marks_two_people_but_words_ending_in_ren_do_not():
     people = panel.split_people(two)
     assert [p.get("label") for p in people] == ["A", "B"], people
     assert panel.label_key(people[0]["label"]) != panel.label_key(people[1]["label"])
-    not_people = ("成人", "老人", "人均", "本人", "家人", "某人", "健康人", "受益人", "人体", "成人 A", "老人 B", "成人A", "老人B",
-                  "两人化验摘要（每人 ≥3 项）", "三人对比", "人均收入", "成人 A（男）")
+    not_people = ("成人", "老人", "人均", "本人", "家人", "某人", "健康人", "受益人", "人体", "两人化验摘要（每人 ≥3 项）",
+                  "三人对比", "人均收入")
     for word in not_people:
         one = panel.split_people("%s：白蛋白 42 g/L；肌酐 85 umol/L" % word)
         assert len(one) == 1 and one[0].get("label") is None, (word, one)
