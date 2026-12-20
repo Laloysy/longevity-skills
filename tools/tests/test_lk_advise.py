@@ -107,6 +107,19 @@ def test_the_everyday_name_for_intermittent_fasting_is_in_the_table():
         assert item is not None and item["id"] != "intermittent_fasting", other
 
 
+def test_every_name_the_real_table_lists_reaches_its_own_rule():
+    """The other direction of the test above, for the whole table: a name added under one rule must not take over a
+    name another rule lists, and every listed name and id must reach its own rule through the matcher. The fix for
+    间歇断食 checked this by hand; check_interventions reads every row of the table but not the alias lists."""
+    table = json.loads((ROOT / "data" / "interventions.json").read_text(encoding="utf-8"))
+    listed = [(item["id"], name) for item in table["interventions"]
+              for name in [item["id"]] + list(item.get("names_en") or []) + list(item.get("names_zh") or [])]
+    assert len(listed) > 200, "the real table was not read"
+    for own, name in listed:
+        item, others = advise.match_intervention(table, name)
+        assert item is not None and item["id"] == own, (name, own, item and item["id"], others)
+
+
 def test_command_line_and_mcp_entry(capsys):
     from tools.lk.cli import main
     assert main(["--library", str(ROOT), "advise", "热量限制", "--age", "52", "--fact", "bmi=17", "--no-conditions", "--no-medications", "--pregnant", "no"]) == 0

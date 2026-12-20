@@ -95,6 +95,24 @@ def test_ren_marks_two_people_but_words_ending_in_ren_do_not():
     assert [p.get("label") for p in panel.split_people("Sample Mom:\nAlbumin 41 g/L\nSample Kid:\nAlbumin 44 g/L")] == ["Mom", "Kid"]
 
 
+def test_ren_in_a_word_with_two_lines_that_could_be_read_as_two_people():
+    """The list above gives each form one line of its own, and a text with fewer than two marked people always reads as
+    one person, so that loop cannot tell a mark from no mark. Here two differently worded lines stand in one text.
+
+    A word that merely ends in 人 is not a mark even then: "成人：", "本人：", "人均收入：", a title such as "两人化验摘要
+    （每人 ≥3 项）：". 人 followed by a label is a mark whatever stands before it ("成人 A：", "老人B：", "家人 A（男）："), as with
+    any other keyword: such a text names two people and reads as A and B. The look-ahead keeps the words out; there is
+    no look-behind."""
+    row = "白蛋白 42 g/L；肌酐 85 umol/L"
+    for first, second in (("成人", "老人"), ("本人", "家人"), ("健康人", "受益人"), ("人均", "人体"), ("三人对比", "两人化验摘要（每人 ≥3 项）"),
+                          ("人均收入", "人均支出")):
+        one = panel.split_people("%s：%s\n%s：%s" % (first, row, second, row))
+        assert len(one) == 1 and one[0]["label"] is None, (first, second, one)
+    for first, second in (("成人 A", "成人 B"), ("老人A", "老人B"), ("家人 A（男）", "家人 B（女）")):
+        two = panel.split_people("%s：%s\n%s：%s" % (first, row, second, row))
+        assert [p["label"] for p in two] == ["A", "B"], (first, second, two)
+
+
 def test_hook_speaks_only_when_a_method_applies(monkeypatch, capsys):
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"prompt": NHANES_STYLE})))
     assert main(["--library", str(ROOT), "detect", "--hook"]) == 0
