@@ -76,6 +76,25 @@ def test_panel_with_two_people_is_run_one_at_a_time():
         raise AssertionError("a two-person panel must be refused")
 
 
+def test_ren_marks_two_people_but_words_ending_in_ren_do_not():
+    """"人 A：" / "人 B：" is how a Chinese message names two people; it was read as one person with no label.
+
+    人 forms words at the start, the middle and the end (两人, 每人, 成人, 人均), so it is a mark only when it stands
+    alone. A title line such as "两人化验摘要（每人 ≥3 项）：" must not become a third person."""
+    two = ("两人化验摘要（每人 ≥3 项）：\n- 人 A：Albumin 39.8 g/L；Creatinine 91 umol/L；Glucose 5.05 mmol/L\n"
+           "- 人 B：Albumin 44.1 g/L；Creatinine 71 umol/L；Glucose 4.83 mmol/L\n问谁更老？")
+    people = panel.split_people(two)
+    assert [p.get("label") for p in people] == ["A", "B"], people
+    assert panel.label_key(people[0]["label"]) != panel.label_key(people[1]["label"])
+    not_people = ("成人", "老人", "人均", "本人", "家人", "某人", "健康人", "受益人", "人体", "成人 A", "老人 B", "成人A", "老人B",
+                  "两人化验摘要（每人 ≥3 项）", "三人对比", "人均收入", "成人 A（男）")
+    for word in not_people:
+        one = panel.split_people("%s：白蛋白 42 g/L；肌酐 85 umol/L" % word)
+        assert len(one) == 1 and one[0].get("label") is None, (word, one)
+    # and the other keywords still read as before: a word label after the keyword is still a person
+    assert [p.get("label") for p in panel.split_people("Sample Mom:\nAlbumin 41 g/L\nSample Kid:\nAlbumin 44 g/L")] == ["Mom", "Kid"]
+
+
 def test_hook_speaks_only_when_a_method_applies(monkeypatch, capsys):
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"prompt": NHANES_STYLE})))
     assert main(["--library", str(ROOT), "detect", "--hook"]) == 0
