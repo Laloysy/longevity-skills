@@ -76,6 +76,43 @@ def test_panel_with_two_people_is_run_one_at_a_time():
         raise AssertionError("a two-person panel must be refused")
 
 
+def test_ren_marks_two_people_but_words_ending_in_ren_do_not():
+    """"人 A：" / "人 B：" is how a Chinese message names two people; it was read as one person with no label.
+
+    人 forms words at the start, the middle and the end (两人, 每人, 成人, 人均), so it is a mark only when it stands
+    alone. A title line such as "两人化验摘要（每人 ≥3 项）：" must not become a third person."""
+    two = ("两人化验摘要（每人 ≥3 项）：\n- 人 A：Albumin 39.8 g/L；Creatinine 91 umol/L；Glucose 5.05 mmol/L\n"
+           "- 人 B：Albumin 44.1 g/L；Creatinine 71 umol/L；Glucose 4.83 mmol/L\n问谁更老？")
+    people = panel.split_people(two)
+    assert [p.get("label") for p in people] == ["A", "B"], people
+    assert panel.label_key(people[0]["label"]) != panel.label_key(people[1]["label"])
+    not_people = ("成人", "老人", "人均", "本人", "家人", "某人", "健康人", "受益人", "人体", "两人化验摘要（每人 ≥3 项）",
+                  "三人对比", "人均收入")
+    for word in not_people:
+        one = panel.split_people("%s：白蛋白 42 g/L；肌酐 85 umol/L" % word)
+        assert len(one) == 1 and one[0].get("label") is None, (word, one)
+    # and the other keywords still read as before: a word label after the keyword is still a person
+    assert [p.get("label") for p in panel.split_people("Sample Mom:\nAlbumin 41 g/L\nSample Kid:\nAlbumin 44 g/L")] == ["Mom", "Kid"]
+
+
+def test_ren_in_a_word_with_two_lines_that_could_be_read_as_two_people():
+    """The list above gives each form one line of its own, and a text with fewer than two marked people always reads as
+    one person, so that loop cannot tell a mark from no mark. Here two differently worded lines stand in one text.
+
+    A word that merely ends in 人 is not a mark even then: "成人：", "本人：", "人均收入：", a title such as "两人化验摘要
+    （每人 ≥3 项）：". 人 followed by a label is a mark whatever stands before it ("成人 A：", "老人B：", "家人 A（男）："), as with
+    any other keyword: such a text names two people and reads as A and B. The look-ahead keeps the words out; there is
+    no look-behind."""
+    row = "白蛋白 42 g/L；肌酐 85 umol/L"
+    for first, second in (("成人", "老人"), ("本人", "家人"), ("健康人", "受益人"), ("人均", "人体"), ("三人对比", "两人化验摘要（每人 ≥3 项）"),
+                          ("人均收入", "人均支出")):
+        one = panel.split_people("%s：%s\n%s：%s" % (first, row, second, row))
+        assert len(one) == 1 and one[0]["label"] is None, (first, second, one)
+    for first, second in (("成人 A", "成人 B"), ("老人A", "老人B"), ("家人 A（男）", "家人 B（女）")):
+        two = panel.split_people("%s：%s\n%s：%s" % (first, row, second, row))
+        assert [p["label"] for p in two] == ["A", "B"], (first, second, two)
+
+
 def test_hook_speaks_only_when_a_method_applies(monkeypatch, capsys):
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"prompt": NHANES_STYLE})))
     assert main(["--library", str(ROOT), "detect", "--hook"]) == 0
